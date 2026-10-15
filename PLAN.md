@@ -399,6 +399,7 @@ Attack paths:
 | P2  | docker-mas-server                                                        | Only if S1 Q2 shows extra screens: force the upstream localpart to `preferred_username` so that first login skips "Create account", and allow ODMatrix as a native client (dynamic registration or a static client) | S3        |
 | P3  | matrixrmapi                                                              | B only: a route on `matrix.<domain>/api` (mTLS) that maps the CN to a MAS user, creating the user and its upstream link if missing, and returns a personal session with a device scope and an expiry                | 1.x       |
 | P4  | markdown-opendefence-pm                                                  | Close voice plan N12 and §2.6 with B1 (decided 2026-10-15)                                                                                                                                                          | Now       |
+| P5  | opendefence-platform `k8s/app-matrix` (Synapse, MAS)                     | Optional: enable MSC4108 QR login (whole-quail reports `org.matrix.msc4108: false`), so that Element X on another device can sign ODMatrix in and verify it with one scan                                           | 1.x       |
 
 **Seen on the way, outside this plan's scope:** the ephemeral auto-import link in python-tak-rmapi
 `api/tak_missionpackage.py`, in both 1.14.3 (edf31cc, run by k8s) and 1d93fe5.
@@ -437,6 +438,35 @@ handsets only (template rule).
     the voice message.
   - Q11. Camera and photo or file picking from the pane: through ATAK's activity-result hook, or ATAK's own file
     browser.
+- **S1 results so far** (2026-10-15, branch `spike/matrix-process`, on the `odmatrix` emulator: API 34 arm64, developer
+  ATAK 5.6.0.18, against whole-quail):
+  - **Q1, yes.** ATAK loads the plugin with JNA and the SDK in its dex. The service runs as its own process,
+    `fi.opendefence.atak.matrix:matrix`, under the plugin's UID (ATAK's is different). It loads the native SDK and
+    discovers `https://synapse.whole-quail.solution.dev.pvarki.fi/`, with OAuth (MAS) and native sliding sync. In
+    ATAK's process, `kotlin.Unit` comes from ATAK's own class loader, so the stdlib bundled for the Matrix process is
+    shadowed there. The same build loaded on the A35 handset.
+  - **The deny scan, as expected, refuses the APK:** 107 of 7,373 dexed classes hold forbidden references, all of them
+    reflection and invokedynamic. They come from kotlin-stdlib (60), JNA (28), coroutines (17) and the SDK (1), plus
+    the spike's own class-loader log line in `MatrixPlugin`, which shows the scan still catches plugin code (B12).
+  - **The ATAK-ships guard** needs the exact coordinates the Matrix process bundles: kotlin-stdlib (and its `-common`,
+    `-jdk7` and `-jdk8` parts), `org.jetbrains:annotations`, and kotlinx-coroutines with its BOM. androidx.annotation is
+    excluded, which keeps AndroidX out of the APK (B6, B12).
+  - **TLS:** the SDK's default TLS verifier, rustls-platform-verifier, fails with "Expect rustls-platform-verifier to be
+    initialized". It needs a JNI init (`org.matrix.rustsdk.Android.init`) and a Kotlin part
+    (`org.rustls.platformverifier`) that is not on Maven Central. Pinning ISRG Root X1 with
+    `disableBuiltInRootCertificates()` and `addRootCertificates()` avoids it and works (B13).
+  - **Q7:** the arm64 debug APK is 28.3 MB, with the native libraries unstripped (no NDK on the build host). Release
+    size waits for ProGuard keep rules for JNA and the SDK.
+  - **Q8, in part:** a newly installed plugin gets ATAK's one-tap "Load plugin?" prompt. Whether `shouldLoad-<pkg>`
+    skips it is still open.
+  - **Q2 is blocked on a signed-in browser.** The emulator has no Deploy App certificate. Either enrol an emulator test
+    user in whole-quail, or book the A35 with the voice agent.
+  - **Login options found in the SDK:** browser OAuth (`urlForOauth`, then `loginWithOauthCallback`), and MSC4108 QR
+    login (`newLoginWithQrCodeHandler().generate()`). With QR login, Element X on another device scans ODMatrix's code,
+    which signs in and verifies E2EE in one step. It cannot work on a single phone, and it needs P5.
+  - **Emulator gotcha:** ATAK crashes with "No config chosen" on every emulator GPU mode until an empty
+    `/sdcard/atak/opengl.broken` exists, which `mdmtest` already had. Grant all-files access with
+    `appops set --uid com.atakmap.app.civ MANAGE_EXTERNAL_STORAGE allow`.
 - **S2.** `chore/bootstrap`:
   - import the template and rename it;
   - add the LICENSE (Apache-2.0) and the §3 "Element X is a feature target" rule to AGENTS.md;
@@ -457,22 +487,24 @@ handsets only (template rule).
 
 ## 9. Decisions
 
-B1 and B2 were answered by the owner on 2026-10-15. The rest were accepted as recommended with the owner's "Go!"
-the same day. B11 is still open.
+B1 and B2 were answered by the owner on 2026-10-15. B3 to B10 were accepted as recommended with the owner's "Go!"
+the same day. B11 to B13 are open.
 
-| #   | Decision                                                                                                                                    | Taken                                                                         | Blocks |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------ |
-| B1  | Matrix runs on the device, in the plugin's own process. This closes voice N12 the other way                                                 | Yes (owner)                                                                   | S1     |
-| B2  | Scope: the §2 R5 roadmap. 1.0 must include voice messages, images and files. Calls and video come later. Room management stays in Element X | Yes (owner)                                                                   | S2     |
-| B3  | Login: A in 1.0; B (zero taps: P3 plus the TAK certificate read) in 1.x                                                                     | Yes                                                                           | 1.x    |
-| B4  | E2EE: accept the one-time verification. The first device turns on key backup and shows the recovery key once                                | Yes                                                                           | S4     |
-| B5  | Location on messages: on in the deployment's own rooms, off in direct messages                                                              | Yes                                                                           | S8     |
-| B6  | Dependencies: sdk-android, JNA, kotlinx-coroutines, androidx.annotation, and kotlin-stdlib in `:matrix` only. arm64-v8a only. No Compose    | Yes                                                                           | S2     |
-| B7  | Import CoT from senders on our homeserver only, with the type allow-list                                                                    | Yes                                                                           | S9     |
-| B8  | Event namespace `fi.opendefence.*`                                                                                                          | Yes                                                                           | S8     |
-| B9  | Licence: Apache-2.0, with no AGPL code. Element X is a feature target under the §3 rule                                                     | Yes                                                                           | S2     |
-| B10 | Calls: hand off to Element X until 2.x, then MatrixRTC on LiveKit                                                                           | Yes                                                                           | 2.x    |
-| B11 | Which ATAK baselines are fielded (the update server offers 5.6, 5.7 and 5.8)                                                                | **Open.** Building for 5.6, which the test handset runs, until told otherwise | S10    |
+| #   | Decision                                                                                                                                                                                                                                                                                                | Taken                                                                                                                                                                                                               | Blocks |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| B1  | Matrix runs on the device, in the plugin's own process. This closes voice N12 the other way                                                                                                                                                                                                             | Yes (owner)                                                                                                                                                                                                         | S1     |
+| B2  | Scope: the §2 R5 roadmap. 1.0 must include voice messages, images and files. Calls and video come later. Room management stays in Element X                                                                                                                                                             | Yes (owner)                                                                                                                                                                                                         | S2     |
+| B3  | Login: A in 1.0; B (zero taps: P3 plus the TAK certificate read) in 1.x                                                                                                                                                                                                                                 | Yes                                                                                                                                                                                                                 | 1.x    |
+| B4  | E2EE: accept the one-time verification. The first device turns on key backup and shows the recovery key once                                                                                                                                                                                            | Yes                                                                                                                                                                                                                 | S4     |
+| B5  | Location on messages: on in the deployment's own rooms, off in direct messages                                                                                                                                                                                                                          | Yes                                                                                                                                                                                                                 | S8     |
+| B6  | Dependencies: sdk-android, JNA, kotlinx-coroutines, androidx.annotation, and kotlin-stdlib in `:matrix` only. arm64-v8a only. No Compose                                                                                                                                                                | Yes                                                                                                                                                                                                                 | S2     |
+| B7  | Import CoT from senders on our homeserver only, with the type allow-list                                                                                                                                                                                                                                | Yes                                                                                                                                                                                                                 | S9     |
+| B8  | Event namespace `fi.opendefence.*`                                                                                                                                                                                                                                                                      | Yes                                                                                                                                                                                                                 | S8     |
+| B9  | Licence: Apache-2.0, with no AGPL code. Element X is a feature target under the §3 rule                                                                                                                                                                                                                 | Yes                                                                                                                                                                                                                 | S2     |
+| B10 | Calls: hand off to Element X until 2.x, then MatrixRTC on LiveKit                                                                                                                                                                                                                                       | Yes                                                                                                                                                                                                                 | 2.x    |
+| B11 | Which ATAK baselines are fielded (the update server offers 5.6, 5.7 and 5.8)                                                                                                                                                                                                                            | **Open.** Building for 5.6, which the test handset runs, until told otherwise                                                                                                                                       | S10    |
+| B12 | How the plugin process gets its own allow-list. The template's deny scan reads every dexed class, so the spike APK fails it (S1 results). (a) Scan only what ATAK's process can reach from the plugin's entry point, and give `:matrix` its own allow-list. (b) Ship the Matrix process as a second APK | **Open.** Recommend (a): one install, and the scan stays a hard stop for all ATAK-side code. (b) keeps the scanner as is and lets SDK security fixes skip TPP, at the cost of two installs and a second signing key | S2     |
+| B13 | TLS trust for Matrix traffic. (a) Pin the ISRG roots (works today). (b) Use the system trust store through rustls-platform-verifier, whose Android part is not on Maven Central                                                                                                                         | **Open.** Recommend (a), with ISRG Root X1 and X2: stricter than the system store, and every platform endpoint uses Let's Encrypt                                                                                   | S3     |
 
 ## 10. Risks
 
