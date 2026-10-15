@@ -36,6 +36,11 @@ direct messages, voice messages, images and files, with location on messages and
 
 See [AGENTS.md](AGENTS.md#commands).
 
+## Licence
+
+Apache-2.0 ([LICENSE](LICENSE)). It builds on the Apache-2.0 matrix-rust-sdk. No Element X, Compound or Element
+Call code or assets are used: Element X is a feature target only ([PLAN.md](PLAN.md) §3).
+
 ## Release
 
 1. Merge to `main`. CI tags `v<version>` and writes the release notes. If the run warns that the version was
