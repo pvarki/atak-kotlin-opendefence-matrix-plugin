@@ -9,6 +9,7 @@ import android.os.Parcel
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
+import fi.opendefence.atak.matrix.ipc.Person
 
 /** The Matrix process's binder (PLAN.md §5). Every transaction passes CallerGate first. */
 class MatrixService : Service() {
@@ -59,6 +60,10 @@ class MatrixService : Service() {
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
 
+            override fun searchPeople(term: String?): List<Person> = People.search(term.orEmpty())
+
+            override fun directChat(userId: String?): String = People.directChat(userId.orEmpty())
+
             override fun openRoom(
                 roomId: String?,
                 listener: ITimelineListener?,
@@ -95,6 +100,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 4
+        const val API_VERSION = 5
     }
 }

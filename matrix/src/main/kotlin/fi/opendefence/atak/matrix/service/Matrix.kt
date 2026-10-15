@@ -94,6 +94,26 @@ internal object Matrix {
         listeners.unregister(listener)
     }
 
+    /** Runs [step] with the signed-in client on Matrix's thread and waits; [fallback] when signed out or it fails. */
+    fun <T> signedIn(
+        fallback: T,
+        step: suspend (Client) -> T,
+    ): T =
+        work
+            .submit(
+                Callable {
+                    runBlocking {
+                        val signedIn = client ?: return@runBlocking fallback
+                        try {
+                            step(signedIn)
+                        } catch (e: Exception) {
+                            Log.e(TAG, "a request failed", e)
+                            fallback
+                        }
+                    }
+                },
+            ).get()
+
     /** Runs [step] on Matrix's thread; a failure is logged, never thrown into a binder or SDK thread. */
     fun background(step: suspend () -> Unit) =
         work.execute {

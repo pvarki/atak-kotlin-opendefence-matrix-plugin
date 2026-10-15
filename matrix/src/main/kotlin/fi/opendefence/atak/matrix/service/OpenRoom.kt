@@ -4,6 +4,7 @@ import android.os.RemoteException
 import android.util.Log
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
 import fi.opendefence.atak.matrix.ipc.MessageItem
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.matrix.rustcomponents.sdk.EditedContent
 import org.matrix.rustcomponents.sdk.EmbeddedEventDetails
@@ -40,6 +41,8 @@ internal object OpenRoom {
     private const val MAX_TEXT = 32_000
     private const val MAX_ID = 255
     private const val MAX_KEY = 64
+    private const val OPEN_TRIES = 10
+    private const val OPEN_WAIT_MS = 500L
 
     private val work = Executors.newSingleThreadExecutor { Thread(it, "odmatrix-room") }
     private val rows = mutableListOf<MessageItem?>()
@@ -55,7 +58,14 @@ internal object OpenRoom {
         to: ITimelineListener,
     ) = background("open the room") {
         shut()
-        val opened = Rooms.room(roomId)
+        // A chat created a moment ago reaches the room list with the next sync.
+        val opened =
+            (1..OPEN_TRIES).firstNotNullOfOrNull {
+                runCatching { Rooms.room(roomId) }.getOrNull() ?: run {
+                    delay(OPEN_WAIT_MS)
+                    null
+                }
+            } ?: Rooms.room(roomId)
         if (opened.membership() == Membership.INVITED) opened.join()
         val opening = opened.timeline()
         room = opened
