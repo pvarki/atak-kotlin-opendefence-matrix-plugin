@@ -72,7 +72,8 @@ class MatrixPlugin(
         }
     private val room = RoomScreen(context, link, ::paneShowing) { closeRoom() }
     private val people = PeopleScreen(context, link, { showScreen(chats) }, ::openRoom)
-    private val fromMap = MapMessage(context, ::serverName, { signedIn }, ::messageFromMap)
+    private val fromMap = MapMessage(context, ::serverName, { signedIn }, ::messageContact)
+    private val contacts = MatrixContacts(context, ::serverName, ::messageContact)
     private var signedIn = false
     private var pane: Pane? = null
 
@@ -153,6 +154,7 @@ class MatrixPlugin(
 
     override fun onStart() {
         ui?.addToolbarItem(toolbarItem)
+        contacts.start()
         AtakBroadcast.getInstance().registerReceiver(opener, AtakBroadcast.DocumentedIntentFilter(Notifier.OPEN_ROOM))
         notifier.start()
         fromMap.register()
@@ -162,6 +164,7 @@ class MatrixPlugin(
 
     override fun onStop() {
         fromMap.unregister()
+        contacts.stop()
         MapPosition.clear()
         room.close()
         link.unbind()
@@ -196,6 +199,7 @@ class MatrixPlugin(
     ) {
         val wasSignedIn = signedIn
         signedIn = state == MatrixLink.SIGNED_IN
+        contacts.signedIn(signedIn)
         if (signedIn) {
             account.text = context.getString(R.string.settings_account, userId)
             if (!wasSignedIn) showScreen(chats)
@@ -243,17 +247,20 @@ class MatrixPlugin(
         notifier.update(list, room.roomId?.takeIf { paneShowing() })
     }
 
-    // "Message" on a TAK contact's radial menu: their direct chat, in the pane.
-    private fun messageFromMap(
+    // A TAK contact's direct chat, in the pane: from their radial menu, or from ATAK's contacts, which have
+    // somewhere else to go when the contact has no Matrix account.
+    private fun messageContact(
         matrixId: String,
         callsign: String,
+        otherwise: (() -> Unit)? = null,
     ) {
-        showPane()
         link.directChat(matrixId) { roomId ->
             if (roomId.isEmpty()) {
+                if (otherwise != null) return@directChat otherwise()
                 Toast.makeText(context, context.getString(R.string.map_no_account, callsign), Toast.LENGTH_LONG).show()
                 return@directChat
             }
+            showPane()
             // The chat list knows the name MAS gives them (UX-1); a chat made a moment ago is not in it yet.
             openRoom(
                 rooms.rooms.firstOrNull { it.id == roomId } ?: RoomSummary().apply {
