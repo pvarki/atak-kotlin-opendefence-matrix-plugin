@@ -19,11 +19,15 @@ import org.matrix.rustcomponents.sdk.SlidingSyncVersion
 import org.matrix.rustcomponents.sdk.SlidingSyncVersionBuilder
 import org.matrix.rustcomponents.sdk.SqliteStoreBuilder
 import org.matrix.rustcomponents.sdk.SyncService
+import org.matrix.rustcomponents.sdk.SyncServiceState
+import org.matrix.rustcomponents.sdk.SyncServiceStateObserver
+import org.matrix.rustcomponents.sdk.TaskHandle
 import org.matrix.rustcomponents.sdk.VerificationState
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /**
  * The Matrix process's one client (PLAN.md §5): browser sign-in through MAS, the sealed session, restore, sync and
@@ -71,6 +75,11 @@ internal object Matrix {
     private var pending: Pending? = null
     private var client: Client? = null
     private var sync: SyncService? = null
+    private var syncState: TaskHandle? = null
+    private val retry = Executors.newSingleThreadScheduledExecutor { Thread(it, "odmatrix-retry") }
+    private const val RETRY_S = 10L
+
+    @Volatile private var online = true
 
     @Volatile private var record: SessionRecord? = null
 
@@ -94,6 +103,7 @@ internal object Matrix {
         runCatching { listener.onState(s, user, detail) }
         runCatching { listener.onSecurity(verificationCode(), recoveryCode(), Security.flow.stage == Security.Stage.INCOMING) }
         runCatching { listener.onRooms(Rooms.snapshot) }
+        runCatching { listener.onConnection(online) }
     }
 
     fun detach(listener: IMatrixListener) {
@@ -127,7 +137,7 @@ internal object Matrix {
                 try {
                     step()
                 } catch (e: Exception) {
-                    Log.e(TAG, "security step failed", e)
+                    Log.e(TAG, "a background step failed", e)
                 }
             }
         }
@@ -208,6 +218,9 @@ internal object Matrix {
                 Security.stop()
                 OpenRoom.close()
                 Rooms.stop()
+                syncState?.cancel()
+                syncState = null
+                online = true
                 runCatching { sync?.stop() }
                 runCatching { client?.logout() } // best effort: ends the session at MAS too
                 record?.storeDir?.let(::drop)
@@ -262,11 +275,28 @@ internal object Matrix {
     }
 
     private suspend fun startSync(signedIn: Client) {
-        val started = signedIn.syncService().finish().also { it.start() }
+        // Offline mode: the SDK reports OFFLINE when the network goes and resumes by itself when it returns.
+        val started = signedIn.syncService().withOfflineMode().finish()
+        syncState = started.state(syncStates(started))
+        started.start()
         sync = started
         Rooms.start(started)
         Security.start(signedIn)
     }
+
+    private fun syncStates(of: SyncService) =
+        object : SyncServiceStateObserver {
+            override fun onUpdate(state: SyncServiceState) {
+                online = state != SyncServiceState.OFFLINE && state != SyncServiceState.ERROR
+                broadcast { onConnection(online) }
+                // The SDK stops sending when the network fails; messages written meanwhile go once it is back.
+                if (state == SyncServiceState.RUNNING) background { client?.enableAllSendQueues(true) }
+                // An error is not offline, so the SDK will not resume: start again, a little later.
+                if (state == SyncServiceState.ERROR) {
+                    retry.schedule({ background { if (sync === of) of.start() } }, RETRY_S, TimeUnit.SECONDS)
+                }
+            }
+        }
 
     // The SDK refreshes tokens on its own threads and hands the new session here.
     private val sessions =

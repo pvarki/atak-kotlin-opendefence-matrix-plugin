@@ -55,6 +55,8 @@ internal class MatrixLink(
                 )
             }
 
+            override fun onConnection(online: Boolean) = Unit // the pane shows it in the next step
+
             override fun onRooms(rooms: MutableList<RoomSummary>?) {
                 val copy = rooms.orEmpty().toList()
                 main.post(
@@ -281,7 +283,7 @@ internal class MatrixLink(
         const val SIGNING_IN = 1
         const val SIGNED_IN = 2
         const val FAILED = 3
-        private const val API_VERSION = 6
+        private const val API_VERSION = 7
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
     }
 }

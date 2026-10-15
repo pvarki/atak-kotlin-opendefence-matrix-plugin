@@ -262,9 +262,14 @@ java/util/concurrent/ExecutorService.execute
 java/util/concurrent/ExecutorService.submit
 java/util/concurrent/Executors
 java/util/concurrent/Executors.newSingleThreadExecutor
+java/util/concurrent/Executors.newSingleThreadScheduledExecutor
 java/util/concurrent/Future
 java/util/concurrent/Future.get
+java/util/concurrent/ScheduledExecutorService
+java/util/concurrent/ScheduledExecutorService.schedule
 java/util/concurrent/ThreadFactory
+java/util/concurrent/TimeUnit
+java/util/concurrent/TimeUnit.SECONDS
 javax/crypto/Cipher
 javax/crypto/Cipher.doFinal
 javax/crypto/Cipher.getIV
@@ -399,6 +404,7 @@ org/matrix/rustcomponents/sdk/AudioMessageContent
 org/matrix/rustcomponents/sdk/AudioMessageContent.getVoice
 org/matrix/rustcomponents/sdk/Client
 org/matrix/rustcomponents/sdk/Client.createRoom
+org/matrix/rustcomponents/sdk/Client.enableAllSendQueues
 org/matrix/rustcomponents/sdk/Client.encryption
 org/matrix/rustcomponents/sdk/Client.getDmRoom
 org/matrix/rustcomponents/sdk/Client.getSessionVerificationController
@@ -457,6 +463,7 @@ org/matrix/rustcomponents/sdk/EventOrTransactionId$TransactionId.getTransactionI
 org/matrix/rustcomponents/sdk/EventSendState
 org/matrix/rustcomponents/sdk/EventSendState$NotSentYet
 org/matrix/rustcomponents/sdk/EventSendState$SendingFailed
+org/matrix/rustcomponents/sdk/EventSendState$SendingFailed.isRecoverable
 org/matrix/rustcomponents/sdk/EventTimelineItem
 org/matrix/rustcomponents/sdk/EventTimelineItem.getContent
 org/matrix/rustcomponents/sdk/EventTimelineItem.getEventOrTransactionId
@@ -666,9 +673,16 @@ org/matrix/rustcomponents/sdk/SqliteStoreBuilder.key
 org/matrix/rustcomponents/sdk/SyncService
 org/matrix/rustcomponents/sdk/SyncService.roomListService
 org/matrix/rustcomponents/sdk/SyncService.start
+org/matrix/rustcomponents/sdk/SyncService.state
 org/matrix/rustcomponents/sdk/SyncService.stop
 org/matrix/rustcomponents/sdk/SyncServiceBuilder
 org/matrix/rustcomponents/sdk/SyncServiceBuilder.finish
+org/matrix/rustcomponents/sdk/SyncServiceBuilder.withOfflineMode
+org/matrix/rustcomponents/sdk/SyncServiceState
+org/matrix/rustcomponents/sdk/SyncServiceState.ERROR
+org/matrix/rustcomponents/sdk/SyncServiceState.OFFLINE
+org/matrix/rustcomponents/sdk/SyncServiceState.RUNNING
+org/matrix/rustcomponents/sdk/SyncServiceStateObserver
 org/matrix/rustcomponents/sdk/TaskHandle
 org/matrix/rustcomponents/sdk/TaskHandle.cancel
 org/matrix/rustcomponents/sdk/Timeline

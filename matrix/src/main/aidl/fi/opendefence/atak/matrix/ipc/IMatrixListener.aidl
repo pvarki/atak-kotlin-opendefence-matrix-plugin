@@ -12,4 +12,7 @@ oneway interface IMatrixListener {
 
     // The whole chat list, most recent first, after every change; empty when signed out.
     void onRooms(in List<RoomSummary> rooms);
+
+    // Whether the Matrix server is reachable. Messages sent while offline wait and go when it is back.
+    void onConnection(boolean online);
 }

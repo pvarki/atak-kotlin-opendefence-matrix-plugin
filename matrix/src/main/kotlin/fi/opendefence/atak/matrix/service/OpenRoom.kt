@@ -272,9 +272,12 @@ internal object OpenRoom {
             edited = (content.kind as? MsgLikeKind.Message)?.content?.isEdited == true
             editable = event.isEditable
             sendState =
-                when (event.localSendState) {
+                when (val state = event.localSendState) {
                     is EventSendState.NotSentYet -> MessageItem.SENDING
-                    is EventSendState.SendingFailed -> MessageItem.FAILED
+
+                    // Recoverable: the network went; it sends when the connection is back.
+                    is EventSendState.SendingFailed -> if (state.isRecoverable) MessageItem.SENDING else MessageItem.FAILED
+
                     else -> MessageItem.SENT
                 }
             content.inReplyTo?.let { reply(it) }
