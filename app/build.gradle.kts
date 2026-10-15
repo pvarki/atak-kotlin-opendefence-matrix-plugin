@@ -194,8 +194,15 @@ androidComponents.onVariants { variant ->
                         it.getAttributeNS(ns, "exported") !in setOf("", "false")
                     }
                 val permissions = names("uses-permission", "uses-permission-sdk-23")
-                check(exported == setOf("com.atakmap.app.component")) { "Exported components: $exported" }
-                check(permissions.isEmpty()) { "Requested permissions: $permissions" }
+                // ATAK's plugin stub, and the Matrix process's binder and OAuth redirect (PLAN.md §5); nothing else.
+                val allowed =
+                    setOf(
+                        "com.atakmap.app.component",
+                        "fi.opendefence.atak.matrix.service.MatrixService",
+                        "fi.opendefence.atak.matrix.service.LoginActivity",
+                    )
+                check(exported == allowed) { "Exported components: $exported" }
+                check(permissions == setOf("android.permission.INTERNET")) { "Requested permissions: $permissions" }
             }
         }
     tasks.named("check") { dependsOn(checkSurface) }

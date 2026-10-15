@@ -1,2 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- LoginActivity puts ATAK back in front after sign-in. -->
+    <queries>
+        <package android:name="com.atakmap.app.civ" />
+    </queries>
+
+    <application>
+        <!-- The plugin's own process: the SDK's JNA and native code never load in ATAK. No permission can guard it: ATAK
+             and the plugin have different signers, and ATAK requests no permission of ours. CallerGate checks the
+             caller's UID and ATAK's signer on every transaction instead (PLAN.md §6, attack 3). -->
+        <service
+            android:name="fi.opendefence.atak.matrix.service.MatrixService"
+            android:exported="true"
+            android:process=":matrix"
+            tools:ignore="ExportedService" />
+
+        <!-- MAS's OAuth redirect, in the same process as the client that started the sign-in. -->
+        <activity
+            android:name="fi.opendefence.atak.matrix.service.LoginActivity"
+            android:exported="true"
+            android:noHistory="true"
+            android:process=":matrix"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <!-- An opaque URI without a host: LoginActivity checks the path itself. -->
+                <data android:scheme="fi.opendefence.atak.matrix" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
