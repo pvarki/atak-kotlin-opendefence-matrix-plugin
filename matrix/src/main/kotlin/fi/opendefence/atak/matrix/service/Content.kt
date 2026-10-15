@@ -1,5 +1,6 @@
 package fi.opendefence.atak.matrix.service
 
+import fi.opendefence.atak.matrix.core.Position
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import org.matrix.rustcomponents.sdk.MessageType
 import org.matrix.rustcomponents.sdk.MsgLikeKind
@@ -42,7 +43,7 @@ internal fun bodyOf(content: TimelineItemContent): String {
     return when (val type = message.msgType) {
         is MessageType.File -> type.content.filename
         is MessageType.Image -> type.content.caption.orEmpty()
-        is MessageType.Text, is MessageType.Notice, is MessageType.Emote -> message.body
+        is MessageType.Text, is MessageType.Notice, is MessageType.Emote -> Position.withoutLine(message.body)
         else -> ""
     }
 }

@@ -2,17 +2,23 @@ package fi.opendefence.atak.matrix.service
 
 import android.os.RemoteException
 import android.util.Log
+import fi.opendefence.atak.matrix.core.Position
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
 import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.MessageItem
+import fi.opendefence.atak.matrix.ipc.Origin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import org.json.JSONArray
+import org.json.JSONObject
 import org.matrix.rustcomponents.sdk.EditedContent
 import org.matrix.rustcomponents.sdk.EmbeddedEventDetails
 import org.matrix.rustcomponents.sdk.EventOrTransactionId
 import org.matrix.rustcomponents.sdk.EventSendState
+import org.matrix.rustcomponents.sdk.EventTimelineItem
 import org.matrix.rustcomponents.sdk.InReplyToDetails
 import org.matrix.rustcomponents.sdk.Membership
+import org.matrix.rustcomponents.sdk.MembershipState
 import org.matrix.rustcomponents.sdk.MsgLikeKind
 import org.matrix.rustcomponents.sdk.Reaction
 import org.matrix.rustcomponents.sdk.ReceiptType
@@ -46,6 +52,9 @@ internal object OpenRoom {
     private const val MAX_ID = 255
     private const val MAX_KEY = 64
     private const val OPEN_TRIES = 10
+    private const val MEMBER_CHUNK = 200u
+    private const val MAX_LABEL = 60
+    private const val LOCATION = "fi.opendefence.location"
     private const val OPEN_WAIT_MS = 500L
 
     private val work = Executors.newSingleThreadExecutor { Thread(it, "odmatrix-room") }
@@ -56,6 +65,10 @@ internal object OpenRoom {
     private var listener: ITimelineListener? = null
     private var atStart = false
     private var me = ""
+    private var positionAllowed = false
+
+    // Per room, where and when the last Element X location line went: the rule in Position.lineDue.
+    private val lastLines = HashMap<String, Pair<Position, Long>>()
 
     fun open(
         roomId: String,
@@ -80,6 +93,25 @@ internal object OpenRoom {
         handles += opened.subscribeToTypingNotifications(typing(opened))
         atStart = opening.paginateBackwards(PAGE)
         publish()
+        positionAllowed = mayCarryPosition(opened)
+        tell { onPositionRule(positionAllowed) }
+    }
+
+    // PLAN.md R6: a position goes only into an encrypted room whose members are all on our server.
+    private suspend fun mayCarryPosition(of: Room): Boolean {
+        if (!of.isEncrypted()) return false
+        val ours = me.substringAfter(':')
+        val members = of.members()
+        while (true) {
+            val chunk = members.nextChunk(MEMBER_CHUNK) ?: return true
+            if (chunk.any {
+                    it.membership != MembershipState.Leave && it.membership != MembershipState.Ban &&
+                        it.userId.substringAfter(':') != ours
+                }
+            ) {
+                return false
+            }
+        }
     }
 
     fun close() = background("close the room") { shut() }
@@ -98,10 +130,36 @@ internal object OpenRoom {
     fun send(
         text: String,
         replyTo: String?,
+        from: Origin?,
     ) = background("send") {
         val open = timeline ?: return@background
-        val content = messageEventContentFromMarkdown(checkText(text))
-        if (replyTo == null) open.send(content) else open.sendReply(content, checkId(replyTo))
+        val roomId = room?.id() ?: return@background
+        val now = System.currentTimeMillis()
+        val position = from?.takeIf { positionAllowed }?.let { Position.of(it.lat, it.lon, it.accuracy) }
+        var markdown = checkText(text)
+        // The line Element X users see, only when the sender has moved or it has been a while (PLAN.md R6).
+        val label =
+            from
+                ?.label
+                .orEmpty()
+                .replace('\n', ' ')
+                .take(MAX_LABEL)
+                .trim()
+        val last = lastLines[roomId]
+        if (position != null && label.isNotEmpty() && Position.lineDue(last?.first, last?.second ?: 0, position, now)) {
+            markdown += "\n\n" + Position.LINE_MARK + label
+            lastLines[roomId] = position to now
+        }
+        val extra = JSONObject()
+        position?.let { extra.put(LOCATION, JSONObject().put("geo_uri", it.geoUri()).put("ts", now)) }
+        replyTo?.let { id ->
+            extra.put("m.relates_to", JSONObject().put("m.in_reply_to", JSONObject().put("event_id", checkId(id))))
+            // As a reply in Element X does: the person answered is mentioned, so they are told.
+            runCatching { open.getEventTimelineItemByEventId(id).sender }.getOrNull()?.takeIf { it != me }?.let {
+                extra.put("m.mentions", JSONObject().put("user_ids", JSONArray().put(it)))
+            }
+        }
+        open.sendWithExtraContent(messageEventContentFromMarkdown(markdown), extra.takeIf { it.length() > 0 }?.toString())
     }
 
     fun edit(
@@ -208,6 +266,7 @@ internal object OpenRoom {
         timeline = null
         listener = null
         atStart = false
+        positionAllowed = false
     }
 
     // Changes queued before a room closed must not land in the next one.
@@ -340,6 +399,12 @@ internal object OpenRoom {
             content.inReplyTo?.let { reply(it) }
             reactions(event.reactions)
             readBy = event.readReceipts.keys.count { it != me }
+            locationOf(event)?.let {
+                located = true
+                lat = it.lat
+                lon = it.lon
+                accuracy = it.accuracy
+            }
             room?.let {
                 body = readable(body, it::memberDisplayName)
                 replyBody = readable(replyBody, it::memberDisplayName)
@@ -377,6 +442,22 @@ internal object OpenRoom {
             else -> {}
         }
     }
+
+    // The sender's position, if their message carries a valid one (PLAN.md R6). An edit's JSON does not repeat it,
+    // so an edited message is read from its original.
+    private fun locationOf(event: EventTimelineItem): Position? {
+        val json = event.lazyProvider.latestJson() ?: return null
+        return parseLocation(json) ?: event.lazyProvider
+            .debugInfo()
+            .originalJson
+            ?.let(::parseLocation)
+    }
+
+    private fun parseLocation(json: String): Position? =
+        runCatching {
+            val content = JSONObject(json).optJSONObject("content") ?: return null
+            Position.parse(content.optJSONObject(LOCATION)?.optString("geo_uri").orEmpty())
+        }.getOrNull()
 
     private fun MessageItem.reactions(all: List<Reaction>) {
         reactionKeys = all.map { it.key }.toTypedArray()

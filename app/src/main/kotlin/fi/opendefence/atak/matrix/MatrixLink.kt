@@ -181,6 +181,8 @@ internal class MatrixLink(
                     val copy = names.orEmpty().toList()
                     onMain { onTyping(copy) }
                 }
+
+                override fun onPositionRule(allowed: Boolean) = Unit // the pane uses it in the next step
             },
         )
     }
@@ -196,7 +198,7 @@ internal class MatrixLink(
     fun send(
         text: String,
         replyTo: String?,
-    ) = call { connected().send(text, replyTo) }
+    ) = call { connected().send(text, replyTo, null) } // no position until the pane sends one, in the next step
 
     fun edit(
         itemId: String,

@@ -4,6 +4,7 @@ import android.app.PendingIntent;
 import fi.opendefence.atak.matrix.ipc.IMatrixListener;
 import fi.opendefence.atak.matrix.ipc.ITimelineListener;
 import fi.opendefence.atak.matrix.ipc.MessageInfo;
+import fi.opendefence.atak.matrix.ipc.Origin;
 import fi.opendefence.atak.matrix.ipc.Person;
 import fi.opendefence.atak.matrix.ipc.RoomSummary;
 
@@ -46,7 +47,8 @@ interface IMatrixService {
     void typing(boolean typing);
 
     // Messages in the open room. text is Markdown. replyTo is an event id, or null. itemId is MessageItem.id.
-    void send(String text, String replyTo);
+    // from is the user's position, or null; it goes only where onPositionRule allowed it.
+    void send(String text, String replyTo, in Origin from);
     void edit(String itemId, String text);
     void delete(String itemId);
     void retry(String itemId);

@@ -9,4 +9,8 @@ oneway interface ITimelineListener {
 
     // The display names of who is typing now; empty when no one is.
     void onTyping(in String[] names);
+
+    // Whether this room may carry the user's position (PLAN.md R6): it is encrypted and every member is on our
+    // server. IMatrixService.send drops the position where it may not.
+    void onPositionRule(boolean allowed);
 }

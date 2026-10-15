@@ -79,6 +79,7 @@ android/os/Parcel.createTypedArrayList
 android/os/Parcel.dataPosition
 android/os/Parcel.enforceInterface
 android/os/Parcel.obtain
+android/os/Parcel.readDouble
 android/os/Parcel.readException
 android/os/Parcel.readInt
 android/os/Parcel.readLong
@@ -87,6 +88,7 @@ android/os/Parcel.readStrongBinder
 android/os/Parcel.recycle
 android/os/Parcel.setDataPosition
 android/os/Parcel.writeBooleanArray
+android/os/Parcel.writeDouble
 android/os/Parcel.writeInt
 android/os/Parcel.writeIntArray
 android/os/Parcel.writeInterfaceToken

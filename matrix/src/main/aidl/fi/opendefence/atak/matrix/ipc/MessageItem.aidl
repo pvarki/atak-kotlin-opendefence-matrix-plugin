@@ -32,4 +32,9 @@ parcelable MessageItem {
     boolean[] reactionMine;
     // How many others have read up to here.
     int readBy;
+    // Where the sender was (PLAN.md R6), when the message says and it is a valid position.
+    boolean located;
+    double lat;
+    double lon;
+    double accuracy;
 }

@@ -10,6 +10,7 @@ import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
 import fi.opendefence.atak.matrix.ipc.MessageInfo
+import fi.opendefence.atak.matrix.ipc.Origin
 import fi.opendefence.atak.matrix.ipc.Person
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 
@@ -88,7 +89,8 @@ class MatrixService : Service() {
             override fun send(
                 text: String?,
                 replyTo: String?,
-            ) = OpenRoom.send(text.orEmpty(), replyTo)
+                from: Origin?,
+            ) = OpenRoom.send(text.orEmpty(), replyTo, from)
 
             override fun edit(
                 itemId: String?,
@@ -110,6 +112,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 9
+        const val API_VERSION = 10
     }
 }
