@@ -38,7 +38,9 @@ class MatrixPlugin(
     private val view: View = PluginLayoutInflater.inflate(context, R.layout.pane, null)
     private val status: TextView = view.findViewById(R.id.status)
     private val action: Button = view.findViewById(R.id.action)
-    private val link = MatrixLink(context, log, ::show)
+    private val security: TextView = view.findViewById(R.id.security)
+    private val securityAction: Button = view.findViewById(R.id.security_action)
+    private val link = MatrixLink(context, log, ::show, ::showSecurity)
     private var signedIn = false
     private var pane: Pane? = null
 
@@ -59,6 +61,11 @@ class MatrixPlugin(
         action.setOnClickListener(
             object : View.OnClickListener {
                 override fun onClick(v: View) = act()
+            },
+        )
+        securityAction.setOnClickListener(
+            object : View.OnClickListener {
+                override fun onClick(v: View) = link.openSecurity()
             },
         )
     }
@@ -111,6 +118,28 @@ class MatrixPlugin(
         action.isEnabled = state != MatrixLink.SIGNING_IN
     }
 
+    // One line and one button when E2EE needs the user, nothing otherwise (PLAN.md §4: no nagging).
+    private fun showSecurity(
+        verification: Int,
+        recovery: Int,
+        requestWaiting: Boolean,
+    ) {
+        val need =
+            when {
+                !signedIn -> null
+                requestWaiting -> R.string.security_request to R.string.action_review
+                verification == UNVERIFIED -> R.string.security_unverified to R.string.action_verify
+                verification == VERIFIED && recovery == RECOVERY_DISABLED -> R.string.security_no_recovery to R.string.action_set_up
+                else -> null
+            }
+        security.visibility = if (need == null) View.GONE else View.VISIBLE
+        securityAction.visibility = security.visibility
+        need?.let { (message, button) ->
+            security.setText(message)
+            securityAction.setText(button)
+        }
+    }
+
     private fun showPane() {
         val host = ui ?: return
         val shown =
@@ -125,5 +154,10 @@ class MatrixPlugin(
 
     private companion object {
         const val TAG = "OdMatrix"
+
+        // IMatrixListener.onSecurity's codes.
+        const val VERIFIED = 1
+        const val UNVERIFIED = 2
+        const val RECOVERY_DISABLED = 2
     }
 }

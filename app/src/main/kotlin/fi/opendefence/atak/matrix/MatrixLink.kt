@@ -1,9 +1,12 @@
 package fi.opendefence.atak.matrix
 
+import android.app.ActivityOptions
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -20,6 +23,7 @@ internal class MatrixLink(
     private val context: Context,
     private val log: PluginLog,
     private val onState: (state: Int, userId: String, detail: String) -> Unit,
+    private val onSecurity: (verification: Int, recovery: Int, requestWaiting: Boolean) -> Unit,
 ) {
     private val calls = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -38,7 +42,13 @@ internal class MatrixLink(
                 verification: Int,
                 recovery: Int,
                 requestWaiting: Boolean,
-            ) = Unit // the pane shows these in a later step
+            ) {
+                main.post(
+                    object : Runnable {
+                        override fun run() = this@MatrixLink.onSecurity(verification, recovery, requestWaiting)
+                    },
+                )
+            }
         }
 
     private val connection =
@@ -90,6 +100,40 @@ internal class MatrixLink(
     }
 
     fun signOut() = call { connected().signOut() }
+
+    /** Opens the Matrix process's security screen; ATAK, in front, sends the PendingIntent that screen allows. */
+    fun openSecurity() =
+        call {
+            val screen = connected().securityScreen()
+            main.post(
+                object : Runnable {
+                    override fun run() = screen.send(context, 0, null, null, null, null, startFromForeground())
+                },
+            )
+        }
+
+    // Android 14+ starts another app's activity from a PendingIntent only when the sender in front opts in.
+    private fun startFromForeground(): Bundle? =
+        when {
+            Build.VERSION.SDK_INT >= 36 -> {
+                ActivityOptions
+                    .makeBasic()
+                    .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_IF_VISIBLE)
+                    .toBundle()
+            }
+
+            Build.VERSION.SDK_INT >= 34 -> {
+                @Suppress("DEPRECATION") // the API 34-35 spelling of ALLOW_IF_VISIBLE
+                ActivityOptions
+                    .makeBasic()
+                    .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+                    .toBundle()
+            }
+
+            else -> {
+                null
+            }
+        }
 
     private fun connected() = checkNotNull(service) { "The Matrix service is not connected yet" }
 

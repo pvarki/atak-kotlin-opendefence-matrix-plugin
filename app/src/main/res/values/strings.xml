@@ -9,4 +9,10 @@
     <string name="status_no_server">Connect ATAK to your OpenDefence TAK server first.</string>
     <string name="action_sign_in">Sign in</string>
     <string name="action_sign_out">Sign out</string>
+    <string name="security_unverified">Verify this device to read encrypted messages.</string>
+    <string name="security_request">Another of your devices asks to verify.</string>
+    <string name="security_no_recovery">Save a recovery key so you never lose your messages.</string>
+    <string name="action_verify">Verify</string>
+    <string name="action_review">Review</string>
+    <string name="action_set_up">Set up</string>
 </resources>
