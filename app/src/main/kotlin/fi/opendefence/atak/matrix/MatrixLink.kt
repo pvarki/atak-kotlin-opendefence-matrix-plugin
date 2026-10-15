@@ -152,6 +152,18 @@ internal class MatrixLink(
         replyTo: String?,
     ) = call { connected().send(text, replyTo) }
 
+    fun edit(
+        itemId: String,
+        text: String,
+    ) = call { connected().edit(itemId, text) }
+
+    fun delete(itemId: String) = call { connected().delete(itemId) }
+
+    fun react(
+        itemId: String,
+        key: String,
+    ) = call { connected().react(itemId, key) }
+
     private fun onMain(then: () -> Unit) {
         main.post(
             object : Runnable {
