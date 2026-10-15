@@ -619,7 +619,15 @@ handsets only (template rule).
   - **Q10, yes.**
   - **Not yet:** replying with a voice message; a drawn waveform in ODMatrix's own rows.
 - **S7b.** `feat/threads`: threads (owner, 2026-10-15, after voice messages): a message's thread opens from it, and
-  the room shows a thread's reply count. Brought forward from 1.x (§2 R5).
+  the room shows a thread's reply count. Brought forward from 1.x (§2 R5). **Done on the emulator** (2026-10-15):
+  - The room hides what is said in threads (the SDK's live timeline with threaded events hidden); a thread's first
+    message shows "N replies in thread", which opens it.
+  - "Reply in thread" in a message's card opens its thread in the same pane: "Thread · room" in the title, the first
+    message and the replies, and a "Reply in thread" field. Back returns to the room.
+  - Text, photos, files and voice messages sent there go into the thread (`m.thread`, answering the newest message as
+    Element X does, or the one being replied to). Element X shows them as a thread.
+  - **Not yet:** a list of the room's threads (the SDK's thread list service); thread notifications apart from the
+    room's.
 - **U2.** The hallway test (§4).
 - **S8.** `feat/location`: R6, done in S5.
 - **S9.** `feat/cot`: R7.
