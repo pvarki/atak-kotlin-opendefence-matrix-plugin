@@ -79,6 +79,16 @@ android/graphics/drawable/GradientDrawable.setColor
 android/graphics/drawable/GradientDrawable.setCornerRadius
 android/graphics/drawable/GradientDrawable.setShape
 android/graphics/drawable/GradientDrawable.setStroke
+android/media/MediaPlayer
+android/media/MediaPlayer$OnCompletionListener
+android/media/MediaPlayer.<init>
+android/media/MediaPlayer.getCurrentPosition
+android/media/MediaPlayer.getDuration
+android/media/MediaPlayer.prepare
+android/media/MediaPlayer.release
+android/media/MediaPlayer.setDataSource
+android/media/MediaPlayer.setOnCompletionListener
+android/media/MediaPlayer.start
 android/net/Uri
 android/net/Uri.fromFile
 android/net/Uri.parse
@@ -104,6 +114,7 @@ android/os/Looper
 android/os/Looper.getMainLooper
 android/os/Parcel
 android/os/Parcel.createBooleanArray
+android/os/Parcel.createFloatArray
 android/os/Parcel.createIntArray
 android/os/Parcel.createLongArray
 android/os/Parcel.createStringArray
@@ -121,6 +132,7 @@ android/os/Parcel.recycle
 android/os/Parcel.setDataPosition
 android/os/Parcel.writeBooleanArray
 android/os/Parcel.writeDouble
+android/os/Parcel.writeFloatArray
 android/os/Parcel.writeInt
 android/os/Parcel.writeIntArray
 android/os/Parcel.writeInterfaceToken
@@ -134,6 +146,8 @@ android/os/ParcelFileDescriptor
 android/os/ParcelFileDescriptor$AutoCloseInputStream
 android/os/ParcelFileDescriptor$AutoCloseInputStream.<init>
 android/os/ParcelFileDescriptor.CREATOR
+android/os/ParcelFileDescriptor.close
+android/os/ParcelFileDescriptor.getFileDescriptor
 android/os/Parcelable
 android/os/Parcelable$Creator
 android/os/Parcelable$Creator.createFromParcel
@@ -223,6 +237,7 @@ android/widget/FrameLayout.removeAllViews
 android/widget/FrameLayout.setBackgroundColor
 android/widget/ImageButton
 android/widget/ImageButton.<init>
+android/widget/ImageButton.getContext
 android/widget/ImageButton.setAlpha
 android/widget/ImageButton.setBackgroundResource
 android/widget/ImageButton.setColorFilter
@@ -258,6 +273,8 @@ android/widget/ListView.setOnItemLongClickListener
 android/widget/ListView.setOnScrollListener
 android/widget/ListView.setSelectionFromTop
 android/widget/ListView.setVisibility
+android/widget/ProgressBar
+android/widget/ProgressBar.setProgress
 android/widget/RadioGroup
 android/widget/RadioGroup$OnCheckedChangeListener
 android/widget/RadioGroup.check
@@ -545,6 +562,8 @@ java/lang/Enum.<init>
 java/lang/Enum.valueOf
 java/lang/Exception
 java/lang/Exception.getMessage
+java/lang/Float
+java/lang/Float.valueOf
 java/lang/IllegalArgumentException
 java/lang/IllegalArgumentException.<init>
 java/lang/IllegalStateException
@@ -568,6 +587,7 @@ java/lang/Math.sqrt
 java/lang/Math.toRadians
 java/lang/NoSuchFieldError
 java/lang/Number
+java/lang/Number.floatValue
 java/lang/Number.intValue
 java/lang/Number.longValue
 java/lang/Object
@@ -597,6 +617,7 @@ java/text/DateFormat
 java/text/DateFormat.format
 java/util/ArrayList
 java/util/ArrayList.<init>
+java/util/ArrayList.add
 java/util/Arrays
 java/util/Arrays.copyOf
 java/util/Collection
@@ -627,6 +648,7 @@ java/util/List.isEmpty
 java/util/List.iterator
 java/util/List.listIterator
 java/util/List.size
+java/util/List.subList
 java/util/ListIterator
 java/util/ListIterator.hasPrevious
 java/util/ListIterator.nextIndex
@@ -686,6 +708,7 @@ kotlin/collections/CollectionsKt.firstOrNull
 kotlin/collections/CollectionsKt.getOrNull
 kotlin/collections/CollectionsKt.joinToString$default
 kotlin/collections/CollectionsKt.listOf
+kotlin/collections/CollectionsKt.maxOrThrow
 kotlin/collections/CollectionsKt.plus
 kotlin/collections/CollectionsKt.toList
 kotlin/collections/IntIterator
@@ -740,6 +763,7 @@ kotlin/text/StringsKt.contains$default
 kotlin/text/StringsKt.indexOf$default
 kotlin/text/StringsKt.isBlank
 kotlin/text/StringsKt.lastIndexOf$default
+kotlin/text/StringsKt.padStart
 kotlin/text/StringsKt.removePrefix
 kotlin/text/StringsKt.split$default
 kotlin/text/StringsKt.startsWith$default

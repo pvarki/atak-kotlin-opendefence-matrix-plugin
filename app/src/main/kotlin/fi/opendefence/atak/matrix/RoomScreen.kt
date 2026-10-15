@@ -76,7 +76,9 @@ internal class RoomScreen(
     private val composer: View = view.findViewById(R.id.composer)
     private val attachPanel: View = view.findViewById(R.id.attach)
     private val text: EditText = view.findViewById(R.id.text)
-    private val adapter = MessageAdapter(context, { id, then -> link.image(id, Attachments.THUMB_EDGE, then) }, onImage, onFile)
+    private val player = VoicePlayer(context, link) { adapter.notifyDataSetChanged() }
+    private val adapter: MessageAdapter =
+        MessageAdapter(context, { id, then -> link.image(id, Attachments.THUMB_EDGE, then) }, onImage, onFile, player)
 
     var roomId: String? = null
         private set
@@ -263,6 +265,7 @@ internal class RoomScreen(
     fun close() {
         roomId ?: return
         roomId = null
+        player.stop()
         link.typing(false)
         link.closeRoom()
         adapter.items = emptyList()

@@ -100,6 +100,9 @@
     <string name="composer_hint">Message %1$s</string>
     <string name="replying_to">Replying to %1$s: %2$s</string>
     <string name="editing">Editing your message</string>
+    <string name="voice_play">Play the voice message</string>
+    <string name="voice_pause">Pause the voice message</string>
+    <string name="voice_failed">Could not play this voice message</string>
     <string name="attach_open">Attach a photo or a file</string>
     <string name="attach_camera">Camera</string>
     <string name="attach_photo">Photo</string>

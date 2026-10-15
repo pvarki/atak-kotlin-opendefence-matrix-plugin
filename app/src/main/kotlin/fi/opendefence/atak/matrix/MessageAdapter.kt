@@ -12,23 +12,28 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import com.atak.plugins.impl.PluginLayoutInflater
+import fi.opendefence.atak.matrix.core.Voice
 import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import java.util.Date
 
 /**
  * A room's rows (docs/ux.md, Room): day dividers, and messages with their quote, photo, reactions, time and state.
- * [fetch] gets a photo's thumbnail from the Matrix process; tapping a photo or a file calls [onImage] or [onFile].
+ * [fetch] gets a photo's thumbnail from the Matrix process; tapping a photo or a file calls [onImage] or [onFile], and
+ * a voice message plays through [player].
  */
 internal class MessageAdapter(
     private val context: Context,
     private val fetch: (itemId: String, then: (Bitmap?) -> Unit) -> Unit,
     private val onImage: (MessageItem) -> Unit,
     private val onFile: (MessageItem) -> Unit,
+    private val player: VoicePlayer,
 ) : BaseAdapter() {
     var items: List<MessageItem> = emptyList()
         set(value) {
@@ -127,6 +132,9 @@ internal class MessageAdapter(
         }
         val image = item.kind == RoomSummary.IMAGE
         val file = item.kind == RoomSummary.FILE
+        val voice = item.kind == RoomSummary.VOICE || item.kind == RoomSummary.AUDIO
+        row.findViewById<View>(R.id.voice).visibility = if (voice) View.VISIBLE else View.GONE
+        if (voice) voice(row, item)
         row.findViewById<ImageView>(R.id.image).apply {
             visibility = if (image) View.VISIBLE else View.GONE
             if (image) {
@@ -149,7 +157,7 @@ internal class MessageAdapter(
             val words = describe(context, item.kind, item.body.orEmpty())
             val size = if (file && item.size > 0) Formatter.formatShortFileSize(context, item.size) else null
             text = size?.let { context.getString(R.string.file_size, words, it) } ?: words
-            visibility = if (image && item.body.isNullOrEmpty()) View.GONE else View.VISIBLE
+            visibility = if (voice || (image && item.body.isNullOrEmpty())) View.GONE else View.VISIBLE
             val faint = item.kind == RoomSummary.DELETED || item.kind == RoomSummary.UNDECRYPTABLE
             setTypeface(null, if (faint) Typeface.ITALIC else Typeface.NORMAL)
             val colour =
@@ -187,6 +195,24 @@ internal class MessageAdapter(
         }
         row.findViewById<TextView>(R.id.meta).text = meta(item, position == newestOwn)
         return row
+    }
+
+    // Play or pause, how far it has played, and its length, or where it is while it plays. One still sending cannot play.
+    private fun voice(
+        row: View,
+        item: MessageItem,
+    ) {
+        val on = player.playing == item.id
+        row.findViewById<ImageButton>(R.id.voice_play).apply {
+            setImageResource(if (on) R.drawable.ic_pause else R.drawable.ic_play)
+            contentDescription = context.getString(if (on) R.string.voice_pause else R.string.voice_play)
+            val sent = item.id.startsWith("$")
+            alpha = if (sent) 1f else FAINT
+            onTap(this, if (sent) ({ player.toggle(item) }) else null)
+        }
+        row.findViewById<ProgressBar>(R.id.voice_progress).progress = (player.progress(item.id) * PROGRESS_MAX).toInt()
+        val at = player.position(item.id)
+        row.findViewById<TextView>(R.id.voice_time).text = Voice.clock(if (at >= 0) at else item.duration)
     }
 
     // The thumbnail, or null while it is on its way: the row shows again when it arrives.
@@ -261,6 +287,8 @@ internal class MessageAdapter(
         const val RUN_MS = 5 * 60_000L
         const val BUBBLE_SHARE = 0.78
         const val DIMMED = 0.35f
+        const val FAINT = 0.4f
+        const val PROGRESS_MAX = 1000
         const val IMAGE_DP = 240
         const val THUMBNAIL_BYTES = 16 * 1024 * 1024
 
