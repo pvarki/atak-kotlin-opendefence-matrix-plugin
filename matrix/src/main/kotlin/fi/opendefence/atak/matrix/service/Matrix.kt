@@ -10,6 +10,7 @@ import org.matrix.rustcomponents.sdk.Client
 import org.matrix.rustcomponents.sdk.ClientBuilder
 import org.matrix.rustcomponents.sdk.ClientException
 import org.matrix.rustcomponents.sdk.ClientSessionDelegate
+import org.matrix.rustcomponents.sdk.LogLevel
 import org.matrix.rustcomponents.sdk.OAuthConfiguration
 import org.matrix.rustcomponents.sdk.RecoveryState
 import org.matrix.rustcomponents.sdk.Session
@@ -17,7 +18,9 @@ import org.matrix.rustcomponents.sdk.SlidingSyncVersion
 import org.matrix.rustcomponents.sdk.SlidingSyncVersionBuilder
 import org.matrix.rustcomponents.sdk.SqliteStoreBuilder
 import org.matrix.rustcomponents.sdk.SyncService
+import org.matrix.rustcomponents.sdk.TracingConfiguration
 import org.matrix.rustcomponents.sdk.VerificationState
+import org.matrix.rustcomponents.sdk.initPlatform
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.Callable
@@ -72,6 +75,21 @@ internal object Matrix {
     @Synchronized
     fun init(context: Context) {
         if (::dataRoot.isInitialized) return
+        // SDK logs, debug builds only: the SDK keeps its own per-target defaults (OAuth at TRACE, HTTP at DEBUG) and a
+        // lower global level cannot quiet them, so release builds start no SDK logging at all.
+        if (BuildConfig.DEBUG) {
+            initPlatform(
+                TracingConfiguration(
+                    logLevel = LogLevel.WARN,
+                    traceLogPacks = emptyList(),
+                    extraTargets = emptyList(),
+                    writeToStdoutOrSystem = true,
+                    writeToFiles = null,
+                    sentryConfig = null,
+                ),
+                false,
+            )
+        }
         dataRoot = File(context.noBackupFilesDir, "matrix").apply { mkdirs() }
         cacheRoot = File(context.cacheDir, "matrix").apply { mkdirs() }
         sessionFile = SealedFile(File(dataRoot, "session.sealed"))
