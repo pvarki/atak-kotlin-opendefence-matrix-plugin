@@ -100,6 +100,10 @@
     <string name="composer_hint">Message %1$s</string>
     <string name="replying_to">Replying to %1$s: %2$s</string>
     <string name="editing">Editing your message</string>
+    <string name="voice_record">Hold to record a voice message</string>
+    <string name="voice_hint">Hold the microphone to record, and let go to send.</string>
+    <string name="voice_recording">%1$s · slide left to cancel</string>
+    <string name="voice_no_mic">The microphone is not available to ATAK.</string>
     <string name="voice_play">Play the voice message</string>
     <string name="voice_pause">Pause the voice message</string>
     <string name="voice_failed">Could not play this voice message</string>

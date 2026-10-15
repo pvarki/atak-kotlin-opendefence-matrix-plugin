@@ -271,6 +271,15 @@ internal class MatrixLink(
         from: Origin?,
     ) = call { data.use { connected().sendMedia(it, name, mime, image, original, caption, from) } }
 
+    /** Sends a voice message to the open room; ATAK's copy of [data] closes here. */
+    fun sendVoice(
+        data: ParcelFileDescriptor,
+        mime: String,
+        durationMs: Long,
+        waveform: FloatArray,
+        from: Origin?,
+    ) = call { data.use { connected().sendVoice(it, mime, durationMs, waveform, from) } }
+
     private fun fetch(
         failed: () -> Unit,
         work: () -> Unit,

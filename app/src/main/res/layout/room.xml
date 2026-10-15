@@ -342,12 +342,23 @@
             android:textColorHint="@color/muted"
             android:textSize="15sp" />
 
-        <ImageButton
-            android:id="@+id/send"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="@android:color/transparent"
-            android:contentDescription="@string/action_send"
-            android:src="@drawable/ic_send" />
+        <!-- In the field's place while a voice message records. -->
+        <TextView
+            android:id="@+id/recording"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:drawableStart="@drawable/rec_dot"
+            android:drawablePadding="10dp"
+            android:fontFeatureSettings="tnum"
+            android:minHeight="44dp"
+            android:gravity="center_vertical"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:textColor="@color/text"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <!-- RoomScreen adds the send button here: the microphone while there is nothing to send. -->
     </LinearLayout>
 </LinearLayout>

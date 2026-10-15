@@ -20,6 +20,7 @@ android/content/ContentResolver.openFileDescriptor
 android/content/ContentResolver.query
 android/content/Context
 android/content/Context.bindService
+android/content/Context.getCacheDir
 android/content/Context.getColor
 android/content/Context.getContentResolver
 android/content/Context.getDrawable
@@ -89,6 +90,20 @@ android/media/MediaPlayer.release
 android/media/MediaPlayer.setDataSource
 android/media/MediaPlayer.setOnCompletionListener
 android/media/MediaPlayer.start
+android/media/MediaRecorder
+android/media/MediaRecorder.<init>
+android/media/MediaRecorder.getMaxAmplitude
+android/media/MediaRecorder.prepare
+android/media/MediaRecorder.release
+android/media/MediaRecorder.setAudioChannels
+android/media/MediaRecorder.setAudioEncoder
+android/media/MediaRecorder.setAudioEncodingBitRate
+android/media/MediaRecorder.setAudioSamplingRate
+android/media/MediaRecorder.setAudioSource
+android/media/MediaRecorder.setOutputFile
+android/media/MediaRecorder.setOutputFormat
+android/media/MediaRecorder.start
+android/media/MediaRecorder.stop
 android/net/Uri
 android/net/Uri.fromFile
 android/net/Uri.parse
@@ -148,11 +163,14 @@ android/os/ParcelFileDescriptor$AutoCloseInputStream.<init>
 android/os/ParcelFileDescriptor.CREATOR
 android/os/ParcelFileDescriptor.close
 android/os/ParcelFileDescriptor.getFileDescriptor
+android/os/ParcelFileDescriptor.open
 android/os/Parcelable
 android/os/Parcelable$Creator
 android/os/Parcelable$Creator.createFromParcel
 android/os/Parcelable.writeToParcel
 android/os/RemoteException
+android/os/SystemClock
+android/os/SystemClock.elapsedRealtime
 android/text/Editable
 android/text/TextWatcher
 android/text/format/DateFormat
@@ -177,6 +195,7 @@ android/view/KeyEvent.getAction
 android/view/KeyEvent.getKeyCode
 android/view/MotionEvent
 android/view/MotionEvent.getActionMasked
+android/view/MotionEvent.getRawX
 android/view/ScaleGestureDetector
 android/view/ScaleGestureDetector$OnScaleGestureListener
 android/view/ScaleGestureDetector$SimpleOnScaleGestureListener
@@ -198,7 +217,6 @@ android/view/View.setBackground
 android/view/View.setBackgroundColor
 android/view/View.setClickable
 android/view/View.setOnClickListener
-android/view/View.setOnLongClickListener
 android/view/View.setVisibility
 android/view/ViewGroup
 android/view/ViewGroup$LayoutParams
@@ -229,6 +247,7 @@ android/widget/EditText.setOnEditorActionListener
 android/widget/EditText.setRawInputType
 android/widget/EditText.setSelection
 android/widget/EditText.setText
+android/widget/EditText.setVisibility
 android/widget/FrameLayout
 android/widget/FrameLayout.addView
 android/widget/FrameLayout.getChildAt
@@ -238,6 +257,8 @@ android/widget/FrameLayout.setBackgroundColor
 android/widget/ImageButton
 android/widget/ImageButton.<init>
 android/widget/ImageButton.getContext
+android/widget/ImageButton.onTouchEvent
+android/widget/ImageButton.performClick
 android/widget/ImageButton.setAlpha
 android/widget/ImageButton.setBackgroundResource
 android/widget/ImageButton.setColorFilter
@@ -534,6 +555,7 @@ java/io/File.getName
 java/io/File.getParent
 java/io/File.getPath
 java/io/File.length
+java/io/File.listFiles
 java/io/File.mkdirs
 java/io/FileOutputStream
 java/io/FileOutputStream.<init>
@@ -618,6 +640,7 @@ java/text/DateFormat.format
 java/util/ArrayList
 java/util/ArrayList.<init>
 java/util/ArrayList.add
+java/util/ArrayList.clear
 java/util/Arrays
 java/util/Arrays.copyOf
 java/util/Collection
@@ -688,6 +711,7 @@ kotlin/Result
 kotlin/Result.Companion
 kotlin/Result.constructor-impl
 kotlin/Result.isFailure-impl
+kotlin/Result.isSuccess-impl
 kotlin/ResultKt
 kotlin/ResultKt.createFailure
 kotlin/TuplesKt
@@ -710,6 +734,7 @@ kotlin/collections/CollectionsKt.joinToString$default
 kotlin/collections/CollectionsKt.listOf
 kotlin/collections/CollectionsKt.maxOrThrow
 kotlin/collections/CollectionsKt.plus
+kotlin/collections/CollectionsKt.toFloatArray
 kotlin/collections/CollectionsKt.toList
 kotlin/collections/IntIterator
 kotlin/collections/IntIterator.nextInt

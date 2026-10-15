@@ -3,12 +3,14 @@ package fi.opendefence.atak.matrix
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.os.ParcelFileDescriptor
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
 import android.text.format.DateUtils
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -22,6 +24,7 @@ import android.widget.TextView
 import android.widget.Toast
 import com.atak.plugins.impl.PluginLayoutInflater
 import fi.opendefence.atak.matrix.core.Attachments
+import fi.opendefence.atak.matrix.core.Voice
 import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.RoomSummary
@@ -73,12 +76,22 @@ internal class RoomScreen(
             "MISMATCHED_SENDER" to R.string.trust_MISMATCHED_SENDER,
             "SENT_IN_CLEAR" to R.string.trust_SENT_IN_CLEAR,
         )
-    private val composer: View = view.findViewById(R.id.composer)
+    private val composer: LinearLayout = view.findViewById(R.id.composer)
     private val attachPanel: View = view.findViewById(R.id.attach)
     private val text: EditText = view.findViewById(R.id.text)
+    private val recording: TextView = view.findViewById(R.id.recording)
     private val player = VoicePlayer(context, link) { adapter.notifyDataSetChanged() }
     private val adapter: MessageAdapter =
         MessageAdapter(context, { id, then -> link.image(id, Attachments.THUMB_EDGE, then) }, onImage, onFile, player)
+    private val recorder =
+        VoiceRecorder { elapsed -> recording.text = context.getString(R.string.voice_recording, Voice.clock(elapsed)) }
+    private val sendButton =
+        HoldButton(context).apply {
+            armed = ::micArmed
+            start = ::startVoice
+            finish = ::finishVoice
+            cancel = ::cancelVoice
+        }
 
     var roomId: String? = null
         private set
@@ -94,7 +107,9 @@ internal class RoomScreen(
     init {
         list.adapter = adapter
         onClick(view.findViewById(R.id.back)) { back() }
-        val sendButton: View = view.findViewById(R.id.send)
+        val size = (BUTTON_DP * context.resources.displayMetrics.density).toInt()
+        sendButton.background = null
+        composer.addView(sendButton, LinearLayout.LayoutParams(size, size))
         onClick(sendButton) { send(false) }
         // Hold Send: a photo at its original size, still re-encoded without its metadata (docs/ux.md, Attach).
         sendButton.setOnLongClickListener(
@@ -234,6 +249,7 @@ internal class RoomScreen(
                 // The SDK keeps the notice alive while calls keep coming and drops repeats.
                 override fun afterTextChanged(s: Editable) {
                     if (roomId != null && editing == null) link.typing(s.isNotBlank())
+                    refreshSend()
                 }
             },
         )
@@ -249,6 +265,7 @@ internal class RoomScreen(
         text.hint = context.getString(R.string.composer_hint, room.name)
         positionAllowed = false
         refreshPin()
+        refreshSend()
         link.openRoom(
             opened,
             { items, start -> if (roomId == opened) show(items, start) },
@@ -265,6 +282,7 @@ internal class RoomScreen(
     fun close() {
         roomId ?: return
         roomId = null
+        cancelVoice()
         player.stop()
         link.typing(false)
         link.closeRoom()
@@ -512,7 +530,46 @@ internal class RoomScreen(
         showContext()
     }
 
+    // Nothing to send here: the button is the microphone (UX-4).
+    private fun micArmed() = roomId != null && pending == null && editing == null && text.text.isBlank()
+
+    private fun refreshSend() {
+        val mic = micArmed()
+        sendButton.setImageResource(if (mic) R.drawable.ic_mic else R.drawable.ic_send)
+        sendButton.contentDescription = context.getString(if (mic) R.string.voice_record else R.string.action_send)
+    }
+
+    private fun startVoice(): Boolean {
+        player.stop()
+        if (!recorder.start()) {
+            Toast.makeText(context, R.string.voice_no_mic, Toast.LENGTH_LONG).show()
+            return false
+        }
+        recording.text = context.getString(R.string.voice_recording, Voice.clock(0))
+        showRecording(true)
+        return true
+    }
+
+    private fun finishVoice() {
+        showRecording(false)
+        val take = recorder.stop() ?: return Toast.makeText(context, R.string.voice_hint, Toast.LENGTH_SHORT).show()
+        val data = runCatching { ParcelFileDescriptor.open(take.file, ParcelFileDescriptor.MODE_READ_ONLY) }.getOrNull()
+        take.file.delete() // the open descriptor keeps the bytes until the Matrix process has them
+        data?.let { link.sendVoice(it, take.mime, take.durationMs, take.waveform, origin()) }
+    }
+
+    private fun cancelVoice() {
+        recorder.cancel()
+        showRecording(false)
+    }
+
+    private fun showRecording(on: Boolean) {
+        recording.visibility = if (on) View.VISIBLE else View.GONE
+        text.visibility = if (on) View.GONE else View.VISIBLE
+    }
+
     private fun showContext() {
+        refreshSend()
         val quoted = replyTo
         val staged = pending
         contextBar.visibility = if (quoted == null && editing == null && staged == null) View.GONE else View.VISIBLE
@@ -556,10 +613,68 @@ internal class RoomScreen(
         const val PREFS = "fi.opendefence.atak.matrix"
         const val POSITION = "position."
         const val FAINT = 0.4f
+        const val BUTTON_DP = 48
         const val CHIP_DP = 48
         const val REACTION_SP = 22f
 
         // The four on the wireframe: seen, done, looking, no.
         val QUICK_REACTIONS = listOf("👍", "✅", "👀", "❌")
+    }
+}
+
+/**
+ * The send button, which is the microphone while there is nothing to send (docs/ux.md, UX-4): hold to record, let go
+ * to send, slide left to cancel. Otherwise a plain button: tap to send, hold to send a photo at its original size.
+ */
+private class HoldButton(
+    context: Context,
+) : ImageButton(context) {
+    var armed: () -> Boolean = { false }
+    var start: () -> Boolean = { false }
+    var finish: () -> Unit = {}
+    var cancel: () -> Unit = {}
+
+    private val cancelDistance = CANCEL_DP * context.resources.displayMetrics.density
+    private var holding = false
+    private var recording = false
+    private var downX = 0f
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!holding && (event.actionMasked != MotionEvent.ACTION_DOWN || !armed())) return super.onTouchEvent(event)
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                holding = true
+                downX = event.rawX
+                recording = start() // at once, not after a long press: recording starts within 200 ms (§4, 10)
+            }
+
+            MotionEvent.ACTION_MOVE -> {
+                if (recording && downX - event.rawX > cancelDistance) {
+                    recording = false
+                    cancel()
+                }
+            }
+
+            MotionEvent.ACTION_UP -> {
+                holding = false
+                performClick()
+                if (recording) finish()
+                recording = false
+            }
+
+            MotionEvent.ACTION_CANCEL -> {
+                holding = false
+                if (recording) cancel()
+                recording = false
+            }
+        }
+        return true
+    }
+
+    // The click itself does nothing with an empty composer; it is here for accessibility services.
+    override fun performClick(): Boolean = super.performClick()
+
+    private companion object {
+        const val CANCEL_DP = 100
     }
 }
