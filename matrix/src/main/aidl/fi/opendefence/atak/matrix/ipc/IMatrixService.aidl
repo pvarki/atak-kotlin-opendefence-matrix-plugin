@@ -4,6 +4,7 @@ import android.app.PendingIntent;
 import fi.opendefence.atak.matrix.ipc.IMatrixListener;
 import fi.opendefence.atak.matrix.ipc.ITimelineListener;
 import fi.opendefence.atak.matrix.ipc.Person;
+import fi.opendefence.atak.matrix.ipc.RoomSummary;
 
 // ATAK's side of the Matrix process (PLAN.md §5). CallerGate admits only ATAK to every call.
 interface IMatrixService {
@@ -29,6 +30,11 @@ interface IMatrixService {
 
     // The direct chat with userId: the existing one, else a new encrypted one with them invited. "" on failure.
     String directChat(String userId);
+
+    // Rooms of the user's spaces that they may join and have not (RoomSummary.joinable); empty when none or offline.
+    List<RoomSummary> joinableRooms();
+    // Joins one of those rooms; false when it failed.
+    boolean joinRoom(String roomId);
 
     // One room is open at a time; opening another closes the first. Joins the room first if it is an invite.
     void openRoom(String roomId, ITimelineListener listener);

@@ -10,6 +10,7 @@ import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
 import fi.opendefence.atak.matrix.ipc.Person
+import fi.opendefence.atak.matrix.ipc.RoomSummary
 
 /** The Matrix process's binder (PLAN.md §5). Every transaction passes CallerGate first. */
 class MatrixService : Service() {
@@ -64,6 +65,10 @@ class MatrixService : Service() {
 
             override fun directChat(userId: String?): String = People.directChat(userId.orEmpty())
 
+            override fun joinableRooms(): List<RoomSummary> = Spaces.joinable()
+
+            override fun joinRoom(roomId: String?): Boolean = Spaces.join(roomId.orEmpty())
+
             override fun openRoom(
                 roomId: String?,
                 listener: ITimelineListener?,
@@ -100,6 +105,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 5
+        const val API_VERSION = 6
     }
 }

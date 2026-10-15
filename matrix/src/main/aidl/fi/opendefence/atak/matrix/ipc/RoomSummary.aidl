@@ -26,4 +26,8 @@ parcelable RoomSummary {
     String body;
     int unread;
     int mentions;
+    // A room of the user's space that they can join but have not: its space's name and how many are in it.
+    boolean joinable;
+    String space;
+    int members;
 }
