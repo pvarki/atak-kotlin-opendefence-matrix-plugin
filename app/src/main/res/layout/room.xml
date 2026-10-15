@@ -114,6 +114,11 @@
                     android:text="@string/action_reply"
                     android:textColor="@color/text" />
                 <TextView
+                    android:id="@+id/action_thread"
+                    style="@style/ActionRow"
+                    android:text="@string/action_thread"
+                    android:textColor="@color/text" />
+                <TextView
                     android:id="@+id/action_map"
                     style="@style/ActionRow"
                     android:text="@string/action_map"

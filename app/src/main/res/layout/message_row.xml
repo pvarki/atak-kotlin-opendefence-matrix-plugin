@@ -111,6 +111,18 @@
         android:textColor="@color/accent"
         android:textSize="13sp" />
 
+    <!-- A thread's first message: how many replies it has. Tapping it opens the thread. -->
+    <TextView
+        android:id="@+id/thread"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:gravity="center_vertical"
+        android:minHeight="36dp"
+        android:textColor="@color/accent"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/reactions"
         android:layout_width="wrap_content"

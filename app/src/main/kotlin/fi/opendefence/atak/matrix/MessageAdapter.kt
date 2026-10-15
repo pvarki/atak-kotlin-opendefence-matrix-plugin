@@ -34,6 +34,7 @@ internal class MessageAdapter(
     private val onImage: (MessageItem) -> Unit,
     private val onFile: (MessageItem) -> Unit,
     private val player: VoicePlayer,
+    private val onThread: (MessageItem) -> Unit,
 ) : BaseAdapter() {
     var items: List<MessageItem> = emptyList()
         set(value) {
@@ -68,6 +69,9 @@ internal class MessageAdapter(
             field = value
             notifyDataSetChanged()
         }
+
+    /** A thread is open: its messages start no threads of their own. */
+    var inThread = false
 
     /** A direct message: the other person's name is the room's, so their messages carry none. */
     var direct = false
@@ -187,6 +191,12 @@ internal class MessageAdapter(
             } else {
                 setOnClickListener(null)
             }
+        }
+        row.findViewById<TextView>(R.id.thread).apply {
+            val replies = if (inThread) 0 else item.threadReplies
+            visibility = if (replies > 0) View.VISIBLE else View.GONE
+            text = context.resources.getQuantityString(R.plurals.thread_replies, replies, replies)
+            onTap(this, if (replies > 0) ({ onThread(item) }) else null)
         }
         row.findViewById<TextView>(R.id.reactions).apply {
             val keys = item.reactionKeys.orEmpty()

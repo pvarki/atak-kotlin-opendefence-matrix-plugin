@@ -29,6 +29,13 @@
     <string name="action_join">Join</string>
     <string name="map_no_account">%1$s has no Matrix account yet, or the server did not answer.</string>
     <string name="join_failed">The room could not be joined. Try again.</string>
+    <plurals name="thread_replies">
+        <item quantity="one">%1$d reply in thread</item>
+        <item quantity="other">%1$d replies in thread</item>
+    </plurals>
+    <string name="action_thread">Reply in thread</string>
+    <string name="thread_title">Thread · %1$s</string>
+    <string name="thread_hint">Reply in thread</string>
     <plurals name="members">
         <item quantity="one">%1$d member</item>
         <item quantity="other">%1$d members</item>

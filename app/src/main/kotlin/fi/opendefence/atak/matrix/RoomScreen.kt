@@ -59,6 +59,7 @@ internal class RoomScreen(
     private val info: TextView = view.findViewById(R.id.action_info)
     private val retry: TextView = view.findViewById(R.id.action_retry)
     private val map: TextView = view.findViewById(R.id.action_map)
+    private val inThread: TextView = view.findViewById(R.id.action_thread)
     private val pin: ImageButton = view.findViewById(R.id.position)
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private var positionAllowed = false
@@ -82,7 +83,7 @@ internal class RoomScreen(
     private val recording: TextView = view.findViewById(R.id.recording)
     private val player = VoicePlayer(context, link) { adapter.notifyDataSetChanged() }
     private val adapter: MessageAdapter =
-        MessageAdapter(context, { id, then -> link.image(id, Attachments.THUMB_EDGE, then) }, onImage, onFile, player)
+        MessageAdapter(context, { id, then -> link.image(id, Attachments.THUMB_EDGE, then) }, onImage, onFile, player, ::openThread)
     private val recorder =
         VoiceRecorder { elapsed -> recording.text = context.getString(R.string.voice_recording, Voice.clock(elapsed)) }
     private val sendButton =
@@ -96,6 +97,13 @@ internal class RoomScreen(
     var roomId: String? = null
         private set
     private var atStart = false
+    private var roomName = ""
+
+    // The thread open here, by its first message's event id; null for the room itself.
+    private var threadRoot: String? = null
+
+    // Answers from a room or thread opened before the one now open are dropped.
+    private var generation = 0
     private var loading = false
     private var lastRead: String? = null
     private var replyTo: MessageItem? = null
@@ -106,7 +114,8 @@ internal class RoomScreen(
 
     init {
         list.adapter = adapter
-        onClick(view.findViewById(R.id.back)) { back() }
+        onClick(view.findViewById(R.id.back)) { if (threadRoot != null) leaveThread() else back() }
+        onClick(inThread) { act { openThread(it) } }
         val size = (BUTTON_DP * context.resources.displayMetrics.density).toInt()
         sendButton.background = null
         composer.addView(sendButton, LinearLayout.LayoutParams(size, size))
@@ -256,22 +265,71 @@ internal class RoomScreen(
     }
 
     fun open(room: RoomSummary) {
-        title.text = room.name
         if (roomId == room.id) return markRead()
         close()
         val opened = room.id
         roomId = opened
+        roomName = room.name.orEmpty()
         adapter.direct = room.direct
-        text.hint = context.getString(R.string.composer_hint, room.name)
+        showWhere()
         positionAllowed = false
         refreshPin()
         refreshSend()
+        listen(opened)
+    }
+
+    // A thread of the room, in the same pane: its first message, then its replies (PLAN.md S7b).
+    private fun openThread(root: MessageItem) {
+        val id = roomId ?: return
+        if (!root.id.startsWith("$")) return
+        reset()
+        threadRoot = root.id
+        showWhere()
+        listen(id)
+    }
+
+    private fun leaveThread() {
+        val id = roomId ?: return
+        reset()
+        threadRoot = null
+        showWhere()
+        listen(id)
+    }
+
+    // What the title and the field say: the room, or a thread of it.
+    private fun showWhere() {
+        adapter.inThread = threadRoot != null
+        title.text = if (threadRoot != null) context.getString(R.string.thread_title, roomName) else roomName
+        text.hint = if (threadRoot != null) context.getString(R.string.thread_hint) else context.getString(R.string.composer_hint, roomName)
+    }
+
+    // Between the room and a thread: nothing half done carries over.
+    private fun reset() {
+        cancelVoice()
+        player.stop()
+        link.typing(false)
+        adapter.items = emptyList()
+        atStart = false
+        loading = false
+        lastRead = null
+        editing = null
+        replyTo = null
+        drop()
+        text.setText("")
+        hideActions()
+        hideInfo()
+        showContext()
+    }
+
+    private fun listen(id: String) {
+        val token = ++generation
         link.openRoom(
-            opened,
-            { items, start -> if (roomId == opened) show(items, start) },
-            { names -> if (roomId == opened) showTyping(names) },
+            id,
+            threadRoot,
+            { items, start -> if (generation == token) show(items, start) },
+            { names -> if (generation == token) showTyping(names) },
             { allowed ->
-                if (roomId == opened) {
+                if (generation == token) {
                     positionAllowed = allowed
                     refreshPin()
                 }
@@ -282,6 +340,9 @@ internal class RoomScreen(
     fun close() {
         roomId ?: return
         roomId = null
+        threadRoot = null
+        adapter.inThread = false
+        generation++
         cancelVoice()
         player.stop()
         link.typing(false)
@@ -471,6 +532,7 @@ internal class RoomScreen(
         delete.visibility = if (item.own && !gone) View.VISIBLE else View.GONE
         retry.visibility = if (item.sendState == MessageItem.FAILED) View.VISIBLE else View.GONE
         map.visibility = if (item.located) View.VISIBLE else View.GONE
+        inThread.visibility = if (sent && !gone && threadRoot == null) View.VISIBLE else View.GONE
         composer.visibility = View.GONE
         actions.visibility = View.VISIBLE
     }

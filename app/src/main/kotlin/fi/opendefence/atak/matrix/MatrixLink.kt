@@ -176,15 +176,18 @@ internal class MatrixLink(
         onMain { then(joined) }
     }
 
-    /** Opens a room; its rows and who is typing arrive on the UI thread until the next openRoom or closeRoom. */
+    /**
+     * Opens a room, or its thread when [threadRoot] is the thread's first message; its rows and who is typing arrive
+     * on the UI thread until the next openRoom or closeRoom.
+     */
     fun openRoom(
         roomId: String,
+        threadRoot: String?,
         onItems: (items: List<MessageItem>, atStart: Boolean) -> Unit,
         onTyping: (names: List<String>) -> Unit,
         onPositionRule: (allowed: Boolean) -> Unit,
     ) = call {
-        connected().openRoom(
-            roomId,
+        val listener =
             object : ITimelineListener.Stub() {
                 override fun onItems(
                     items: MutableList<MessageItem>?,
@@ -200,8 +203,8 @@ internal class MatrixLink(
                 }
 
                 override fun onPositionRule(allowed: Boolean) = onMain { onPositionRule(allowed) }
-            },
-        )
+            }
+        if (threadRoot == null) connected().openRoom(roomId, listener) else connected().openThread(roomId, threadRoot, listener)
     }
 
     fun closeRoom() = call { connected().closeRoom() }
@@ -371,7 +374,7 @@ internal class MatrixLink(
         const val SIGNING_IN = 1
         const val SIGNED_IN = 2
         const val FAILED = 3
-        private const val API_VERSION = 13
+        private const val API_VERSION = 14
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
     }
 }
