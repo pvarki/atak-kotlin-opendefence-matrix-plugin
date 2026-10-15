@@ -51,4 +51,10 @@ class PositionTest {
         assertEquals("📍 here\nthen more", Position.withoutLine("📍 here\nthen more"))
         assertEquals("No line", Position.withoutLine("No line"))
     }
+
+    @Test
+    fun anEditKeepsTheLine() {
+        assertEquals("Moving east\n\n📍 35V LG 81050 42081", Position.keepLine("Moving north\n\n📍 35V LG 81050 42081", "Moving east"))
+        assertEquals("Moving east", Position.keepLine("Moving north", "Moving east"))
+    }
 }
