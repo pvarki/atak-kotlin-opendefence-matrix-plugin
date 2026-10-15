@@ -204,6 +204,8 @@ internal class MatrixLink(
 
     fun delete(itemId: String) = call { connected().delete(itemId) }
 
+    fun retry(itemId: String) = call { connected().retry(itemId) }
+
     fun react(
         itemId: String,
         key: String,

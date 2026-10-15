@@ -90,6 +90,19 @@ internal class RoomScreen(
             onClick(button) { act { link.react(it.id, key) } }
             reactions.addView(button, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
+        // "Not sent. Tap to retry."
+        list.onItemClickListener =
+            object : AdapterView.OnItemClickListener {
+                override fun onItemClick(
+                    parent: AdapterView<*>,
+                    row: View,
+                    position: Int,
+                    id: Long,
+                ) {
+                    val item = adapter.getItem(position)
+                    if (item.sendState == MessageItem.FAILED) link.retry(item.id)
+                }
+            }
         list.onItemLongClickListener =
             object : AdapterView.OnItemLongClickListener {
                 override fun onItemLongClick(
