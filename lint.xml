@@ -8,4 +8,6 @@
     <!-- The Matrix SDK's native library ships for arm64-v8a only, by owner decision (PLAN.md B6): ATAK handsets, not
          ChromeOS. -->
     <issue id="ChromeOsAbiSupport" severity="ignore" />
+    <!-- KTX extensions are AndroidX: ATAK-side code takes no runtime dependency for a one-line convenience. -->
+    <issue id="UseKtx" severity="ignore" />
 </lint>

@@ -1,0 +1,124 @@
+package fi.opendefence.atak.matrix
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.ServiceConnection
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import fi.opendefence.atak.matrix.core.PluginLog
+import fi.opendefence.atak.matrix.ipc.IMatrixListener
+import fi.opendefence.atak.matrix.ipc.IMatrixService
+import java.util.concurrent.Executors
+
+/**
+ * ATAK's side of the Matrix process (PLAN.md §5): binds it, makes every call off the UI thread, and reports its state on
+ * the UI thread. It never touches the SDK; only the AIDL crosses.
+ */
+internal class MatrixLink(
+    private val context: Context,
+    private val log: PluginLog,
+    private val onState: (state: Int, userId: String, detail: String) -> Unit,
+) {
+    private val calls = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+
+    @Volatile private var service: IMatrixService? = null
+
+    private val listener =
+        object : IMatrixListener.Stub() {
+            override fun onState(
+                state: Int,
+                userId: String?,
+                detail: String?,
+            ) = report(state, userId.orEmpty(), detail.orEmpty())
+        }
+
+    private val connection =
+        object : ServiceConnection {
+            override fun onServiceConnected(
+                name: ComponentName,
+                binder: IBinder,
+            ) {
+                val bound = IMatrixService.Stub.asInterface(binder)
+                call {
+                    if (bound.apiVersion() == API_VERSION) {
+                        bound.attach(listener)
+                        service = bound
+                    } else {
+                        report(FAILED, "", "This Matrix service does not match the plugin")
+                    }
+                }
+            }
+
+            override fun onServiceDisconnected(name: ComponentName) {
+                service = null
+                report(FAILED, "", "The Matrix service stopped; ATAK reconnects it")
+            }
+        }
+
+    fun bind() {
+        val intent = Intent().setComponent(ComponentName(context.packageName, SERVICE))
+        if (!context.bindService(intent, connection, Context.BIND_AUTO_CREATE)) report(FAILED, "", "The Matrix service is missing")
+    }
+
+    fun unbind() {
+        service = null
+        runCatching { context.unbindService(connection) }
+    }
+
+    /** Starts a sign-in; [open] gets the browser URL on the UI thread. */
+    fun signIn(
+        serverName: String,
+        open: (String) -> Unit,
+    ) = call {
+        val url = connected().beginSignIn(serverName, null) // the deployment CA arrives with P7 (PLAN.md B13)
+        if (url.isNotEmpty()) {
+            main.post(
+                object : Runnable {
+                    override fun run() = open(url)
+                },
+            )
+        }
+    }
+
+    fun signOut() = call { connected().signOut() }
+
+    private fun connected() = checkNotNull(service) { "The Matrix service is not connected yet" }
+
+    private fun call(work: () -> Unit) =
+        calls.execute(
+            object : Runnable {
+                override fun run() {
+                    try {
+                        work()
+                    } catch (e: Exception) {
+                        log.info("binder call failed: $e")
+                        report(FAILED, "", e.message ?: "The Matrix service did not answer")
+                    }
+                }
+            },
+        )
+
+    private fun report(
+        state: Int,
+        userId: String,
+        detail: String,
+    ) {
+        main.post(
+            object : Runnable {
+                override fun run() = onState(state, userId, detail)
+            },
+        )
+    }
+
+    companion object {
+        const val SIGNED_OUT = 0
+        const val SIGNING_IN = 1
+        const val SIGNED_IN = 2
+        const val FAILED = 3
+        private const val API_VERSION = 1
+        private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
+    }
+}

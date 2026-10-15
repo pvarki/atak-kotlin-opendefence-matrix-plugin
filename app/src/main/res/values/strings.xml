@@ -2,4 +2,11 @@
     <string name="app_name">OpenDefence Matrix</string>
     <!-- ATAK requires a single line. -->
     <string name="app_desc">Matrix chat beside the map, on your OpenDefence account.</string>
+    <string name="status_connecting">Starting Matrix…</string>
+    <string name="status_signed_out">Not signed in to Matrix.</string>
+    <string name="status_signing_in">Continue in the browser to finish signing in.</string>
+    <string name="status_signed_in">Signed in as %1$s</string>
+    <string name="status_no_server">Connect ATAK to your OpenDefence TAK server first.</string>
+    <string name="action_sign_in">Sign in</string>
+    <string name="action_sign_out">Sign out</string>
 </resources>
