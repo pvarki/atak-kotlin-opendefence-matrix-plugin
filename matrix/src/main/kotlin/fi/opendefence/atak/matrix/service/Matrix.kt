@@ -11,11 +11,13 @@ import org.matrix.rustcomponents.sdk.ClientBuilder
 import org.matrix.rustcomponents.sdk.ClientException
 import org.matrix.rustcomponents.sdk.ClientSessionDelegate
 import org.matrix.rustcomponents.sdk.OAuthConfiguration
+import org.matrix.rustcomponents.sdk.RecoveryState
 import org.matrix.rustcomponents.sdk.Session
 import org.matrix.rustcomponents.sdk.SlidingSyncVersion
 import org.matrix.rustcomponents.sdk.SlidingSyncVersionBuilder
 import org.matrix.rustcomponents.sdk.SqliteStoreBuilder
 import org.matrix.rustcomponents.sdk.SyncService
+import org.matrix.rustcomponents.sdk.VerificationState
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.Callable
@@ -81,7 +83,54 @@ internal object Matrix {
         listeners.register(listener)
         val (s, user, detail) = state
         runCatching { listener.onState(s, user, detail) }
+        runCatching { listener.onSecurity(verificationCode(), recoveryCode(), Security.flow.stage == Security.Stage.INCOMING) }
     }
+
+    /** Runs [step] on Matrix's thread; a failure is logged, never thrown into a binder or SDK thread. */
+    fun background(step: suspend () -> Unit) =
+        work.execute {
+            runBlocking {
+                try {
+                    step()
+                } catch (e: Exception) {
+                    Log.e(TAG, "security step failed", e)
+                }
+            }
+        }
+
+    /** The security states for ATAK: never a key, only what the pane shows (PLAN.md B4). */
+    @Synchronized
+    fun publishSecurity() {
+        val waiting = Security.flow.stage == Security.Stage.INCOMING
+        val n = listeners.beginBroadcast()
+        try {
+            repeat(n) {
+                try {
+                    listeners.getBroadcastItem(it).onSecurity(verificationCode(), recoveryCode(), waiting)
+                } catch (_: RemoteException) {
+                    // a dead listener: RemoteCallbackList drops it
+                }
+            }
+        } finally {
+            listeners.finishBroadcast()
+        }
+    }
+
+    // The codes IMatrixListener documents.
+    private fun verificationCode() =
+        when (Security.verification) {
+            VerificationState.VERIFIED -> 1
+            VerificationState.UNVERIFIED -> 2
+            else -> 0
+        }
+
+    private fun recoveryCode() =
+        when (Security.recovery) {
+            RecoveryState.ENABLED -> 1
+            RecoveryState.DISABLED -> 2
+            RecoveryState.INCOMPLETE -> 3
+            else -> 0
+        }
 
     /** The URL to open in the browser, or "" when the sign-in could not start (FAILED is published). */
     fun beginSignIn(
@@ -132,6 +181,7 @@ internal object Matrix {
     fun signOut() =
         work.execute {
             runBlocking {
+                Security.stop()
                 runCatching { sync?.stop() }
                 runCatching { client?.logout() } // best effort: ends the session at MAS too
                 record?.storeDir?.let(::drop)
@@ -180,11 +230,13 @@ internal object Matrix {
             .disableBuiltInRootCertificates() // PLAN.md B13: only TrustAnchors
             .addRootCertificates(TrustAnchors.der(extraCa))
             .setSessionDelegate(sessions)
+            .autoEnableCrossSigning(true) // a user's first device sets up their identity at sign-in (PLAN.md R4)
             .build()
     }
 
     private suspend fun startSync(signedIn: Client) {
         sync = signedIn.syncService().finish().also { it.start() }
+        Security.start(signedIn)
     }
 
     // The SDK refreshes tokens on its own threads and hands the new session here.

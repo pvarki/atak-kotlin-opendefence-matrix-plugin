@@ -33,6 +33,12 @@ internal class MatrixLink(
                 userId: String?,
                 detail: String?,
             ) = report(state, userId.orEmpty(), detail.orEmpty())
+
+            override fun onSecurity(
+                verification: Int,
+                recovery: Int,
+                requestWaiting: Boolean,
+            ) = Unit // the pane shows these in a later step
         }
 
     private val connection =
