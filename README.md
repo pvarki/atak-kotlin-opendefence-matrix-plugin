@@ -47,9 +47,10 @@ Call code or assets are used: Element X is a feature target only ([PLAN.md](PLAN
    already released, stop: the tag was not made by CI.
 2. Archive the tag, never the working tree, and only a tag on reviewed `main`:
    `git fetch origin main --tags && git merge-base --is-ancestor v<version> origin/main && git archive --format=zip --prefix=<repo>/ -o <scratch>/<repo>-<version>.zip v<version>`
-3. Unpack it, add `local.properties`, and build `./gradlew assembleCivRelease`. Check the APK: one exported
-   component and no permissions (`apkanalyzer manifest print`), no `kotlin` package
-   (`apkanalyzer dex packages --defined-only`).
+3. Unpack it, add `local.properties`, and build `./gradlew assembleCivRelease`. Check the APK: the exported
+   components and permissions the manifest surface check allows (`apkanalyzer manifest print`), and only
+   `lib/arm64-v8a`. A `kotlin` package is expected: `:matrix` bundles the stdlib for its own process, and ATAK's
+   loader keeps its own copy in ATAK's process (`apkanalyzer dex packages --defined-only`).
 4. Add the point-of-contact address to the zip only. The named TAK.gov account holder submits it to the
    Third-Party Pipeline, which builds and signs the release.
 

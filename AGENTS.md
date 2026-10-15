@@ -17,7 +17,8 @@ from the unreleased harness branch.
   `gradle/class-scan-rules.txt`, findings in `<module>/build/reports/class-scan/`. `scanProbes`, also part of
   `check`, guards the scanner itself: scanProbes keeps the probe set refused; scanClasses refuses it anywhere it ships.
 - Surface lock (J1), also part of `check`: `./gradlew checkClassSurface`. After a reviewed change,
-  `./gradlew writeClassSurface` rewrites `gradle/class-surface-*.txt`; review the diff.
+  `./gradlew writeClassSurface` rewrites `gradle/class-surface-*.txt` (`core`, `app` and `matrix`); review the
+  diff.
 - Lint and format: `prek run --all-files`; `./gradlew ktlintFormat`.
 - Version bump, once per PR, last: `bump-my-version bump patch|minor|major`.
 - Hooks, once per clone, with prek installed per user (`uv tool install prek`):
@@ -38,9 +39,11 @@ from the unreleased harness branch.
 ## Architecture & boundaries
 
 - Layers: core `core/` (plain Kotlin, no Android or ATAK types; today `PluginLog`); edge `app/` (the ATAK
-  plugin; ATAK's `main.jar` is compileOnly); composition `MatrixPlugin`, the single root, entered only through
-  `app/src/main/assets/plugin.xml`.
-- Allowed directions: `:app` → `:core` only.
+  plugin; ATAK's `main.jar` is compileOnly); edge `matrix/` (an Android library that runs in the plugin's own
+  process: matrix-rust-sdk, never loaded in ATAK); composition `MatrixPlugin`, the single root in ATAK's process,
+  entered only through `app/src/main/assets/plugin.xml`.
+- Allowed directions: `:app` → `:core`, and `:app` → `:matrix`'s AIDL package only, over a binder to the other
+  process. ATAK's side never calls into `:matrix` directly: the deny scan would follow it there.
 - Contracts: the SDK's current pattern, `IPlugin` with `IHostUIService`, `Pane` and `ToolbarItem`. Never
   `AbstractPlugin`, `DropDownMapComponent` or `DropDownReceiver`: the SDK keeps them for migration only.
 - Do not copy: the ATAK SDK samples (SDK licence section 6), the GPL-3.0 atak-civ examples, or XVoice build files.
@@ -62,6 +65,9 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
   ATAK; the TPP zip comes from `git archive` of a tag on reviewed `main`, and `v*` tags cannot move.
 - J3, the build supply chain: wrapper sha256, strict dependency verification, the takdev sha256 pin, exact
   versions, the `gradle-*` and `no-groovy-scripts` fences and actions pinned by SHA.
+- JM, the Matrix session and E2EE keys: they live only in the plugin process's data dir and never cross the binder
+  outwards. Guarded by the process split, CallerGate on every binder call (S3), and `TrustAnchors` (ISRG roots plus
+  a deployment CA, CA certificates only).
 - J4, SDK licence material: the `no-binaries` and `ci-sealed` fences and the ignored `espresso/`; every file here
   is written fresh.
 
@@ -72,8 +78,10 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
   `build.gradle.kts` and takdev's version and sha256 pin in `app/build.gradle.kts` move together, from the new
   SDK's `docs/dependencies.txt` and its `atak-gradle-takdev.jar`. Re-check the first part of
   `proguard-rules.pro`, `minSdk` and the README support table against the new SDK.
-- Code in ATAK's process never bundles a library ATAK ships; declare it compileOnly. A module that runs in the
-  plugin's own process is the one exception, and it needs an owner-approved allowlist.
+- Code in ATAK's process never bundles a library ATAK ships; declare it compileOnly. `:matrix` is the one
+  exception: `pluginProcessShips` in the root build lists the exact coordinates it bundles, and
+  `atakProvidedPackages` the packages ATAK loads parent-first, where reachability stops. Both are owner-approved
+  (PLAN.md B12); a change needs review. Every other runtime dependency of `:matrix` is a B6-style owner decision.
 - takdev 3.5.3 blocks Gradle 9 and AGP 9, and the configuration cache. Gradle stays on 8.14.x patches, which run
   on JDK 17 to 24 only: JDK 25 fails with a bare version number.
 - Gradle never verifies `files()`, `fileTree()` or `apply(from)`; the fences refuse them, apart from takdev's
