@@ -498,6 +498,8 @@ handsets only (template rule).
   - **What is on disk:** `session.sealed` and `store-key.sealed` hold no plaintext. The SDK's SQLite stores encrypt
     their values: no room names or key material are readable. Only the SDK's lock names, which contain the Matrix
     ID, are plain, and they sit in the plugin's private, no-backup directory.
+  - **Token refresh:** MAS's access token expired after 5 minutes; the SDK refreshed it, and the session delegate
+    resealed the new session (`session.sealed` rewritten at 11:11:53, 5 minutes after sign-in).
   - **minSdk is 28**, for CallerGate's `hasSigningCertificate`. Release builds refuse every caller until the production
     ATAK signer is pinned.
 - **S4.** `feat/e2ee`: cross-signing setup, emoji verification, and recovery-key entry.
