@@ -56,10 +56,10 @@
     <string name="action_cancel">Cancel</string>
     <string name="action_send">Send</string>
     <string name="action_reply">Reply</string>
-    <string name="action_copy">Copy</string>
+    <string name="action_copy">Copy text</string>
     <string name="action_edit">Edit</string>
     <string name="action_delete">Delete</string>
-    <string name="action_info">Info</string>
+    <string name="action_info">Message info</string>
     <string name="action_map">Show on map</string>
     <string name="location_chip">📍 %1$s</string>
     <string name="location_show">Show where this was sent on the map</string>
@@ -85,7 +85,7 @@
     <string name="trust_MISMATCHED_SENDER">Warning: the sender could not be confirmed.</string>
     <string name="trust_SENT_IN_CLEAR">Not encrypted.</string>
     <string name="trust_unknown">The encryption could not be checked.</string>
-    <string name="action_delete_confirm">Delete?</string>
+    <string name="action_delete_confirm">Tap again to delete</string>
     <string name="composer">Message</string>
     <string name="composer_hint">Message %1$s</string>
     <string name="replying_to">Replying to %1$s: %2$s</string>

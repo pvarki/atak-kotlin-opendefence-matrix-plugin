@@ -7,13 +7,13 @@ import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
 import android.text.format.DateUtils
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.AbsListView
 import android.widget.AdapterView
-import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
@@ -48,13 +48,14 @@ internal class RoomScreen(
     private val contextText: TextView = view.findViewById(R.id.context_text)
     private val actions: View = view.findViewById(R.id.actions)
     private val reactions: LinearLayout = view.findViewById(R.id.reactions)
-    private val reply: Button = view.findViewById(R.id.action_reply)
-    private val copy: Button = view.findViewById(R.id.action_copy)
-    private val edit: Button = view.findViewById(R.id.action_edit)
-    private val delete: Button = view.findViewById(R.id.action_delete)
-    private val info: Button = view.findViewById(R.id.action_info)
-    private val retry: Button = view.findViewById(R.id.action_retry)
-    private val map: Button = view.findViewById(R.id.action_map)
+    private val preview: TextView = view.findViewById(R.id.actions_preview)
+    private val reply: TextView = view.findViewById(R.id.action_reply)
+    private val copy: TextView = view.findViewById(R.id.action_copy)
+    private val edit: TextView = view.findViewById(R.id.action_edit)
+    private val delete: TextView = view.findViewById(R.id.action_delete)
+    private val info: TextView = view.findViewById(R.id.action_info)
+    private val retry: TextView = view.findViewById(R.id.action_retry)
+    private val map: TextView = view.findViewById(R.id.action_map)
     private val pin: ImageButton = view.findViewById(R.id.position)
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private var positionAllowed = false
@@ -110,7 +111,6 @@ internal class RoomScreen(
         onClick(view.findViewById(R.id.attach_photo)) { attachWith { attach.photo() } }
         onClick(view.findViewById(R.id.attach_file)) { attachWith { attach.file() } }
         onClick(view.findViewById(R.id.context_cancel)) { clearContext() }
-        onClick(view.findViewById(R.id.actions_close)) { hideActions() }
         onClick(view.findViewById(R.id.info_close)) { hideInfo() }
         onClick(info) { act { showInfo(it) } }
         onClick(retry) { act { link.retry(it.id) } }
@@ -137,13 +137,25 @@ internal class RoomScreen(
                 delete.setText(R.string.action_delete_confirm)
             }
         }
+        // Round chips spread across the card: the quick reactions, then close.
+        val chip = (CHIP_DP * context.resources.displayMetrics.density).toInt()
         QUICK_REACTIONS.forEach { key ->
-            val button = Button(context, null, android.R.attr.borderlessButtonStyle)
+            val button = TextView(context)
             button.text = key
+            button.textSize = REACTION_SP
+            button.gravity = Gravity.CENTER
+            button.setBackgroundResource(R.drawable.reaction_chip)
             button.contentDescription = context.getString(R.string.react_with, key)
             onClick(button) { act { link.react(it.id, key) } }
-            reactions.addView(button, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            reactions.addView(button, LinearLayout.LayoutParams(chip, chip))
+            reactions.addView(View(context), LinearLayout.LayoutParams(0, 0, 1f))
         }
+        val close = ImageButton(context)
+        close.setImageResource(R.drawable.ic_close)
+        close.setBackgroundResource(R.drawable.reaction_chip)
+        close.contentDescription = context.getString(R.string.action_cancel)
+        onClick(close) { hideActions() }
+        reactions.addView(close, LinearLayout.LayoutParams(chip, chip))
         // A tap, or a long press as in Element X, opens what can be done with the message.
         list.onItemClickListener =
             object : AdapterView.OnItemClickListener {
@@ -423,6 +435,8 @@ internal class RoomScreen(
 
     private fun showActions(item: MessageItem) {
         selected = item
+        adapter.selected = item.id
+        preview.text = context.getString(R.string.preview_sender, item.senderName, describe(context, item.kind, item.body.orEmpty()))
         confirmDelete = false
         delete.setText(R.string.action_delete)
         hideInfo()
@@ -475,6 +489,7 @@ internal class RoomScreen(
 
     private fun hideActions() {
         selected = null
+        adapter.selected = null
         actions.visibility = View.GONE
         composer.visibility = View.VISIBLE
     }
@@ -538,6 +553,8 @@ internal class RoomScreen(
         const val PREFS = "fi.opendefence.atak.matrix"
         const val POSITION = "position."
         const val FAINT = 0.4f
+        const val CHIP_DP = 48
+        const val REACTION_SP = 22f
 
         // The four on the wireframe: seen, done, looking, no.
         val QUICK_REACTIONS = listOf("👍", "✅", "👀", "❌")

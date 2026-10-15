@@ -78,6 +78,7 @@ android/graphics/drawable/GradientDrawable.<init>
 android/graphics/drawable/GradientDrawable.setColor
 android/graphics/drawable/GradientDrawable.setCornerRadius
 android/graphics/drawable/GradientDrawable.setShape
+android/graphics/drawable/GradientDrawable.setStroke
 android/net/Uri
 android/net/Uri.fromFile
 android/net/Uri.parse
@@ -174,6 +175,7 @@ android/view/ScaleGestureDetector.onTouchEvent
 android/view/View
 android/view/View$OnClickListener
 android/view/View$OnLongClickListener
+android/view/View.<init>
 android/view/View.findViewById
 android/view/View.getContext
 android/view/View.getTop
@@ -199,12 +201,8 @@ android/widget/AdapterView$OnItemLongClickListener
 android/widget/BaseAdapter
 android/widget/BaseAdapter.<init>
 android/widget/Button
-android/widget/Button.<init>
-android/widget/Button.getVisibility
-android/widget/Button.setContentDescription
 android/widget/Button.setEnabled
 android/widget/Button.setText
-android/widget/Button.setVisibility
 android/widget/EditText
 android/widget/EditText.addTextChangedListener
 android/widget/EditText.getText
@@ -222,9 +220,12 @@ android/widget/FrameLayout.getContext
 android/widget/FrameLayout.removeAllViews
 android/widget/FrameLayout.setBackgroundColor
 android/widget/ImageButton
+android/widget/ImageButton.<init>
 android/widget/ImageButton.setAlpha
+android/widget/ImageButton.setBackgroundResource
 android/widget/ImageButton.setColorFilter
 android/widget/ImageButton.setContentDescription
+android/widget/ImageButton.setImageResource
 android/widget/ImageView
 android/widget/ImageView$ScaleType
 android/widget/ImageView$ScaleType.MATRIX
@@ -242,6 +243,7 @@ android/widget/LinearLayout$LayoutParams
 android/widget/LinearLayout$LayoutParams.<init>
 android/widget/LinearLayout.addView
 android/widget/LinearLayout.findViewById
+android/widget/LinearLayout.setAlpha
 android/widget/LinearLayout.setGravity
 android/widget/LinearLayout.setVisibility
 android/widget/ListAdapter
@@ -263,8 +265,11 @@ android/widget/TextView$OnEditorActionListener
 android/widget/TextView.<init>
 android/widget/TextView.getContext
 android/widget/TextView.getText
+android/widget/TextView.getVisibility
 android/widget/TextView.setAllCaps
+android/widget/TextView.setAlpha
 android/widget/TextView.setBackground
+android/widget/TextView.setBackgroundResource
 android/widget/TextView.setContentDescription
 android/widget/TextView.setGravity
 android/widget/TextView.setLetterSpacing

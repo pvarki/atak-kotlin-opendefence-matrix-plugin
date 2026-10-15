@@ -2,4 +2,18 @@
 <resources>
     <!-- ATAK's own theme is dark Holo. Code sets this resource, not the deprecated android.R.style field. -->
     <style name="PluginTheme" parent="@android:style/Theme.Holo" />
+
+    <!-- One action in the message actions card: a full-width row, 50 dp for gloved fingers. -->
+    <style name="ActionRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:textSize">15sp</item>
+    </style>
 </resources>

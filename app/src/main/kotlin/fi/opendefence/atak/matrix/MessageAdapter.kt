@@ -57,6 +57,13 @@ internal class MessageAdapter(
         asked.clear()
     }
 
+    /** The message whose actions are open: ringed in the accent, with the rest of the room dimmed. */
+    var selected: String? = null
+        set(value) {
+            field = value
+            notifyDataSetChanged()
+        }
+
     /** A direct message: the other person's name is the room's, so their messages carry none. */
     var direct = false
     private val density = context.resources.displayMetrics.density
@@ -81,6 +88,7 @@ internal class MessageAdapter(
         item: MessageItem,
         reuse: View?,
     ) = ((reuse as? TextView) ?: TextView(context)).apply {
+        alpha = if (selected == null) 1f else DIMMED
         gravity = Gravity.CENTER
         setTextColor(context.getColor(R.color.muted))
         textSize = 12f
@@ -100,6 +108,8 @@ internal class MessageAdapter(
         val sameRun =
             previous != null && previous.kind != MessageItem.DAY && previous.sender == item.sender && item.time - previous.time < RUN_MS
         (row as LinearLayout).gravity = if (item.own) Gravity.END else Gravity.START
+        val chosen = selected == item.id
+        row.alpha = if (selected == null || chosen) 1f else DIMMED
         row.findViewById<TextView>(R.id.sender).apply {
             visibility = if (item.own || sameRun || direct) View.GONE else View.VISIBLE
             text = item.senderName
@@ -109,6 +119,7 @@ internal class MessageAdapter(
             GradientDrawable().apply {
                 setColor(context.getColor(if (item.own) R.color.bubble_own else R.color.bubble))
                 cornerRadius = 12 * density
+                if (chosen) setStroke(dp(2), context.getColor(R.color.accent))
             }
         row.findViewById<TextView>(R.id.quote).apply {
             visibility = if (item.replyTo.isNullOrEmpty()) View.GONE else View.VISIBLE
@@ -249,6 +260,7 @@ internal class MessageAdapter(
         const val MESSAGE = 1
         const val RUN_MS = 5 * 60_000L
         const val BUBBLE_SHARE = 0.78
+        const val DIMMED = 0.35f
         const val IMAGE_DP = 240
         const val THUMBNAIL_BYTES = 16 * 1024 * 1024
 
