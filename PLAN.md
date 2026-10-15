@@ -543,8 +543,16 @@ handsets only (template rule).
   - **Notifications** go through ATAK's NotificationUtil, follow the UX-6 choice, open the chat when tapped, clear
     when the chat is read anywhere, and stay quiet for the chat open in the pane. The unread count shows on the
     toolbar icon (NavButtonManager).
-  - **Not yet:** "Message" on a map contact, an offline banner, and the User-Agent check (sent from now on; MAS shows
-    it on the next sign-in).
+  - **Not yet:** an offline banner, and the User-Agent check (sent from now on; MAS shows it on the next sign-in).
+  - **Blocked, for the owner:** "Message" on a map contact (the From the map wireframe). ATAK 5.6.0.18 crashed on
+    the emulator every time a contact's radial menu opened after the plugin used either documented hook:
+    `MapMenuReceiver.registerMapMenuHandler` to add a radial button, or a contact connector
+    (`ContactConnectorManager.addContactHandler` and `IndividualContact.addConnector`, as the SDK's SMS sample does).
+    The crash is a NullPointerException on a null `IIcon` in `GLMapMenuButtonWidget.onButtonIconChanged`, whatever
+    the icon was: `Icon`, `WidgetIcon`, `base64://`, a plugin PNG, or ATAK's own chat icon. Finding out why needs
+    ATAK's code, which the SDK licence forbids decompiling, so the work is reverted and nothing ships. Options: ask
+    TAK.gov for a radial or connector sample that works on 5.6; or start the chat from the pane only (New message
+    finds the callsign in one search). A plugin must never crash ATAK.
   - **Dev loop:** reinstalling the APK makes ATAK ask "Load plugin"; OK reloads it in place. A force-stop instead makes
     ATAK skip plugins on the next start, so quit ATAK through its own Quit.
 - **S6.** `feat/images-files`: send and receive images and files.
