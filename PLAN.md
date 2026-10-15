@@ -516,8 +516,8 @@ handsets only (template rule).
     requester starts it.
   - **The security screen** runs in the Matrix process, is not exported, and is opened only through a PendingIntent.
     FLAG_SECURE blanks it in screenshots and in recent apps. ATAK sees only states, never a key.
-  - **SDK logs:** the SDK's defaults are verbose (OAuth at TRACE) and cannot be lowered, so only debug builds start its
-    logging.
+  - **SDK logs:** the SDK's defaults are verbose (OAuth at TRACE) and cannot be lowered. S5 found that they print
+    access and refresh tokens to logcat, so no build starts SDK logging now, and the deny scan refuses `initPlatform`.
   - **ODMatrix second:** after sign-out and sign-in, as a new device, the pane showed "Verify this device".
     - "Use my recovery key" unlocked it and restored the key backup.
     - "Verify with another device" made Element X show "Verification requested" from "OpenDefence Matrix". Both apps
@@ -527,7 +527,26 @@ handsets only (template rule).
   - **Polish for S5:** Element X names the device "OpenDefence Matrix on Unknown device". MAS derives the device part
     from the User-Agent, so send one with the handset model.
 - **S5.** `feat/chat-pane`: rooms, direct messages (including from a map contact), and every message action. Also
-  the unread badge and notifications.
+  the unread badge and notifications. **Mostly done on the emulator** (2026-10-15). A second account, ODMXEMU2, was
+  enrolled through Deploy App and signed in to Element X on the same emulator, to send from the other side:
+  - **Chats:** the user's rooms and direct messages, newest first, with the latest message, unread counts and mentions
+    (badge in amber). Mentions read as "@ODMXEMU1 whole-quail", not as a link. People show by their MAS display name
+    (UX-1).
+  - **Joining:** rooms of the user's space that they may join show under "More rooms in whole-quail" with Join. Tested
+    with a room "ODMatrix join test" that ODMXEMU2 created in the whole-quail space; it is still there.
+  - **Direct messages:** New message searches the server's user directory and opens the existing direct chat, or
+    makes an encrypted one. An invite from Element X shows as "Invites you"; opening it joins.
+  - **A room:** text, replies with a quote, edits ("edited"), deletion with a second tap to confirm, four quick
+    reactions, copy, typing, "Read by" on the newest own message, day dividers, and older messages on scroll. Send
+    works from the keyboard's Send key too. Element X shows ODMatrix's read receipts.
+  - **Settings:** account, the UX-6 notification choice, message security, sign out.
+  - **Notifications** go through ATAK's NotificationUtil, follow the UX-6 choice, open the chat when tapped, clear
+    when the chat is read anywhere, and stay quiet for the chat open in the pane. The unread count shows on the
+    toolbar icon (NavButtonManager).
+  - **Not yet:** "Message" on a map contact, an offline banner, and the User-Agent check (sent from now on; MAS shows
+    it on the next sign-in).
+  - **Dev loop:** reinstalling the APK makes ATAK ask "Load plugin"; OK reloads it in place. A force-stop instead makes
+    ATAK skip plugins on the next start, so quit ATAK through its own Quit.
 - **S6.** `feat/images-files`: send and receive images and files.
 - **S7.** `feat/voice-messages`: recording and playback.
 - **U2.** The hallway test (§4).
