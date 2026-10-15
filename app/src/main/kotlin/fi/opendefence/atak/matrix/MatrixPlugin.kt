@@ -74,6 +74,7 @@ class MatrixPlugin(
     private val people = PeopleScreen(context, link, { showScreen(chats) }, ::openRoom)
     private val fromMap = MapMessage(context, ::serverName, { signedIn }, ::messageContact)
     private val contacts = MatrixContacts(context, ::serverName, ::messageContact)
+    private val geoChatSlot = GeoChatSlot(context.packageName)
     private var signedIn = false
     private var pane: Pane? = null
 
@@ -154,6 +155,7 @@ class MatrixPlugin(
 
     override fun onStart() {
         ui?.addToolbarItem(toolbarItem)
+        geoChatSlot.start()
         contacts.start()
         AtakBroadcast.getInstance().registerReceiver(opener, AtakBroadcast.DocumentedIntentFilter(Notifier.OPEN_ROOM))
         notifier.start()
@@ -172,6 +174,7 @@ class MatrixPlugin(
         AtakBroadcast.getInstance().unregisterReceiver(opener)
         pane?.let { ui?.closePane(it) }
         pane = null
+        geoChatSlot.stop()
         ui?.removeToolbarItem(toolbarItem)
         log.info("stopped")
     }
