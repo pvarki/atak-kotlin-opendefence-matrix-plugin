@@ -84,19 +84,8 @@ internal fun preview(
     room: RoomSummary,
 ): String {
     if (room.invite) return context.getString(R.string.preview_invite)
-    val what =
-        when (room.kind) {
-            RoomSummary.NONE -> return ""
-            RoomSummary.TEXT, RoomSummary.FILE -> room.body.orEmpty()
-            RoomSummary.IMAGE -> context.getString(R.string.kind_image)
-            RoomSummary.VOICE -> context.getString(R.string.kind_voice)
-            RoomSummary.AUDIO -> context.getString(R.string.kind_audio)
-            RoomSummary.VIDEO -> context.getString(R.string.kind_video)
-            RoomSummary.LOCATION -> context.getString(R.string.kind_location)
-            RoomSummary.DELETED -> context.getString(R.string.kind_deleted)
-            RoomSummary.UNDECRYPTABLE -> context.getString(R.string.kind_undecryptable)
-            else -> context.getString(R.string.kind_other)
-        }
+    if (room.kind == RoomSummary.NONE) return ""
+    val what = describe(context, room.kind, room.body.orEmpty())
     return when {
         room.own -> context.getString(R.string.preview_own, what)
         room.direct -> what

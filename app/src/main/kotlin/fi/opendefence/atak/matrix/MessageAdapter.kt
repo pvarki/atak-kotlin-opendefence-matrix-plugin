@@ -1,0 +1,152 @@
+package fi.opendefence.atak.matrix
+
+import android.content.Context
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.text.format.DateFormat
+import android.text.format.DateUtils
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.BaseAdapter
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.atak.plugins.impl.PluginLayoutInflater
+import fi.opendefence.atak.matrix.ipc.MessageItem
+import fi.opendefence.atak.matrix.ipc.RoomSummary
+import java.util.Date
+
+/** A room's rows (docs/ux.md, Room): day dividers, and messages with their quote, reactions, time and state. */
+internal class MessageAdapter(
+    private val context: Context,
+) : BaseAdapter() {
+    var items: List<MessageItem> = emptyList()
+        set(value) {
+            field = value
+            newestOwn = value.indexOfLast { it.own && it.kind != MessageItem.DAY }
+            notifyDataSetChanged()
+        }
+    private var newestOwn = -1
+    private val density = context.resources.displayMetrics.density
+
+    override fun getCount() = items.size
+
+    override fun getItem(position: Int) = items[position]
+
+    override fun getItemId(position: Int) = position.toLong()
+
+    override fun getViewTypeCount() = 2
+
+    override fun getItemViewType(position: Int) = if (items[position].kind == MessageItem.DAY) DAY else MESSAGE
+
+    override fun getView(
+        position: Int,
+        convertView: View?,
+        parent: ViewGroup,
+    ): View = if (getItemViewType(position) == DAY) day(items[position], convertView) else message(position, convertView, parent)
+
+    private fun day(
+        item: MessageItem,
+        reuse: View?,
+    ) = ((reuse as? TextView) ?: TextView(context)).apply {
+        gravity = Gravity.CENTER
+        setTextColor(context.getColor(R.color.muted))
+        textSize = 12f
+        setPadding(0, dp(10), 0, dp(4))
+        text = DateUtils.formatDateTime(context, item.time, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY)
+    }
+
+    private fun message(
+        position: Int,
+        reuse: View?,
+        parent: ViewGroup,
+    ): View {
+        val row = reuse ?: PluginLayoutInflater.inflate(context, R.layout.message_row, null)
+        val item = items[position]
+        val previous = items.getOrNull(position - 1)
+        // A run of messages from one person within five minutes shows their name once.
+        val sameRun =
+            previous != null && previous.kind != MessageItem.DAY && previous.sender == item.sender && item.time - previous.time < RUN_MS
+        (row as LinearLayout).gravity = if (item.own) Gravity.END else Gravity.START
+        row.findViewById<TextView>(R.id.sender).apply {
+            visibility = if (item.own || sameRun) View.GONE else View.VISIBLE
+            text = item.senderName
+            setTextColor(NAMES[Math.floorMod(item.sender.hashCode(), NAMES.size)].toInt())
+        }
+        row.findViewById<View>(R.id.bubble).background =
+            GradientDrawable().apply {
+                setColor(context.getColor(if (item.own) R.color.bubble_own else R.color.bubble))
+                cornerRadius = 12 * density
+            }
+        row.findViewById<TextView>(R.id.quote).apply {
+            visibility = if (item.replyTo.isNullOrEmpty()) View.GONE else View.VISIBLE
+            text = quote(item)
+        }
+        row.findViewById<TextView>(R.id.body).apply {
+            maxWidth = (parent.width * BUBBLE_SHARE).toInt()
+            text = describe(context, item.kind, item.body.orEmpty())
+            val faint = item.kind == RoomSummary.DELETED || item.kind == RoomSummary.UNDECRYPTABLE
+            setTypeface(null, if (faint) Typeface.ITALIC else Typeface.NORMAL)
+            setTextColor(context.getColor(if (faint) R.color.muted else R.color.text))
+        }
+        row.findViewById<TextView>(R.id.reactions).apply {
+            val keys = item.reactionKeys.orEmpty()
+            visibility = if (keys.isEmpty()) View.GONE else View.VISIBLE
+            text = keys.indices.joinToString("   ") { "${keys[it]} ${item.reactionCounts[it]}" }
+        }
+        row.findViewById<TextView>(R.id.meta).text = meta(item, position == newestOwn)
+        return row
+    }
+
+    private fun quote(item: MessageItem) =
+        if (item.replyName.isNullOrEmpty()) {
+            "…"
+        } else {
+            context.getString(R.string.preview_sender, item.replyName, describe(context, item.replyKind, item.replyBody.orEmpty()))
+        }
+
+    // Time, then whichever applies: edited, sending, not sent, and who has read the newest of your own messages.
+    private fun meta(
+        item: MessageItem,
+        newestOfMine: Boolean,
+    ) = buildList {
+        add(DateFormat.getTimeFormat(context).format(Date(item.time)))
+        if (item.edited) add(context.getString(R.string.meta_edited))
+        when (item.sendState) {
+            MessageItem.SENDING -> add(context.getString(R.string.meta_sending))
+            MessageItem.FAILED -> add(context.getString(R.string.meta_failed))
+            else -> if (newestOfMine && item.readBy > 0) add(context.getString(R.string.meta_read_by, item.readBy))
+        }
+    }.joinToString(" · ")
+
+    private fun dp(value: Int) = (value * density).toInt()
+
+    private companion object {
+        const val DAY = 0
+        const val MESSAGE = 1
+        const val RUN_MS = 5 * 60_000L
+        const val BUBBLE_SHARE = 0.78
+
+        // Name colours that stay readable on the dark pane.
+        val NAMES = longArrayOf(0xFF3FD6E8, 0xFFE8B93F, 0xFF8FD694, 0xFFF4998C, 0xFFC49BE8, 0xFF7FB0F0)
+    }
+}
+
+/** A message as words: its text, or what it is when it has none to show here. */
+internal fun describe(
+    context: Context,
+    kind: Int,
+    body: String,
+): String =
+    when (kind) {
+        RoomSummary.TEXT -> body
+        RoomSummary.FILE -> context.getString(R.string.kind_file, body)
+        RoomSummary.IMAGE -> body.ifEmpty { context.getString(R.string.kind_image) }
+        RoomSummary.VOICE -> context.getString(R.string.kind_voice)
+        RoomSummary.AUDIO -> context.getString(R.string.kind_audio)
+        RoomSummary.VIDEO -> context.getString(R.string.kind_video)
+        RoomSummary.LOCATION -> context.getString(R.string.kind_location)
+        RoomSummary.DELETED -> context.getString(R.string.kind_deleted)
+        RoomSummary.UNDECRYPTABLE -> context.getString(R.string.kind_undecryptable)
+        else -> context.getString(R.string.kind_elsewhere)
+    }

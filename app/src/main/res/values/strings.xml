@@ -39,5 +39,10 @@
     <string name="kind_location">Location</string>
     <string name="kind_deleted">Message deleted</string>
     <string name="kind_undecryptable">Waiting for this message</string>
-    <string name="kind_other">Message</string>
+    <string name="meta_edited">edited</string>
+    <string name="meta_sending">Sending…</string>
+    <string name="meta_failed">Not sent</string>
+    <string name="meta_read_by">Read by %1$d</string>
+    <string name="kind_file">File: %1$s</string>
+    <string name="kind_elsewhere">Open Element X to see this message</string>
 </resources>
