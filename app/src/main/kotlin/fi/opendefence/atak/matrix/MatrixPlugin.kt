@@ -73,7 +73,7 @@ class MatrixPlugin(
         }
     private val attach = Attach(context) { room.stage(it) }
     private val room: RoomScreen =
-        RoomScreen(context, link, ::paneShowing, attach, ::viewImage) { closeRoom() }
+        RoomScreen(context, link, ::paneShowing, attach, ::viewImage, { Files.open(context, link, it) }) { closeRoom() }
     private val photo =
         ImageScreen(context, link, ::closeImage) { item ->
             closeImage()

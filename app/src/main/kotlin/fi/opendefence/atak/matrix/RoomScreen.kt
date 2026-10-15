@@ -37,6 +37,7 @@ internal class RoomScreen(
     private val showing: () -> Boolean,
     private val attach: Attach,
     onImage: (MessageItem) -> Unit,
+    onFile: (MessageItem) -> Unit,
     back: () -> Unit,
 ) {
     val view: View = PluginLayoutInflater.inflate(context, R.layout.room, null)
@@ -74,7 +75,7 @@ internal class RoomScreen(
     private val composer: View = view.findViewById(R.id.composer)
     private val attachPanel: View = view.findViewById(R.id.attach)
     private val text: EditText = view.findViewById(R.id.text)
-    private val adapter = MessageAdapter(context, { id, then -> link.image(id, Attachments.THUMB_EDGE, then) }, onImage)
+    private val adapter = MessageAdapter(context, { id, then -> link.image(id, Attachments.THUMB_EDGE, then) }, onImage, onFile)
 
     var roomId: String? = null
         private set

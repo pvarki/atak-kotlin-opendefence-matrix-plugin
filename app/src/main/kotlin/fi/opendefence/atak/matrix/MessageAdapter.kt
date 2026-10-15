@@ -6,6 +6,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.format.DateFormat
 import android.text.format.DateUtils
+import android.text.format.Formatter
 import android.util.LruCache
 import android.view.Gravity
 import android.view.View
@@ -21,12 +22,13 @@ import java.util.Date
 
 /**
  * A room's rows (docs/ux.md, Room): day dividers, and messages with their quote, photo, reactions, time and state.
- * [fetch] gets a photo's thumbnail from the Matrix process; tapping a photo calls [onImage].
+ * [fetch] gets a photo's thumbnail from the Matrix process; tapping a photo or a file calls [onImage] or [onFile].
  */
 internal class MessageAdapter(
     private val context: Context,
     private val fetch: (itemId: String, then: (Bitmap?) -> Unit) -> Unit,
     private val onImage: (MessageItem) -> Unit,
+    private val onFile: (MessageItem) -> Unit,
 ) : BaseAdapter() {
     var items: List<MessageItem> = emptyList()
         set(value) {
@@ -113,6 +115,7 @@ internal class MessageAdapter(
             text = quote(item)
         }
         val image = item.kind == RoomSummary.IMAGE
+        val file = item.kind == RoomSummary.FILE
         row.findViewById<ImageView>(R.id.image).apply {
             visibility = if (image) View.VISIBLE else View.GONE
             if (image) {
@@ -132,11 +135,21 @@ internal class MessageAdapter(
         }
         row.findViewById<TextView>(R.id.body).apply {
             maxWidth = (parent.width * BUBBLE_SHARE).toInt()
-            text = describe(context, item.kind, item.body.orEmpty())
+            val words = describe(context, item.kind, item.body.orEmpty())
+            val size = if (file && item.size > 0) Formatter.formatShortFileSize(context, item.size) else null
+            text = size?.let { context.getString(R.string.file_size, words, it) } ?: words
             visibility = if (image && item.body.isNullOrEmpty()) View.GONE else View.VISIBLE
             val faint = item.kind == RoomSummary.DELETED || item.kind == RoomSummary.UNDECRYPTABLE
             setTypeface(null, if (faint) Typeface.ITALIC else Typeface.NORMAL)
-            setTextColor(context.getColor(if (faint) R.color.muted else R.color.text))
+            val colour =
+                when {
+                    faint -> R.color.muted
+                    file -> R.color.accent
+                    else -> R.color.text
+                }
+            setTextColor(context.getColor(colour))
+            // A file opens from its name; anywhere else on the row opens the message's options.
+            if (file) onTap(this) { onFile(item) } else onTap(this, null)
         }
         row.findViewById<TextView>(R.id.location).apply {
             visibility = if (item.located) View.VISIBLE else View.GONE

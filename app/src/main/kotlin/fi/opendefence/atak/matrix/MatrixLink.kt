@@ -241,6 +241,15 @@ internal class MatrixLink(
         onMain { then(picture) }
     }
 
+    /** An image's or a file's content, read only; [then] gets it on the UI thread, or null. */
+    fun file(
+        itemId: String,
+        then: (ParcelFileDescriptor?) -> Unit,
+    ) = fetch({ then(null) }) {
+        val content = connected().file(itemId)
+        onMain { then(content) }
+    }
+
     /** Sends a photo or a file to the open room; the Matrix process reads [data], and ATAK's copy closes here. */
     fun sendMedia(
         data: ParcelFileDescriptor,
