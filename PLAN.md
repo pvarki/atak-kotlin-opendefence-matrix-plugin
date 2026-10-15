@@ -441,7 +441,7 @@ handsets only (template rule).
   - Q9. A raw bitmap of 1280 px crosses the binder within one frame, without errors from transactions that are too
     large. If not, use shared memory. **Yes** (S6).
   - Q10. Hold-to-record with `MediaRecorder` (Ogg/Opus) from the pane, using ATAK's permission, and Element X plays
-    the voice message.
+    the voice message. **Yes** (S7).
   - Q11. Camera and photo or file picking from the pane: through ATAK's activity-result hook, or ATAK's own file
     browser. **The hook** (S6).
 - **S1 results so far** (2026-10-15, branch `spike/matrix-process`, on the `odmatrix` emulator: API 34 arm64, developer
@@ -605,7 +605,19 @@ handsets only (template rule).
   - **Not yet:** replying with a photo or a file (the SDK takes `inReplyTo`); downloads "automatically on Wi-Fi"
     (§4, 6): thumbnails always load, full photos and files on tap; the server's upload limit, which a fixed 100 MB cap
     stands in for.
-- **S7.** `feat/voice-messages`: recording and playback.
+- **S7.** `feat/voice-messages`: recording and playback. **Done on the emulator** (2026-10-15):
+  - **Recording (UX-4):** the send button is the microphone while there is nothing to send. Pressing it starts
+    recording at once, with ATAK's microphone permission (no prompt; Android's indicator shows); the field shows a red
+    dot, the time and "slide left to cancel". Letting go sends; sliding 100 dp left drops it; a tap under 0.7 s says
+    how to record. `MediaRecorder` writes Ogg/Opus (AAC on Android 9, which has no Opus encoder) to ATAK's private
+    cache, deleted once its descriptor is handed over. Loudness is sampled every 100 ms for Element X's waveform.
+  - **Sending:** the Matrix process sends it as a voice message (`AttachmentKind.Voice`) with its length, waveform and
+    R6 position (no text line: a voice message has no caption). Element X plays it as a voice message.
+  - **Playback:** a play button, a progress line and the length; one message plays at a time. The Matrix process
+    decrypts and hands over a descriptor; `MediaPlayer` parses it in Android's media service. Element X's voice
+    messages play too. Lengths show as Element X shows them.
+  - **Q10, yes.**
+  - **Not yet:** replying with a voice message; a drawn waveform in ODMatrix's own rows.
 - **S7b.** `feat/threads`: threads (owner, 2026-10-15, after voice messages): a message's thread opens from it, and
   the room shows a thread's reply count. Brought forward from 1.x (§2 R5).
 - **U2.** The hallway test (§4).
