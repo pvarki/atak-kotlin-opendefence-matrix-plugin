@@ -170,6 +170,7 @@ internal class RoomScreen(
         close()
         val opened = room.id
         roomId = opened
+        adapter.direct = room.direct
         text.hint = context.getString(R.string.composer_hint, room.name)
         link.openRoom(
             opened,

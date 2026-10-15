@@ -27,6 +27,9 @@ internal class MessageAdapter(
             notifyDataSetChanged()
         }
     private var newestOwn = -1
+
+    /** A direct message: the other person's name is the room's, so their messages carry none. */
+    var direct = false
     private val density = context.resources.displayMetrics.density
 
     override fun getCount() = items.size
@@ -69,7 +72,7 @@ internal class MessageAdapter(
             previous != null && previous.kind != MessageItem.DAY && previous.sender == item.sender && item.time - previous.time < RUN_MS
         (row as LinearLayout).gravity = if (item.own) Gravity.END else Gravity.START
         row.findViewById<TextView>(R.id.sender).apply {
-            visibility = if (item.own || sameRun) View.GONE else View.VISIBLE
+            visibility = if (item.own || sameRun || direct) View.GONE else View.VISIBLE
             text = item.senderName
             setTextColor(NAMES[Math.floorMod(item.sender.hashCode(), NAMES.size)].toInt())
         }
