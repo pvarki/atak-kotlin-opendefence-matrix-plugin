@@ -8,6 +8,7 @@ import android.os.IBinder
 import android.os.Parcel
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.IMatrixService
+import fi.opendefence.atak.matrix.ipc.ITimelineListener
 
 /** The Matrix process's binder (PLAN.md §5). Every transaction passes CallerGate first. */
 class MatrixService : Service() {
@@ -53,11 +54,43 @@ class MatrixService : Service() {
                     Intent(this@MatrixService, SecurityActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
+
+            override fun openRoom(
+                roomId: String?,
+                listener: ITimelineListener?,
+            ) {
+                if (roomId != null && listener != null) OpenRoom.open(roomId, listener)
+            }
+
+            override fun closeRoom() = OpenRoom.close()
+
+            override fun loadOlder() = OpenRoom.loadOlder()
+
+            override fun markRead() = OpenRoom.markRead()
+
+            override fun typing(typing: Boolean) = OpenRoom.typing(typing)
+
+            override fun send(
+                text: String?,
+                replyTo: String?,
+            ) = OpenRoom.send(text.orEmpty(), replyTo)
+
+            override fun edit(
+                itemId: String?,
+                text: String?,
+            ) = OpenRoom.edit(itemId.orEmpty(), text.orEmpty())
+
+            override fun delete(itemId: String?) = OpenRoom.delete(itemId.orEmpty())
+
+            override fun react(
+                itemId: String?,
+                key: String?,
+            ) = OpenRoom.react(itemId.orEmpty(), key.orEmpty())
         }
 
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 2
+        const val API_VERSION = 3
     }
 }

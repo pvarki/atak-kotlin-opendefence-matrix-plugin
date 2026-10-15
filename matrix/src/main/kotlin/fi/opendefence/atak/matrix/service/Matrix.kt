@@ -176,6 +176,7 @@ internal object Matrix {
         work.execute {
             runBlocking {
                 Security.stop()
+                OpenRoom.close()
                 Rooms.stop()
                 runCatching { sync?.stop() }
                 runCatching { client?.logout() } // best effort: ends the session at MAS too

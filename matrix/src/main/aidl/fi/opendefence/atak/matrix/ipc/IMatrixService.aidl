@@ -2,6 +2,7 @@ package fi.opendefence.atak.matrix.ipc;
 
 import android.app.PendingIntent;
 import fi.opendefence.atak.matrix.ipc.IMatrixListener;
+import fi.opendefence.atak.matrix.ipc.ITimelineListener;
 
 // ATAK's side of the Matrix process (PLAN.md §5). CallerGate admits only ATAK to every call.
 interface IMatrixService {
@@ -19,4 +20,18 @@ interface IMatrixService {
 
     // Opens SecurityActivity in the Matrix process: the only screen that shows or takes a recovery key.
     PendingIntent securityScreen();
+
+    // One room is open at a time; opening another closes the first. Joins the room first if it is an invite.
+    void openRoom(String roomId, ITimelineListener listener);
+    void closeRoom();
+    void loadOlder();
+    // Marks the open room read up to its newest message, for everyone (a public read receipt).
+    void markRead();
+    void typing(boolean typing);
+
+    // Messages in the open room. text is Markdown. replyTo is an event id, or null. itemId is MessageItem.id.
+    void send(String text, String replyTo);
+    void edit(String itemId, String text);
+    void delete(String itemId);
+    void react(String itemId, String key);
 }

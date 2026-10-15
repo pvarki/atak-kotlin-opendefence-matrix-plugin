@@ -11,6 +11,7 @@ import org.matrix.rustcomponents.sdk.RoomListEntriesDynamicFilterKind
 import org.matrix.rustcomponents.sdk.RoomListEntriesListener
 import org.matrix.rustcomponents.sdk.RoomListEntriesUpdate
 import org.matrix.rustcomponents.sdk.RoomListEntriesWithDynamicAdaptersResult
+import org.matrix.rustcomponents.sdk.RoomListService
 import org.matrix.rustcomponents.sdk.SyncService
 import org.matrix.rustcomponents.sdk.TaskHandle
 import org.matrix.rustcomponents.sdk.TimelineItemContent
@@ -30,6 +31,8 @@ internal object Rooms {
     private var entries: RoomListEntriesWithDynamicAdaptersResult? = null
     private var stream: TaskHandle? = null
 
+    @Volatile private var service: RoomListService? = null
+
     @Volatile var snapshot: List<RoomSummary> = emptyList()
         private set
 
@@ -37,7 +40,8 @@ internal object Rooms {
         work.execute {
             runBlocking {
                 try {
-                    val result = sync.roomListService().allRooms().entriesWithDynamicAdapters(PAGE, listener)
+                    val rooms = sync.roomListService().also { service = it }
+                    val result = rooms.allRooms().entriesWithDynamicAdapters(PAGE, listener)
                     entries = result
                     stream = result.entriesStream()
                     // The SDK sends nothing until a filter is set.
@@ -52,8 +56,12 @@ internal object Rooms {
             }
         }
 
+    /** A room the user is in or invited to; throws when the SDK does not know it. */
+    fun room(roomId: String): Room = checkNotNull(service) { "not signed in" }.room(roomId)
+
     fun stop() =
         work.execute {
+            service = null
             stream?.cancel()
             stream = null
             entries = null

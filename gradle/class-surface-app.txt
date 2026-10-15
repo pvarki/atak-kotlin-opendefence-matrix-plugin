@@ -62,6 +62,9 @@ android/os/IInterface
 android/os/Looper
 android/os/Looper.getMainLooper
 android/os/Parcel
+android/os/Parcel.createBooleanArray
+android/os/Parcel.createIntArray
+android/os/Parcel.createStringArray
 android/os/Parcel.createTypedArrayList
 android/os/Parcel.dataPosition
 android/os/Parcel.enforceInterface
@@ -73,11 +76,14 @@ android/os/Parcel.readString
 android/os/Parcel.readStrongBinder
 android/os/Parcel.recycle
 android/os/Parcel.setDataPosition
+android/os/Parcel.writeBooleanArray
 android/os/Parcel.writeInt
+android/os/Parcel.writeIntArray
 android/os/Parcel.writeInterfaceToken
 android/os/Parcel.writeLong
 android/os/Parcel.writeNoException
 android/os/Parcel.writeString
+android/os/Parcel.writeStringArray
 android/os/Parcel.writeStrongInterface
 android/os/Parcelable
 android/os/Parcelable$Creator

@@ -1,0 +1,33 @@
+package fi.opendefence.atak.matrix.ipc;
+
+// One row of a room's timeline (PLAN.md §8 S5): a message, or a day divider. Kinds are RoomSummary's.
+parcelable MessageItem {
+    const int DAY = 100;
+
+    const int SENT = 0;
+    const int SENDING = 1;
+    const int FAILED = 2;
+
+    // An event id ("$…") once the server has it, else the local transaction id; "" for a day divider.
+    String id;
+    String sender;
+    String senderName;
+    boolean own;
+    long time;
+    int kind;
+    // The text, an image's caption, or a file's name.
+    String body;
+    boolean edited;
+    boolean editable;
+    int sendState;
+    // The message this one answers, if any: its event id, sender's name, kind and text.
+    String replyTo;
+    String replyName;
+    int replyKind;
+    String replyBody;
+    String[] reactionKeys;
+    int[] reactionCounts;
+    boolean[] reactionMine;
+    // How many others have read up to here.
+    int readBy;
+}
