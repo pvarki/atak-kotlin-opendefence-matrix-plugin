@@ -52,3 +52,21 @@ internal fun nameOf(
     profile: ProfileDetails,
     userId: String,
 ) = (profile as? ProfileDetails.Ready)?.displayName ?: userId
+
+// Element X writes a mention into the plain body as a Markdown link to matrix.to.
+private val mentionLink = Regex("""\[([^\]]+)]\(https://matrix\.to/#/(@[^)\s]+)\)""")
+
+/** [body] with each mention link shown as "@" and the person's [name], else the link's own text. */
+internal suspend fun readable(
+    body: String,
+    name: suspend (userId: String) -> String?,
+): String {
+    val links = mentionLink.findAll(body).toList()
+    if (links.isEmpty()) return body
+    val names = HashMap<String, String>()
+    for (link in links) {
+        val (text, userId) = link.destructured
+        names[userId] = runCatching { name(userId) }.getOrNull() ?: text.removePrefix("@")
+    }
+    return mentionLink.replace(body) { "@" + names.getValue(it.groupValues[2]) }
+}

@@ -160,7 +160,7 @@ internal object OpenRoom {
                 }
         }
 
-    private fun apply(diff: TimelineDiff) {
+    private suspend fun apply(diff: TimelineDiff) {
         when (diff) {
             is TimelineDiff.Append -> {
                 diff.values.forEach { rows += row(it) }
@@ -237,7 +237,7 @@ internal object OpenRoom {
     }
 
     // ponytail: joins, leaves and room changes stay out of the pane; Element X shows them
-    private fun row(item: TimelineItem): MessageItem? {
+    private suspend fun row(item: TimelineItem): MessageItem? {
         item.asVirtual()?.let { virtual ->
             val day = virtual as? VirtualTimelineItem.DateDivider ?: return null
             return blank().apply {
@@ -270,6 +270,10 @@ internal object OpenRoom {
             content.inReplyTo?.let { reply(it) }
             reactions(event.reactions)
             readBy = event.readReceipts.keys.count { it != me }
+            room?.let {
+                body = readable(body, it::memberDisplayName)
+                replyBody = readable(replyBody, it::memberDisplayName)
+            }
         }
     }
 

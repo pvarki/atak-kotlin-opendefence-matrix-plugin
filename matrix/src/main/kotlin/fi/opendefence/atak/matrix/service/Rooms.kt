@@ -155,6 +155,7 @@ internal object Rooms {
                 is LatestEventValue.RemoteInvite -> time = latest.timestamp.toLong()
                 is LatestEventValue.None -> Unit
             }
+            if (kind == RoomSummary.TEXT) body = readable(body, room::memberDisplayName)
         }
     }
 

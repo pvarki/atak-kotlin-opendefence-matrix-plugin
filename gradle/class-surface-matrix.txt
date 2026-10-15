@@ -221,6 +221,8 @@ java/util/Collection
 java/util/Collection.add
 java/util/Collection.isEmpty
 java/util/Collection.toArray
+java/util/HashMap
+java/util/HashMap.<init>
 java/util/Iterator
 java/util/Iterator.hasNext
 java/util/Iterator.next
@@ -236,6 +238,7 @@ java/util/List.size
 java/util/List.subList
 java/util/Map
 java/util/Map.keySet
+java/util/Map.put
 java/util/Properties
 java/util/Properties.<init>
 java/util/Properties.getProperty
@@ -274,6 +277,7 @@ kotlin/Result
 kotlin/Result.Companion
 kotlin/Result.constructor-impl
 kotlin/Result.exceptionOrNull-impl
+kotlin/Result.isFailure-impl
 kotlin/ResultKt
 kotlin/ResultKt.createFailure
 kotlin/ResultKt.throwOnFailure
@@ -309,6 +313,7 @@ kotlin/collections/CollectionsKt.toIntArray
 kotlin/collections/CollectionsKt.toList
 kotlin/collections/MapsKt
 kotlin/collections/MapsKt.emptyMap
+kotlin/collections/MapsKt.getValue
 kotlin/coroutines/Continuation
 kotlin/coroutines/intrinsics/IntrinsicsKt
 kotlin/coroutines/intrinsics/IntrinsicsKt.getCOROUTINE_SUSPENDED
@@ -316,6 +321,7 @@ kotlin/coroutines/jvm/internal/ContinuationImpl
 kotlin/coroutines/jvm/internal/ContinuationImpl.<init>
 kotlin/coroutines/jvm/internal/SpillingKt
 kotlin/coroutines/jvm/internal/SpillingKt.nullOutSpilledVariable
+kotlin/coroutines/jvm/internal/SuspendFunction
 kotlin/coroutines/jvm/internal/SuspendLambda
 kotlin/coroutines/jvm/internal/SuspendLambda.<init>
 kotlin/enums/EnumEntriesKt
@@ -333,6 +339,9 @@ kotlin/jvm/functions/Function0.invoke
 kotlin/jvm/functions/Function1
 kotlin/jvm/functions/Function1.invoke
 kotlin/jvm/functions/Function2
+kotlin/jvm/functions/Function2.invoke
+kotlin/jvm/internal/FunctionReferenceImpl
+kotlin/jvm/internal/FunctionReferenceImpl.<init>
 kotlin/jvm/internal/Intrinsics
 kotlin/jvm/internal/Intrinsics.areEqual
 kotlin/jvm/internal/Intrinsics.checkNotNull
@@ -341,16 +350,26 @@ kotlin/jvm/internal/Intrinsics.checkNotNullParameter
 kotlin/jvm/internal/Intrinsics.throwUninitializedPropertyAccessException
 kotlin/jvm/internal/Lambda
 kotlin/jvm/internal/Lambda.<init>
+kotlin/sequences/SequencesKt
+kotlin/sequences/SequencesKt.toList
 kotlin/text/CharsKt
 kotlin/text/CharsKt.checkRadix
 kotlin/text/Charsets
 kotlin/text/Charsets.UTF_8
+kotlin/text/MatchResult
+kotlin/text/MatchResult$Destructured
+kotlin/text/MatchResult$Destructured.getMatch
+kotlin/text/MatchResult.getDestructured
+kotlin/text/MatchResult.getGroupValues
 kotlin/text/Regex
 kotlin/text/Regex.<init>
+kotlin/text/Regex.findAll$default
 kotlin/text/Regex.matches
+kotlin/text/Regex.replace
 kotlin/text/StringsKt
 kotlin/text/StringsKt.contains$default
 kotlin/text/StringsKt.isBlank
+kotlin/text/StringsKt.removePrefix
 kotlin/text/StringsKt.replace$default
 kotlin/text/StringsKt.split$default
 kotlin/text/StringsKt.startsWith$default
