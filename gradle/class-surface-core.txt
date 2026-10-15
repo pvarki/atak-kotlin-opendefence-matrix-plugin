@@ -1,4 +1,5 @@
 java/lang/CharSequence
+java/lang/CharSequence.length
 java/lang/Iterable
 java/lang/Iterable.iterator
 java/lang/Object
@@ -7,6 +8,10 @@ java/lang/Object.toString
 java/lang/String
 java/lang/String.length
 java/lang/String.toLowerCase
+java/lang/StringBuilder
+java/lang/StringBuilder.<init>
+java/lang/StringBuilder.append
+java/lang/StringBuilder.toString
 java/util/Collection
 java/util/Collection.isEmpty
 java/util/Iterator
