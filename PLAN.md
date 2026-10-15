@@ -548,15 +548,17 @@ handsets only (template rule).
     reconnecting the plugin turns the SDK's send queues back on, as the SDK asks. Tested with airplane mode.
   - **Not yet:** the User-Agent check (sent from now on; MAS shows it on the next sign-in), and "Not sent. Tap to
     retry" for a message the server refused.
-  - **Blocked, for the owner:** "Message" on a map contact (the From the map wireframe). ATAK 5.6.0.18 crashed on
-    the emulator every time a contact's radial menu opened after the plugin used either documented hook:
-    `MapMenuReceiver.registerMapMenuHandler` to add a radial button, or a contact connector
-    (`ContactConnectorManager.addContactHandler` and `IndividualContact.addConnector`, as the SDK's SMS sample does).
-    The crash is a NullPointerException on a null `IIcon` in `GLMapMenuButtonWidget.onButtonIconChanged`, whatever
-    the icon was: `Icon`, `WidgetIcon`, `base64://`, a plugin PNG, or ATAK's own chat icon. Finding out why needs
-    ATAK's code, which the SDK licence forbids decompiling, so the work is reverted and nothing ships. Options: ask
-    TAK.gov for a radial or connector sample that works on 5.6; or start the chat from the pane only (New message
-    finds the callsign in one search). A plugin must never crash ATAK.
+  - **From the map:** a TAK contact's radial menu has a Message button, which opens the direct chat with
+    `@<callsign>:<server>` in the pane. A contact who has never signed in to Matrix gets a short notice and no room.
+    Tested with two local test contacts sent to the emulator's own ATAK as CoT. The button goes in through ATAK's
+    `MapMenuReceiver.registerMapMenuHandler`, unregistered on stop: ATAK keeps a handler across a plugin reload
+    unless it is removed.
+    - **The earlier crashes were ours.** In Kotlin, `apply { widgetIcon = icon }` bound `icon` to the button's own
+      (null) legacy icon, not the plugin's. With the owner's approval, ATAK 5.6's menu code was read locally to find
+      it (nothing of it is in this repo). A radial button also takes its size, place and weight from its menu file,
+      so ours copies a neighbour's, or it draws on top of another button.
+    - **Contact connectors** (the SDK sample's other route) also crashed in two tries and are not used. The cause was
+      not pursued.
   - **Dev loop:** reinstalling the APK makes ATAK ask "Load plugin"; OK reloads it in place. A force-stop instead makes
     ATAK skip plugins on the next start, so quit ATAK through its own Quit.
 - **S6.** `feat/images-files`: send and receive images and files.
