@@ -439,11 +439,11 @@ handsets only (template rule).
   - Q7. The arm64-only release APK size.
   - Q8. Does `shouldLoad-<pkg>` load a newly installed plugin without a tap?
   - Q9. A raw bitmap of 1280 px crosses the binder within one frame, without errors from transactions that are too
-    large. If not, use shared memory.
+    large. If not, use shared memory. **Yes** (S6).
   - Q10. Hold-to-record with `MediaRecorder` (Ogg/Opus) from the pane, using ATAK's permission, and Element X plays
     the voice message.
   - Q11. Camera and photo or file picking from the pane: through ATAK's activity-result hook, or ATAK's own file
-    browser.
+    browser. **The hook** (S6).
 - **S1 results so far** (2026-10-15, branch `spike/matrix-process`, on the `odmatrix` emulator: API 34 arm64, developer
   ATAK 5.6.0.18, against whole-quail):
   - **Q1, yes.** ATAK loads the plugin with JNA and the SDK in its dex. The service runs as its own process,
@@ -572,7 +572,31 @@ handsets only (template rule).
     in memory: the saved loadouts keep GeoChat, so it is back when the plugin stops or is removed (seen on a reload).
   - **Dev loop:** reinstalling the APK makes ATAK ask "Load plugin"; OK reloads it in place. A force-stop instead makes
     ATAK skip plugins on the next start, so quit ATAK through its own Quit.
-- **S6.** `feat/images-files`: send and receive images and files.
+- **S6.** `feat/images-files`: send and receive images and files. **Done on the emulator** (2026-10-15):
+  - **Attach:** "+" by the composer offers Camera, Photo and File, as drawn (docs/ux.md, Attach). They run from
+    ATAK's activity through AndroidX's activity-result registry, which ATAK's activity has and `main.jar` exposes: the
+    system photo picker, the document picker and the camera app, with no new permission prompt (S1 Q11). A camera
+    photo goes through ATAK's file provider into `atak/odmatrix/` and is deleted once sent or dropped. A pick waits
+    above the composer, and the composer's text goes with it as its caption.
+  - **Photos go out re-encoded** in the Matrix process. `ImageDecoder` reads the size first and refuses more than 50
+    megapixels, turns the photo upright, and scales it to 1600 px on the long side; it goes as JPEG (PNG when
+    transparent) with a 320 px thumbnail. Holding Send sends the original size, up to 4096 px, still re-encoded, so no
+    photo ever carries its file's metadata. Tested with a 3000×1687 JPEG carrying GPS: Element X received 1600×900,
+    182 KB, with no Exif block. A file picked as a file goes as it is.
+  - **Positions (R6)** go with photos and files too, through the SDK's extra content; the Element X line goes in the
+    caption.
+  - **Received photos** show as thumbnails in the room, Element X's encrypted ones included. A tap opens the photo
+    at full height (UX-2) with sender, room, time, Reply and caption; drag, double tap to fit, and pinch to zoom
+    (pinch cannot be sent through adb; U2 tries it on the handset). ATAK gets only raw pixels, at most 1280 px: Q9,
+    yes, through `Bitmap`'s own parcel, with no binder errors.
+  - **Received files** open on tap: the Matrix process decrypts the file and hands ATAK a read-only descriptor. ATAK
+    saves it under a safe name in `atak/odmatrix/` and offers it to other apps, never to ATAK itself, whose importer
+    comes in 1.x behind a confirmation (§2 R5).
+  - **Lint** refuses `android.media.ExifInterface` (known bugs), and AndroidX's would be a new dependency;
+    `ImageDecoder` (API 28, the Matrix process's minSdk) applies the orientation itself.
+  - **Not yet:** replying with a photo or a file (the SDK takes `inReplyTo`); downloads "automatically on Wi-Fi"
+    (§4, 6): thumbnails always load, full photos and files on tap; the server's upload limit, which a fixed 100 MB cap
+    stands in for.
 - **S7.** `feat/voice-messages`: recording and playback.
 - **U2.** The hallway test (§4).
 - **S8.** `feat/location`: R6, done in S5.
@@ -611,8 +635,9 @@ owner's "Go!" the same day. Nothing is open.
 - **Missed messages:** if Android kills the plugin process, messages are missed until ATAK binds it again (S1 Q4).
 - **1.0 is a real client:** media and voice put it well beyond a text chat. Estimate it after S1, from measured
   speed.
-- **ATAK hooks are unproven:** activity results and pickers from a pane (S1 Q11) may need ATAK APIs the javadoc
-  does not cover. If so, we say so and the owner decides; we never disassemble ATAK to find out.
+- **ATAK hooks:** activity results and pickers from a pane (S1 Q11) work through AndroidX's result registry on
+  ATAK's activity (S6). A hook the SDK does not cover is the owner's call; reading ATAK locally to understand one is
+  allowed, copying it never.
 - **Several ATAK baselines** mean several builds and TPP submissions (B11).
 - **Callsign changes:** a new callsign means a new Matrix account (matrixrmapi's `/updated` does nothing).
 - **Older handsets:** shipping arm64 only excludes armv7 devices.
