@@ -502,7 +502,27 @@ handsets only (template rule).
     resealed the new session (`session.sealed` rewritten at 11:11:53, 5 minutes after sign-in).
   - **minSdk is 28**, for CallerGate's `hasSigningCertificate`. Release builds refuse every caller until the production
     ATAK signer is pinned.
-- **S4.** `feat/e2ee`: cross-signing setup, emoji verification, and recovery-key entry.
+- **S4.** `feat/e2ee`: cross-signing setup, emoji verification, and recovery-key entry. **Done on the emulator** (2026-10-15), with
+  Element X 26.09.4 on the same emulator and the same account:
+  - **First device:** ODMatrix set up the user's identity itself (`autoEnableCrossSigning`). The pane then showed one
+    line, "Save a recovery key", and the security screen created and showed it once.
+  - **Element X came second** and asked to confirm its identity. ODMatrix's pane showed "Another of your devices asks to
+    verify". Accept, the same seven emojis on both apps, "They match" on both: Element X said "Device verified" and
+    ODMatrix "This device is verified".
+  - **Bug found and fixed:** both sides started the emoji exchange, and Element X failed the verification. Now only the
+    requester starts it.
+  - **The security screen** runs in the Matrix process, is not exported, and is opened only through a PendingIntent.
+    FLAG_SECURE blanks it in screenshots and in recent apps. ATAK sees only states, never a key.
+  - **SDK logs:** the SDK's defaults are verbose (OAuth at TRACE) and cannot be lowered, so only debug builds start its
+    logging.
+  - **ODMatrix second:** after sign-out and sign-in, as a new device, the pane showed "Verify this device".
+    - "Use my recovery key" unlocked it and restored the key backup.
+    - "Verify with another device" made Element X show "Verification requested" from "OpenDefence Matrix". Both apps
+      showed the same seven emojis, and both reported verified.
+  - **Element X quirk:** a request that arrives while Element X is still on its first-run screens is never shown; asking
+    again works. ODMatrix's screen offers Cancel, so the user can ask again.
+  - **Polish for S5:** Element X names the device "OpenDefence Matrix on Unknown device". MAS derives the device part
+    from the User-Agent, so send one with the handset model.
 - **S5.** `feat/chat-pane`: rooms, direct messages (including from a map contact), and every message action. Also
   the unread badge and notifications.
 - **S6.** `feat/images-files`: send and receive images and files.
