@@ -9,6 +9,7 @@ import fi.opendefence.atak.matrix.ipc.MessageInfo;
 import fi.opendefence.atak.matrix.ipc.Origin;
 import fi.opendefence.atak.matrix.ipc.Person;
 import fi.opendefence.atak.matrix.ipc.RoomSummary;
+import fi.opendefence.atak.matrix.ipc.SearchHit;
 
 // ATAK's side of the Matrix process (PLAN.md §5). CallerGate admits only ATAK to every call.
 interface IMatrixService {
@@ -34,6 +35,10 @@ interface IMatrixService {
 
     // The direct chat with userId: the existing one, else a new encrypted one with them invited. "" on failure.
     String directChat(String userId);
+
+    // Messages in the user's rooms whose contents match query, newest first: from the index this device keeps of what
+    // it has decrypted, since the server cannot search encrypted rooms. Empty when none, or failed.
+    List<SearchHit> searchMessages(String query);
 
     // Rooms of the user's spaces that they may join and have not (RoomSummary.joinable); empty when none or offline.
     List<RoomSummary> joinableRooms();

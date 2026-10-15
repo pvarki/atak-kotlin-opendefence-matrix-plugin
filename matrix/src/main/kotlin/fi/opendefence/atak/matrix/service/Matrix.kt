@@ -269,6 +269,8 @@ internal object Matrix {
         return ClientBuilder()
             .serverNameOrHomeserverUrl(server)
             .sqliteStore(SqliteStoreBuilder(data.path, cache.path).key(storeKey(keyFile)))
+            // Message search (docs/ux.md, Chats search): the decrypted text is indexed here, encrypted at rest.
+            .withSearchIndexStore(File(data, "search").path, Search.password(storeKey(keyFile)))
             .slidingSyncVersionBuilder(if (restoring) SlidingSyncVersionBuilder.NATIVE else SlidingSyncVersionBuilder.DISCOVER_NATIVE)
             .disableBuiltInRootCertificates() // PLAN.md B13: only TrustAnchors
             .addRootCertificates(TrustAnchors.der(extraCa))

@@ -15,6 +15,7 @@ import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.Origin
 import fi.opendefence.atak.matrix.ipc.Person
 import fi.opendefence.atak.matrix.ipc.RoomSummary
+import fi.opendefence.atak.matrix.ipc.SearchHit
 
 /** The Matrix process's binder (PLAN.md §5). Every transaction passes CallerGate first. */
 class MatrixService : Service() {
@@ -69,6 +70,8 @@ class MatrixService : Service() {
             override fun searchPeople(term: String?): List<Person> = People.search(term.orEmpty())
 
             override fun directChat(userId: String?): String = People.directChat(userId.orEmpty())
+
+            override fun searchMessages(query: String?): List<SearchHit> = Search.messages(query.orEmpty())
 
             override fun joinableRooms(): List<RoomSummary> = Spaces.joinable()
 
@@ -134,6 +137,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 11
+        const val API_VERSION = 12
     }
 }
