@@ -34,5 +34,13 @@
                 <data android:scheme="fi.opendefence.atak.matrix" />
             </intent-filter>
         </activity>
+
+        <!-- Shows or takes the recovery key, and runs emoji verification. Not exported: ATAK opens it only through
+             the PendingIntent MatrixService hands out (PLAN.md B4). -->
+        <activity
+            android:name="fi.opendefence.atak.matrix.service.SecurityActivity"
+            android:exported="false"
+            android:process=":matrix"
+            android:theme="@android:style/Theme.DeviceDefault" />
     </application>
 </manifest>

@@ -1,5 +1,6 @@
 package fi.opendefence.atak.matrix.service
 
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.os.Binder
@@ -44,6 +45,14 @@ class MatrixService : Service() {
             override fun signOut() {
                 Matrix.signOut()
             }
+
+            override fun securityScreen(): PendingIntent =
+                PendingIntent.getActivity(
+                    this@MatrixService,
+                    0,
+                    Intent(this@MatrixService, SecurityActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
         }
 
     override fun onBind(intent: Intent): IBinder = binder

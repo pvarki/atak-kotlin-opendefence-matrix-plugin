@@ -7,6 +7,7 @@ plugins {
 
 android {
     namespace = "fi.opendefence.atak.matrix.service"
+    resourcePrefix = "matrix_" // the APK merges :matrix's resources with :app's: a shared name would silently override
     compileSdk = 36
     defaultConfig {
         minSdk = 28 // CallerGate needs PackageManager.hasSigningCertificate (Android 9)

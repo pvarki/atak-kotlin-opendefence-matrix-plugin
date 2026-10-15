@@ -1,0 +1,28 @@
+<resources>
+    <string name="matrix_security_title">Message security</string>
+    <string name="matrix_security_unverified">Verify this device to read your encrypted messages. Use one of your other devices, such as Element X, or your recovery key.</string>
+    <string name="matrix_security_with_device">Verify with another device</string>
+    <string name="matrix_security_with_key">Use my recovery key</string>
+    <string name="matrix_security_key_hint">Recovery key</string>
+    <string name="matrix_security_unlock">Unlock</string>
+    <string name="matrix_security_key_wrong">That recovery key did not work. Check it and try again.</string>
+    <string name="matrix_security_requested">On your other device, accept the request. Then compare the pictures here.</string>
+    <string name="matrix_security_incoming">%1$s asks to verify this device.</string>
+    <string name="matrix_security_accept">Accept</string>
+    <string name="matrix_security_decline">Decline</string>
+    <string name="matrix_security_starting">Getting the pictures to compare…</string>
+    <string name="matrix_security_compare">Do these pictures appear on your other device, in the same order?</string>
+    <string name="matrix_security_match">They match</string>
+    <string name="matrix_security_no_match">They don\'t match</string>
+    <string name="matrix_security_done">This device is verified.</string>
+    <string name="matrix_security_cancelled">Verification was cancelled.</string>
+    <string name="matrix_security_failed">Verification failed. Try again.</string>
+    <string name="matrix_security_no_recovery">Save a recovery key, so that you can read your messages on a new device.</string>
+    <string name="matrix_security_create_key">Create a recovery key</string>
+    <string name="matrix_security_key_shown">Write this recovery key down and keep it safe. It is shown only once.</string>
+    <string name="matrix_security_copy">Copy</string>
+    <string name="matrix_security_saved">I have saved it</string>
+    <string name="matrix_security_all_good">This device is verified and your message keys are backed up.</string>
+    <string name="matrix_security_cancel">Cancel</string>
+    <string name="matrix_security_close">Close</string>
+</resources>

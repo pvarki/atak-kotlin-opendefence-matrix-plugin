@@ -1,3 +1,5 @@
+android/app/PendingIntent
+android/app/PendingIntent.CREATOR
 android/content/ComponentName
 android/content/ComponentName.<init>
 android/content/Context
@@ -41,6 +43,10 @@ android/os/Parcel.writeInterfaceToken
 android/os/Parcel.writeNoException
 android/os/Parcel.writeString
 android/os/Parcel.writeStrongInterface
+android/os/Parcelable
+android/os/Parcelable$Creator
+android/os/Parcelable$Creator.createFromParcel
+android/os/Parcelable.writeToParcel
 android/os/RemoteException
 android/view/View
 android/view/View$OnClickListener
