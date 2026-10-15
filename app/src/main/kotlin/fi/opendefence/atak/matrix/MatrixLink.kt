@@ -13,6 +13,7 @@ import android.os.Looper
 import fi.opendefence.atak.matrix.core.PluginLog
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.IMatrixService
+import fi.opendefence.atak.matrix.ipc.RoomSummary
 import java.util.concurrent.Executors
 
 /**
@@ -24,6 +25,7 @@ internal class MatrixLink(
     private val log: PluginLog,
     private val onState: (state: Int, userId: String, detail: String) -> Unit,
     private val onSecurity: (verification: Int, recovery: Int, requestWaiting: Boolean) -> Unit,
+    private val onRooms: (List<RoomSummary>) -> Unit,
 ) {
     private val calls = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -46,6 +48,15 @@ internal class MatrixLink(
                 main.post(
                     object : Runnable {
                         override fun run() = this@MatrixLink.onSecurity(verification, recovery, requestWaiting)
+                    },
+                )
+            }
+
+            override fun onRooms(rooms: MutableList<RoomSummary>?) {
+                val copy = rooms.orEmpty().toList()
+                main.post(
+                    object : Runnable {
+                        override fun run() = this@MatrixLink.onRooms(copy)
                     },
                 )
             }
@@ -168,7 +179,7 @@ internal class MatrixLink(
         const val SIGNING_IN = 1
         const val SIGNED_IN = 2
         const val FAILED = 3
-        private const val API_VERSION = 1
+        private const val API_VERSION = 2
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
     }
 }

@@ -5,6 +5,7 @@ import android.os.RemoteCallbackList
 import android.os.RemoteException
 import android.util.Log
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
+import fi.opendefence.atak.matrix.ipc.RoomSummary
 import kotlinx.coroutines.runBlocking
 import org.matrix.rustcomponents.sdk.Client
 import org.matrix.rustcomponents.sdk.ClientBuilder
@@ -86,6 +87,7 @@ internal object Matrix {
         val (s, user, detail) = state
         runCatching { listener.onState(s, user, detail) }
         runCatching { listener.onSecurity(verificationCode(), recoveryCode(), Security.flow.stage == Security.Stage.INCOMING) }
+        runCatching { listener.onRooms(Rooms.snapshot) }
     }
 
     /** Runs [step] on Matrix's thread; a failure is logged, never thrown into a binder or SDK thread. */
@@ -101,22 +103,12 @@ internal object Matrix {
         }
 
     /** The security states for ATAK: never a key, only what the pane shows (PLAN.md B4). */
-    @Synchronized
     fun publishSecurity() {
         val waiting = Security.flow.stage == Security.Stage.INCOMING
-        val n = listeners.beginBroadcast()
-        try {
-            repeat(n) {
-                try {
-                    listeners.getBroadcastItem(it).onSecurity(verificationCode(), recoveryCode(), waiting)
-                } catch (_: RemoteException) {
-                    // a dead listener: RemoteCallbackList drops it
-                }
-            }
-        } finally {
-            listeners.finishBroadcast()
-        }
+        broadcast { onSecurity(verificationCode(), recoveryCode(), waiting) }
     }
+
+    fun publishRooms(rooms: List<RoomSummary>) = broadcast { onRooms(rooms) }
 
     // The codes IMatrixListener documents.
     private fun verificationCode() =
@@ -184,6 +176,7 @@ internal object Matrix {
         work.execute {
             runBlocking {
                 Security.stop()
+                Rooms.stop()
                 runCatching { sync?.stop() }
                 runCatching { client?.logout() } // best effort: ends the session at MAS too
                 record?.storeDir?.let(::drop)
@@ -237,7 +230,9 @@ internal object Matrix {
     }
 
     private suspend fun startSync(signedIn: Client) {
-        sync = signedIn.syncService().finish().also { it.start() }
+        val started = signedIn.syncService().finish().also { it.start() }
+        sync = started
+        Rooms.start(started)
         Security.start(signedIn)
     }
 
@@ -279,11 +274,16 @@ internal object Matrix {
         detail: String = "",
     ) {
         state = Triple(s, userId, detail)
+        broadcast { onState(s, userId, detail) }
+    }
+
+    @Synchronized
+    private fun broadcast(event: IMatrixListener.() -> Unit) {
         val n = listeners.beginBroadcast()
         try {
             repeat(n) {
                 try {
-                    listeners.getBroadcastItem(it).onState(s, userId, detail)
+                    listeners.getBroadcastItem(it).event()
                 } catch (_: RemoteException) {
                     // a dead listener: RemoteCallbackList drops it
                 }

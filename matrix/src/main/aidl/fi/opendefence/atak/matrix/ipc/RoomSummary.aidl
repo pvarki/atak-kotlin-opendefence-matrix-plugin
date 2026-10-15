@@ -1,0 +1,29 @@
+package fi.opendefence.atak.matrix.ipc;
+
+// One row of the chat list (PLAN.md §8 S5). The latest message's text crosses only for kind TEXT and FILE (its name).
+parcelable RoomSummary {
+    const int NONE = 0;
+    const int TEXT = 1;
+    const int IMAGE = 2;
+    const int VOICE = 3;
+    const int AUDIO = 4;
+    const int VIDEO = 5;
+    const int FILE = 6;
+    const int LOCATION = 7;
+    const int DELETED = 8;
+    const int UNDECRYPTABLE = 9;
+    const int OTHER = 10;
+
+    String id;
+    String name;
+    boolean direct;
+    boolean invite;
+    // The latest message: when (ms since the epoch, 0 for none), whose, what.
+    long time;
+    boolean own;
+    String sender;
+    int kind;
+    String body;
+    int unread;
+    int mentions;
+}

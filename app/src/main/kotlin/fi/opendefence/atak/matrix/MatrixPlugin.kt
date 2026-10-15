@@ -40,7 +40,7 @@ class MatrixPlugin(
     private val action: Button = view.findViewById(R.id.action)
     private val security: TextView = view.findViewById(R.id.security)
     private val securityAction: Button = view.findViewById(R.id.security_action)
-    private val link = MatrixLink(context, log, ::show, ::showSecurity)
+    private val link = MatrixLink(context, log, ::show, ::showSecurity) { } // the pane lists chats in the next step
     private var signedIn = false
     private var pane: Pane? = null
 
