@@ -319,6 +319,7 @@ kotlin/collections/CollectionsKt.emptyList
 kotlin/collections/CollectionsKt.getLastIndex
 kotlin/collections/CollectionsKt.getOrNull
 kotlin/collections/CollectionsKt.listOf
+kotlin/collections/CollectionsKt.maxOrNull
 kotlin/collections/CollectionsKt.plus
 kotlin/collections/CollectionsKt.throwCountOverflow
 kotlin/collections/CollectionsKt.throwIndexOverflow
@@ -335,6 +336,7 @@ kotlin/coroutines/intrinsics/IntrinsicsKt
 kotlin/coroutines/intrinsics/IntrinsicsKt.getCOROUTINE_SUSPENDED
 kotlin/coroutines/jvm/internal/Boxing
 kotlin/coroutines/jvm/internal/Boxing.boxBoolean
+kotlin/coroutines/jvm/internal/Boxing.boxInt
 kotlin/coroutines/jvm/internal/ContinuationImpl
 kotlin/coroutines/jvm/internal/ContinuationImpl.<init>
 kotlin/coroutines/jvm/internal/SpillingKt
@@ -467,10 +469,12 @@ org/matrix/rustcomponents/sdk/EventSendState$SendingFailed
 org/matrix/rustcomponents/sdk/EventSendState$SendingFailed.isRecoverable
 org/matrix/rustcomponents/sdk/EventTimelineItem
 org/matrix/rustcomponents/sdk/EventTimelineItem.getContent
+org/matrix/rustcomponents/sdk/EventTimelineItem.getEditSendState
 org/matrix/rustcomponents/sdk/EventTimelineItem.getEventOrTransactionId
 org/matrix/rustcomponents/sdk/EventTimelineItem.getLocalSendState
 org/matrix/rustcomponents/sdk/EventTimelineItem.getReactions
 org/matrix/rustcomponents/sdk/EventTimelineItem.getReadReceipts
+org/matrix/rustcomponents/sdk/EventTimelineItem.getRedactionSendState
 org/matrix/rustcomponents/sdk/EventTimelineItem.getSender
 org/matrix/rustcomponents/sdk/EventTimelineItem.getSenderProfile
 org/matrix/rustcomponents/sdk/EventTimelineItem.getTimestamp-s-VKNKU
@@ -619,6 +623,13 @@ org/matrix/rustcomponents/sdk/RoomVisibility$Private.INSTANCE
 org/matrix/rustcomponents/sdk/SearchUsersResults
 org/matrix/rustcomponents/sdk/SearchUsersResults.getResults
 org/matrix/rustcomponents/sdk/SendHandle
+org/matrix/rustcomponents/sdk/SendTarget
+org/matrix/rustcomponents/sdk/SendTarget$Edit
+org/matrix/rustcomponents/sdk/SendTarget$Edit.INSTANCE
+org/matrix/rustcomponents/sdk/SendTarget$Event
+org/matrix/rustcomponents/sdk/SendTarget$Event.INSTANCE
+org/matrix/rustcomponents/sdk/SendTarget$Redaction
+org/matrix/rustcomponents/sdk/SendTarget$Redaction.INSTANCE
 org/matrix/rustcomponents/sdk/Session
 org/matrix/rustcomponents/sdk/Session.<init>
 org/matrix/rustcomponents/sdk/Session.getAccessToken
@@ -693,6 +704,7 @@ org/matrix/rustcomponents/sdk/Timeline.fetchDetailsForEvent
 org/matrix/rustcomponents/sdk/Timeline.markAsRead
 org/matrix/rustcomponents/sdk/Timeline.paginateBackwards-vckuEUM
 org/matrix/rustcomponents/sdk/Timeline.redactEvent
+org/matrix/rustcomponents/sdk/Timeline.retrySend
 org/matrix/rustcomponents/sdk/Timeline.send
 org/matrix/rustcomponents/sdk/Timeline.sendReply
 org/matrix/rustcomponents/sdk/Timeline.toggleReaction

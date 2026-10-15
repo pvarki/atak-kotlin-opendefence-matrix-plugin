@@ -16,6 +16,7 @@ import org.matrix.rustcomponents.sdk.MsgLikeKind
 import org.matrix.rustcomponents.sdk.Reaction
 import org.matrix.rustcomponents.sdk.ReceiptType
 import org.matrix.rustcomponents.sdk.Room
+import org.matrix.rustcomponents.sdk.SendTarget
 import org.matrix.rustcomponents.sdk.TaskHandle
 import org.matrix.rustcomponents.sdk.Timeline
 import org.matrix.rustcomponents.sdk.TimelineDiff
@@ -106,6 +107,14 @@ internal object OpenRoom {
     ) = background("edit") {
         timeline?.edit(target(itemId), EditedContent.RoomMessage(messageEventContentFromMarkdown(checkText(text))))
     }
+
+    /** Sends again whatever the server refused on this message: the message itself, an edit, or its deletion. */
+    fun retry(itemId: String) =
+        background("retry") {
+            val open = timeline ?: return@background
+            val item = target(itemId)
+            listOf(SendTarget.Event, SendTarget.Edit, SendTarget.Redaction).firstOrNull { open.retrySend(item, it) }
+        }
 
     fun delete(itemId: String) = background("delete") { timeline?.redactEvent(target(itemId), null) }
 
@@ -271,15 +280,11 @@ internal object OpenRoom {
             body = bodyOf(event.content)
             edited = (content.kind as? MsgLikeKind.Message)?.content?.isEdited == true
             editable = event.isEditable
+            // The message, an edit of it, or its deletion: whichever is still on its way, or was refused.
             sendState =
-                when (val state = event.localSendState) {
-                    is EventSendState.NotSentYet -> MessageItem.SENDING
-
-                    // Recoverable: the network went; it sends when the connection is back.
-                    is EventSendState.SendingFailed -> if (state.isRecoverable) MessageItem.SENDING else MessageItem.FAILED
-
-                    else -> MessageItem.SENT
-                }
+                listOf(event.localSendState, event.editSendState, event.redactionSendState)
+                    .map(::stateOf)
+                    .maxOrNull() ?: MessageItem.SENT
             content.inReplyTo?.let { reply(it) }
             reactions(event.reactions)
             readBy = event.readReceipts.keys.count { it != me }
@@ -289,6 +294,17 @@ internal object OpenRoom {
             }
         }
     }
+
+    // MessageItem's SENT < SENDING < FAILED, so the worst of several wins.
+    private fun stateOf(state: EventSendState?) =
+        when (state) {
+            is EventSendState.NotSentYet -> MessageItem.SENDING
+
+            // Recoverable: the network went; it goes again when the connection is back. Unrecoverable: the server refused.
+            is EventSendState.SendingFailed -> if (state.isRecoverable) MessageItem.SENDING else MessageItem.FAILED
+
+            else -> MessageItem.SENT
+        }
 
     private fun MessageItem.reply(details: InReplyToDetails) {
         replyTo = details.eventId()

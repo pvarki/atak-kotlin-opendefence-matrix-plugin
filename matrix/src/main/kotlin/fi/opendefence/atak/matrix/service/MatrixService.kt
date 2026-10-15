@@ -96,6 +96,8 @@ class MatrixService : Service() {
 
             override fun delete(itemId: String?) = OpenRoom.delete(itemId.orEmpty())
 
+            override fun retry(itemId: String?) = OpenRoom.retry(itemId.orEmpty())
+
             override fun react(
                 itemId: String?,
                 key: String?,
@@ -105,6 +107,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 7
+        const val API_VERSION = 8
     }
 }

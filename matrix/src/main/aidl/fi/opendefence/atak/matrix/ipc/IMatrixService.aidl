@@ -48,5 +48,6 @@ interface IMatrixService {
     void send(String text, String replyTo);
     void edit(String itemId, String text);
     void delete(String itemId);
+    void retry(String itemId);
     void react(String itemId, String key);
 }

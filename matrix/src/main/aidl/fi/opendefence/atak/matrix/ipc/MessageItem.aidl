@@ -4,8 +4,10 @@ package fi.opendefence.atak.matrix.ipc;
 parcelable MessageItem {
     const int DAY = 100;
 
+    // In order: a message shows the worst of its own, its edit's and its deletion's.
     const int SENT = 0;
     const int SENDING = 1;
+    // The server refused it; IMatrixService.retry sends it again.
     const int FAILED = 2;
 
     // An event id ("$…") once the server has it, else the local transaction id; "" for a day divider.
