@@ -44,6 +44,10 @@ from the unreleased harness branch.
 - Contracts: the SDK's current pattern, `IPlugin` with `IHostUIService`, `Pane` and `ToolbarItem`. Never
   `AbstractPlugin`, `DropDownMapComponent` or `DropDownReceiver`: the SDK keeps them for migration only.
 - Do not copy: the ATAK SDK samples (SDK licence section 6), the GPL-3.0 atak-civ examples, or XVoice build files.
+- Element X is a feature target, never a source (AGPL-3.0; PLAN.md §3). Watch the app; read its source only to
+  learn which SDK call backs a feature, then write ours from the SDK's docs with that file closed. Never copy,
+  translate or paraphrase its code, strings, icons, Compound or Element Call. Never put Element X source in an
+  agent's context while it writes code. matrix-rust-sdk and its Kotlin bindings are Apache-2.0 and fine to use.
 - Tripwire: `git grep -nE '^import (androidx?|dalvik|com\.atak|com\.atakmap|gov\.tak)\.' -- core/` prints nothing.
 
 ## Crown jewels
