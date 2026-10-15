@@ -114,3 +114,6 @@ class com/atakmap/coremap/loader/NativeLoader
 method com/atakmap/coremap/filesystem/FileSystemUtils makeSDCardWritable
 class com/atakmap/android/gui/WebViewer
 method androidx/core/text/HtmlCompat fromHtml
+
+## Matrix SDK logging: its per-target defaults log OAuth access and refresh tokens (sdk-android 26.09.28)
+method org/matrix/rustcomponents/sdk/ initPlatform
