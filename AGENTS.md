@@ -42,8 +42,8 @@ from the unreleased harness branch.
   plugin; ATAK's `main.jar` is compileOnly); edge `matrix/` (an Android library that runs in the plugin's own
   process: matrix-rust-sdk, never loaded in ATAK); composition `MatrixPlugin`, the single root in ATAK's process,
   entered only through `app/src/main/assets/plugin.xml`.
-- Allowed directions: `:app` → `:core`, and `:app` → `:matrix`'s AIDL package only, over a binder to the other
-  process. ATAK's side never calls into `:matrix` directly: the deny scan would follow it there.
+- Allowed directions: `:app` → `:core`, `:matrix` → `:core`, and `:app` → `:matrix`'s AIDL package only, over a
+  binder to the other process. ATAK's side never calls into `:matrix` directly: the deny scan would follow it there.
 - Contracts: the SDK's current pattern, `IPlugin` with `IHostUIService`, `Pane` and `ToolbarItem`. Never
   `AbstractPlugin`, `DropDownMapComponent` or `DropDownReceiver`: the SDK keeps them for migration only.
 - Do not copy: the ATAK SDK samples (SDK licence section 6), the GPL-3.0 atak-civ examples, or XVoice build files.

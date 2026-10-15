@@ -40,6 +40,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core"))
     implementation(libs.kotlin.stdlib) // bundled: this process has no ATAK to provide it
     implementation(libs.kotlinx.coroutines)
     implementation(libs.matrix.sdk) {
