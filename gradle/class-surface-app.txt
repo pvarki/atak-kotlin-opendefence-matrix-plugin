@@ -73,6 +73,7 @@ android/os/Looper.getMainLooper
 android/os/Parcel
 android/os/Parcel.createBooleanArray
 android/os/Parcel.createIntArray
+android/os/Parcel.createLongArray
 android/os/Parcel.createStringArray
 android/os/Parcel.createTypedArrayList
 android/os/Parcel.dataPosition
@@ -90,6 +91,7 @@ android/os/Parcel.writeInt
 android/os/Parcel.writeIntArray
 android/os/Parcel.writeInterfaceToken
 android/os/Parcel.writeLong
+android/os/Parcel.writeLongArray
 android/os/Parcel.writeNoException
 android/os/Parcel.writeString
 android/os/Parcel.writeStringArray

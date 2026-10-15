@@ -55,6 +55,7 @@ android/os/IInterface
 android/os/Parcel
 android/os/Parcel.createBooleanArray
 android/os/Parcel.createIntArray
+android/os/Parcel.createLongArray
 android/os/Parcel.createStringArray
 android/os/Parcel.createTypedArrayList
 android/os/Parcel.dataPosition
@@ -72,6 +73,7 @@ android/os/Parcel.writeInt
 android/os/Parcel.writeIntArray
 android/os/Parcel.writeInterfaceToken
 android/os/Parcel.writeLong
+android/os/Parcel.writeLongArray
 android/os/Parcel.writeNoException
 android/os/Parcel.writeString
 android/os/Parcel.writeStringArray
@@ -163,6 +165,7 @@ java/lang/CharSequence.charAt
 java/lang/CharSequence.length
 java/lang/Class
 java/lang/Class.getResourceAsStream
+java/lang/Comparable
 java/lang/Enum
 java/lang/Enum.<init>
 java/lang/Enum.valueOf
@@ -227,6 +230,7 @@ java/util/Collection
 java/util/Collection.add
 java/util/Collection.isEmpty
 java/util/Collection.toArray
+java/util/Comparator
 java/util/HashMap
 java/util/HashMap.<init>
 java/util/HashSet
@@ -235,6 +239,9 @@ java/util/HashSet.add
 java/util/Iterator
 java/util/Iterator.hasNext
 java/util/Iterator.next
+java/util/LinkedHashMap
+java/util/LinkedHashMap.<init>
+java/util/LinkedHashMap.put
 java/util/List
 java/util/List.add
 java/util/List.clear
@@ -246,6 +253,10 @@ java/util/List.set
 java/util/List.size
 java/util/List.subList
 java/util/Map
+java/util/Map$Entry
+java/util/Map$Entry.getKey
+java/util/Map$Entry.getValue
+java/util/Map.entrySet
 java/util/Map.keySet
 java/util/Map.put
 java/util/Properties
@@ -254,6 +265,8 @@ java/util/Properties.getProperty
 java/util/Properties.load
 java/util/Properties.setProperty
 java/util/Properties.store
+java/util/Set
+java/util/Set.iterator
 java/util/UUID
 java/util/UUID.randomUUID
 java/util/concurrent/Callable
@@ -302,6 +315,9 @@ kotlin/Triple.component2
 kotlin/Triple.component3
 kotlin/TuplesKt
 kotlin/TuplesKt.to
+kotlin/ULong
+kotlin/ULong.box-impl
+kotlin/ULong.unbox-impl
 kotlin/Unit
 kotlin/Unit.INSTANCE
 kotlin/collections/ArrayDeque
@@ -321,22 +337,28 @@ kotlin/collections/CollectionsKt.getOrNull
 kotlin/collections/CollectionsKt.listOf
 kotlin/collections/CollectionsKt.maxOrNull
 kotlin/collections/CollectionsKt.plus
+kotlin/collections/CollectionsKt.sortedWith
 kotlin/collections/CollectionsKt.throwCountOverflow
 kotlin/collections/CollectionsKt.throwIndexOverflow
 kotlin/collections/CollectionsKt.toBooleanArray
 kotlin/collections/CollectionsKt.toIntArray
 kotlin/collections/CollectionsKt.toList
+kotlin/collections/CollectionsKt.toLongArray
 kotlin/collections/IntIterator
 kotlin/collections/IntIterator.nextInt
 kotlin/collections/MapsKt
 kotlin/collections/MapsKt.emptyMap
 kotlin/collections/MapsKt.getValue
+kotlin/comparisons/ComparisonsKt
+kotlin/comparisons/ComparisonsKt.compareValues
+kotlin/comparisons/ComparisonsKt__ComparisonsKt
 kotlin/coroutines/Continuation
 kotlin/coroutines/intrinsics/IntrinsicsKt
 kotlin/coroutines/intrinsics/IntrinsicsKt.getCOROUTINE_SUSPENDED
 kotlin/coroutines/jvm/internal/Boxing
 kotlin/coroutines/jvm/internal/Boxing.boxBoolean
 kotlin/coroutines/jvm/internal/Boxing.boxInt
+kotlin/coroutines/jvm/internal/Boxing.boxLong
 kotlin/coroutines/jvm/internal/ContinuationImpl
 kotlin/coroutines/jvm/internal/ContinuationImpl.<init>
 kotlin/coroutines/jvm/internal/SpillingKt
@@ -471,6 +493,7 @@ org/matrix/rustcomponents/sdk/EventTimelineItem
 org/matrix/rustcomponents/sdk/EventTimelineItem.getContent
 org/matrix/rustcomponents/sdk/EventTimelineItem.getEditSendState
 org/matrix/rustcomponents/sdk/EventTimelineItem.getEventOrTransactionId
+org/matrix/rustcomponents/sdk/EventTimelineItem.getLazyProvider
 org/matrix/rustcomponents/sdk/EventTimelineItem.getLocalSendState
 org/matrix/rustcomponents/sdk/EventTimelineItem.getReactions
 org/matrix/rustcomponents/sdk/EventTimelineItem.getReadReceipts
@@ -504,6 +527,8 @@ org/matrix/rustcomponents/sdk/LatestEventValue$Remote.getTimestamp-s-VKNKU
 org/matrix/rustcomponents/sdk/LatestEventValue$Remote.isOwn
 org/matrix/rustcomponents/sdk/LatestEventValue$RemoteInvite
 org/matrix/rustcomponents/sdk/LatestEventValue$RemoteInvite.getTimestamp-s-VKNKU
+org/matrix/rustcomponents/sdk/LazyTimelineItemProvider
+org/matrix/rustcomponents/sdk/LazyTimelineItemProvider.getShields
 org/matrix/rustcomponents/sdk/Matrix_sdk_ffiKt
 org/matrix/rustcomponents/sdk/Matrix_sdk_ffiKt.messageEventContentFromMarkdown
 org/matrix/rustcomponents/sdk/Membership
@@ -543,6 +568,8 @@ org/matrix/rustcomponents/sdk/Reaction.getKey
 org/matrix/rustcomponents/sdk/Reaction.getSenders
 org/matrix/rustcomponents/sdk/ReactionSenderData
 org/matrix/rustcomponents/sdk/ReactionSenderData.getSenderId
+org/matrix/rustcomponents/sdk/Receipt
+org/matrix/rustcomponents/sdk/Receipt.getTimestamp-6VbMDqA
 org/matrix/rustcomponents/sdk/ReceiptType
 org/matrix/rustcomponents/sdk/ReceiptType.READ
 org/matrix/rustcomponents/sdk/RecoveryState
@@ -660,6 +687,11 @@ org/matrix/rustcomponents/sdk/SessionVerificationRequestDetails.getDeviceDisplay
 org/matrix/rustcomponents/sdk/SessionVerificationRequestDetails.getDeviceId
 org/matrix/rustcomponents/sdk/SessionVerificationRequestDetails.getFlowId
 org/matrix/rustcomponents/sdk/SessionVerificationRequestDetails.getSenderProfile
+org/matrix/rustcomponents/sdk/ShieldState
+org/matrix/rustcomponents/sdk/ShieldState$Grey
+org/matrix/rustcomponents/sdk/ShieldState$Grey.getCode
+org/matrix/rustcomponents/sdk/ShieldState$Red
+org/matrix/rustcomponents/sdk/ShieldState$Red.getCode
 org/matrix/rustcomponents/sdk/SlidingSyncVersion
 org/matrix/rustcomponents/sdk/SlidingSyncVersion.name
 org/matrix/rustcomponents/sdk/SlidingSyncVersion.valueOf
@@ -701,6 +733,7 @@ org/matrix/rustcomponents/sdk/Timeline
 org/matrix/rustcomponents/sdk/Timeline.addListener
 org/matrix/rustcomponents/sdk/Timeline.edit
 org/matrix/rustcomponents/sdk/Timeline.fetchDetailsForEvent
+org/matrix/rustcomponents/sdk/Timeline.getEventTimelineItemByEventId
 org/matrix/rustcomponents/sdk/Timeline.markAsRead
 org/matrix/rustcomponents/sdk/Timeline.paginateBackwards-vckuEUM
 org/matrix/rustcomponents/sdk/Timeline.redactEvent
@@ -753,3 +786,5 @@ org/matrix/rustcomponents/sdk/VirtualTimelineItem$DateDivider
 org/matrix/rustcomponents/sdk/VirtualTimelineItem$DateDivider.getTs-s-VKNKU
 uniffi/matrix_sdk/OAuthAuthorizationData
 uniffi/matrix_sdk/OAuthAuthorizationData.loginUrl
+uniffi/matrix_sdk_ui/TimelineEventShieldStateCode
+uniffi/matrix_sdk_ui/TimelineEventShieldStateCode.name

@@ -9,6 +9,7 @@ import android.os.Parcel
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
+import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.Person
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 
@@ -98,6 +99,8 @@ class MatrixService : Service() {
 
             override fun retry(itemId: String?) = OpenRoom.retry(itemId.orEmpty())
 
+            override fun messageInfo(itemId: String?): MessageInfo? = OpenRoom.info(itemId.orEmpty())
+
             override fun react(
                 itemId: String?,
                 key: String?,
@@ -107,6 +110,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 8
+        const val API_VERSION = 9
     }
 }

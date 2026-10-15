@@ -3,6 +3,7 @@ package fi.opendefence.atak.matrix.service
 import android.os.RemoteException
 import android.util.Log
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
+import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.MessageItem
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -17,6 +18,7 @@ import org.matrix.rustcomponents.sdk.Reaction
 import org.matrix.rustcomponents.sdk.ReceiptType
 import org.matrix.rustcomponents.sdk.Room
 import org.matrix.rustcomponents.sdk.SendTarget
+import org.matrix.rustcomponents.sdk.ShieldState
 import org.matrix.rustcomponents.sdk.TaskHandle
 import org.matrix.rustcomponents.sdk.Timeline
 import org.matrix.rustcomponents.sdk.TimelineDiff
@@ -26,6 +28,7 @@ import org.matrix.rustcomponents.sdk.TimelineListener
 import org.matrix.rustcomponents.sdk.TypingNotificationsListener
 import org.matrix.rustcomponents.sdk.VirtualTimelineItem
 import org.matrix.rustcomponents.sdk.messageEventContentFromMarkdown
+import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 
 /**
@@ -106,6 +109,55 @@ internal object OpenRoom {
         text: String,
     ) = background("edit") {
         timeline?.edit(target(itemId), EditedContent.RoomMessage(messageEventContentFromMarkdown(checkText(text))))
+    }
+
+    /** A sent message's details, or null for one the server has not yet, or one that is gone. */
+    fun info(itemId: String): MessageInfo? =
+        work
+            .submit(
+                Callable {
+                    runBlocking {
+                        try {
+                            details(checkId(itemId))
+                        } catch (e: Exception) {
+                            Log.e(TAG, "could not read a message's details", e)
+                            null
+                        }
+                    }
+                },
+            ).get()
+
+    private suspend fun details(itemId: String): MessageInfo? {
+        if (!itemId.startsWith("$")) return null
+        val open = timeline ?: return null
+        val of = room ?: return null
+        val event = open.getEventTimelineItemByEventId(itemId)
+        val readers =
+            event.readReceipts
+                .filterKeys { it != event.sender }
+                .entries
+                .sortedByDescending { it.value.timestamp ?: 0uL }
+        val shield = event.lazyProvider.getShields(false)
+        return MessageInfo().apply {
+            senderId = event.sender
+            senderName = nameOf(event.senderProfile, event.sender)
+            time = event.timestamp.toLong()
+            edited = ((event.content as? TimelineItemContent.MsgLike)?.content?.kind as? MsgLikeKind.Message)?.content?.isEdited == true
+            trust =
+                when (shield) {
+                    is ShieldState.Red -> MessageInfo.WARNING
+                    is ShieldState.Grey -> MessageInfo.NOTICE
+                    else -> MessageInfo.TRUSTED
+                }
+            trustReason =
+                when (shield) {
+                    is ShieldState.Red -> shield.code.name
+                    is ShieldState.Grey -> shield.code.name
+                    else -> ""
+                }
+            this.readers = readers.map { of.memberDisplayName(it.key) ?: it.key }.toTypedArray()
+            readTimes = readers.map { (it.value.timestamp ?: 0uL).toLong() }.toLongArray()
+        }
     }
 
     /** Sends again whatever the server refused on this message: the message itself, an edit, or its deletion. */

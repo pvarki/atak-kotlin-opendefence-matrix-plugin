@@ -3,6 +3,7 @@ package fi.opendefence.atak.matrix.ipc;
 import android.app.PendingIntent;
 import fi.opendefence.atak.matrix.ipc.IMatrixListener;
 import fi.opendefence.atak.matrix.ipc.ITimelineListener;
+import fi.opendefence.atak.matrix.ipc.MessageInfo;
 import fi.opendefence.atak.matrix.ipc.Person;
 import fi.opendefence.atak.matrix.ipc.RoomSummary;
 
@@ -49,5 +50,7 @@ interface IMatrixService {
     void edit(String itemId, String text);
     void delete(String itemId);
     void retry(String itemId);
+    // A sent message's details for its Info view; null for one not yet sent, or gone.
+    MessageInfo messageInfo(String itemId);
     void react(String itemId, String key);
 }
