@@ -18,6 +18,13 @@ internal class Notifier(
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private var last: Map<String, RoomSummary>? = null
     private val posted = HashMap<String, Int>()
+    private var unread = 0
+
+    // ATAK may build its toolbar after the first chat list arrives: the count goes on once the button exists.
+    private val toolbar =
+        object : NavButtonManager.OnModelListChangedListener {
+            override fun onModelListChanged() = badge()
+        }
 
     var mode: Mode
         get() = Mode.entries.firstOrNull { it.name == prefs.getString(KEY_MODE, null) } ?: Mode.DIRECT_AND_MENTIONS
@@ -30,34 +37,58 @@ internal class Notifier(
     ) {
         val before = last
         last = rooms.associateBy { it.id }
-        badge(rooms.sumOf { it.unread })
+        unread = rooms.sumOf { it.unread }
+        badge()
         val util = NotificationUtil.getInstance()
         for (room in rooms) {
             // Read here or in Element X: the notification goes too.
             if (room.unread == 0) posted.remove(room.id)?.let(util::clearNotification)
-            val old = before?.get(room.id) ?: continue // the first list after start holds nothing new
-            if (room.id == reading || room.own || room.unread <= old.unread || room.time <= old.time) continue
+            if (before == null) continue // the first list after start holds nothing new
+            val old = before[room.id]
+            if (old == null) {
+                // Someone starts a chat: a direct message arrives as an invite, whose messages show once it is joined.
+                if (room.invite && mode != Mode.NOTHING) post(util, room, alert = true)
+                continue
+            }
+            if (room.id == reading || room.own) continue
+            val mentioned = room.mentions > old.mentions
             val wanted =
                 when (mode) {
                     Mode.ALL -> true
-                    Mode.DIRECT_AND_MENTIONS -> room.direct || room.mentions > old.mentions
+                    Mode.DIRECT_AND_MENTIONS -> room.direct || mentioned
                     Mode.NOTHING -> false
                 }
-            if (wanted) post(util, room)
+            when {
+                (room.unread > old.unread || mentioned) && wanted -> post(util, room, alert = true)
+
+                // The SDK can move a room's counts and its latest message in separate updates: keep the text current.
+                room.time > old.time && room.id in posted -> post(util, room, alert = false)
+            }
         }
+    }
+
+    fun start() {
+        NavButtonManager.getInstance()?.addModelListChangedListener(toolbar)
+    }
+
+    fun stop() {
+        NavButtonManager.getInstance()?.removeModelListChangedListener(toolbar)
+        clear()
     }
 
     fun clear() {
         posted.values.forEach(NotificationUtil.getInstance()::clearNotification)
         posted.clear()
         last = null
-        badge(0)
+        unread = 0
+        badge()
     }
 
     // ponytail: vibrate only, no chime, for noise discipline; a sound choice when users ask for one
     private fun post(
         util: NotificationUtil,
         room: RoomSummary,
+        alert: Boolean,
     ) = util.postNotification(
         posted.getOrPut(room.id, util::reserveNotifyId),
         NotificationUtil.GeneralIcon.CHAT.id,
@@ -65,17 +96,17 @@ internal class Notifier(
         null,
         preview(context, room),
         Intent(OPEN_ROOM).putExtra(EXTRA_ROOM, room.id),
-        true,
+        alert,
         false,
         false,
         true,
     )
 
-    private fun badge(count: Int) {
+    private fun badge() {
         val buttons = NavButtonManager.getInstance() ?: return
         val model = buttons.getModelByReference(context.packageName) ?: return
-        if (model.badgeCount == count) return
-        model.badgeCount = count
+        if (model.badgeCount == unread) return
+        model.badgeCount = unread
         buttons.notifyModelChanged(model)
     }
 

@@ -139,6 +139,7 @@ class MatrixPlugin(
     override fun onStart() {
         ui?.addToolbarItem(toolbarItem)
         AtakBroadcast.getInstance().registerReceiver(opener, AtakBroadcast.DocumentedIntentFilter(Notifier.OPEN_ROOM))
+        notifier.start()
         link.bind()
         log.info("started")
     }
@@ -146,7 +147,7 @@ class MatrixPlugin(
     override fun onStop() {
         room.close()
         link.unbind()
-        notifier.clear()
+        notifier.stop()
         AtakBroadcast.getInstance().unregisterReceiver(opener)
         pane?.let { ui?.closePane(it) }
         pane = null

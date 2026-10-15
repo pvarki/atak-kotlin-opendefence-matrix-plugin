@@ -196,9 +196,12 @@ com/atakmap/android/ipc/AtakBroadcast.getInstance
 com/atakmap/android/ipc/AtakBroadcast.registerReceiver
 com/atakmap/android/ipc/AtakBroadcast.unregisterReceiver
 com/atakmap/android/navigation/NavButtonManager
+com/atakmap/android/navigation/NavButtonManager$OnModelListChangedListener
+com/atakmap/android/navigation/NavButtonManager.addModelListChangedListener
 com/atakmap/android/navigation/NavButtonManager.getInstance
 com/atakmap/android/navigation/NavButtonManager.getModelByReference
 com/atakmap/android/navigation/NavButtonManager.notifyModelChanged
+com/atakmap/android/navigation/NavButtonManager.removeModelListChangedListener
 com/atakmap/android/navigation/models/NavButtonModel
 com/atakmap/android/navigation/models/NavButtonModel.getBadgeCount
 com/atakmap/android/navigation/models/NavButtonModel.setBadgeCount
@@ -325,6 +328,7 @@ java/util/ListIterator.previous
 java/util/Locale
 java/util/Locale.ROOT
 java/util/Map
+java/util/Map.containsKey
 java/util/Map.get
 java/util/Map.put
 java/util/concurrent/ExecutorService
