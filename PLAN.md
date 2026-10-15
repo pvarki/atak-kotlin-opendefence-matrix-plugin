@@ -551,8 +551,8 @@ handsets only (template rule).
     refused ("Not sent. Tap to retry"), Show on map, and Info: who sent it, when, whether it was edited, the
     sender's trust in words, and who has read it and when.
   - **Positions (R6)** came forward from S8 (owner, 2026-10-15). A pin by the composer turns them on or off per
-    room, and shows when R6 does not allow one. Tested: a chip under a sent message, the tap going to the map, and
-    no chip with the pin off. Not yet seen: what Element X shows for the `📍` line.
+    room, and shows when R6 does not allow one. Tested: a chip under a sent message, the tap going to the map, no
+    chip with the pin off, and Element X showing the `📍` line. An edit keeps both the chip and the line.
   - **Not yet:** the User-Agent check (sent from now on; MAS shows it on the next sign-in).
   - **From the map:** a TAK contact's radial menu has a Message button, which opens the direct chat with
     `@<callsign>:<server>` in the pane. A contact who has never signed in to Matrix gets a short notice and no room.
@@ -569,7 +569,7 @@ handsets only (template rule).
     with no Matrix account opens GeoChat as before. The connectors come off on sign-out. The earlier connector
     crashes did not recur. Tested with ODMXEMU2 and NOACCOUNT1.
   - **The toolbar:** the plugin's button takes GeoChat's place in every toolbar loadout while the plugin runs. Only
-    in memory: the saved loadouts keep GeoChat, so it is back when the plugin stops or is removed.
+    in memory: the saved loadouts keep GeoChat, so it is back when the plugin stops or is removed (seen on a reload).
   - **Dev loop:** reinstalling the APK makes ATAK ask "Load plugin"; OK reloads it in place. A force-stop instead makes
     ATAK skip plugins on the next start, so quit ATAK through its own Quit.
 - **S6.** `feat/images-files`: send and receive images and files.
