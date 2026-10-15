@@ -9,8 +9,10 @@ interface IMatrixService {
     // Bumped on every incompatible change; ATAK's side refuses a service it does not know.
     int apiVersion();
 
-    // Sends the current state at once, then every change.
+    // Sends the current state at once, then every change, until detach. ATAK reloads a plugin in its own process,
+    // so a listener outlives its plugin instance unless it is detached.
     void attach(IMatrixListener listener);
+    void detach(IMatrixListener listener);
 
     // Starts a browser sign-in for the server name; returns the URL to open, or "" after publishing FAILED.
     // extraCaPem is the deployment CA from the data package (PLAN.md B13), or null.

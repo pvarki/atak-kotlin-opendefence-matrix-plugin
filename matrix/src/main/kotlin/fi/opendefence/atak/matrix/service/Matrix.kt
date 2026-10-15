@@ -90,6 +90,10 @@ internal object Matrix {
         runCatching { listener.onRooms(Rooms.snapshot) }
     }
 
+    fun detach(listener: IMatrixListener) {
+        listeners.unregister(listener)
+    }
+
     /** Runs [step] on Matrix's thread; a failure is logged, never thrown into a binder or SDK thread. */
     fun background(step: suspend () -> Unit) =
         work.execute {

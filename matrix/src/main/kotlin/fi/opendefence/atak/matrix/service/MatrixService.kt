@@ -38,6 +38,10 @@ class MatrixService : Service() {
                 listener?.let(Matrix::attach)
             }
 
+            override fun detach(listener: IMatrixListener?) {
+                listener?.let(Matrix::detach)
+            }
+
             override fun beginSignIn(
                 serverName: String?,
                 extraCaPem: String?,
@@ -91,6 +95,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 3
+        const val API_VERSION = 4
     }
 }

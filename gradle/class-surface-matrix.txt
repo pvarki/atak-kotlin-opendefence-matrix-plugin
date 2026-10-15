@@ -85,6 +85,7 @@ android/os/RemoteCallbackList.beginBroadcast
 android/os/RemoteCallbackList.finishBroadcast
 android/os/RemoteCallbackList.getBroadcastItem
 android/os/RemoteCallbackList.register
+android/os/RemoteCallbackList.unregister
 android/os/RemoteException
 android/security/keystore/KeyGenParameterSpec
 android/security/keystore/KeyGenParameterSpec$Builder
