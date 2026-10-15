@@ -50,6 +50,8 @@ class PositionTest {
         assertEquals("Moving north", Position.withoutLine("Moving north\n\n📍 35V LG 81050 42081"))
         assertEquals("📍 here\nthen more", Position.withoutLine("📍 here\nthen more"))
         assertEquals("No line", Position.withoutLine("No line"))
+        assertEquals("", Position.withoutLine("📍 35V LG 81050 42081"))
+        assertEquals("Moving north", Position.withoutLine("Moving north\n📍 a\n\n📍 35V LG 81050 42081").substringBefore('\n'))
     }
 
     @Test

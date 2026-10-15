@@ -63,8 +63,8 @@ data class Position(
 
         /** [body] without a trailing location line: ODMatrix shows the position as a chip. */
         fun withoutLine(body: String): String {
-            val cut = lineAt(body)
-            return if (cut >= 0) body.substring(0, cut).trimEnd() else body
+            val start = lineAt(body)
+            return if (start >= 0) body.substring(0, start).trimEnd() else body
         }
 
         /** [edited] with the location line [original] ended with, so Element X users keep seeing it after an edit. */
@@ -72,14 +72,20 @@ data class Position(
             original: String,
             edited: String,
         ): String {
-            val cut = lineAt(original)
-            return if (cut >= 0) edited.trimEnd() + "\n\n" + original.substring(cut + 1) else edited
+            val start = lineAt(original)
+            return if (start >= 0) edited.trimEnd() + "\n\n" + original.substring(start) else edited
         }
 
-        // Where a trailing location line starts (its newline), or -1.
+        // Where a trailing location line starts, or -1. A photo's caption can be the line alone.
         private fun lineAt(body: String): Int {
-            val cut = body.lastIndexOf("\n$LINE_MARK")
-            return if (cut >= 0 && body.indexOf('\n', cut + 1) < 0) cut else -1
+            val newline = body.lastIndexOf("\n$LINE_MARK")
+            val start =
+                when {
+                    newline >= 0 -> newline + 1
+                    body.startsWith(LINE_MARK) -> 0
+                    else -> return -1
+                }
+            return if (body.indexOf('\n', start) < 0) start else -1
         }
 
         const val MOVED_M = 100.0
