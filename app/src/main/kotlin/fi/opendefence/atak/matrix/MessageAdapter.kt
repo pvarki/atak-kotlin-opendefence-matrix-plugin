@@ -28,6 +28,9 @@ internal class MessageAdapter(
         }
     private var newestOwn = -1
 
+    // Positions as the user's coordinate format writes them, worked out once each.
+    private val labels = HashMap<String, String>()
+
     /** A direct message: the other person's name is the room's, so their messages carry none. */
     var direct = false
     private val density = context.resources.displayMetrics.density
@@ -92,6 +95,24 @@ internal class MessageAdapter(
             setTypeface(null, if (faint) Typeface.ITALIC else Typeface.NORMAL)
             setTextColor(context.getColor(if (faint) R.color.muted else R.color.text))
         }
+        row.findViewById<TextView>(R.id.location).apply {
+            visibility = if (item.located) View.VISIBLE else View.GONE
+            if (item.located) {
+                text =
+                    context.getString(
+                        R.string.location_chip,
+                        labels.getOrPut("${item.lat},${item.lon}") { MapPosition.label(item.lat, item.lon) },
+                    )
+                contentDescription = context.getString(R.string.location_show)
+                setOnClickListener(
+                    object : View.OnClickListener {
+                        override fun onClick(v: View) = MapPosition.show(item.lat, item.lon, markerTitle(item))
+                    },
+                )
+            } else {
+                setOnClickListener(null)
+            }
+        }
         row.findViewById<TextView>(R.id.reactions).apply {
             val keys = item.reactionKeys.orEmpty()
             visibility = if (keys.isEmpty()) View.GONE else View.VISIBLE
@@ -121,6 +142,8 @@ internal class MessageAdapter(
             else -> if (newestOfMine && item.readBy > 0) add(context.getString(R.string.meta_read_by, item.readBy))
         }
     }.joinToString(" · ")
+
+    private fun markerTitle(item: MessageItem) = item.senderName + " " + DateFormat.getTimeFormat(context).format(Date(item.time))
 
     private fun dp(value: Int) = (value * density).toInt()
 

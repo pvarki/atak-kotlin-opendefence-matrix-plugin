@@ -15,9 +15,11 @@ import android.widget.AbsListView
 import android.widget.AdapterView
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
+import android.widget.Toast
 import com.atak.plugins.impl.PluginLayoutInflater
 import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.MessageItem
@@ -47,6 +49,10 @@ internal class RoomScreen(
     private val delete: Button = view.findViewById(R.id.action_delete)
     private val info: Button = view.findViewById(R.id.action_info)
     private val retry: Button = view.findViewById(R.id.action_retry)
+    private val map: Button = view.findViewById(R.id.action_map)
+    private val pin: ImageButton = view.findViewById(R.id.position)
+    private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private var positionAllowed = false
     private val infoPanel: View = view.findViewById(R.id.info)
     private val infoText: TextView = view.findViewById(R.id.info_text)
 
@@ -84,6 +90,8 @@ internal class RoomScreen(
         onClick(view.findViewById(R.id.info_close)) { hideInfo() }
         onClick(info) { act { showInfo(it) } }
         onClick(retry) { act { link.retry(it.id) } }
+        onClick(map) { act { MapPosition.show(it.lat, it.lon, it.senderName) } }
+        onClick(pin) { togglePosition() }
         onClick(reply) { act { replyTo = it } }
         onClick(edit) {
             act {
@@ -200,10 +208,18 @@ internal class RoomScreen(
         roomId = opened
         adapter.direct = room.direct
         text.hint = context.getString(R.string.composer_hint, room.name)
+        positionAllowed = false
+        refreshPin()
         link.openRoom(
             opened,
             { items, start -> if (roomId == opened) show(items, start) },
             { names -> if (roomId == opened) showTyping(names) },
+            { allowed ->
+                if (roomId == opened) {
+                    positionAllowed = allowed
+                    refreshPin()
+                }
+            },
         )
     }
 
@@ -270,12 +286,48 @@ internal class RoomScreen(
         val message = text.text.toString().trim()
         if (message.isEmpty()) return
         val changing = editing
-        if (changing != null) link.edit(changing.id, message) else link.send(message, replyTo?.id)
+        if (changing != null) link.edit(changing.id, message) else link.send(message, replyTo?.id, origin())
         editing = null
         replyTo = null
         text.setText("")
         link.typing(false)
         showContext()
+    }
+
+    // The user's position for a message here, or null: the pin is off, the room may not carry it, or ATAK hides it.
+    private fun origin() = if (positionAllowed && positionOn()) MapPosition.own() else null
+
+    private fun positionOn() = roomId?.let { prefs.getBoolean(POSITION + it, true) } ?: false
+
+    // On: accent. Off: muted. Not possible here: faint.
+    private fun refreshPin() {
+        val possible = positionAllowed && !MapPosition.hidden()
+        val on = possible && positionOn()
+        pin.setColorFilter(context.getColor(if (on) R.color.accent else R.color.muted))
+        pin.alpha = if (possible) 1f else FAINT
+        pin.contentDescription = context.getString(if (on) R.string.position_on else R.string.position_off)
+    }
+
+    private fun togglePosition() {
+        val id = roomId ?: return
+        val why =
+            when {
+                MapPosition.hidden() -> {
+                    R.string.position_hidden
+                }
+
+                !positionAllowed -> {
+                    R.string.position_not_here
+                }
+
+                else -> {
+                    val on = !positionOn()
+                    prefs.edit().putBoolean(POSITION + id, on).apply()
+                    if (on) R.string.position_now_on else R.string.position_now_off
+                }
+            }
+        refreshPin()
+        Toast.makeText(context, why, Toast.LENGTH_SHORT).show()
     }
 
     private fun pick(position: Int): Boolean {
@@ -299,6 +351,7 @@ internal class RoomScreen(
         edit.visibility = if (item.editable && item.kind == RoomSummary.TEXT) View.VISIBLE else View.GONE
         delete.visibility = if (item.own && !gone) View.VISIBLE else View.GONE
         retry.visibility = if (item.sendState == MessageItem.FAILED) View.VISIBLE else View.GONE
+        map.visibility = if (item.located) View.VISIBLE else View.GONE
         composer.visibility = View.GONE
         actions.visibility = View.VISIBLE
     }
@@ -392,6 +445,10 @@ internal class RoomScreen(
     )
 
     private companion object {
+        const val PREFS = "fi.opendefence.atak.matrix"
+        const val POSITION = "position."
+        const val FAINT = 0.4f
+
         // The four on the wireframe: seen, done, looking, no.
         val QUICK_REACTIONS = listOf("👍", "✅", "👀", "❌")
     }

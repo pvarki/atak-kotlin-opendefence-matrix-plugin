@@ -16,6 +16,7 @@ import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
 import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.MessageItem
+import fi.opendefence.atak.matrix.ipc.Origin
 import fi.opendefence.atak.matrix.ipc.Person
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import java.util.concurrent.Executors
@@ -165,6 +166,7 @@ internal class MatrixLink(
         roomId: String,
         onItems: (items: List<MessageItem>, atStart: Boolean) -> Unit,
         onTyping: (names: List<String>) -> Unit,
+        onPositionRule: (allowed: Boolean) -> Unit,
     ) = call {
         connected().openRoom(
             roomId,
@@ -182,7 +184,7 @@ internal class MatrixLink(
                     onMain { onTyping(copy) }
                 }
 
-                override fun onPositionRule(allowed: Boolean) = Unit // the pane uses it in the next step
+                override fun onPositionRule(allowed: Boolean) = onMain { onPositionRule(allowed) }
             },
         )
     }
@@ -198,7 +200,8 @@ internal class MatrixLink(
     fun send(
         text: String,
         replyTo: String?,
-    ) = call { connected().send(text, replyTo, null) } // no position until the pane sends one, in the next step
+        from: Origin?,
+    ) = call { connected().send(text, replyTo, from) }
 
     fun edit(
         itemId: String,
@@ -298,7 +301,7 @@ internal class MatrixLink(
         const val SIGNING_IN = 1
         const val SIGNED_IN = 2
         const val FAILED = 3
-        private const val API_VERSION = 9
+        private const val API_VERSION = 10
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
     }
 }

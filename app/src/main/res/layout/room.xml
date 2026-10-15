@@ -137,6 +137,16 @@
                 android:text="@string/action_reply"
                 android:textColor="@color/accent" />
             <Button
+                android:id="@+id/action_map"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="@string/action_map"
+                android:textColor="@color/accent" />
+
+            <Button
                 android:id="@+id/action_info"
                 style="?android:attr/borderlessButtonStyle"
                 android:layout_width="0dp"
@@ -231,10 +241,18 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
+        android:paddingStart="4dp"
         android:paddingTop="6dp"
         android:paddingEnd="4dp"
         android:paddingBottom="6dp">
+
+        <ImageButton
+            android:id="@+id/position"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/position_on"
+            android:src="@drawable/ic_pin" />
 
         <EditText
             android:id="@+id/text"

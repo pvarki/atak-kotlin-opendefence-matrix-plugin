@@ -60,6 +60,15 @@
     <string name="action_edit">Edit</string>
     <string name="action_delete">Delete</string>
     <string name="action_info">Info</string>
+    <string name="action_map">Show on map</string>
+    <string name="location_chip">📍 %1$s</string>
+    <string name="location_show">Show where this was sent on the map</string>
+    <string name="position_on">Your position goes with your messages here. Tap to stop.</string>
+    <string name="position_off">Your position does not go with your messages here. Tap to send it.</string>
+    <string name="position_now_on">Your position now goes with your messages in this chat.</string>
+    <string name="position_now_off">Your position no longer goes with your messages in this chat.</string>
+    <string name="position_hidden">ATAK is set to hide your position, so no message carries it.</string>
+    <string name="position_not_here">This chat cannot carry your position: it is not encrypted, or someone in it is on another server.</string>
     <string name="action_retry">Retry</string>
     <string name="info_from">From %1$s\n%2$s</string>
     <string name="info_sent">Sent %1$s</string>

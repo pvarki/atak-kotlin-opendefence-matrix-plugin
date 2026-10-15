@@ -162,6 +162,7 @@ class MatrixPlugin(
 
     override fun onStop() {
         fromMap.unregister()
+        MapPosition.clear()
         room.close()
         link.unbind()
         notifier.stop()
