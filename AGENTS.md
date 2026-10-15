@@ -1,8 +1,7 @@
-# OpenDefence ATAK plugin template
+# OpenDefence Matrix plugin (ODMatrix)
 
-This repo is the plugin template that OpenDefence ATAK plugins in Kotlin are created from. It is itself a working
-ATAK 5.6 plugin: a toolbar icon that opens a plain-text pane. Every rule here is copied into every plugin, so keep
-it small. A plugin made from it rewrites this paragraph.
+ODMatrix is an ATAK 5.6 plugin: Matrix chat beside the map, on the same Matrix account the user has in Element X.
+`PLAN.md` is the plan of record; its decisions bind. Keep this file small.
 
 TODO(owner): the pvarki agent standard block arrives with harness 1.0.0 (template plan, D8). Nothing is copied
 from the unreleased harness branch.
@@ -39,7 +38,7 @@ from the unreleased harness branch.
 ## Architecture & boundaries
 
 - Layers: core `core/` (plain Kotlin, no Android or ATAK types; today `PluginLog`); edge `app/` (the ATAK
-  plugin; ATAK's `main.jar` is compileOnly); composition `TemplatePlugin`, the single root, entered only through
+  plugin; ATAK's `main.jar` is compileOnly); composition `MatrixPlugin`, the single root, entered only through
   `app/src/main/assets/plugin.xml`.
 - Allowed directions: `:app` → `:core` only.
 - Contracts: the SDK's current pattern, `IPlugin` with `IHostUIService`, `Pane` and `ToolbarItem`. Never
@@ -51,12 +50,10 @@ from the unreleased harness branch.
 
 TODO(owner): confirm with `pvarki-crown-jewels`.
 
-- J0, this plugin template: every plugin copies it; a plugin deletes this line. Guarded by the rulesets, review,
-  the TPP smoke submission, and CODEOWNERS at harness adoption, which also owns `gradle/class-scan-rules.txt`,
-  `gradle/class-surface-core.txt` and `gradle/class-surface-app.txt`.
 - J1, ATAK's process (TAK credentials, certificates, positions): plugin code runs there. Guarded by the deny scan
   (the hard stop) and the surface lock (reviewed) of everything that gets dexed, review, no runtime dependencies,
-  the compileOnly stdlib, `no-java-sources` and the ATAK-ships guard.
+  the compileOnly stdlib, `no-java-sources` and the ATAK-ships guard. CODEOWNERS, at harness adoption, owns
+  `gradle/class-scan-rules.txt`, `gradle/class-surface-core.txt` and `gradle/class-surface-app.txt`.
 - J2, release and signing: release builds are unsigned and TPP signs them; the debug key loads only in developer
   ATAK; the TPP zip comes from `git archive` of a tag on reviewed `main`, and `v*` tags cannot move.
 - J3, the build supply chain: wrapper sha256, strict dependency verification, the takdev sha256 pin, exact

@@ -1,4 +1,4 @@
-package fi.opendefence.atak.plugintemplate.probe
+package fi.opendefence.atak.matrix.probe
 
 object SetPropertyProbe {
     fun probe(

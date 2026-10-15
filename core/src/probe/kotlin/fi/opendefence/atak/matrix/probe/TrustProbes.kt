@@ -1,4 +1,4 @@
-package fi.opendefence.atak.plugintemplate.probe
+package fi.opendefence.atak.matrix.probe
 
 import java.security.cert.X509Certificate
 import javax.net.ssl.HostnameVerifier

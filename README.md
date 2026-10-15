@@ -1,29 +1,13 @@
-# OpenDefence ATAK plugin template (Kotlin)
+# OpenDefence Matrix plugin (ODMatrix)
 
-A small, working ATAK 5.6 plugin to start new OpenDefence plugins from. It shows a toolbar icon that opens a
-plain-text pane, using the SDK's current plugin pattern (`IPlugin`, `IHostUIService`, `Pane`, `ToolbarItem`).
+An ATAK 5.6 plugin that puts Matrix chat beside the map, on the same account the user has in Element X: rooms,
+direct messages, voice messages, images and files, with location on messages and map items shared through rooms.
+[PLAN.md](PLAN.md) is the plan of record. It uses the SDK's current plugin pattern (`IPlugin`, `IHostUIService`,
+`Pane`, `ToolbarItem`).
 
 - `:core` is plain Kotlin with no SDK, so public CI can build, test and measure it.
 - `:app` is the ATAK edge. It needs the ATAK SDK, which may not be redistributed.
 - Every module compiles at ATAK's Kotlin level (2.2) and bundles nothing ATAK ships.
-
-## Create a plugin
-
-1. Create the repo from this template (an owner action), then set the rulesets below:
-   `gh repo create pvarki/<name> --template pvarki/atak-kotlin-opendefence-plugin-template --private`
-2. Rename, in the first PR:
-   - `rootProject.name`, `android.namespace`, the package folders in both modules, the `impl` in `plugin.xml`;
-   - the `TemplatePlugin` class, `-repackageclasses atakplugin.<Name>`, `TAG`;
-   - `app_name` and the one-line `app_desc`, and the icon (`ic_plugin.xml`), so plugins differ on the toolbar;
-   - this README's title and introduction, and drop this section;
-   - in AGENTS.md, the title, the first paragraph and crown jewel J0. Then fill in the crown jewels and gotchas
-     for the plugin.
-3. These must then print nothing:
-   - `git grep -n -i -e plugintemplate -e plugin-template -e 'plugin template' -e TemplatePlugin`
-   - `git ls-files | grep -i -e plugintemplate -e templateplugin`
-4. Record the origin without the template's name: `Created from the template at v<tag> (<sha>)` in the
-   commit body, and the line `Origin: template v<tag> (<sha>)` under the support table.
-5. Reset the version: `bump-my-version bump --new-version 1.0.0+<yymmdd>`.
 
 ## Prerequisites
 
@@ -69,9 +53,11 @@ device.
 
 ## Support
 
-| ATAK        | minSdk | Verified                                                                                                                                 | By         |
-| ----------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| 5.6.0 (CIV) | 21     | 2026-10-12, developer ATAK 5.6.0.18 on an emulator (Android 14) and a Samsung A35 (Android 16): civDebug and a civRelease signed locally | maintainer |
+| ATAK        | minSdk | Verified | By  |
+| ----------- | ------ | -------- | --- |
+| 5.6.0 (CIV) | 21     | Not yet  | –   |
+
+Origin: template chore/bootstrap (c11c459), unreleased.
 
 ## Versioning
 

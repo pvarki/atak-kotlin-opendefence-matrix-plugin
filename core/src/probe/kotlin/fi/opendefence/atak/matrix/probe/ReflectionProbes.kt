@@ -1,4 +1,4 @@
-package fi.opendefence.atak.plugintemplate.probe
+package fi.opendefence.atak.matrix.probe
 
 import java.lang.reflect.Field
 

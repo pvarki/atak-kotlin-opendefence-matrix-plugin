@@ -1,4 +1,4 @@
-package fi.opendefence.atak.plugintemplate.probe
+package fi.opendefence.atak.matrix.probe
 
 // One rule each: a probe another rule also refuses cannot notice the loss of its own rule.
 object ProcessBuilderProbe {
