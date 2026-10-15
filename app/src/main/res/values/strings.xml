@@ -33,6 +33,23 @@
         <item quantity="one">%1$d reply in thread</item>
         <item quantity="other">%1$d replies in thread</item>
     </plurals>
+    <string name="share_title">Send %1$s to</string>
+    <string name="share_item">map item</string>
+    <string name="share_no_rooms">Join a chat first to send map items to it.</string>
+    <string name="share_cannot">This map item cannot be sent.</string>
+    <string name="share_sent">Sent to %1$s</string>
+    <string name="cot_on_map">On map</string>
+    <string name="cot_show">Show on map</string>
+    <string name="cot_label">Map item</string>
+    <string name="cot_from">Shared by %1$s (%2$s) over Matrix</string>
+    <string name="cot_invalid">This map item is not valid, so it stays off the map.</string>
+    <string name="cot_kind">This kind of item does not come in over Matrix.</string>
+    <string name="cot_track">Tracks do not come in over Matrix.</string>
+    <string name="cot_own">This item would replace your own marker, so it stays off the map.</string>
+    <string name="cot_contact">This item would replace a TAK contact, so it stays off the map.</string>
+    <string name="cot_other_source">An item with the same ID came from elsewhere, so this one stays off the map.</string>
+    <string name="cot_other_server">Map items come in only from people on this server.</string>
+    <string name="cot_rate">Too many map items from this person. Try again in a minute.</string>
     <string name="action_thread">Reply in thread</string>
     <string name="thread_title">Thread · %1$s</string>
     <string name="thread_hint">Reply in thread</string>

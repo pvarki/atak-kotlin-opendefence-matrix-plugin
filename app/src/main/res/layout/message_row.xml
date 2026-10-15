@@ -91,6 +91,18 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
+        <!-- A shared map item: what it is, above its name. -->
+        <TextView
+            android:id="@+id/cot_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/cot_label"
+            android:textAllCaps="true"
+            android:letterSpacing="0.06"
+            android:textColor="@color/muted"
+            android:textSize="11sp"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/body"
             android:layout_width="wrap_content"
@@ -110,6 +122,20 @@
         android:gravity="center_vertical"
         android:textColor="@color/accent"
         android:textSize="13sp" />
+
+    <!-- A shared map item's button: puts it on the map, or shows the user's own. -->
+    <TextView
+        android:id="@+id/cot_open"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/scope_chosen"
+        android:gravity="center"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:textColor="@color/on_accent"
+        android:textSize="14sp"
+        android:visibility="gone" />
 
     <!-- A thread's first message: how many replies it has. Tapping it opens the thread. -->
     <TextView

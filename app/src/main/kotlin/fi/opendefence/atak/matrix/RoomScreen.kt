@@ -41,6 +41,7 @@ internal class RoomScreen(
     private val attach: Attach,
     onImage: (MessageItem) -> Unit,
     onFile: (MessageItem) -> Unit,
+    onCot: (MessageItem) -> Unit,
     back: () -> Unit,
 ) {
     val view: View = PluginLayoutInflater.inflate(context, R.layout.room, null)
@@ -83,7 +84,7 @@ internal class RoomScreen(
     private val recording: TextView = view.findViewById(R.id.recording)
     private val player = VoicePlayer(context, link) { adapter.notifyDataSetChanged() }
     private val adapter: MessageAdapter =
-        MessageAdapter(context, { id, then -> link.image(id, Attachments.THUMB_EDGE, then) }, onImage, onFile, player, ::openThread)
+        MessageAdapter(context, { id, then -> link.image(id, Attachments.THUMB_EDGE, then) }, onImage, onFile, player, ::openThread, onCot)
     private val recorder =
         VoiceRecorder { elapsed -> recording.text = context.getString(R.string.voice_recording, Voice.clock(elapsed)) }
     private val sendButton =

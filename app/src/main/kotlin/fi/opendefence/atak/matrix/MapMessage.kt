@@ -5,14 +5,12 @@ import com.atakmap.android.contact.Contacts
 import com.atakmap.android.contact.IndividualContact
 import com.atakmap.android.maps.MapItem
 import com.atakmap.android.maps.MapView
-import com.atakmap.android.menu.MapMenuButtonWidget
 import com.atakmap.android.menu.MapMenuHandler
 import com.atakmap.android.menu.MapMenuReceiver
 import com.atakmap.android.menu.MapMenuWidget
 import com.atakmap.android.util.IconUtilities
 import fi.opendefence.atak.matrix.core.MatrixId
 import gov.tak.api.widgets.IMapMenuButtonWidget
-import gov.tak.platform.commons.graphics.Icon
 
 /**
  * "Message" on a TAK contact's radial menu (docs/ux.md, From the map): opens the direct chat with that person in the
@@ -26,7 +24,8 @@ internal class MapMessage(
     private val signedIn: () -> Boolean,
     private val message: (matrixId: String, callsign: String) -> Unit,
 ) : MapMenuHandler {
-    private val image = IconUtilities.encodeBitmap(IconUtilities.getBitmap(context.getDrawable(R.drawable.ic_plugin)!!, IMAGE, IMAGE))
+    private val image =
+        IconUtilities.encodeBitmap(IconUtilities.getBitmap(context.getDrawable(R.drawable.ic_plugin)!!, RADIAL_IMAGE, RADIAL_IMAGE))
 
     // ATAK hands the click the item whose menu it is.
     private val click =
@@ -45,25 +44,7 @@ internal class MapMessage(
         itemMenu: MapMenuWidget?,
     ) {
         if (item == null || itemMenu == null || !signedIn() || target(item) == null) return
-        val buttons = itemMenu.children.filterIsInstance<MapMenuButtonWidget>()
-        if (buttons.any { it.onButtonClickHandler === click }) return
-        // ATAK sizes and places a button by its own geometry, which its menu files set: take a neighbour's.
-        val like = buttons.firstOrNull() ?: return
-        val size = like.widgetIcon
-        val button = MapMenuButtonWidget(MapView.getMapView().context)
-        button.widgetIcon =
-            Icon
-                .Builder()
-                .setImageUri(0, image)
-                .setSize(size?.width ?: IMAGE, size?.height ?: IMAGE)
-                .setAnchor(size?.anchorX ?: (IMAGE / 2), size?.anchorY ?: (IMAGE / 2))
-                .build()
-        button.widgetBackground = like.widgetBackground
-        button.setButtonSize(like.buttonSpan, like.buttonWidth)
-        button.setOrientation(like.orientationAngle, like.orientationRadius)
-        button.layoutWeight = like.layoutWeight
-        button.onButtonClickHandler = click
-        itemMenu.addChildWidget(button)
+        addRadialButton(itemMenu, image, click)
     }
 
     fun register() = MapMenuReceiver.getInstance()?.registerMapMenuHandler(this)
@@ -78,9 +59,5 @@ internal class MapMessage(
         val callsign = contact.name ?: return null
         val matrixId = MatrixId.ofCallsign(callsign, serverName() ?: return null) ?: return null
         return matrixId to callsign
-    }
-
-    private companion object {
-        const val IMAGE = 64
     }
 }

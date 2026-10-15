@@ -74,7 +74,15 @@ class MatrixPlugin(
         }
     private val attach = Attach(context) { room.stage(it) }
     private val room: RoomScreen =
-        RoomScreen(context, link, ::paneShowing, attach, ::viewImage, { Files.open(context, link, it) }) { closeRoom() }
+        RoomScreen(
+            context,
+            link,
+            ::paneShowing,
+            attach,
+            ::viewImage,
+            { Files.open(context, link, it) },
+            { CotImport.place(context, it, userId) },
+        ) { closeRoom() }
     private val photo =
         ImageScreen(context, link, ::closeImage) { item ->
             closeImage()
@@ -85,8 +93,10 @@ class MatrixPlugin(
     private val people = PeopleScreen(context, link, { showScreen(chats) }, ::openRoom)
     private val fromMap = MapMessage(context, ::serverName, { signedIn }, ::messageContact)
     private val contacts = MatrixContacts(context, ::serverName, ::messageContact)
+    private val shareItem = MapShare(context, { signedIn }, { rooms.rooms }, link::shareCot)
     private val geoChatSlot = GeoChatSlot(context.packageName)
     private var signedIn = false
+    private var userId = ""
     private var pane: Pane? = null
 
     private val toolbarItem =
@@ -172,6 +182,7 @@ class MatrixPlugin(
         AtakBroadcast.getInstance().registerReceiver(opener, AtakBroadcast.DocumentedIntentFilter(Notifier.OPEN_ROOM))
         notifier.start()
         fromMap.register()
+        shareItem.register()
         attach.start()
         link.bind()
         log.info("started")
@@ -179,6 +190,7 @@ class MatrixPlugin(
 
     override fun onStop() {
         fromMap.unregister()
+        shareItem.unregister()
         attach.stop()
         contacts.stop()
         MapPosition.clear()
@@ -218,6 +230,7 @@ class MatrixPlugin(
     ) {
         val wasSignedIn = signedIn
         signedIn = state == MatrixLink.SIGNED_IN
+        this.userId = if (signedIn) userId else ""
         contacts.signedIn(signedIn)
         if (signedIn) {
             account.text = context.getString(R.string.settings_account, userId)

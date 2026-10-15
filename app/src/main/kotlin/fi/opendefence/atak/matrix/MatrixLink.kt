@@ -161,6 +161,13 @@ internal class MatrixLink(
         onMain { then(found) }
     }
 
+    fun shareCot(
+        roomId: String,
+        cotXml: String,
+        name: String,
+        geoUri: String,
+    ) = call { connected().shareCot(roomId, cotXml, name, geoUri) }
+
     /** The rooms the user's spaces offer; [then] gets them on the UI thread, empty when none or the service is away. */
     fun joinableRooms(then: (List<RoomSummary>) -> Unit) =
         call {
@@ -374,7 +381,7 @@ internal class MatrixLink(
         const val SIGNING_IN = 1
         const val SIGNED_IN = 2
         const val FAILED = 3
-        private const val API_VERSION = 14
+        private const val API_VERSION = 15
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
     }
 }

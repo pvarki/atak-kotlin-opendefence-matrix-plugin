@@ -35,6 +35,7 @@ internal class MessageAdapter(
     private val onFile: (MessageItem) -> Unit,
     private val player: VoicePlayer,
     private val onThread: (MessageItem) -> Unit,
+    private val onCot: (MessageItem) -> Unit,
 ) : BaseAdapter() {
     var items: List<MessageItem> = emptyList()
         set(value) {
@@ -192,6 +193,13 @@ internal class MessageAdapter(
                 setOnClickListener(null)
             }
         }
+        val cot = !item.cot.isNullOrEmpty()
+        row.findViewById<View>(R.id.cot_label).visibility = if (cot) View.VISIBLE else View.GONE
+        row.findViewById<TextView>(R.id.cot_open).apply {
+            visibility = if (cot) View.VISIBLE else View.GONE
+            setText(if (item.own) R.string.cot_show else R.string.cot_on_map)
+            onTap(this, if (cot) ({ onCot(item) }) else null)
+        }
         row.findViewById<TextView>(R.id.thread).apply {
             val replies = if (inThread) 0 else item.threadReplies
             visibility = if (replies > 0) View.VISIBLE else View.GONE
@@ -320,7 +328,7 @@ internal fun describe(
         RoomSummary.VOICE -> context.getString(R.string.kind_voice)
         RoomSummary.AUDIO -> context.getString(R.string.kind_audio)
         RoomSummary.VIDEO -> context.getString(R.string.kind_video)
-        RoomSummary.LOCATION -> context.getString(R.string.kind_location)
+        RoomSummary.LOCATION -> body.ifEmpty { context.getString(R.string.kind_location) }
         RoomSummary.DELETED -> context.getString(R.string.kind_deleted)
         RoomSummary.UNDECRYPTABLE -> context.getString(R.string.kind_undecryptable)
         else -> context.getString(R.string.kind_elsewhere)
