@@ -271,7 +271,8 @@ Each principle is a review check, and every UI pull request says how it meets th
    - received media downloads on tap, or automatically on Wi-Fi;
    - voice messages are Opus.
 7. **Quiet, but nothing missed.** The toolbar icon carries an unread badge. ATAK notifies for direct messages and
-   mentions by default, and tapping the notification opens the room.
+   mentions by default; Settings offers all messages, or nothing, for this device only (UX-6). Tapping a notification
+   opens the room.
 8. **E2EE without nagging.** Verification is a banner, not a wall. A message waiting for keys says so in plain
    words, with no cryptography jargon.
 9. **No new permission prompts.** ODMatrix uses the microphone, camera, photo and notification permissions that
@@ -284,7 +285,9 @@ Each principle is a review check, and every UI pull request says how it meets th
 **Checkpoints:**
 
 - **U1, before S5:** wireframes of every pane state in `docs/ux.md`, reviewed by the owner. The states are sign-in,
-  rooms, room, composer (voice and attach), image and file view, the verification banner, and offline.
+  rooms, room, composer (voice and attach), image and file view, the verification banner, and offline. **Done
+  2026-10-15:** UX-2 to UX-5 approved; UX-1 changed to the display names MAS gives people; UX-6 became a Settings
+  choice (`docs/ux.md`).
 - **U2, after S7:** a hallway test with 3–5 operators on the handset. Each operator:
   - sends a text, a photo and a voice message;
   - opens a direct message from a map contact;
