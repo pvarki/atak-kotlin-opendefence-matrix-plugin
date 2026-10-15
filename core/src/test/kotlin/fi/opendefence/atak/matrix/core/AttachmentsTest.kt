@@ -15,13 +15,6 @@ class AttachmentsTest {
     }
 
     @Test
-    fun samplesDownToTheEdgeButNotBelow() {
-        assertEquals(1, Attachments.sampleSize(1200, 800, 1600))
-        assertEquals(2, Attachments.sampleSize(4000, 3000, 1600))
-        assertEquals(8, Attachments.sampleSize(3000, 4000, 320))
-    }
-
-    @Test
     fun fitsTheLongSide() {
         assertEquals(1600 to 1200, Attachments.fit(4000, 3000, 1600))
         assertEquals(240 to 320, Attachments.fit(3000, 4000, 320))

@@ -22,18 +22,6 @@ object Attachments {
         height: Int,
     ): Boolean = width <= 0 || height <= 0 || width.toLong() * height > MAX_PIXELS
 
-    /** The largest power-of-two sample size that still decodes the long side to at least [maxEdge]. */
-    fun sampleSize(
-        width: Int,
-        height: Int,
-        maxEdge: Int,
-    ): Int {
-        val long = maxOf(width, height)
-        var sample = 1
-        while (long / (sample * 2) >= maxEdge) sample *= 2
-        return sample
-    }
-
     /** [width]×[height] scaled down to fit [maxEdge] on its long side; never scaled up. */
     fun fit(
         width: Int,
