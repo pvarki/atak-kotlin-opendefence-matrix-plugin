@@ -55,6 +55,7 @@ class MatrixPlugin(
     private val roomList: ListView = chats.findViewById(R.id.rooms)
     private val empty: View = chats.findViewById(R.id.empty)
     private val attention: View = chats.findViewById(R.id.attention)
+    private val offline: View = chats.findViewById(R.id.offline)
     private val security: TextView = chats.findViewById(R.id.security)
     private val securityAction: Button = chats.findViewById(R.id.security_action)
 
@@ -64,7 +65,11 @@ class MatrixPlugin(
     private val notify: RadioGroup = settings.findViewById(R.id.notify)
 
     private val notifier = Notifier(context)
-    private val link = MatrixLink(context, log, ::show, ::showSecurity, ::showRooms)
+    private val link =
+        MatrixLink(context, log, ::show, ::showSecurity, ::showRooms) { online ->
+            offline.visibility =
+                if (online) View.GONE else View.VISIBLE
+        }
     private val room = RoomScreen(context, link, ::paneShowing) { closeRoom() }
     private val people = PeopleScreen(context, link, { showScreen(chats) }, ::openRoom)
     private var signedIn = false

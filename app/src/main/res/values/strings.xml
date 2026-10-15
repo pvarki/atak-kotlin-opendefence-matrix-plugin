@@ -13,6 +13,7 @@
     <string name="action_back">Back</string>
     <string name="action_open">Open</string>
     <string name="chats_title">Chats</string>
+    <string name="offline">Offline. Messages send when you reconnect.</string>
     <string name="chats_empty">No chats yet. Rooms you join in Element X show here.</string>
     <string name="chats_more">More rooms in %1$s</string>
     <string name="action_join">Join</string>

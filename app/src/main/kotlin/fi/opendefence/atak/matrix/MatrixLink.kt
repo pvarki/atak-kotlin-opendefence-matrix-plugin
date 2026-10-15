@@ -29,6 +29,7 @@ internal class MatrixLink(
     private val onState: (state: Int, userId: String, detail: String) -> Unit,
     private val onSecurity: (verification: Int, recovery: Int, requestWaiting: Boolean) -> Unit,
     private val onRooms: (List<RoomSummary>) -> Unit,
+    private val onConnection: (online: Boolean) -> Unit,
 ) {
     private val calls = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -55,7 +56,7 @@ internal class MatrixLink(
                 )
             }
 
-            override fun onConnection(online: Boolean) = Unit // the pane shows it in the next step
+            override fun onConnection(online: Boolean) = onMain { this@MatrixLink.onConnection(online) }
 
             override fun onRooms(rooms: MutableList<RoomSummary>?) {
                 val copy = rooms.orEmpty().toList()
