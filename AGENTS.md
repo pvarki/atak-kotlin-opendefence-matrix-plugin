@@ -88,6 +88,9 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
   against the plugin's minSdk.
 - Never set `takrepo.requireMavenLocal` or `requireMavenLocal`; the build refuses both.
 - Debug (SDK-key) builds go on test handsets only. A signer change needs an uninstall.
+- Emulators: developer ATAK crashes with "No config chosen" until an empty `/sdcard/atak/opengl.broken` exists; grant
+  storage with `adb shell appops set --uid com.atakmap.app.civ MANAGE_EXTERNAL_STORAGE allow`. Ask before using a
+  shared test handset: other sessions test on it.
 - Dispatch the PR workflow from a branch: on `main` it fails `no-commit-to-branch`.
 - A Dependabot PR needs a version-bump commit before it can merge.
 - Logging is settled: logcat through JUL (`PluginLog` in `:core`), with the AUDIT level for security events.
