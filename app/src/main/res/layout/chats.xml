@@ -81,4 +81,14 @@
         android:textColor="@color/muted"
         android:textSize="15sp"
         android:visibility="gone" />
+
+    <Button
+        android:id="@+id/new_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="12dp"
+        android:backgroundTint="@color/accent"
+        android:minHeight="48dp"
+        android:text="@string/new_message"
+        android:textColor="@color/on_accent" />
 </LinearLayout>

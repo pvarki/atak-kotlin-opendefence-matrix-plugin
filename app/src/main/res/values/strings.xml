@@ -15,6 +15,11 @@
     <string name="chats_title">Chats</string>
     <string name="chats_empty">No chats yet. Rooms you join in Element X show here.</string>
     <string name="settings_title">Settings</string>
+    <string name="new_message">New message</string>
+    <string name="people_hint">Name or callsign</string>
+    <string name="people_empty">Type a name or callsign to find someone.</string>
+    <string name="people_none">No one by that name.</string>
+    <string name="people_failed">The chat could not start. Check the connection and try again.</string>
     <string name="settings_account">Signed in as\n%1$s</string>
     <string name="notify_title">Notify me in ATAK about</string>
     <string name="notify_all">All messages</string>

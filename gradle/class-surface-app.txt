@@ -61,6 +61,8 @@ android/os/Bundle
 android/os/Handler
 android/os/Handler.<init>
 android/os/Handler.post
+android/os/Handler.postDelayed
+android/os/Handler.removeCallbacks
 android/os/IBinder
 android/os/IBinder.queryLocalInterface
 android/os/IBinder.transact

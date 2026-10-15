@@ -15,6 +15,7 @@ import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
 import fi.opendefence.atak.matrix.ipc.MessageItem
+import fi.opendefence.atak.matrix.ipc.Person
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import java.util.concurrent.Executors
 
@@ -121,6 +122,24 @@ internal class MatrixLink(
     }
 
     fun signOut() = call { connected().signOut() }
+
+    /** People matching [term]; [then] gets them on the UI thread, empty when none or the service is away. */
+    fun searchPeople(
+        term: String,
+        then: (List<Person>) -> Unit,
+    ) = call {
+        val found = connected().searchPeople(term).orEmpty().toList()
+        onMain { then(found) }
+    }
+
+    /** The direct chat with [userId], made if there is none; [then] gets its room id, or "" when it failed. */
+    fun directChat(
+        userId: String,
+        then: (String) -> Unit,
+    ) = call {
+        val roomId = connected().directChat(userId).orEmpty()
+        onMain { then(roomId) }
+    }
 
     /** Opens a room; its rows and who is typing arrive on the UI thread until the next openRoom or closeRoom. */
     fun openRoom(

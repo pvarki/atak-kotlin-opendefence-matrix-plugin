@@ -36,17 +36,10 @@ internal class RoomAdapter(
         val room = rooms[position]
         row.findViewById<TextView>(R.id.avatar).apply {
             text = initials(room.name)
-            background = avatar(room)
+            background = avatar(context, room.id, round = room.direct)
         }
         row.findViewById<TextView>(R.id.name).text = room.name
-        row.findViewById<TextView>(R.id.time).text =
-            if (room.time ==
-                0L
-            ) {
-                ""
-            } else {
-                DateUtils.formatSameDayTime(room.time, System.currentTimeMillis(), DateFormat.SHORT, DateFormat.SHORT)
-            }
+        row.findViewById<TextView>(R.id.time).text = timeOf(room.time)
         row.findViewById<TextView>(R.id.preview).text = preview(context, room)
         row.findViewById<TextView>(R.id.badge).apply {
             val count = room.unread
@@ -57,25 +50,30 @@ internal class RoomAdapter(
         return row
     }
 
-    // Rooms are rounded squares and people are circles, as in Element X.
-    private fun avatar(room: RoomSummary) =
-        GradientDrawable().apply {
-            setColor(AVATARS[Math.floorMod(room.id.hashCode(), AVATARS.size)].toInt())
-            if (room.direct) shape = GradientDrawable.OVAL else cornerRadius = context.resources.displayMetrics.density * 8
-        }
+    // Today's messages show their time, older ones their date.
+    private fun timeOf(ms: Long) =
+        if (ms == 0L) "" else DateUtils.formatSameDayTime(ms, System.currentTimeMillis(), DateFormat.SHORT, DateFormat.SHORT)
 
     private fun pill(color: Int) =
         GradientDrawable().apply {
             setColor(context.getColor(color))
             cornerRadius = context.resources.displayMetrics.density * 10
         }
+}
 
-    private companion object {
-        // Muted fills that keep white initials readable on the dark pane.
-        val AVATARS = longArrayOf(0xFF2C4D55, 0xFF3C4130, 0xFF3A2D4A, 0xFF4A3A2A, 0xFF2D3F5C, 0xFF4A2D36)
+// Muted fills that keep white initials readable on the dark pane.
+private val AVATARS = longArrayOf(0xFF2C4D55, 0xFF3C4130, 0xFF3A2D4A, 0xFF4A3A2A, 0xFF2D3F5C, 0xFF4A2D36)
 
-        fun initials(name: String) = name.filter(Char::isLetterOrDigit).take(2).uppercase()
-    }
+internal fun initials(name: String) = name.filter(Char::isLetterOrDigit).take(2).uppercase()
+
+/** An avatar's fill, steady for [key]: people are circles and rooms rounded squares, as in Element X. */
+internal fun avatar(
+    context: Context,
+    key: String,
+    round: Boolean,
+) = GradientDrawable().apply {
+    setColor(AVATARS[Math.floorMod(key.hashCode(), AVATARS.size)].toInt())
+    if (round) shape = GradientDrawable.OVAL else cornerRadius = context.resources.displayMetrics.density * 8
 }
 
 /** One line for the latest message: "You: …" for the user's own, the sender's name in rooms, the text alone in DMs. */
