@@ -338,11 +338,13 @@ class MatrixPlugin(
 
     private fun showPane() {
         val host = ui ?: return
+        // Upright, the chat takes most of the screen and leaves a strip of map (owner, 2026-10-15); on its side, ATAK
+        // puts it beside the map at half the width.
         val shown =
             pane ?: PaneBuilder(root)
                 .setMetaValue(Pane.RELATIVE_LOCATION, Pane.Location.Default)
                 .setMetaValue(Pane.PREFERRED_WIDTH_RATIO, 0.5)
-                .setMetaValue(Pane.PREFERRED_HEIGHT_RATIO, 0.5)
+                .setMetaValue(Pane.PREFERRED_HEIGHT_RATIO, PANE_HEIGHT)
                 .build()
                 .also { pane = it }
         if (!host.isPaneVisible(shown)) host.showPane(shown, null)
@@ -382,6 +384,7 @@ class MatrixPlugin(
 
     private companion object {
         const val TAG = "OdMatrix"
+        const val PANE_HEIGHT = 0.65
 
         // IMatrixListener.onSecurity's codes.
         const val VERIFIED = 1
