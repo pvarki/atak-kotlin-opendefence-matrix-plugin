@@ -543,7 +543,11 @@ handsets only (template rule).
   - **Notifications** go through ATAK's NotificationUtil, follow the UX-6 choice, open the chat when tapped, clear
     when the chat is read anywhere, and stay quiet for the chat open in the pane. The unread count shows on the
     toolbar icon (NavButtonManager).
-  - **Not yet:** an offline banner, and the User-Agent check (sent from now on; MAS shows it on the next sign-in).
+  - **Offline:** with the network off, Chats shows "Offline. Messages send when you reconnect." A message written
+    then shows "Sending…" and goes by itself when the network returns: the sync service runs in offline mode, and on
+    reconnecting the plugin turns the SDK's send queues back on, as the SDK asks. Tested with airplane mode.
+  - **Not yet:** the User-Agent check (sent from now on; MAS shows it on the next sign-in), and "Not sent. Tap to
+    retry" for a message the server refused.
   - **Blocked, for the owner:** "Message" on a map contact (the From the map wireframe). ATAK 5.6.0.18 crashed on
     the emulator every time a contact's radial menu opened after the plugin used either documented hook:
     `MapMenuReceiver.registerMapMenuHandler` to add a radial button, or a contact connector
