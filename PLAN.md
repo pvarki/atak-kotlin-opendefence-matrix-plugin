@@ -488,7 +488,18 @@ handsets only (template rule).
     `TrustAnchors` (B13);
   - fresh verification metadata, with the new SDK and JNA hashes checked against Maven Central's sha1.
 - **U1.** Wireframes (§4).
-- **S3.** `feat/login`: the service, CallerGate, login A, and homeserver discovery.
+- **S3.** `feat/login`: the service, CallerGate, login A, and homeserver discovery. **Done on the emulator**
+  (2026-10-15):
+  - **R1:** the Deploy App's "Auto import package" connected ATAK to `tak.<domain>:8089`.
+  - **Sign-in:** ODMatrix derived the server from that connection and signed in. A second sign-in takes 2 taps
+    ("Sign in", then MAS's "Continue"), because MAS remembers the browser session.
+  - **Restore:** after the Matrix process was killed, ATAK rebound it and the session came back from the sealed
+    record with no sign-in.
+  - **What is on disk:** `session.sealed` and `store-key.sealed` hold no plaintext. The SDK's SQLite stores encrypt
+    their values: no room names or key material are readable. Only the SDK's lock names, which contain the Matrix
+    ID, are plain, and they sit in the plugin's private, no-backup directory.
+  - **minSdk is 28**, for CallerGate's `hasSigningCertificate`. Release builds refuse every caller until the production
+    ATAK signer is pinned.
 - **S4.** `feat/e2ee`: cross-signing setup, emoji verification, and recovery-key entry.
 - **S5.** `feat/chat-pane`: rooms, direct messages (including from a map contact), and every message action. Also
   the unread badge and notifications.
