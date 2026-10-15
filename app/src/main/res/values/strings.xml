@@ -39,10 +39,16 @@
     <string name="kind_location">Location</string>
     <string name="kind_deleted">Message deleted</string>
     <string name="kind_undecryptable">Waiting for this message</string>
+    <string name="action_send">Send</string>
+    <string name="composer">Message</string>
+    <string name="composer_hint">Message %1$s</string>
     <string name="meta_edited">edited</string>
     <string name="meta_sending">Sending…</string>
     <string name="meta_failed">Not sent</string>
     <string name="meta_read_by">Read by %1$d</string>
+    <string name="typing_one">%1$s is typing…</string>
+    <string name="typing_two">%1$s and %2$s are typing…</string>
+    <string name="typing_many">Several people are typing…</string>
     <string name="kind_file">File: %1$s</string>
     <string name="kind_elsewhere">Open Element X to see this message</string>
 </resources>

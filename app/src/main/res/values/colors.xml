@@ -14,5 +14,6 @@
     <color name="on_warn">#FF241A02</color>
     <color name="bubble">#FF252C31</color>
     <color name="bubble_own">#FF183F47</color>
+    <color name="field">#FF1F2529</color>
     <color name="quote">#FFB9D9DD</color>
 </resources>

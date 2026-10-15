@@ -32,7 +32,7 @@ import gov.tak.platform.marshal.MarshalManager
 /**
  * The plugin's composition root in ATAK's process. ATAK creates it from assets/plugin.xml; whatever onStart
  * registers, onStop unregisters. Matrix itself runs in the plugin's own process, behind [MatrixLink]. The pane shows
- * one screen at a time: sign-in, chats or settings (docs/ux.md).
+ * one screen at a time: sign-in, chats, a room or settings (docs/ux.md).
  */
 class MatrixPlugin(
     services: IServiceController,
@@ -64,6 +64,7 @@ class MatrixPlugin(
 
     private val notifier = Notifier(context)
     private val link = MatrixLink(context, log, ::show, ::showSecurity, ::showRooms)
+    private val room = RoomScreen(context, link, ::paneShowing) { closeRoom() }
     private var signedIn = false
     private var pane: Pane? = null
 
@@ -86,7 +87,11 @@ class MatrixPlugin(
             override fun onReceive(
                 c: Context,
                 intent: Intent,
-            ) = showPane()
+            ) {
+                showPane()
+                val id = intent.getStringExtra(Notifier.EXTRA_ROOM)
+                rooms.rooms.firstOrNull { it.id == id }?.let(::openRoom)
+            }
         }
 
     init {
@@ -126,7 +131,7 @@ class MatrixPlugin(
                     view: View,
                     position: Int,
                     id: Long,
-                ) = Unit // the room screen comes next (PLAN.md §8 S5)
+                ) = openRoom(rooms.getItem(position))
             }
         showScreen(signin)
     }
@@ -139,6 +144,7 @@ class MatrixPlugin(
     }
 
     override fun onStop() {
+        room.close()
         link.unbind()
         notifier.clear()
         AtakBroadcast.getInstance().unregisterReceiver(opener)
@@ -176,7 +182,10 @@ class MatrixPlugin(
             if (!wasSignedIn) showScreen(chats)
             return
         }
-        if (wasSignedIn) notifier.clear()
+        if (wasSignedIn) {
+            room.close()
+            notifier.clear()
+        }
         status.text =
             when (state) {
                 MatrixLink.SIGNING_IN -> context.getString(R.string.status_signing_in)
@@ -212,8 +221,20 @@ class MatrixPlugin(
         rooms.rooms = list
         empty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
         roomList.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
-        notifier.update(list)
+        notifier.update(list, room.roomId?.takeIf { paneShowing() })
     }
+
+    private fun openRoom(summary: RoomSummary) {
+        room.open(summary)
+        showScreen(room.view)
+    }
+
+    private fun closeRoom() {
+        room.close()
+        showScreen(chats)
+    }
+
+    private fun paneShowing() = pane?.let { ui?.isPaneVisible(it) } == true
 
     private fun showScreen(screen: View) {
         if (root.getChildAt(0) === screen) return
@@ -231,6 +252,7 @@ class MatrixPlugin(
                 .build()
                 .also { pane = it }
         if (!host.isPaneVisible(shown)) host.showPane(shown, null)
+        room.markRead()
     }
 
     private fun inflate(layout: Int): View = PluginLayoutInflater.inflate(context, layout, null)

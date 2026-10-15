@@ -23,8 +23,11 @@ internal class Notifier(
         get() = Mode.entries.firstOrNull { it.name == prefs.getString(KEY_MODE, null) } ?: Mode.DIRECT_AND_MENTIONS
         set(value) = prefs.edit().putString(KEY_MODE, value.name).apply()
 
-    /** Takes each new chat list: notifies what is new since the last one and keeps the toolbar count. */
-    fun update(rooms: List<RoomSummary>) {
+    /** Takes each new chat list: notifies what is new since the last one, except in [reading], and keeps the toolbar count. */
+    fun update(
+        rooms: List<RoomSummary>,
+        reading: String?,
+    ) {
         val before = last
         last = rooms.associateBy { it.id }
         badge(rooms.sumOf { it.unread })
@@ -33,7 +36,7 @@ internal class Notifier(
             // Read here or in Element X: the notification goes too.
             if (room.unread == 0) posted.remove(room.id)?.let(util::clearNotification)
             val old = before?.get(room.id) ?: continue // the first list after start holds nothing new
-            if (room.own || room.unread <= old.unread || room.time <= old.time) continue
+            if (room.id == reading || room.own || room.unread <= old.unread || room.time <= old.time) continue
             val wanted =
                 when (mode) {
                     Mode.ALL -> true

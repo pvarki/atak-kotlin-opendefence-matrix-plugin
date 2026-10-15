@@ -13,6 +13,8 @@ import android.os.Looper
 import fi.opendefence.atak.matrix.core.PluginLog
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.IMatrixService
+import fi.opendefence.atak.matrix.ipc.ITimelineListener
+import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import java.util.concurrent.Executors
 
@@ -111,6 +113,52 @@ internal class MatrixLink(
     }
 
     fun signOut() = call { connected().signOut() }
+
+    /** Opens a room; its rows and who is typing arrive on the UI thread until the next openRoom or closeRoom. */
+    fun openRoom(
+        roomId: String,
+        onItems: (items: List<MessageItem>, atStart: Boolean) -> Unit,
+        onTyping: (names: List<String>) -> Unit,
+    ) = call {
+        connected().openRoom(
+            roomId,
+            object : ITimelineListener.Stub() {
+                override fun onItems(
+                    items: MutableList<MessageItem>?,
+                    atStart: Boolean,
+                ) {
+                    val copy = items.orEmpty().toList()
+                    onMain { onItems(copy, atStart) }
+                }
+
+                override fun onTyping(names: Array<out String>?) {
+                    val copy = names.orEmpty().toList()
+                    onMain { onTyping(copy) }
+                }
+            },
+        )
+    }
+
+    fun closeRoom() = call { connected().closeRoom() }
+
+    fun loadOlder() = call { connected().loadOlder() }
+
+    fun markRead() = call { connected().markRead() }
+
+    fun typing(on: Boolean) = call { connected().typing(on) }
+
+    fun send(
+        text: String,
+        replyTo: String?,
+    ) = call { connected().send(text, replyTo) }
+
+    private fun onMain(then: () -> Unit) {
+        main.post(
+            object : Runnable {
+                override fun run() = then()
+            },
+        )
+    }
 
     /** Opens the Matrix process's security screen; ATAK, in front, sends the PendingIntent that screen allows. */
     fun openSecurity() =
