@@ -12,6 +12,7 @@ import android.widget.FrameLayout
 import android.widget.ListView
 import android.widget.RadioGroup
 import android.widget.TextView
+import android.widget.Toast
 import com.atak.plugins.impl.PluginContextProvider
 import com.atak.plugins.impl.PluginLayoutInflater
 import com.atakmap.android.ipc.AtakBroadcast
@@ -136,7 +137,10 @@ class MatrixPlugin(
                     view: View,
                     position: Int,
                     id: Long,
-                ) = openRoom(rooms.getItem(position))
+                ) {
+                    val picked = rooms.getItem(position) ?: return
+                    if (picked.joinable) join(picked) else openRoom(picked)
+                }
             }
         showScreen(signin)
     }
@@ -246,7 +250,16 @@ class MatrixPlugin(
         if (root.getChildAt(0) === screen) return
         root.removeAllViews()
         root.addView(screen)
+        if (screen === chats) link.joinableRooms { rooms.joinable = it }
     }
+
+    private fun join(offered: RoomSummary) =
+        link.joinRoom(offered.id) { joined ->
+            if (!joined) return@joinRoom Toast.makeText(context, R.string.join_failed, Toast.LENGTH_LONG).show()
+            rooms.joinable = rooms.joinable.filter { it.id != offered.id }
+            offered.joinable = false
+            openRoom(offered)
+        }
 
     private fun showPane() {
         val host = ui ?: return

@@ -11,44 +11,92 @@ import com.atak.plugins.impl.PluginLayoutInflater
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import java.text.DateFormat
 
-/** The chat list's rows (docs/ux.md, Chats): avatar, name, time, the latest message and the unread count. */
+/**
+ * The chat list's rows (docs/ux.md, Chats): avatar, name, time, the latest message and the unread count. Below them,
+ * under a heading, the rooms the user's space offers to join.
+ */
 internal class RoomAdapter(
     private val context: Context,
 ) : BaseAdapter() {
     var rooms: List<RoomSummary> = emptyList()
         set(value) {
             field = value
-            notifyDataSetChanged()
+            rebuild()
         }
 
-    override fun getCount() = rooms.size
+    var joinable: List<RoomSummary> = emptyList()
+        set(value) {
+            field = value
+            rebuild()
+        }
 
-    override fun getItem(position: Int) = rooms[position]
+    // null is the heading above the joinable rooms.
+    private var rows: List<RoomSummary?> = emptyList()
 
-    override fun getItemId(position: Int) = rooms[position].id.hashCode().toLong()
+    private fun rebuild() {
+        rows = if (joinable.isEmpty()) rooms else rooms + null + joinable
+        notifyDataSetChanged()
+    }
+
+    override fun getCount() = rows.size
+
+    override fun getItem(position: Int) = rows[position]
+
+    override fun getItemId(position: Int) = rows[position]?.id.hashCode().toLong()
+
+    override fun getViewTypeCount() = 2
+
+    override fun getItemViewType(position: Int) = if (rows[position] == null) HEADING else ROOM
+
+    override fun isEnabled(position: Int) = rows[position] != null
 
     override fun getView(
         position: Int,
         convertView: View?,
         parent: ViewGroup,
     ): View {
+        val room = rows[position] ?: return heading(convertView)
         val row = convertView ?: PluginLayoutInflater.inflate(context, R.layout.room_row, null)
-        val room = rooms[position]
         row.findViewById<TextView>(R.id.avatar).apply {
             text = initials(room.name)
             background = avatar(context, room.id, round = room.direct)
         }
         row.findViewById<TextView>(R.id.name).text = room.name
         row.findViewById<TextView>(R.id.time).text = timeOf(room.time)
-        row.findViewById<TextView>(R.id.preview).text = preview(context, room)
+        row.findViewById<TextView>(R.id.preview).text =
+            if (room.joinable) {
+                context.resources.getQuantityString(
+                    R.plurals.members,
+                    room.members,
+                    room.members,
+                )
+            } else {
+                preview(context, room)
+            }
         row.findViewById<TextView>(R.id.badge).apply {
             val count = room.unread
-            visibility = if (count > 0 || room.invite) View.VISIBLE else View.GONE
-            text = if (room.invite) "!" else count.toString()
+            visibility = if (count > 0 || room.invite || room.joinable) View.VISIBLE else View.GONE
+            text =
+                when {
+                    room.joinable -> context.getString(R.string.action_join)
+                    room.invite -> "!"
+                    else -> count.toString()
+                }
             background = pill(if (room.mentions > 0 || room.invite) R.color.warn_button else R.color.accent)
         }
         return row
     }
+
+    private fun heading(reuse: View?) =
+        ((reuse as? TextView) ?: TextView(context)).apply {
+            text = context.getString(R.string.chats_more, joinable.firstOrNull()?.space.orEmpty())
+            setTextColor(context.getColor(R.color.muted))
+            textSize = 12f
+            isAllCaps = true
+            letterSpacing = 0.08f
+            val density = context.resources.displayMetrics.density
+            setPadding((18 * density).toInt(), (16 * density).toInt(), (18 * density).toInt(), (6 * density).toInt())
+        }
 
     // Today's messages show their time, older ones their date.
     private fun timeOf(ms: Long) =
@@ -59,6 +107,11 @@ internal class RoomAdapter(
             setColor(context.getColor(color))
             cornerRadius = context.resources.displayMetrics.density * 10
         }
+
+    private companion object {
+        const val ROOM = 0
+        const val HEADING = 1
+    }
 }
 
 // Muted fills that keep white initials readable on the dark pane.

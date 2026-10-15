@@ -14,6 +14,13 @@
     <string name="action_open">Open</string>
     <string name="chats_title">Chats</string>
     <string name="chats_empty">No chats yet. Rooms you join in Element X show here.</string>
+    <string name="chats_more">More rooms in %1$s</string>
+    <string name="action_join">Join</string>
+    <string name="join_failed">The room could not be joined. Try again.</string>
+    <plurals name="members">
+        <item quantity="one">%1$d member</item>
+        <item quantity="other">%1$d members</item>
+    </plurals>
     <string name="settings_title">Settings</string>
     <string name="new_message">New message</string>
     <string name="people_hint">Name or callsign</string>

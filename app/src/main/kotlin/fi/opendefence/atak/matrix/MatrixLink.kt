@@ -141,6 +141,21 @@ internal class MatrixLink(
         onMain { then(roomId) }
     }
 
+    /** The rooms the user's spaces offer; [then] gets them on the UI thread, empty when none or the service is away. */
+    fun joinableRooms(then: (List<RoomSummary>) -> Unit) =
+        call {
+            val found = connected().joinableRooms().orEmpty().toList()
+            onMain { then(found) }
+        }
+
+    fun joinRoom(
+        roomId: String,
+        then: (joined: Boolean) -> Unit,
+    ) = call {
+        val joined = connected().joinRoom(roomId)
+        onMain { then(joined) }
+    }
+
     /** Opens a room; its rows and who is typing arrive on the UI thread until the next openRoom or closeRoom. */
     fun openRoom(
         roomId: String,

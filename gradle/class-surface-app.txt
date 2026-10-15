@@ -41,6 +41,7 @@ android/content/SharedPreferences.edit
 android/content/SharedPreferences.getString
 android/content/res/Resources
 android/content/res/Resources.getDisplayMetrics
+android/content/res/Resources.getQuantityString
 android/graphics/drawable/Drawable
 android/graphics/drawable/GradientDrawable
 android/graphics/drawable/GradientDrawable.<init>
@@ -178,8 +179,10 @@ android/widget/TextView
 android/widget/TextView$OnEditorActionListener
 android/widget/TextView.<init>
 android/widget/TextView.getContext
+android/widget/TextView.setAllCaps
 android/widget/TextView.setBackground
 android/widget/TextView.setGravity
+android/widget/TextView.setLetterSpacing
 android/widget/TextView.setMaxWidth
 android/widget/TextView.setPadding
 android/widget/TextView.setText
@@ -187,6 +190,9 @@ android/widget/TextView.setTextColor
 android/widget/TextView.setTextSize
 android/widget/TextView.setTypeface
 android/widget/TextView.setVisibility
+android/widget/Toast
+android/widget/Toast.makeText
+android/widget/Toast.show
 com/atak/plugins/impl/PluginContextProvider
 com/atak/plugins/impl/PluginContextProvider.getPluginContext
 com/atak/plugins/impl/PluginLayoutInflater
@@ -285,6 +291,7 @@ java/lang/Number.intValue
 java/lang/Object
 java/lang/Object.<init>
 java/lang/Object.clone
+java/lang/Object.hashCode
 java/lang/Object.toString
 java/lang/Runnable
 java/lang/String
@@ -302,7 +309,10 @@ java/lang/System.currentTimeMillis
 java/lang/Throwable
 java/text/DateFormat
 java/text/DateFormat.format
+java/util/ArrayList
+java/util/ArrayList.<init>
 java/util/Collection
+java/util/Collection.add
 java/util/Collection.isEmpty
 java/util/Date
 java/util/Date.<init>
@@ -370,9 +380,11 @@ kotlin/collections/CollectionsKt.createListBuilder
 kotlin/collections/CollectionsKt.drop
 kotlin/collections/CollectionsKt.emptyList
 kotlin/collections/CollectionsKt.first
+kotlin/collections/CollectionsKt.firstOrNull
 kotlin/collections/CollectionsKt.getOrNull
 kotlin/collections/CollectionsKt.joinToString$default
 kotlin/collections/CollectionsKt.listOf
+kotlin/collections/CollectionsKt.plus
 kotlin/collections/CollectionsKt.toList
 kotlin/collections/MapsKt
 kotlin/collections/MapsKt.mapCapacity
