@@ -6,9 +6,7 @@ import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
-import android.view.ViewGroup
 import android.widget.AdapterView
-import android.widget.BaseAdapter
 import android.widget.EditText
 import android.widget.ListView
 import android.widget.TextView
@@ -33,31 +31,7 @@ internal class PeopleScreen(
     private var people: List<Person> = emptyList()
     private var asked = 0
 
-    private val adapter =
-        object : BaseAdapter() {
-            override fun getCount() = people.size
-
-            override fun getItem(position: Int) = people[position]
-
-            override fun getItemId(position: Int) = position.toLong()
-
-            // A person's row is a direct chat's row: their name, and their user id beneath it.
-            override fun getView(
-                position: Int,
-                convertView: View?,
-                parent: ViewGroup,
-            ): View {
-                val person = people[position]
-                val row = convertView ?: PluginLayoutInflater.inflate(context, R.layout.room_row, null)
-                row.findViewById<TextView>(R.id.avatar).apply {
-                    text = initials(person.name)
-                    background = avatar(context, person.userId, round = true)
-                }
-                row.findViewById<TextView>(R.id.name).text = person.name
-                row.findViewById<TextView>(R.id.preview).text = person.userId
-                return row
-            }
-        }
+    private val adapter = PeopleAdapter(context)
 
     // Searches once typing pauses, and only the newest search's answer shows.
     private val searchNow =
@@ -136,7 +110,7 @@ internal class PeopleScreen(
         whenEmpty: Int,
     ) {
         people = found
-        adapter.notifyDataSetChanged()
+        adapter.people = found
         status.setText(whenEmpty)
         status.visibility = if (found.isEmpty() || whenEmpty == R.string.people_failed) View.VISIBLE else View.GONE
     }
