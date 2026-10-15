@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.graphics.Bitmap
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -35,6 +36,9 @@ internal class MatrixLink(
     private val onConnection: (online: Boolean) -> Unit,
 ) {
     private val calls = Executors.newSingleThreadExecutor()
+
+    // Downloads take their time; they must not hold up a message being sent.
+    private val media = Executors.newFixedThreadPool(2)
     private val main = Handler(Looper.getMainLooper())
 
     @Volatile private var service: IMatrixService? = null
@@ -227,6 +231,16 @@ internal class MatrixLink(
         key: String,
     ) = call { connected().react(itemId, key) }
 
+    /** An image message's picture, decoded and scaled in the Matrix process; [then] gets it on the UI thread, or null. */
+    fun image(
+        itemId: String,
+        maxPx: Int,
+        then: (Bitmap?) -> Unit,
+    ) = fetch({ then(null) }) {
+        val picture = connected().image(itemId, maxPx)
+        onMain { then(picture) }
+    }
+
     /** Sends a photo or a file to the open room; the Matrix process reads [data], and ATAK's copy closes here. */
     fun sendMedia(
         data: ParcelFileDescriptor,
@@ -237,6 +251,22 @@ internal class MatrixLink(
         caption: String?,
         from: Origin?,
     ) = call { data.use { connected().sendMedia(it, name, mime, image, original, caption, from) } }
+
+    private fun fetch(
+        failed: () -> Unit,
+        work: () -> Unit,
+    ) = media.execute(
+        object : Runnable {
+            override fun run() {
+                try {
+                    work()
+                } catch (e: Exception) {
+                    log.info("media call failed: $e")
+                    onMain(failed)
+                }
+            }
+        },
+    )
 
     private fun onMain(then: () -> Unit) {
         main.post(

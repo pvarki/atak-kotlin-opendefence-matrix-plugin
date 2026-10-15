@@ -21,6 +21,7 @@ import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 import com.atak.plugins.impl.PluginLayoutInflater
+import fi.opendefence.atak.matrix.core.Attachments
 import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.RoomSummary
@@ -35,6 +36,7 @@ internal class RoomScreen(
     private val link: MatrixLink,
     private val showing: () -> Boolean,
     private val attach: Attach,
+    onImage: (MessageItem) -> Unit,
     back: () -> Unit,
 ) {
     val view: View = PluginLayoutInflater.inflate(context, R.layout.room, null)
@@ -72,7 +74,7 @@ internal class RoomScreen(
     private val composer: View = view.findViewById(R.id.composer)
     private val attachPanel: View = view.findViewById(R.id.attach)
     private val text: EditText = view.findViewById(R.id.text)
-    private val adapter = MessageAdapter(context)
+    private val adapter = MessageAdapter(context, { id, then -> link.image(id, Attachments.THUMB_EDGE, then) }, onImage)
 
     var roomId: String? = null
         private set
@@ -251,6 +253,7 @@ internal class RoomScreen(
         link.typing(false)
         link.closeRoom()
         adapter.items = emptyList()
+        adapter.clear()
         atStart = false
         loading = false
         lastRead = null
@@ -276,6 +279,15 @@ internal class RoomScreen(
         pending = picked
         showContext()
     }
+
+    /** Answers [item] from elsewhere, such as the photo view. */
+    fun answer(item: MessageItem) {
+        replyTo = item
+        showContext()
+    }
+
+    /** The room's name as its title shows it. */
+    val name: String get() = title.text.toString()
 
     // A camera photo not sent is deleted: it may carry where it was taken.
     private fun drop() {

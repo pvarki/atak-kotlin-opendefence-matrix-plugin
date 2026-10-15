@@ -99,6 +99,9 @@
     <string name="attaching_file">File: %1$s</string>
     <string name="attach_unreadable">Could not read that. Try picking it again.</string>
     <string name="sending_original">Sending the original size</string>
+    <string name="image_from">Photo from %1$s</string>
+    <string name="image_where">%1$s · %2$s</string>
+    <string name="image_failed">Could not show this photo</string>
     <string name="react_with">React with %1$s</string>
     <string name="meta_edited">edited</string>
     <string name="meta_sending">Sending…</string>

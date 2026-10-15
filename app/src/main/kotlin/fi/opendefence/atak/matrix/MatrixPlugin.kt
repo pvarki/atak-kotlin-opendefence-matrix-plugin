@@ -19,6 +19,7 @@ import com.atakmap.android.ipc.AtakBroadcast
 import com.atakmap.comms.TAKServerListener
 import fi.opendefence.atak.matrix.core.PluginLog
 import fi.opendefence.atak.matrix.core.ServerName
+import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import gov.tak.api.commons.graphics.Bitmap
 import gov.tak.api.plugin.IPlugin
@@ -71,7 +72,14 @@ class MatrixPlugin(
                 if (online) View.GONE else View.VISIBLE
         }
     private val attach = Attach(context) { room.stage(it) }
-    private val room: RoomScreen = RoomScreen(context, link, ::paneShowing, attach) { closeRoom() }
+    private val room: RoomScreen =
+        RoomScreen(context, link, ::paneShowing, attach, ::viewImage) { closeRoom() }
+    private val photo =
+        ImageScreen(context, link, ::closeImage) { item ->
+            closeImage()
+            room.answer(item)
+        }
+    private var photoPane: Pane? = null
     private val people = PeopleScreen(context, link, { showScreen(chats) }, ::openRoom)
     private val fromMap = MapMessage(context, ::serverName, { signedIn }, ::messageContact)
     private val contacts = MatrixContacts(context, ::serverName, ::messageContact)
@@ -175,6 +183,8 @@ class MatrixPlugin(
         link.unbind()
         notifier.stop()
         AtakBroadcast.getInstance().unregisterReceiver(opener)
+        photoPane?.let { ui?.closePane(it) }
+        photoPane = null
         pane?.let { ui?.closePane(it) }
         pane = null
         geoChatSlot.stop()
@@ -316,6 +326,26 @@ class MatrixPlugin(
                 .also { pane = it }
         if (!host.isPaneVisible(shown)) host.showPane(shown, null)
         room.markRead()
+    }
+
+    // A photo takes the pane to full height (UX-2); closing it brings the room back.
+    private fun viewImage(item: MessageItem) {
+        val host = ui ?: return
+        photo.show(item, room.name)
+        val shown =
+            photoPane ?: PaneBuilder(photo.view)
+                .setMetaValue(Pane.RELATIVE_LOCATION, Pane.Location.Default)
+                .setMetaValue(Pane.PREFERRED_WIDTH_RATIO, 0.5)
+                .setMetaValue(Pane.PREFERRED_HEIGHT_RATIO, 1.0)
+                .build()
+                .also { photoPane = it }
+        host.showPane(shown, null)
+    }
+
+    private fun closeImage() {
+        photo.clear()
+        photoPane?.let { ui?.closePane(it) }
+        showPane()
     }
 
     private fun inflate(layout: Int): View = PluginLayoutInflater.inflate(context, layout, null)

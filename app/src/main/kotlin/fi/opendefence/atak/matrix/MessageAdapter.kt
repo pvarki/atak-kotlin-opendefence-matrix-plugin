@@ -1,14 +1,17 @@
 package fi.opendefence.atak.matrix
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.format.DateFormat
 import android.text.format.DateUtils
+import android.util.LruCache
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.atak.plugins.impl.PluginLayoutInflater
@@ -16,9 +19,14 @@ import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import java.util.Date
 
-/** A room's rows (docs/ux.md, Room): day dividers, and messages with their quote, reactions, time and state. */
+/**
+ * A room's rows (docs/ux.md, Room): day dividers, and messages with their quote, photo, reactions, time and state.
+ * [fetch] gets a photo's thumbnail from the Matrix process; tapping a photo calls [onImage].
+ */
 internal class MessageAdapter(
     private val context: Context,
+    private val fetch: (itemId: String, then: (Bitmap?) -> Unit) -> Unit,
+    private val onImage: (MessageItem) -> Unit,
 ) : BaseAdapter() {
     var items: List<MessageItem> = emptyList()
         set(value) {
@@ -30,6 +38,22 @@ internal class MessageAdapter(
 
     // Positions as the user's coordinate format writes them, worked out once each.
     private val labels = HashMap<String, String>()
+
+    // Thumbnails by message, asked for once each while the room is open.
+    private val thumbnails =
+        object : LruCache<String, Bitmap>(THUMBNAIL_BYTES) {
+            override fun sizeOf(
+                key: String,
+                value: Bitmap,
+            ) = value.byteCount
+        }
+    private val asked = HashSet<String>()
+
+    /** Forgets the thumbnails, as when the room closes. */
+    fun clear() {
+        thumbnails.evictAll()
+        asked.clear()
+    }
 
     /** A direct message: the other person's name is the room's, so their messages carry none. */
     var direct = false
@@ -88,9 +112,28 @@ internal class MessageAdapter(
             visibility = if (item.replyTo.isNullOrEmpty()) View.GONE else View.VISIBLE
             text = quote(item)
         }
+        val image = item.kind == RoomSummary.IMAGE
+        row.findViewById<ImageView>(R.id.image).apply {
+            visibility = if (image) View.VISIBLE else View.GONE
+            if (image) {
+                val (width, height) = frame(item, parent.width)
+                layoutParams =
+                    layoutParams.apply {
+                        this.width = width
+                        this.height = height
+                    }
+                setImageBitmap(thumbnail(item))
+                contentDescription = context.getString(R.string.image_from, item.senderName)
+                onTap(this) { onImage(item) }
+            } else {
+                setImageDrawable(null)
+                onTap(this, null)
+            }
+        }
         row.findViewById<TextView>(R.id.body).apply {
             maxWidth = (parent.width * BUBBLE_SHARE).toInt()
             text = describe(context, item.kind, item.body.orEmpty())
+            visibility = if (image && item.body.isNullOrEmpty()) View.GONE else View.VISIBLE
             val faint = item.kind == RoomSummary.DELETED || item.kind == RoomSummary.UNDECRYPTABLE
             setTypeface(null, if (faint) Typeface.ITALIC else Typeface.NORMAL)
             setTextColor(context.getColor(if (faint) R.color.muted else R.color.text))
@@ -120,6 +163,47 @@ internal class MessageAdapter(
         }
         row.findViewById<TextView>(R.id.meta).text = meta(item, position == newestOwn)
         return row
+    }
+
+    // The thumbnail, or null while it is on its way: the row shows again when it arrives.
+    private fun thumbnail(item: MessageItem): Bitmap? {
+        thumbnails.get(item.id)?.let { return it }
+        if (item.id.startsWith("$") && asked.add(item.id)) {
+            fetch(item.id) { picture ->
+                if (picture != null && item.id in asked) {
+                    thumbnails.put(item.id, picture)
+                    notifyDataSetChanged()
+                }
+            }
+        }
+        return null
+    }
+
+    // A photo's frame in the bubble: its shape, within bounds, so the row does not jump when the picture arrives.
+    private fun frame(
+        item: MessageItem,
+        rowWidth: Int,
+    ): Pair<Int, Int> {
+        val width = if (rowWidth > 0) minOf(dp(IMAGE_DP), (rowWidth * BUBBLE_SHARE).toInt()) else dp(IMAGE_DP)
+        val ratio = if (item.width > 0 && item.height > 0) item.height.toFloat() / item.width else 1f
+        return width to (width * ratio).toInt().coerceIn(dp(IMAGE_DP / 3), dp(IMAGE_DP * 4 / 3))
+    }
+
+    // A listener, or none: a view without one must not swallow the tap that opens the row's options.
+    private fun onTap(
+        view: View,
+        then: (() -> Unit)?,
+    ) {
+        if (then == null) {
+            view.setOnClickListener(null)
+            view.isClickable = false
+            return
+        }
+        view.setOnClickListener(
+            object : View.OnClickListener {
+                override fun onClick(v: View) = then()
+            },
+        )
     }
 
     private fun quote(item: MessageItem) =
@@ -152,6 +236,8 @@ internal class MessageAdapter(
         const val MESSAGE = 1
         const val RUN_MS = 5 * 60_000L
         const val BUBBLE_SHARE = 0.78
+        const val IMAGE_DP = 240
+        const val THUMBNAIL_BYTES = 16 * 1024 * 1024
 
         // Name colours that stay readable on the dark pane.
         val NAMES = longArrayOf(0xFF3FD6E8, 0xFFE8B93F, 0xFF8FD694, 0xFFF4998C, 0xFFC49BE8, 0xFF7FB0F0)

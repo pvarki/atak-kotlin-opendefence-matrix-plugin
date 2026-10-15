@@ -42,6 +42,17 @@
             android:textColor="@color/quote"
             android:textSize="13sp" />
 
+        <!-- A photo's thumbnail: raw pixels from the Matrix process. Tapping it opens the photo. -->
+        <ImageView
+            android:id="@+id/image"
+            android:layout_width="240dp"
+            android:layout_height="180dp"
+            android:layout_marginBottom="4dp"
+            android:background="@color/field"
+            android:contentDescription="@string/kind_image"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/body"
             android:layout_width="wrap_content"
