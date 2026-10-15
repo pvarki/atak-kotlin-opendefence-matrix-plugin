@@ -140,6 +140,7 @@ android/widget/TextView.setTextSize
 android/widget/TextView.setTypeface
 fi/opendefence/atak/matrix/core/Position
 fi/opendefence/atak/matrix/core/Position$Companion
+fi/opendefence/atak/matrix/core/Position$Companion.keepLine
 fi/opendefence/atak/matrix/core/Position$Companion.lineDue
 fi/opendefence/atak/matrix/core/Position$Companion.of
 fi/opendefence/atak/matrix/core/Position$Companion.parse

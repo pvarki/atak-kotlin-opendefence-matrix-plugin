@@ -166,7 +166,16 @@ internal object OpenRoom {
         itemId: String,
         text: String,
     ) = background("edit") {
-        timeline?.edit(target(itemId), EditedContent.RoomMessage(messageEventContentFromMarkdown(checkText(text))))
+        val open = timeline ?: return@background
+        val markdown = checkText(text)
+        // The location line Element X users saw stays (PLAN.md R6). ponytail: a message the server has not echoed yet
+        // has no event to read it from, so its edit goes without the line.
+        val original =
+            if (itemId.startsWith("$")) runCatching { sentBodyOf(open.getEventTimelineItemByEventId(itemId).content) }.getOrNull() else null
+        open.edit(
+            target(itemId),
+            EditedContent.RoomMessage(messageEventContentFromMarkdown(Position.keepLine(original.orEmpty(), markdown))),
+        )
     }
 
     /** A sent message's details, or null for one the server has not yet, or one that is gone. */

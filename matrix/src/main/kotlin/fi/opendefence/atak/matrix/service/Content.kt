@@ -48,6 +48,10 @@ internal fun bodyOf(content: TimelineItemContent): String {
     }
 }
 
+/** A message's body as it was sent, location line included; "" for anything else. */
+internal fun sentBodyOf(content: TimelineItemContent): String =
+    ((content as? TimelineItemContent.MsgLike)?.content?.kind as? MsgLikeKind.Message)?.content?.body.orEmpty()
+
 /** A person as the room shows them: their display name, which MAS sets (docs/ux.md, UX-1), else their user id. */
 internal fun nameOf(
     profile: ProfileDetails,
