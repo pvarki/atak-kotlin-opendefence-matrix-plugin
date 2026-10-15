@@ -152,9 +152,10 @@ opens direct messages.
   `"fi.opendefence.location": {"geo_uri": "geo:<lat>,<lon>;u=<accuracy m>", "ts": <ms>}` inside the encrypted
   content. Element X ignores unknown keys (S1 Q5).
 - **What people see:**
-  - ODMatrix shows a chip under the message; tapping it pans the map.
-  - Element X users see one trailing line in the body, `📍 <position in the sender's ATAK coordinate format> ·
-<age>`. It appears only after the sender has moved more than 100 m, or 10 minutes have passed, since their
+  - ODMatrix shows a chip under the message, in the reader's coordinate format. Tapping it goes there on the map as
+    ATAK's own links do, to one marker named for the sender and time.
+  - Element X users see one trailing line in the body, `📍 <position in the sender's ATAK coordinate format>`. It
+    appears only after the sender has moved more than 100 m, or 10 minutes have passed, since their
     last visible line in that room. That way it informs without becoming noise.
 - **OPSEC rules (positions are J1):**
   - Off whenever ATAK hides the user's location. GeoChat sends `CotPoint.ZERO` in that case, and ODMatrix does the
@@ -546,8 +547,13 @@ handsets only (template rule).
   - **Offline:** with the network off, Chats shows "Offline. Messages send when you reconnect." A message written
     then shows "Sending…" and goes by itself when the network returns: the sync service runs in offline mode, and on
     reconnecting the plugin turns the SDK's send queues back on, as the SDK asks. Tested with airplane mode.
-  - **Not yet:** the User-Agent check (sent from now on; MAS shows it on the next sign-in), and "Not sent. Tap to
-    retry" for a message the server refused.
+  - **Tapping a message** opens its options: reply, react, copy, edit and delete as fits, Retry for one the server
+    refused ("Not sent. Tap to retry"), Show on map, and Info: who sent it, when, whether it was edited, the
+    sender's trust in words, and who has read it and when.
+  - **Positions (R6)** came forward from S8 (owner, 2026-10-15). A pin by the composer turns them on or off per
+    room, and shows when R6 does not allow one. Tested: a chip under a sent message, the tap going to the map, and
+    no chip with the pin off. Not yet seen: what Element X shows for the `📍` line.
+  - **Not yet:** the User-Agent check (sent from now on; MAS shows it on the next sign-in).
   - **From the map:** a TAK contact's radial menu has a Message button, which opens the direct chat with
     `@<callsign>:<server>` in the pane. A contact who has never signed in to Matrix gets a short notice and no room.
     Tested with two local test contacts sent to the emulator's own ATAK as CoT. The button goes in through ATAK's
@@ -564,7 +570,7 @@ handsets only (template rule).
 - **S6.** `feat/images-files`: send and receive images and files.
 - **S7.** `feat/voice-messages`: recording and playback.
 - **U2.** The hallway test (§4).
-- **S8.** `feat/location`: R6.
+- **S8.** `feat/location`: R6, done in S5.
 - **S9.** `feat/cot`: R7.
 - **S10.** `chore/release` 1.0.0: U3, TPP, the update server (P1), and the third-party notices, generated from
   matrix-rust-sdk's `Cargo.lock` at the pinned version (Apache-2.0 §4).
@@ -581,7 +587,7 @@ owner's "Go!" the same day. Nothing is open.
 | B2  | Scope: the §2 R5 roadmap. 1.0 must include voice messages, images and files. Calls and video come later. Room management stays in Element X | Yes (owner)                                                                                                                                                                                                                                                                                                                            | S2     |
 | B3  | Login: A in 1.0; B (zero taps: P3 plus the TAK certificate read) in 1.x                                                                     | Yes                                                                                                                                                                                                                                                                                                                                    | 1.x    |
 | B4  | E2EE: accept the one-time verification. The first device turns on key backup and shows the recovery key once                                | Yes                                                                                                                                                                                                                                                                                                                                    | S4     |
-| B5  | Location on messages: on in the deployment's own rooms, off in direct messages                                                              | Yes                                                                                                                                                                                                                                                                                                                                    | S8     |
+| B5  | Location on messages: on in every room R6 allows, direct messages included (owner, 2026-10-15)                                              | Yes                                                                                                                                                                                                                                                                                                                                    | S8     |
 | B6  | Dependencies: sdk-android, JNA, kotlinx-coroutines, androidx.annotation, and kotlin-stdlib in `:matrix` only. arm64-v8a only. No Compose    | Yes                                                                                                                                                                                                                                                                                                                                    | S2     |
 | B7  | Import CoT from senders on our homeserver only, with the type allow-list                                                                    | Yes                                                                                                                                                                                                                                                                                                                                    | S9     |
 | B8  | Event namespace `fi.opendefence.*`                                                                                                          | Yes                                                                                                                                                                                                                                                                                                                                    | S8     |
