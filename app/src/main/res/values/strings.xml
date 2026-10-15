@@ -90,6 +90,15 @@
     <string name="composer_hint">Message %1$s</string>
     <string name="replying_to">Replying to %1$s: %2$s</string>
     <string name="editing">Editing your message</string>
+    <string name="attach_open">Attach a photo or a file</string>
+    <string name="attach_camera">Camera</string>
+    <string name="attach_photo">Photo</string>
+    <string name="attach_file">File</string>
+    <string name="attach_hint">Photos are sent smaller, without the location stored in the file. Hold Send to send the original.</string>
+    <string name="attaching_photo">Photo: %1$s</string>
+    <string name="attaching_file">File: %1$s</string>
+    <string name="attach_unreadable">Could not read that. Try picking it again.</string>
+    <string name="sending_original">Sending the original size</string>
     <string name="react_with">React with %1$s</string>
     <string name="meta_edited">edited</string>
     <string name="meta_sending">Sending…</string>

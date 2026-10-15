@@ -70,7 +70,8 @@ class MatrixPlugin(
             offline.visibility =
                 if (online) View.GONE else View.VISIBLE
         }
-    private val room = RoomScreen(context, link, ::paneShowing) { closeRoom() }
+    private val attach = Attach(context) { room.stage(it) }
+    private val room: RoomScreen = RoomScreen(context, link, ::paneShowing, attach) { closeRoom() }
     private val people = PeopleScreen(context, link, { showScreen(chats) }, ::openRoom)
     private val fromMap = MapMessage(context, ::serverName, { signedIn }, ::messageContact)
     private val contacts = MatrixContacts(context, ::serverName, ::messageContact)
@@ -160,12 +161,14 @@ class MatrixPlugin(
         AtakBroadcast.getInstance().registerReceiver(opener, AtakBroadcast.DocumentedIntentFilter(Notifier.OPEN_ROOM))
         notifier.start()
         fromMap.register()
+        attach.start()
         link.bind()
         log.info("started")
     }
 
     override fun onStop() {
         fromMap.unregister()
+        attach.stop()
         contacts.stop()
         MapPosition.clear()
         room.close()

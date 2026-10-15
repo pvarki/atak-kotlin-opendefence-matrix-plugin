@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.ParcelFileDescriptor
 import fi.opendefence.atak.matrix.core.PluginLog
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.IMatrixService
@@ -226,6 +227,17 @@ internal class MatrixLink(
         key: String,
     ) = call { connected().react(itemId, key) }
 
+    /** Sends a photo or a file to the open room; the Matrix process reads [data], and ATAK's copy closes here. */
+    fun sendMedia(
+        data: ParcelFileDescriptor,
+        name: String,
+        mime: String,
+        image: Boolean,
+        original: Boolean,
+        caption: String?,
+        from: Origin?,
+    ) = call { data.use { connected().sendMedia(it, name, mime, image, original, caption, from) } }
+
     private fun onMain(then: () -> Unit) {
         main.post(
             object : Runnable {
@@ -301,7 +313,7 @@ internal class MatrixLink(
         const val SIGNING_IN = 1
         const val SIGNED_IN = 2
         const val FAILED = 3
-        private const val API_VERSION = 10
+        private const val API_VERSION = 11
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
     }
 }

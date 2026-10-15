@@ -26,13 +26,15 @@ import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 
 /**
- * The open room (docs/ux.md, Room and Message actions): its messages, the composer, and what a long press offers. A
- * reply or an edit shows above the composer until it is sent or cancelled.
+ * The open room (docs/ux.md, Room, Attach and Message actions): its messages, the composer, and what a tap offers. A
+ * reply, an edit, or a picked photo or file shows above the composer until it is sent or cancelled; the composer's
+ * text goes with a photo or a file as its caption.
  */
 internal class RoomScreen(
     private val context: Context,
     private val link: MatrixLink,
     private val showing: () -> Boolean,
+    private val attach: Attach,
     back: () -> Unit,
 ) {
     val view: View = PluginLayoutInflater.inflate(context, R.layout.room, null)
@@ -68,6 +70,7 @@ internal class RoomScreen(
             "SENT_IN_CLEAR" to R.string.trust_SENT_IN_CLEAR,
         )
     private val composer: View = view.findViewById(R.id.composer)
+    private val attachPanel: View = view.findViewById(R.id.attach)
     private val text: EditText = view.findViewById(R.id.text)
     private val adapter = MessageAdapter(context)
 
@@ -78,13 +81,31 @@ internal class RoomScreen(
     private var lastRead: String? = null
     private var replyTo: MessageItem? = null
     private var editing: MessageItem? = null
+    private var pending: Attach.Picked? = null
     private var selected: MessageItem? = null
     private var confirmDelete = false
 
     init {
         list.adapter = adapter
         onClick(view.findViewById(R.id.back)) { back() }
-        onClick(view.findViewById(R.id.send)) { send() }
+        val sendButton: View = view.findViewById(R.id.send)
+        onClick(sendButton) { send(false) }
+        // Hold Send: a photo at its original size, still re-encoded without its metadata (docs/ux.md, Attach).
+        sendButton.setOnLongClickListener(
+            object : View.OnLongClickListener {
+                override fun onLongClick(v: View): Boolean {
+                    if (pending?.image != true) return false
+                    Toast.makeText(context, R.string.sending_original, Toast.LENGTH_SHORT).show()
+                    send(true)
+                    return true
+                }
+            },
+        )
+        onClick(view.findViewById(R.id.attach_open)) { showAttach(true) }
+        onClick(view.findViewById(R.id.attach_close)) { showAttach(false) }
+        onClick(view.findViewById(R.id.attach_camera)) { attachWith { attach.camera() } }
+        onClick(view.findViewById(R.id.attach_photo)) { attachWith { attach.photo() } }
+        onClick(view.findViewById(R.id.attach_file)) { attachWith { attach.file() } }
         onClick(view.findViewById(R.id.context_cancel)) { clearContext() }
         onClick(view.findViewById(R.id.actions_close)) { hideActions() }
         onClick(view.findViewById(R.id.info_close)) { hideInfo() }
@@ -95,6 +116,7 @@ internal class RoomScreen(
         onClick(reply) { act { replyTo = it } }
         onClick(edit) {
             act {
+                drop()
                 editing = it
                 text.setText(it.body)
                 text.setSelection(text.length())
@@ -171,7 +193,7 @@ internal class RoomScreen(
                     // A hardware keyboard's Enter arrives as a key event, twice: down and up.
                     val enter = event?.keyCode == KeyEvent.KEYCODE_ENTER
                     if (actionId != EditorInfo.IME_ACTION_SEND && !enter) return false
-                    if (!enter || event?.action == KeyEvent.ACTION_DOWN) send()
+                    if (!enter || event?.action == KeyEvent.ACTION_DOWN) send(false)
                     return true
                 }
             },
@@ -234,11 +256,41 @@ internal class RoomScreen(
         lastRead = null
         editing = null
         replyTo = null
+        drop()
         text.setText("")
         showContext()
         hideActions()
         hideInfo()
+        showAttach(false)
         showTyping(emptyList())
+    }
+
+    /** What the user picked to send here; it waits above the composer for Send. */
+    fun stage(picked: Attach.Picked) {
+        if (roomId == null) {
+            picked.shot?.delete()
+            return
+        }
+        drop()
+        editing = null
+        pending = picked
+        showContext()
+    }
+
+    // A camera photo not sent is deleted: it may carry where it was taken.
+    private fun drop() {
+        pending?.shot?.delete()
+        pending = null
+    }
+
+    private fun showAttach(on: Boolean) {
+        attachPanel.visibility = if (on) View.VISIBLE else View.GONE
+        composer.visibility = if (on) View.GONE else View.VISIBLE
+    }
+
+    private fun attachWith(pick: () -> Unit) {
+        showAttach(false)
+        pick()
     }
 
     /** Sends a read receipt for the newest message from someone else, once, while the user can see it. */
@@ -282,8 +334,9 @@ internal class RoomScreen(
             }
     }
 
-    private fun send() {
+    private fun send(original: Boolean) {
         val message = text.text.toString().trim()
+        pending?.let { return sendPicked(it, message, original) }
         if (message.isEmpty()) return
         val changing = editing
         if (changing != null) link.edit(changing.id, message) else link.send(message, replyTo?.id, origin())
@@ -291,6 +344,24 @@ internal class RoomScreen(
         replyTo = null
         text.setText("")
         link.typing(false)
+        showContext()
+    }
+
+    private fun sendPicked(
+        picked: Attach.Picked,
+        caption: String,
+        original: Boolean,
+    ) {
+        val data = runCatching { context.contentResolver.openFileDescriptor(picked.uri, "r") }.getOrNull()
+        drop() // an open descriptor keeps a camera photo's bytes after its file is gone
+        if (data == null) {
+            Toast.makeText(context, R.string.attach_unreadable, Toast.LENGTH_LONG).show()
+        } else {
+            link.sendMedia(data, picked.name, picked.mime, picked.image, original, caption.ifEmpty { null }, origin())
+            text.setText("")
+            link.typing(false)
+        }
+        replyTo = null
         showContext()
     }
 
@@ -406,14 +477,20 @@ internal class RoomScreen(
         if (editing != null) text.setText("")
         editing = null
         replyTo = null
+        drop()
         showContext()
     }
 
     private fun showContext() {
         val quoted = replyTo
-        contextBar.visibility = if (quoted == null && editing == null) View.GONE else View.VISIBLE
+        val staged = pending
+        contextBar.visibility = if (quoted == null && editing == null && staged == null) View.GONE else View.VISIBLE
         contextText.text =
             when {
+                staged != null -> {
+                    context.getString(if (staged.image) R.string.attaching_photo else R.string.attaching_file, staged.name)
+                }
+
                 editing != null -> {
                     context.getString(R.string.editing)
                 }

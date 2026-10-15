@@ -237,6 +237,80 @@
             android:src="@drawable/ic_close" />
     </LinearLayout>
 
+    <!-- Attach: the camera, a photo or a file, in place of the composer (docs/ux.md, Attach). -->
+    <LinearLayout
+        android:id="@+id/attach"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/field"
+        android:orientation="vertical"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="10dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/attach_camera"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableTop="@drawable/ic_camera"
+                android:minHeight="64dp"
+                android:text="@string/attach_camera"
+                android:textAllCaps="false"
+                android:textColor="@color/text" />
+
+            <Button
+                android:id="@+id/attach_photo"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableTop="@drawable/ic_photo"
+                android:minHeight="64dp"
+                android:text="@string/attach_photo"
+                android:textAllCaps="false"
+                android:textColor="@color/text" />
+
+            <Button
+                android:id="@+id/attach_file"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableTop="@drawable/ic_file"
+                android:minHeight="64dp"
+                android:text="@string/attach_file"
+                android:textAllCaps="false"
+                android:textColor="@color/text" />
+
+            <ImageButton
+                android:id="@+id/attach_close"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/action_cancel"
+                android:src="@drawable/ic_close" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="@string/attach_hint"
+            android:textColor="@color/muted"
+            android:textSize="13sp" />
+    </LinearLayout>
+
     <LinearLayout
         android:id="@+id/composer"
         android:layout_width="match_parent"
@@ -247,6 +321,14 @@
         android:paddingTop="6dp"
         android:paddingEnd="4dp"
         android:paddingBottom="6dp">
+
+        <ImageButton
+            android:id="@+id/attach_open"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/attach_open"
+            android:src="@drawable/ic_attach" />
 
         <ImageButton
             android:id="@+id/position"
