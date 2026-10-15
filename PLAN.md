@@ -563,8 +563,13 @@ handsets only (template rule).
       (null) legacy icon, not the plugin's. With the owner's approval, ATAK 5.6's menu code was read locally to find
       it (nothing of it is in this repo). A radial button also takes its size, place and weight from its menu file,
       so ours copies a neighbour's, or it draws on top of another button.
-    - **Contact connectors** (the SDK sample's other route) also crashed in two tries and are not used. The cause was
-      not pursued.
+  - **Matrix instead of GeoChat** (owner, 2026-10-15). While signed in, each other TAK contact whose callsign names
+    a Matrix account gets a Matrix contact connector that outranks GeoChat's, so tapping them in ATAK's contacts
+    opens their direct chat in the pane. A default the user picks for a contact in ATAK still wins, and a contact
+    with no Matrix account opens GeoChat as before. The connectors come off on sign-out. The earlier connector
+    crashes did not recur. Tested with ODMXEMU2 and NOACCOUNT1.
+  - **The toolbar:** the plugin's button takes GeoChat's place in every toolbar loadout while the plugin runs. Only
+    in memory: the saved loadouts keep GeoChat, so it is back when the plugin stops or is removed.
   - **Dev loop:** reinstalling the APK makes ATAK ask "Load plugin"; OK reloads it in place. A force-stop instead makes
     ATAK skip plugins on the next start, so quit ATAK through its own Quit.
 - **S6.** `feat/images-files`: send and receive images and files.
