@@ -1,5 +1,6 @@
 package fi.opendefence.atak.matrix
 
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Drawable
@@ -9,9 +10,11 @@ import android.widget.AdapterView
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ListView
+import android.widget.RadioGroup
 import android.widget.TextView
 import com.atak.plugins.impl.PluginContextProvider
 import com.atak.plugins.impl.PluginLayoutInflater
+import com.atakmap.android.ipc.AtakBroadcast
 import com.atakmap.comms.TAKServerListener
 import fi.opendefence.atak.matrix.core.PluginLog
 import fi.opendefence.atak.matrix.core.ServerName
@@ -57,7 +60,9 @@ class MatrixPlugin(
     private val settings = inflate(R.layout.settings)
     private val account: TextView = settings.findViewById(R.id.account)
     private val securitySummary: TextView = settings.findViewById(R.id.security_summary)
+    private val notify: RadioGroup = settings.findViewById(R.id.notify)
 
+    private val notifier = Notifier(context)
     private val link = MatrixLink(context, log, ::show, ::showSecurity, ::showRooms)
     private var signedIn = false
     private var pane: Pane? = null
@@ -75,6 +80,15 @@ class MatrixPlugin(
                 },
             ).build()
 
+    // A tapped notification: ATAK brings itself to the front and sends this.
+    private val opener =
+        object : BroadcastReceiver() {
+            override fun onReceive(
+                c: Context,
+                intent: Intent,
+            ) = showPane()
+        }
+
     init {
         roomList.adapter = rooms
         onClick(action) { act() }
@@ -83,6 +97,28 @@ class MatrixPlugin(
         onClick(settings.findViewById(R.id.back)) { showScreen(chats) }
         onClick(settings.findViewById(R.id.security_open)) { link.openSecurity() }
         onClick(settings.findViewById(R.id.sign_out)) { link.signOut() }
+        notify.check(
+            when (notifier.mode) {
+                Notifier.Mode.ALL -> R.id.notify_all
+                Notifier.Mode.DIRECT_AND_MENTIONS -> R.id.notify_dm
+                Notifier.Mode.NOTHING -> R.id.notify_off
+            },
+        )
+        notify.setOnCheckedChangeListener(
+            object : RadioGroup.OnCheckedChangeListener {
+                override fun onCheckedChanged(
+                    group: RadioGroup,
+                    checkedId: Int,
+                ) {
+                    notifier.mode =
+                        when (checkedId) {
+                            R.id.notify_all -> Notifier.Mode.ALL
+                            R.id.notify_off -> Notifier.Mode.NOTHING
+                            else -> Notifier.Mode.DIRECT_AND_MENTIONS
+                        }
+                }
+            },
+        )
         roomList.onItemClickListener =
             object : AdapterView.OnItemClickListener {
                 override fun onItemClick(
@@ -97,12 +133,15 @@ class MatrixPlugin(
 
     override fun onStart() {
         ui?.addToolbarItem(toolbarItem)
+        AtakBroadcast.getInstance().registerReceiver(opener, AtakBroadcast.DocumentedIntentFilter(Notifier.OPEN_ROOM))
         link.bind()
         log.info("started")
     }
 
     override fun onStop() {
         link.unbind()
+        notifier.clear()
+        AtakBroadcast.getInstance().unregisterReceiver(opener)
         pane?.let { ui?.closePane(it) }
         pane = null
         ui?.removeToolbarItem(toolbarItem)
@@ -137,6 +176,7 @@ class MatrixPlugin(
             if (!wasSignedIn) showScreen(chats)
             return
         }
+        if (wasSignedIn) notifier.clear()
         status.text =
             when (state) {
                 MatrixLink.SIGNING_IN -> context.getString(R.string.status_signing_in)
@@ -172,6 +212,7 @@ class MatrixPlugin(
         rooms.rooms = list
         empty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
         roomList.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
+        notifier.update(list)
     }
 
     private fun showScreen(screen: View) {

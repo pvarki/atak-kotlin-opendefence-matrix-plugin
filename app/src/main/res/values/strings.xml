@@ -16,6 +16,11 @@
     <string name="chats_empty">No chats yet. Rooms you join in Element X show here.</string>
     <string name="settings_title">Settings</string>
     <string name="settings_account">Signed in as\n%1$s</string>
+    <string name="notify_title">Notify me in ATAK about</string>
+    <string name="notify_all">All messages</string>
+    <string name="notify_dm">Direct messages and mentions</string>
+    <string name="notify_off">Nothing</string>
+    <string name="notify_hint">Only on this device. Element X keeps its own notification settings. The unread count on the toolbar icon always shows.</string>
     <string name="security_title">Message security</string>
     <string name="security_ok">This device is verified. Keys are backed up.</string>
     <string name="security_unverified">Verify this device to read encrypted messages.</string>
