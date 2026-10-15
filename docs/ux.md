@@ -11,10 +11,11 @@ user, messaging from a map contact, and settings.
 | #    | Decision                                                                                                                                                                                                                          |
 | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | UX-1 | **Changed:** people appear by the display name MAS gives them ("HAWK whole-quail"). Map labels stay as ATAK shows them.                                                                                                           |
-| UX-2 | The pane takes half the screen and keeps the map visible; images and files take it to full height.                                                                                                                                |
+| UX-2 | **Changed:** upright, the pane takes 65% of the screen and keeps a strip of map; on its side, half the width beside the map. Photos take it to full height.                                                                       |
 | UX-3 | Every ODMatrix message carries a tappable position chip in ATAK's coordinate format. Element X users see a text line only when the sender has moved (R6). A pin in the composer shows whether this room gets the user's position. |
 | UX-4 | Hold to record a voice message, release to send, slide left to cancel. The microphone becomes Send when there is text.                                                                                                            |
 | UX-5 | The room menu offers "Open in Element X" for calls, room settings and anything ODMatrix does not do.                                                                                                                              |
 | UX-6 | **Changed:** Settings offers ATAK notifications for all messages, direct messages and mentions (default), or nothing, on this device only; Element X keeps its own. The toolbar icon counts all unread.                           |
+| UX-7 | **Added:** the chat list's header has a search button that names what it searches: Channels at first, or Contents or People. Tapped, it opens a field with the three as chips. Contents searches what this device has decrypted.  |
 
 UX-2 to UX-5 are approved as drawn. Settings also holds the account, message security and sign-out.
