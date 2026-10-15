@@ -37,4 +37,8 @@ parcelable MessageItem {
     double lat;
     double lon;
     double accuracy;
+    // An image's or a file's size in bytes, and an image's width and height; 0 when the message does not say.
+    long size;
+    int width;
+    int height;
 }

@@ -73,7 +73,8 @@ internal object Matrix {
     )
 
     private var pending: Pending? = null
-    private var client: Client? = null
+
+    @Volatile private var client: Client? = null
     private var sync: SyncService? = null
     private var syncState: TaskHandle? = null
     private val retry = Executors.newSingleThreadScheduledExecutor { Thread(it, "odmatrix-retry") }
@@ -109,6 +110,9 @@ internal object Matrix {
     fun detach(listener: IMatrixListener) {
         listeners.unregister(listener)
     }
+
+    /** The signed-in client, or null: for media, which must not hold up Matrix's thread. */
+    fun client(): Client? = client
 
     /** Runs [step] with the signed-in client on Matrix's thread and waits; [fallback] when signed out or it fails. */
     fun <T> signedIn(

@@ -3,9 +3,11 @@ package fi.opendefence.atak.matrix.service
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Binder
 import android.os.IBinder
 import android.os.Parcel
+import android.os.ParcelFileDescriptor
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
@@ -22,6 +24,7 @@ class MatrixService : Service() {
         super.onCreate()
         gate = CallerGate(packageManager, CallerGate.pins(BuildConfig.ATAK_SIGNERS))
         Matrix.init(this)
+        Media.init(cacheDir)
     }
 
     private val binder =
@@ -107,11 +110,30 @@ class MatrixService : Service() {
                 itemId: String?,
                 key: String?,
             ) = OpenRoom.react(itemId.orEmpty(), key.orEmpty())
+
+            override fun image(
+                itemId: String?,
+                maxPx: Int,
+            ): Bitmap? = OpenRoom.image(itemId.orEmpty(), maxPx)
+
+            override fun file(itemId: String?): ParcelFileDescriptor? = OpenRoom.file(itemId.orEmpty())
+
+            override fun sendMedia(
+                data: ParcelFileDescriptor?,
+                name: String?,
+                mime: String?,
+                image: Boolean,
+                original: Boolean,
+                caption: String?,
+                from: Origin?,
+            ) {
+                if (data != null) OpenRoom.sendMedia(data, name.orEmpty(), mime.orEmpty(), image, original, caption, from)
+            }
         }
 
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 10
+        const val API_VERSION = 11
     }
 }

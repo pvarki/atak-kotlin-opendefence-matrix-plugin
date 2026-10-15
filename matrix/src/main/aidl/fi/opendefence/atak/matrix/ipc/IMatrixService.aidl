@@ -1,6 +1,8 @@
 package fi.opendefence.atak.matrix.ipc;
 
 import android.app.PendingIntent;
+import android.graphics.Bitmap;
+import android.os.ParcelFileDescriptor;
 import fi.opendefence.atak.matrix.ipc.IMatrixListener;
 import fi.opendefence.atak.matrix.ipc.ITimelineListener;
 import fi.opendefence.atak.matrix.ipc.MessageInfo;
@@ -55,4 +57,15 @@ interface IMatrixService {
     // A sent message's details for its Info view; null for one not yet sent, or gone.
     MessageInfo messageInfo(String itemId);
     void react(String itemId, String key);
+
+    // Images and files (PLAN.md §5): untrusted bytes are parsed only in this process.
+    // An image message in the open room, scaled to at most maxPx on its long side: raw pixels, so no image codec runs
+    // in ATAK. A small maxPx takes the message's thumbnail when it has one. Null when it is not an image, or failed.
+    Bitmap image(String itemId, int maxPx);
+    // An image's or a file's content, decrypted, read only; null on failure.
+    ParcelFileDescriptor file(String itemId);
+    // Sends data to the open room: a photo, decoded and re-encoded here without its metadata (scaled down unless
+    // original), or a file. caption may be null; from is as in send.
+    void sendMedia(in ParcelFileDescriptor data, String name, String mime, boolean image, boolean original,
+        String caption, in Origin from);
 }

@@ -1,7 +1,10 @@
 package fi.opendefence.atak.matrix.service
 
+import android.graphics.Bitmap
+import android.os.ParcelFileDescriptor
 import android.os.RemoteException
 import android.util.Log
+import fi.opendefence.atak.matrix.core.Attachments
 import fi.opendefence.atak.matrix.core.Position
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
 import fi.opendefence.atak.matrix.ipc.MessageInfo
@@ -32,8 +35,11 @@ import org.matrix.rustcomponents.sdk.TimelineItem
 import org.matrix.rustcomponents.sdk.TimelineItemContent
 import org.matrix.rustcomponents.sdk.TimelineListener
 import org.matrix.rustcomponents.sdk.TypingNotificationsListener
+import org.matrix.rustcomponents.sdk.UploadParameters
+import org.matrix.rustcomponents.sdk.UploadSource
 import org.matrix.rustcomponents.sdk.VirtualTimelineItem
 import org.matrix.rustcomponents.sdk.messageEventContentFromMarkdown
+import java.io.File
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 
@@ -56,8 +62,13 @@ internal object OpenRoom {
     private const val MAX_LABEL = 60
     private const val LOCATION = "fi.opendefence.location"
     private const val OPEN_WAIT_MS = 500L
+    private const val MAX_MIME = 255
+
+    // The largest picture that crosses the binder (PLAN.md §5).
+    private const val MAX_EDGE = 1280
 
     private val work = Executors.newSingleThreadExecutor { Thread(it, "odmatrix-room") }
+    private val uploads = Executors.newSingleThreadExecutor { Thread(it, "odmatrix-upload") }
     private val rows = mutableListOf<MessageItem?>()
     private val handles = mutableListOf<TaskHandle>()
     private var room: Room? = null
@@ -134,24 +145,7 @@ internal object OpenRoom {
     ) = background("send") {
         val open = timeline ?: return@background
         val roomId = room?.id() ?: return@background
-        val now = System.currentTimeMillis()
-        val position = from?.takeIf { positionAllowed }?.let { Position.of(it.lat, it.lon, it.accuracy) }
-        var markdown = checkText(text)
-        // The line Element X users see, only when the sender has moved or it has been a while (PLAN.md R6).
-        val label =
-            from
-                ?.label
-                .orEmpty()
-                .replace('\n', ' ')
-                .take(MAX_LABEL)
-                .trim()
-        val last = lastLines[roomId]
-        if (position != null && label.isNotEmpty() && Position.lineDue(last?.first, last?.second ?: 0, position, now)) {
-            markdown += "\n\n" + Position.LINE_MARK + label
-            lastLines[roomId] = position to now
-        }
-        val extra = JSONObject()
-        position?.let { extra.put(LOCATION, JSONObject().put("geo_uri", it.geoUri()).put("ts", now)) }
+        val (markdown, extra) = located(checkText(text), from, roomId)
         replyTo?.let { id ->
             extra.put("m.relates_to", JSONObject().put("m.in_reply_to", JSONObject().put("event_id", checkId(id))))
             // As a reply in Element X does: the person answered is mentioned, so they are told.
@@ -161,6 +155,119 @@ internal object OpenRoom {
         }
         open.sendWithExtraContent(messageEventContentFromMarkdown(markdown), extra.takeIf { it.length() > 0 }?.toString())
     }
+
+    // The position a message carries (PLAN.md R6), and its text with the line Element X users see, only when the
+    // sender has moved or it has been a while. A photo's caption can be that line alone.
+    private fun located(
+        text: String,
+        from: Origin?,
+        roomId: String,
+    ): Pair<String, JSONObject> {
+        val now = System.currentTimeMillis()
+        val extra = JSONObject()
+        val position = from?.takeIf { positionAllowed }?.let { Position.of(it.lat, it.lon, it.accuracy) } ?: return text to extra
+        extra.put(LOCATION, JSONObject().put("geo_uri", position.geoUri()).put("ts", now))
+        val label =
+            from.label
+                .orEmpty()
+                .replace('\n', ' ')
+                .take(MAX_LABEL)
+                .trim()
+        val last = lastLines[roomId]
+        if (label.isEmpty() || !Position.lineDue(last?.first, last?.second ?: 0, position, now)) return text to extra
+        lastLines[roomId] = position to now
+        val line = Position.LINE_MARK + label
+        return (if (text.isBlank()) line else "$text\n\n$line") to extra
+    }
+
+    /**
+     * Sends a photo or a file (PLAN.md S6). The copy, decoding and re-encoding run on their own thread, so the room
+     * keeps updating; the SDK queues the upload, and the scratch copy goes once it has.
+     */
+    fun sendMedia(
+        data: ParcelFileDescriptor,
+        name: String,
+        mime: String,
+        image: Boolean,
+        original: Boolean,
+        caption: String?,
+        from: Origin?,
+    ) = background("send an attachment") {
+        val open = timeline ?: return@background data.close()
+        val roomId = room?.id() ?: return@background data.close()
+        val (text, extra) = located(caption.orEmpty().take(MAX_TEXT), from, roomId)
+        uploads.execute {
+            val into = Media.scratch()
+            try {
+                val copied = Media.copyIn(data, into, Attachments.safeName(name))
+                val prepared = (if (image) Media.image(copied, original) else null) ?: Media.file(copied, mime.take(MAX_MIME))
+                val params =
+                    UploadParameters(
+                        source = UploadSource.File(prepared.upload.path),
+                        caption = text.ifBlank { null },
+                        formattedCaption = null,
+                        mentions = null,
+                        inReplyTo = null,
+                        extraContentJson = extra.takeIf { it.length() > 0 }?.toString(),
+                    )
+                runBlocking { open.sendAttachment(params, prepared.kind).join() }
+            } catch (e: Exception) {
+                Log.e(TAG, "could not send an attachment", e)
+            } finally {
+                into.deleteRecursively()
+            }
+        }
+    }
+
+    /** An image message's picture as raw pixels of at most [maxPx] (PLAN.md §5); its thumbnail when [maxPx] is small. */
+    fun image(
+        itemId: String,
+        maxPx: Int,
+    ): Bitmap? {
+        val edge = maxPx.coerceIn(1, MAX_EDGE)
+        val attached = answer("read an image") { attachedOf(eventOf(itemId)?.content ?: return@answer null) }
+        if (attached == null || !attached.image) return null
+        val source =
+            attached.thumbnail?.takeIf { edge <= Attachments.THUMB_EDGE }
+                ?: attached.source.takeIf { attached.size <= Media.MAX_IMAGE_BYTES }
+                ?: return null
+        val client = Matrix.client() ?: return null
+        // ponytail: the whole image is held to decode it; a sender who understates its size can make this process
+        // run out of memory, and Android restarts it
+        return runBlocking {
+            runCatching { Media.decode(client.getMediaContent(source), edge) }
+                .onFailure { Log.e(TAG, "could not show an image", it) }
+                .getOrNull()
+        }
+    }
+
+    /** An image's or a file's content, decrypted into this process's cache and handed over read only. */
+    fun file(itemId: String): ParcelFileDescriptor? {
+        val attached = answer("read a file") { attachedOf(eventOf(itemId)?.content ?: return@answer null) } ?: return null
+        val client = Matrix.client() ?: return null
+        val into = Media.scratch()
+        return runBlocking {
+            try {
+                client
+                    .getMediaFile(
+                        attached.source,
+                        Attachments.safeName(attached.name),
+                        attached.mime.ifEmpty { "application/octet-stream" },
+                        true,
+                        into.path,
+                    ).use { ParcelFileDescriptor.open(File(it.path()), ParcelFileDescriptor.MODE_READ_ONLY) }
+            } catch (e: Exception) {
+                Log.e(TAG, "could not fetch a file", e)
+                null
+            } finally {
+                into.deleteRecursively() // an open descriptor keeps the bytes until ATAK closes it
+            }
+        }
+    }
+
+    // A sent message's event in the open room; null for one the server does not have yet.
+    private suspend fun eventOf(itemId: String): EventTimelineItem? =
+        if (checkId(itemId).startsWith("$")) timeline?.getEventTimelineItemByEventId(itemId) else null
 
     fun edit(
         itemId: String,
@@ -179,15 +286,21 @@ internal object OpenRoom {
     }
 
     /** A sent message's details, or null for one the server has not yet, or one that is gone. */
-    fun info(itemId: String): MessageInfo? =
+    fun info(itemId: String): MessageInfo? = answer("read a message's details") { details(checkId(itemId)) }
+
+    // Runs [step] on the room's thread and waits for its answer; null when it fails.
+    private fun <T> answer(
+        what: String,
+        step: suspend () -> T?,
+    ): T? =
         work
             .submit(
                 Callable {
                     runBlocking {
                         try {
-                            details(checkId(itemId))
+                            step()
                         } catch (e: Exception) {
-                            Log.e(TAG, "could not read a message's details", e)
+                            Log.e(TAG, "could not $what", e)
                             null
                         }
                     }
@@ -408,6 +521,11 @@ internal object OpenRoom {
             content.inReplyTo?.let { reply(it) }
             reactions(event.reactions)
             readBy = event.readReceipts.keys.count { it != me }
+            attachedOf(event.content)?.let {
+                size = it.size
+                width = it.width
+                height = it.height
+            }
             locationOf(event)?.let {
                 located = true
                 lat = it.lat

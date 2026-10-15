@@ -2,6 +2,7 @@ package fi.opendefence.atak.matrix.service
 
 import fi.opendefence.atak.matrix.core.Position
 import fi.opendefence.atak.matrix.ipc.RoomSummary
+import org.matrix.rustcomponents.sdk.MediaSource
 import org.matrix.rustcomponents.sdk.MessageType
 import org.matrix.rustcomponents.sdk.MsgLikeKind
 import org.matrix.rustcomponents.sdk.ProfileDetails
@@ -42,11 +43,54 @@ internal fun bodyOf(content: TimelineItemContent): String {
     val message = ((content as? TimelineItemContent.MsgLike)?.content?.kind as? MsgLikeKind.Message)?.content ?: return ""
     return when (val type = message.msgType) {
         is MessageType.File -> type.content.filename
-        is MessageType.Image -> type.content.caption.orEmpty()
+        is MessageType.Image -> Position.withoutLine(type.content.caption.orEmpty())
         is MessageType.Text, is MessageType.Notice, is MessageType.Emote -> Position.withoutLine(message.body)
         else -> ""
     }
 }
+
+/** An image or a file a message carries: where to fetch it, and what the message says about it. */
+internal class Attached(
+    val image: Boolean,
+    val source: MediaSource,
+    val thumbnail: MediaSource?,
+    val name: String,
+    val mime: String,
+    val size: Long,
+    val width: Int,
+    val height: Int,
+)
+
+/** The image or file [content] carries; null for any other message. Its sizes come from the sender, unchecked. */
+internal fun attachedOf(content: TimelineItemContent): Attached? {
+    val message = ((content as? TimelineItemContent.MsgLike)?.content?.kind as? MsgLikeKind.Message)?.content ?: return null
+    return when (val type = message.msgType) {
+        is MessageType.Image -> {
+            val info = type.content.info
+            Attached(
+                true,
+                type.content.source,
+                info?.thumbnailSource,
+                type.content.filename,
+                info?.mimetype.orEmpty(),
+                bounded(info?.size),
+                bounded(info?.width).toInt(),
+                bounded(info?.height).toInt(),
+            )
+        }
+
+        is MessageType.File -> {
+            val info = type.content.info
+            Attached(false, type.content.source, null, type.content.filename, info?.mimetype.orEmpty(), bounded(info?.size), 0, 0)
+        }
+
+        else -> {
+            null
+        }
+    }
+}
+
+private fun bounded(value: ULong?): Long = (value ?: 0uL).coerceAtMost(Int.MAX_VALUE.toULong()).toLong()
 
 /** A message's body as it was sent, location line included; "" for anything else. */
 internal fun sentBodyOf(content: TimelineItemContent): String =
