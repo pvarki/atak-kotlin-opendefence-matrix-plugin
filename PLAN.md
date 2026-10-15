@@ -457,8 +457,8 @@ handsets only (template rule).
     initialized". It needs a JNI init (`org.matrix.rustsdk.Android.init`) and a Kotlin part
     (`org.rustls.platformverifier`) that is not on Maven Central. Pinning ISRG Root X1 with
     `disableBuiltInRootCertificates()` and `addRootCertificates()` avoids it and works (B13).
-  - **Q7:** the arm64 debug APK is 28.3 MB, with the native libraries unstripped (no NDK on the build host). Release
-    size waits for ProGuard keep rules for JNA and the SDK.
+  - **Q7:** 25.1 MB for the arm64 R8 release build (28.3 MB debug), with the native libraries unstripped (no NDK
+    on the build host). A locally signed release build loads in ATAK on the emulator.
   - **Q8, in part:** a newly installed plugin gets ATAK's one-tap "Load plugin?" prompt. Whether `shouldLoad-<pkg>`
     skips it is still open.
   - **Q2, yes, in 5 taps on first sign-in** (emulator user `ODMXEMU1`, enrolled through the Deploy App UI with
@@ -480,11 +480,13 @@ handsets only (template rule).
   - **Emulator gotcha:** ATAK crashes with "No config chosen" on every emulator GPU mode until an empty
     `/sdcard/atak/opengl.broken` exists, which `mdmtest` already had. Grant all-files access with
     `appops set --uid com.atakmap.app.civ MANAGE_EXTERNAL_STORAGE allow`.
-- **S2.** `chore/bootstrap`:
-  - import the template and rename it;
-  - add the LICENSE (Apache-2.0) and the §3 "Element X is a feature target" rule to AGENTS.md;
-  - add the `:matrix` module, the scan scope and the dependencies, once the spike has shown them working;
-  - add the third-party notices.
+- **S2.** `chore/bootstrap`, **done** (2026-10-15):
+  - the template imported and renamed;
+  - the LICENSE (Apache-2.0) and the §3 rule in AGENTS.md;
+  - the deny scan judging only what ATAK's process reaches, with `scanReach` proving it (B12);
+  - the `:matrix` module, its exact-coordinate exception, keep rules, own deny scan and surface lock, and
+    `TrustAnchors` (B13);
+  - fresh verification metadata, with the new SDK and JNA hashes checked against Maven Central's sha1.
 - **U1.** Wireframes (§4).
 - **S3.** `feat/login`: the service, CallerGate, login A, and homeserver discovery.
 - **S4.** `feat/e2ee`: cross-signing setup, emoji verification, and recovery-key entry.
@@ -495,7 +497,8 @@ handsets only (template rule).
 - **U2.** The hallway test (§4).
 - **S8.** `feat/location`: R6.
 - **S9.** `feat/cot`: R7.
-- **S10.** `chore/release` 1.0.0: U3, TPP, and the update server (P1).
+- **S10.** `chore/release` 1.0.0: U3, TPP, the update server (P1), and the third-party notices, generated from
+  matrix-rust-sdk's `Cargo.lock` at the pinned version (Apache-2.0 §4).
 - **Then 1.x and 2.x**, one slice per feature (§2 R5).
 
 ## 9. Decisions
