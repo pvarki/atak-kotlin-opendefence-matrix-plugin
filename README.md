@@ -61,7 +61,7 @@ device.
 
 | ATAK        | minSdk | Verified | By  |
 | ----------- | ------ | -------- | --- |
-| 5.6.0 (CIV) | 21     | Not yet  | –   |
+| 5.6.0 (CIV) | 28     | Not yet  | –   |
 
 Origin: template chore/bootstrap (c11c459), unreleased.
 

@@ -113,7 +113,7 @@ android {
     namespace = "fi.opendefence.atak.matrix"
     compileSdk = 36
     defaultConfig {
-        minSdk = 21
+        minSdk = 28 // the Matrix process's CallerGate needs Android 9
         targetSdk = 36
         // From gradle.properties: TPP builds have no .git, so never takdev's git-based versions.
         versionName = pluginVersion

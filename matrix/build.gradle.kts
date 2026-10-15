@@ -9,10 +9,26 @@ android {
     namespace = "fi.opendefence.atak.matrix.service"
     compileSdk = 36
     defaultConfig {
-        minSdk = 21
+        minSdk = 28 // CallerGate needs PackageManager.hasSigningCertificate (Android 9)
         consumerProguardFiles("consumer-rules.pro") // JNA and the SDK's bindings, kept by name
     }
-    buildFeatures { aidl = true }
+    buildFeatures {
+        aidl = true
+        buildConfig = true
+    }
+    buildTypes {
+        // The ATAK signers CallerGate admits, as SHA-256. Debug: the SDK's development key, which signs developer ATAK
+        // and is public, so debug builds belong on test handsets only. Release: none until the production ATAK
+        // signer is known, so a release build refuses every caller (fails closed).
+        debug {
+            buildConfigField(
+                "String",
+                "ATAK_SIGNERS",
+                "\"CC:B0:99:4D:EF:1E:51:28:77:A0:2B:F8:4E:F1:09:9E:BA:E3:D1:56:DD:78:E6:38:B7:7F:5C:31:C9:AC:72:34\"",
+            )
+        }
+        release { buildConfigField("String", "ATAK_SIGNERS", "\"\"") }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
