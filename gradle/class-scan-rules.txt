@@ -1,0 +1,116 @@
+# What compiled plugin code may not reference: it runs in ATAK's process (AGENTS.md, J1).
+# The scanClasses tasks in build.gradle.kts read this file. It is plain text because the gradle-no-exec fence
+# refuses some of these names in a .kts file. It is a deny list: what it does not name, review covers.
+#
+#   package <a/b/>          any class in the package or below it, by name
+#   class <a/b/C>           that class and its subtypes, never by name prefix
+#   method <a/b/C> <name>   a call to that method, any overload
+#   method <a/b/> <name>    a call to a method of that name on any class in the package or below it
+#   field <a/b/C> <name>    a read or write of that field
+#
+# Method and field rules also match a reference whose owner is a subtype, as the JVM resolves it: Sub.setDefault
+# reaches Authenticator.setDefault. Supertypes come from the scanned classes, the compile classpath (android.jar and
+# main.jar in :app) and the JDK running the build.
+#
+# Every rule sits in a "## " section. The scan fails on a blank file, an empty section, a lost rule kind, or a lost
+# java/lang/reflect/, dalvik/system/ or java/lang/ClassLoader rule. It always refuses invokedynamic and every method
+# handle, method type or dynamic constant.
+
+## Reflection, method handles and dynamic code
+package java/lang/reflect/
+package java/lang/invoke/
+package dalvik/system/
+package kotlin/reflect/full/
+package kotlin/reflect/jvm/
+package sun/misc/
+package jdk/internal/
+class java/lang/ClassLoader
+class java/util/ServiceLoader
+method java/lang/Class forName
+method java/lang/Class newInstance
+method java/lang/System load
+method java/lang/System loadLibrary
+method android/app/Fragment instantiate
+
+## Kotlin reflection: ATAK's main.jar carries kotlin-reflect, so in :app these compile and reach any member by name
+method kotlin/reflect/KClass getMembers
+method kotlin/reflect/KDeclarationContainer getMembers
+method kotlin/reflect/KClass getConstructors
+method kotlin/reflect/ call
+method kotlin/reflect/ callBy
+
+## Process execution
+class java/lang/ProcessBuilder
+class java/lang/Process
+class java/lang/ProcessHandle
+class java/lang/Runtime
+
+## Custom certificate and hostname trust
+class javax/net/ssl/X509TrustManager
+class javax/net/ssl/X509ExtendedTrustManager
+class javax/net/ssl/HostnameVerifier
+class android/net/SSLCertificateSocketFactory
+
+## Web content and HTML rendering
+package android/webkit/
+method android/text/Html fromHtml
+
+## Process-wide JVM hooks: one call changes every connection, lookup or thread in ATAK
+method java/security/Security insertProviderAt
+method java/security/Security addProvider
+method java/security/Security removeProvider
+method java/security/Security setProperty
+method javax/net/ssl/SSLContext setDefault
+method javax/net/ssl/HttpsURLConnection setDefaultSSLSocketFactory
+method java/net/Authenticator setDefault
+method java/net/ProxySelector setDefault
+method java/net/CookieHandler setDefault
+method java/net/URL setURLStreamHandlerFactory
+method java/lang/System setProperty
+method java/lang/System setProperties
+method java/lang/Thread setDefaultUncaughtExceptionHandler
+
+## ATAK credential, certificate, key and token stores (main.jar 5.6.0.18)
+class com/atakmap/net/AtakAuthenticationDatabase
+class com/atakmap/net/AtakAuthenticationDatabaseAdapter
+class com/atakmap/net/AtakAuthenticationDatabaseIFace
+class com/atakmap/net/AtakAuthenticationCredentials
+class com/atakmap/net/AtakAuthenticationHandlerHTTP
+class com/atakmap/net/AtakCertificateDatabase
+class com/atakmap/net/AtakCertificateDatabaseBase
+class com/atakmap/net/AtakCertificateDatabaseAdapter
+class com/atakmap/net/AtakCertificateDatabaseIFace
+class com/atakmap/net/KeyManagerFactoryIFace
+class com/atakmap/comms/app/KeyManagerFactory
+class com/atakmap/comms/app/TrustStore
+class gov/tak/api/engine/net/ICredentialsStore
+class gov/tak/api/engine/net/ICredentialsStore$Credentials
+class gov/tak/api/engine/net/ICertificateStore
+class gov/tak/platform/engine/net/CredentialsStore
+class gov/tak/platform/engine/net/CertificateStore
+class gov/tak/api/engine/net/auth/IOAuthTokenStore
+class gov/tak/api/engine/net/auth/OAuthTokenManager
+method gov/tak/platform/engine/net/CertificateManager getCredentialsStore
+method gov/tak/platform/engine/net/CertificateManager getCertificateStore
+
+## ATAK trust and keys (main.jar 5.6.0.18); a plugin that needs ATAK's trust relaxes this in a reviewed commit
+class gov/tak/platform/engine/net/CentralTrustManager
+class com/atakmap/net/CertificateManager$CentralTrustManager
+field com/atakmap/net/CertificateManager SelfSignedAcceptingTrustManager
+method com/atakmap/net/CertificateManager addCertificate
+method com/atakmap/net/CertificateManager setKeyManagerFactory
+method gov/tak/platform/engine/net/CertificateManager addCertificate
+class com/atakmap/net/CertificateEnrollmentClient
+method com/atakmap/comms/app/TLSUtils createSSLContext
+method com/atakmap/comms/app/TLSUtils createSSLSocketFactory
+
+## ATAK main.jar wrappers of the capabilities above (5.6.0.18; sweep again on every ATAK upgrade)
+package org/apache/commons/lang/reflect/
+method org/apache/commons/lang/ClassUtils getClass
+class com/atak/plugins/impl/ClassLoaderHelper
+class org/acra/util/ReflectionHelper
+method androidx/fragment/app/Fragment instantiate
+class com/atakmap/coremap/loader/NativeLoader
+method com/atakmap/coremap/filesystem/FileSystemUtils makeSDCardWritable
+class com/atakmap/android/gui/WebViewer
+method androidx/core/text/HtmlCompat fromHtml
