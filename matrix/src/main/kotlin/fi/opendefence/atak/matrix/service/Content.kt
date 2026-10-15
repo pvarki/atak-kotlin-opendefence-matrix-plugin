@@ -49,7 +49,7 @@ internal fun bodyOf(content: TimelineItemContent): String {
     }
 }
 
-/** An image or a file a message carries: where to fetch it, and what the message says about it. */
+/** An image, an audio file or voice message, or a file a message carries: where to fetch it, and what it says. */
 internal class Attached(
     val image: Boolean,
     val source: MediaSource,
@@ -59,9 +59,10 @@ internal class Attached(
     val size: Long,
     val width: Int,
     val height: Int,
+    val duration: Long = 0,
 )
 
-/** The image or file [content] carries; null for any other message. Its sizes come from the sender, unchecked. */
+/** What [content] carries, as [Attached]; null for any other message. Its sizes come from the sender, unchecked. */
 internal fun attachedOf(content: TimelineItemContent): Attached? {
     val message = ((content as? TimelineItemContent.MsgLike)?.content?.kind as? MsgLikeKind.Message)?.content ?: return null
     return when (val type = message.msgType) {
@@ -76,6 +77,22 @@ internal fun attachedOf(content: TimelineItemContent): Attached? {
                 bounded(info?.size),
                 bounded(info?.width).toInt(),
                 bounded(info?.height).toInt(),
+            )
+        }
+
+        is MessageType.Audio -> {
+            val info = type.content.info
+            val length = info?.duration ?: type.content.audio?.duration
+            Attached(
+                false,
+                type.content.source,
+                null,
+                type.content.filename,
+                info?.mimetype.orEmpty(),
+                bounded(info?.size),
+                0,
+                0,
+                length?.toMillis()?.coerceIn(0, Int.MAX_VALUE.toLong()) ?: 0,
             )
         }
 

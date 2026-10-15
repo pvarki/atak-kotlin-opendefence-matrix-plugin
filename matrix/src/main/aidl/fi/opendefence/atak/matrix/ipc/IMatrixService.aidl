@@ -73,4 +73,7 @@ interface IMatrixService {
     // original), or a file. caption may be null; from is as in send.
     void sendMedia(in ParcelFileDescriptor data, String name, String mime, boolean image, boolean original,
         String caption, in Origin from);
+    // Sends a voice message ATAK recorded (PLAN.md S7): its length, and loudness samples from 0 to 1 for the waveform
+    // Element X draws. from is as in send.
+    void sendVoice(in ParcelFileDescriptor data, String mime, long durationMs, in float[] waveform, in Origin from);
 }

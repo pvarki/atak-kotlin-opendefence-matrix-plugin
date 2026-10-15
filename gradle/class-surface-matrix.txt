@@ -74,6 +74,7 @@ android/os/IBinder.transact
 android/os/IInterface
 android/os/Parcel
 android/os/Parcel.createBooleanArray
+android/os/Parcel.createFloatArray
 android/os/Parcel.createIntArray
 android/os/Parcel.createLongArray
 android/os/Parcel.createStringArray
@@ -91,6 +92,7 @@ android/os/Parcel.recycle
 android/os/Parcel.setDataPosition
 android/os/Parcel.writeBooleanArray
 android/os/Parcel.writeDouble
+android/os/Parcel.writeFloatArray
 android/os/Parcel.writeInt
 android/os/Parcel.writeIntArray
 android/os/Parcel.writeInterfaceToken
@@ -243,9 +245,12 @@ java/lang/Iterable
 java/lang/Iterable.iterator
 java/lang/Long
 java/lang/Long.valueOf
+java/lang/Math
+java/lang/Math.abs
 java/lang/NoSuchFieldError
 java/lang/Number
 java/lang/Number.byteValue
+java/lang/Number.floatValue
 java/lang/Number.intValue
 java/lang/Number.longValue
 java/lang/Object
@@ -292,6 +297,9 @@ java/security/cert/X509Certificate
 java/security/cert/X509Certificate.getBasicConstraints
 java/security/cert/X509Certificate.getEncoded
 java/security/spec/AlgorithmParameterSpec
+java/time/Duration
+java/time/Duration.ofMillis
+java/time/Duration.toMillis
 java/util/ArrayList
 java/util/ArrayList.<init>
 java/util/ArrayList.add
@@ -338,6 +346,7 @@ java/util/Properties.load
 java/util/Properties.setProperty
 java/util/Properties.store
 java/util/Set
+java/util/Set.contains
 java/util/Set.iterator
 java/util/UUID
 java/util/UUID.randomUUID
@@ -403,6 +412,7 @@ kotlin/collections/ArrayDeque.size
 kotlin/collections/ArraysKt
 kotlin/collections/ArraysKt.joinToString$default
 kotlin/collections/ArraysKt.plus
+kotlin/collections/ArraysKt.take
 kotlin/collections/ArraysKt.toList
 kotlin/collections/CollectionsKt
 kotlin/collections/CollectionsKt.addAll
@@ -427,6 +437,8 @@ kotlin/collections/IntIterator.nextInt
 kotlin/collections/MapsKt
 kotlin/collections/MapsKt.emptyMap
 kotlin/collections/MapsKt.getValue
+kotlin/collections/SetsKt
+kotlin/collections/SetsKt.setOf
 kotlin/comparisons/ComparisonsKt
 kotlin/comparisons/ComparisonsKt.compareValues
 kotlin/comparisons/ComparisonsKt__ComparisonsKt
@@ -435,6 +447,7 @@ kotlin/coroutines/intrinsics/IntrinsicsKt
 kotlin/coroutines/intrinsics/IntrinsicsKt.getCOROUTINE_SUSPENDED
 kotlin/coroutines/jvm/internal/Boxing
 kotlin/coroutines/jvm/internal/Boxing.boxBoolean
+kotlin/coroutines/jvm/internal/Boxing.boxFloat
 kotlin/coroutines/jvm/internal/Boxing.boxInt
 kotlin/coroutines/jvm/internal/Boxing.boxLong
 kotlin/coroutines/jvm/internal/ContinuationImpl
@@ -531,7 +544,18 @@ org/matrix/rustcomponents/sdk/AttachmentKind$File
 org/matrix/rustcomponents/sdk/AttachmentKind$File.<init>
 org/matrix/rustcomponents/sdk/AttachmentKind$Image
 org/matrix/rustcomponents/sdk/AttachmentKind$Image.<init>
+org/matrix/rustcomponents/sdk/AttachmentKind$Voice
+org/matrix/rustcomponents/sdk/AttachmentKind$Voice.<init>
+org/matrix/rustcomponents/sdk/AudioInfo
+org/matrix/rustcomponents/sdk/AudioInfo.<init>
+org/matrix/rustcomponents/sdk/AudioInfo.getDuration
+org/matrix/rustcomponents/sdk/AudioInfo.getMimetype
+org/matrix/rustcomponents/sdk/AudioInfo.getSize-6VbMDqA
 org/matrix/rustcomponents/sdk/AudioMessageContent
+org/matrix/rustcomponents/sdk/AudioMessageContent.getAudio
+org/matrix/rustcomponents/sdk/AudioMessageContent.getFilename
+org/matrix/rustcomponents/sdk/AudioMessageContent.getInfo
+org/matrix/rustcomponents/sdk/AudioMessageContent.getSource
 org/matrix/rustcomponents/sdk/AudioMessageContent.getVoice
 org/matrix/rustcomponents/sdk/Client
 org/matrix/rustcomponents/sdk/Client.createRoom
@@ -953,6 +977,8 @@ org/matrix/rustcomponents/sdk/TimelineItemContent$MsgLike
 org/matrix/rustcomponents/sdk/TimelineItemContent$MsgLike.getContent
 org/matrix/rustcomponents/sdk/TimelineListener
 org/matrix/rustcomponents/sdk/TypingNotificationsListener
+org/matrix/rustcomponents/sdk/UnstableAudioDetailsContent
+org/matrix/rustcomponents/sdk/UnstableAudioDetailsContent.getDuration
 org/matrix/rustcomponents/sdk/UploadParameters
 org/matrix/rustcomponents/sdk/UploadParameters.<init>
 org/matrix/rustcomponents/sdk/UploadSource

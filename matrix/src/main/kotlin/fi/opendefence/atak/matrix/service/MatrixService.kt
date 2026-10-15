@@ -132,11 +132,21 @@ class MatrixService : Service() {
             ) {
                 if (data != null) OpenRoom.sendMedia(data, name.orEmpty(), mime.orEmpty(), image, original, caption, from)
             }
+
+            override fun sendVoice(
+                data: ParcelFileDescriptor?,
+                mime: String?,
+                durationMs: Long,
+                waveform: FloatArray?,
+                from: Origin?,
+            ) {
+                if (data != null) OpenRoom.sendVoice(data, mime.orEmpty(), durationMs, waveform ?: FloatArray(0), from)
+            }
         }
 
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 12
+        const val API_VERSION = 13
     }
 }

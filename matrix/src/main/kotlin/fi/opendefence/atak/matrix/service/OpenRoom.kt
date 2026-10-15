@@ -14,6 +14,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
+import org.matrix.rustcomponents.sdk.AttachmentKind
+import org.matrix.rustcomponents.sdk.AudioInfo
 import org.matrix.rustcomponents.sdk.EditedContent
 import org.matrix.rustcomponents.sdk.EmbeddedEventDetails
 import org.matrix.rustcomponents.sdk.EventOrTransactionId
@@ -40,6 +42,7 @@ import org.matrix.rustcomponents.sdk.UploadSource
 import org.matrix.rustcomponents.sdk.VirtualTimelineItem
 import org.matrix.rustcomponents.sdk.messageEventContentFromMarkdown
 import java.io.File
+import java.time.Duration
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 
@@ -63,6 +66,10 @@ internal object OpenRoom {
     private const val LOCATION = "fi.opendefence.location"
     private const val OPEN_WAIT_MS = 500L
     private const val MAX_MIME = 255
+    private const val OGG = "audio/ogg"
+    private val VOICE_TYPES = setOf(OGG, "audio/mp4")
+    private const val MAX_VOICE_MS = 15 * 60_000L
+    private const val MAX_WAVEFORM = 200
 
     // The largest picture that crosses the binder (PLAN.md §5).
     private const val MAX_EDGE = 1280
@@ -157,11 +164,12 @@ internal object OpenRoom {
     }
 
     // The position a message carries (PLAN.md R6), and its text with the line Element X users see, only when the
-    // sender has moved or it has been a while. A photo's caption can be that line alone.
+    // sender has moved or it has been a while. A photo's caption can be that line alone; a voice message has no text.
     private fun located(
         text: String,
         from: Origin?,
         roomId: String,
+        line: Boolean = true,
     ): Pair<String, JSONObject> {
         val now = System.currentTimeMillis()
         val extra = JSONObject()
@@ -174,7 +182,7 @@ internal object OpenRoom {
                 .take(MAX_LABEL)
                 .trim()
         val last = lastLines[roomId]
-        if (label.isEmpty() || !Position.lineDue(last?.first, last?.second ?: 0, position, now)) return text to extra
+        if (!line || label.isEmpty() || !Position.lineDue(last?.first, last?.second ?: 0, position, now)) return text to extra
         lastLines[roomId] = position to now
         val line = Position.LINE_MARK + label
         return (if (text.isBlank()) line else "$text\n\n$line") to extra
@@ -213,6 +221,45 @@ internal object OpenRoom {
                 runBlocking { open.sendAttachment(params, prepared.kind).join() }
             } catch (e: Exception) {
                 Log.e(TAG, "could not send an attachment", e)
+            } finally {
+                into.deleteRecursively()
+            }
+        }
+    }
+
+    /**
+     * Sends a voice message ATAK recorded (PLAN.md S7): Ogg/Opus, or AAC where Android has no Opus encoder, with its
+     * length and loudness for the waveform Element X draws. It carries the sender's position like any message.
+     */
+    fun sendVoice(
+        data: ParcelFileDescriptor,
+        mime: String,
+        durationMs: Long,
+        waveform: FloatArray,
+        from: Origin?,
+    ) = background("send a voice message") {
+        val open = timeline ?: return@background data.close()
+        val roomId = room?.id() ?: return@background data.close()
+        if (mime !in VOICE_TYPES || durationMs !in 1..MAX_VOICE_MS) return@background data.close()
+        val (_, extra) = located("", from, roomId, line = false)
+        val loudness = waveform.take(MAX_WAVEFORM).map { if (it.isFinite()) it.coerceIn(0f, 1f) else 0f }
+        uploads.execute {
+            val into = Media.scratch()
+            try {
+                val copied = Media.copyIn(data, into, if (mime == OGG) "voice.ogg" else "voice.m4a")
+                val params =
+                    UploadParameters(
+                        source = UploadSource.File(copied.path),
+                        caption = null,
+                        formattedCaption = null,
+                        mentions = null,
+                        inReplyTo = null,
+                        extraContentJson = extra.takeIf { it.length() > 0 }?.toString(),
+                    )
+                val info = AudioInfo(Duration.ofMillis(durationMs), copied.length().toULong(), mime)
+                runBlocking { open.sendAttachment(params, AttachmentKind.Voice(info, loudness)).join() }
+            } catch (e: Exception) {
+                Log.e(TAG, "could not send a voice message", e)
             } finally {
                 into.deleteRecursively()
             }
@@ -525,6 +572,7 @@ internal object OpenRoom {
                 size = it.size
                 width = it.width
                 height = it.height
+                duration = it.duration
             }
             locationOf(event)?.let {
                 located = true
