@@ -16,6 +16,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.matrix.rustcomponents.sdk.AttachmentKind
 import org.matrix.rustcomponents.sdk.AudioInfo
+import org.matrix.rustcomponents.sdk.DateDividerMode
 import org.matrix.rustcomponents.sdk.EditedContent
 import org.matrix.rustcomponents.sdk.EmbeddedEventDetails
 import org.matrix.rustcomponents.sdk.EventOrTransactionId
@@ -32,7 +33,10 @@ import org.matrix.rustcomponents.sdk.SendTarget
 import org.matrix.rustcomponents.sdk.ShieldState
 import org.matrix.rustcomponents.sdk.TaskHandle
 import org.matrix.rustcomponents.sdk.Timeline
+import org.matrix.rustcomponents.sdk.TimelineConfiguration
 import org.matrix.rustcomponents.sdk.TimelineDiff
+import org.matrix.rustcomponents.sdk.TimelineFilter
+import org.matrix.rustcomponents.sdk.TimelineFocus
 import org.matrix.rustcomponents.sdk.TimelineItem
 import org.matrix.rustcomponents.sdk.TimelineItemContent
 import org.matrix.rustcomponents.sdk.TimelineListener
@@ -41,6 +45,7 @@ import org.matrix.rustcomponents.sdk.UploadParameters
 import org.matrix.rustcomponents.sdk.UploadSource
 import org.matrix.rustcomponents.sdk.VirtualTimelineItem
 import org.matrix.rustcomponents.sdk.messageEventContentFromMarkdown
+import uniffi.matrix_sdk_ui.TimelineReadReceiptTracking
 import java.io.File
 import java.time.Duration
 import java.util.concurrent.Callable
@@ -85,12 +90,17 @@ internal object OpenRoom {
     private var me = ""
     private var positionAllowed = false
 
+    // The thread open in the pane: its root's event id, or null for the room itself.
+    private var thread: String? = null
+
     // Per room, where and when the last Element X location line went: the rule in Position.lineDue.
     private val lastLines = HashMap<String, Pair<Position, Long>>()
 
+    /** Opens a room, or one of its threads when [threadRoot] names the thread's first message (PLAN.md S7b). */
     fun open(
         roomId: String,
         to: ITimelineListener,
+        threadRoot: String? = null,
     ) = background("open the room") {
         shut()
         // A chat created a moment ago reaches the room list with the next sync.
@@ -102,7 +112,20 @@ internal object OpenRoom {
                 }
             } ?: Rooms.room(roomId)
         if (opened.membership() == Membership.INVITED) opened.join()
-        val opening = opened.timeline()
+        // The room hides what is said in threads: each thread shows as its first message, with a count of replies.
+        val focus = threadRoot?.let { TimelineFocus.Thread(checkId(it)) } ?: TimelineFocus.Live(hideThreadedEvents = true)
+        val opening =
+            opened.timelineWithConfiguration(
+                TimelineConfiguration(
+                    focus = focus,
+                    filter = TimelineFilter.All,
+                    internalIdPrefix = null,
+                    dateDividerMode = DateDividerMode.DAILY,
+                    trackReadReceipts = TimelineReadReceiptTracking.ALL_EVENTS,
+                    reportUtds = false,
+                ),
+            )
+        thread = threadRoot
         room = opened
         timeline = opening
         listener = to
@@ -153,14 +176,27 @@ internal object OpenRoom {
         val open = timeline ?: return@background
         val roomId = room?.id() ?: return@background
         val (markdown, extra) = located(checkText(text), from, roomId)
+        relation(replyTo)?.let { extra.put("m.relates_to", it) }
         replyTo?.let { id ->
-            extra.put("m.relates_to", JSONObject().put("m.in_reply_to", JSONObject().put("event_id", checkId(id))))
             // As a reply in Element X does: the person answered is mentioned, so they are told.
             runCatching { open.getEventTimelineItemByEventId(id).sender }.getOrNull()?.takeIf { it != me }?.let {
                 extra.put("m.mentions", JSONObject().put("user_ids", JSONArray().put(it)))
             }
         }
         open.sendWithExtraContent(messageEventContentFromMarkdown(markdown), extra.takeIf { it.length() > 0 }?.toString())
+    }
+
+    // What a message relates to: in a thread, the thread, answering [replyTo] or else following its newest message as
+    // Element X does; in the room, [replyTo] if any.
+    private fun relation(replyTo: String?): JSONObject? {
+        val answers = replyTo?.let { JSONObject().put("event_id", checkId(it)) }
+        val root = thread ?: return answers?.let { JSONObject().put("m.in_reply_to", it) }
+        val latest = rows.lastOrNull { it != null && it.id.startsWith("$") }?.id ?: root
+        return JSONObject()
+            .put("rel_type", "m.thread")
+            .put("event_id", root)
+            .put("is_falling_back", answers == null)
+            .put("m.in_reply_to", answers ?: JSONObject().put("event_id", latest))
     }
 
     // The position a message carries (PLAN.md R6), and its text with the line Element X users see, only when the
@@ -204,6 +240,7 @@ internal object OpenRoom {
         val open = timeline ?: return@background data.close()
         val roomId = room?.id() ?: return@background data.close()
         val (text, extra) = located(caption.orEmpty().take(MAX_TEXT), from, roomId)
+        relation(null)?.let { extra.put("m.relates_to", it) }
         uploads.execute {
             val into = Media.scratch()
             try {
@@ -242,6 +279,7 @@ internal object OpenRoom {
         val roomId = room?.id() ?: return@background data.close()
         if (mime !in VOICE_TYPES || durationMs !in 1..MAX_VOICE_MS) return@background data.close()
         val (_, extra) = located("", from, roomId, line = false)
+        relation(null)?.let { extra.put("m.relates_to", it) }
         val loudness = waveform.take(MAX_WAVEFORM).map { if (it.isFinite()) it.coerceIn(0f, 1f) else 0f }
         uploads.execute {
             val into = Media.scratch()
@@ -436,6 +474,7 @@ internal object OpenRoom {
         listener = null
         atStart = false
         positionAllowed = false
+        thread = null
     }
 
     // Changes queued before a room closed must not land in the next one.
@@ -574,6 +613,10 @@ internal object OpenRoom {
                 height = it.height
                 duration = it.duration
             }
+            threadReplies = content.threadSummary
+                ?.numReplies()
+                ?.coerceAtMost(Int.MAX_VALUE.toULong())
+                ?.toInt() ?: 0
             locationOf(event)?.let {
                 located = true
                 lat = it.lat

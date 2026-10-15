@@ -328,10 +328,14 @@ java/util/List.clear
 java/util/List.get
 java/util/List.isEmpty
 java/util/List.iterator
+java/util/List.listIterator
 java/util/List.remove
 java/util/List.set
 java/util/List.size
 java/util/List.subList
+java/util/ListIterator
+java/util/ListIterator.hasPrevious
+java/util/ListIterator.previous
 java/util/Map
 java/util/Map$Entry
 java/util/Map$Entry.getKey
@@ -595,6 +599,8 @@ org/matrix/rustcomponents/sdk/ClientException$Generic.<init>
 org/matrix/rustcomponents/sdk/ClientSessionDelegate
 org/matrix/rustcomponents/sdk/CreateRoomParameters
 org/matrix/rustcomponents/sdk/CreateRoomParameters.<init>
+org/matrix/rustcomponents/sdk/DateDividerMode
+org/matrix/rustcomponents/sdk/DateDividerMode.DAILY
 org/matrix/rustcomponents/sdk/EditedContent
 org/matrix/rustcomponents/sdk/EditedContent$RoomMessage
 org/matrix/rustcomponents/sdk/EditedContent$RoomMessage.<init>
@@ -722,6 +728,7 @@ org/matrix/rustcomponents/sdk/MessageType$Video
 org/matrix/rustcomponents/sdk/MsgLikeContent
 org/matrix/rustcomponents/sdk/MsgLikeContent.getInReplyTo
 org/matrix/rustcomponents/sdk/MsgLikeContent.getKind
+org/matrix/rustcomponents/sdk/MsgLikeContent.getThreadSummary
 org/matrix/rustcomponents/sdk/MsgLikeKind
 org/matrix/rustcomponents/sdk/MsgLikeKind$Message
 org/matrix/rustcomponents/sdk/MsgLikeKind$Message.getContent
@@ -760,7 +767,7 @@ org/matrix/rustcomponents/sdk/Room.membership
 org/matrix/rustcomponents/sdk/Room.ownUserId
 org/matrix/rustcomponents/sdk/Room.roomInfo
 org/matrix/rustcomponents/sdk/Room.subscribeToTypingNotifications
-org/matrix/rustcomponents/sdk/Room.timeline
+org/matrix/rustcomponents/sdk/Room.timelineWithConfiguration
 org/matrix/rustcomponents/sdk/Room.typingNotice
 org/matrix/rustcomponents/sdk/RoomInfo
 org/matrix/rustcomponents/sdk/RoomInfo.getDisplayName
@@ -933,6 +940,8 @@ org/matrix/rustcomponents/sdk/SyncServiceState.RUNNING
 org/matrix/rustcomponents/sdk/SyncServiceStateObserver
 org/matrix/rustcomponents/sdk/TaskHandle
 org/matrix/rustcomponents/sdk/TaskHandle.cancel
+org/matrix/rustcomponents/sdk/ThreadSummary
+org/matrix/rustcomponents/sdk/ThreadSummary.numReplies-s-VKNKU
 org/matrix/rustcomponents/sdk/ThumbnailInfo
 org/matrix/rustcomponents/sdk/ThumbnailInfo.<init>
 org/matrix/rustcomponents/sdk/Timeline
@@ -947,6 +956,8 @@ org/matrix/rustcomponents/sdk/Timeline.retrySend
 org/matrix/rustcomponents/sdk/Timeline.sendAttachment
 org/matrix/rustcomponents/sdk/Timeline.sendWithExtraContent
 org/matrix/rustcomponents/sdk/Timeline.toggleReaction
+org/matrix/rustcomponents/sdk/TimelineConfiguration
+org/matrix/rustcomponents/sdk/TimelineConfiguration.<init>
 org/matrix/rustcomponents/sdk/TimelineDiff
 org/matrix/rustcomponents/sdk/TimelineDiff$Append
 org/matrix/rustcomponents/sdk/TimelineDiff$Append.getValues
@@ -969,6 +980,14 @@ org/matrix/rustcomponents/sdk/TimelineDiff$Set.getIndex-pVg5ArA
 org/matrix/rustcomponents/sdk/TimelineDiff$Set.getValue
 org/matrix/rustcomponents/sdk/TimelineDiff$Truncate
 org/matrix/rustcomponents/sdk/TimelineDiff$Truncate.getLength-pVg5ArA
+org/matrix/rustcomponents/sdk/TimelineFilter
+org/matrix/rustcomponents/sdk/TimelineFilter$All
+org/matrix/rustcomponents/sdk/TimelineFilter$All.INSTANCE
+org/matrix/rustcomponents/sdk/TimelineFocus
+org/matrix/rustcomponents/sdk/TimelineFocus$Live
+org/matrix/rustcomponents/sdk/TimelineFocus$Live.<init>
+org/matrix/rustcomponents/sdk/TimelineFocus$Thread
+org/matrix/rustcomponents/sdk/TimelineFocus$Thread.<init>
 org/matrix/rustcomponents/sdk/TimelineItem
 org/matrix/rustcomponents/sdk/TimelineItem.asEvent
 org/matrix/rustcomponents/sdk/TimelineItem.asVirtual
@@ -1001,3 +1020,5 @@ uniffi/matrix_sdk/OAuthAuthorizationData
 uniffi/matrix_sdk/OAuthAuthorizationData.loginUrl
 uniffi/matrix_sdk_ui/TimelineEventShieldStateCode
 uniffi/matrix_sdk_ui/TimelineEventShieldStateCode.name
+uniffi/matrix_sdk_ui/TimelineReadReceiptTracking
+uniffi/matrix_sdk_ui/TimelineReadReceiptTracking.ALL_EVENTS

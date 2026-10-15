@@ -84,6 +84,14 @@ class MatrixService : Service() {
                 if (roomId != null && listener != null) OpenRoom.open(roomId, listener)
             }
 
+            override fun openThread(
+                roomId: String?,
+                rootId: String?,
+                listener: ITimelineListener?,
+            ) {
+                if (roomId != null && rootId != null && listener != null) OpenRoom.open(roomId, listener, rootId)
+            }
+
             override fun closeRoom() = OpenRoom.close()
 
             override fun loadOlder() = OpenRoom.loadOlder()
@@ -147,6 +155,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 13
+        const val API_VERSION = 14
     }
 }

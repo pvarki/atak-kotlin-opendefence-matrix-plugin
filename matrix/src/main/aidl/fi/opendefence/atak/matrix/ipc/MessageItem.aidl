@@ -43,4 +43,6 @@ parcelable MessageItem {
     int height;
     // A voice message's or an audio file's length in milliseconds; 0 when the message does not say.
     long duration;
+    // How many replies the thread this message starts has; 0 when it starts none.
+    int threadReplies;
 }

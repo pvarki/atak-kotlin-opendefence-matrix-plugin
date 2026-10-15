@@ -47,6 +47,9 @@ interface IMatrixService {
 
     // One room is open at a time; opening another closes the first. Joins the room first if it is an invite.
     void openRoom(String roomId, ITimelineListener listener);
+    // Opens a thread of a room as openRoom opens the room: what is sent goes into the thread. rootId is the event id of
+    // the thread's first message.
+    void openThread(String roomId, String rootId, ITimelineListener listener);
     void closeRoom();
     void loadOlder();
     // Marks the open room read up to its newest message, for everyone (a public read receipt).
