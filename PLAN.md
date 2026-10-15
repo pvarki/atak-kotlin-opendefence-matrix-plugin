@@ -630,7 +630,22 @@ handsets only (template rule).
     room's.
 - **U2.** The hallway test (§4).
 - **S8.** `feat/location`: R6, done in S5.
-- **S9.** `feat/cot`: R7.
+- **S9.** `feat/cot`: R7. **Done on the emulator** (2026-10-15):
+  - **Out:** a map item's radial menu has "Send to Matrix" (points, routes, drawings; never the user's own marker, a
+    TAK contact, or a machine-placed marker). The user picks a chat; ATAK's `CotEventFactory` makes the CoT, and the
+    Matrix process sends an `m.location` pin at the item's position with the CoT beside it (`fi.opendefence.cot`, at
+    most 16 KiB). Element X shows a map pin; ODMatrix a "Map item" card.
+  - **In:** a card's "On map" puts the item on the map on the user's tap (the cautious reading of R7: nothing lands on
+    the map unasked). ATAK's own CoT parser reads it (no XML parser of ours; no document types or entities pass), and
+    `CotRules` in `:core` decides: the type allow-list, no tracks, our homeserver only (B7), the UID never the user's
+    own marker, a TAK contact, or an item another source placed, and 20 a minute per sender. It then goes to ATAK's
+    internal dispatcher only, never to TAK Server, with "Shared by <name> (<Matrix id>) over Matrix" at the head of
+    its remarks. The user's own shares show "Show on map".
+  - **Tested:** sharing to a chat; Element X's pin; refusal of a UID another source placed; and, with a throwaway
+    local build that treated an own share as someone else's (not committed), the import itself with its remarks.
+    Element X's Forward drops the CoT, so the import from a second account waits for a second ODMatrix (U2).
+  - **Not yet:** the sender's ownership of an item is kept in memory only, so after ATAK restarts only a fresh UID can
+    come in; Element X users' live locations on the map (1.x).
 - **S10.** `chore/release` 1.0.0: U3, TPP, the update server (P1), and the third-party notices, generated from
   matrix-rust-sdk's `Cargo.lock` at the pinned version (Apache-2.0 §4).
 - **Then 1.x and 2.x**, one slice per feature (§2 R5).
