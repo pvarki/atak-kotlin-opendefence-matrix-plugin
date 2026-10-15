@@ -72,6 +72,7 @@ class MatrixPlugin(
         }
     private val room = RoomScreen(context, link, ::paneShowing) { closeRoom() }
     private val people = PeopleScreen(context, link, { showScreen(chats) }, ::openRoom)
+    private val fromMap = MapMessage(context, ::serverName, { signedIn }, ::messageFromMap)
     private var signedIn = false
     private var pane: Pane? = null
 
@@ -154,11 +155,13 @@ class MatrixPlugin(
         ui?.addToolbarItem(toolbarItem)
         AtakBroadcast.getInstance().registerReceiver(opener, AtakBroadcast.DocumentedIntentFilter(Notifier.OPEN_ROOM))
         notifier.start()
+        fromMap.register()
         link.bind()
         log.info("started")
     }
 
     override fun onStop() {
+        fromMap.unregister()
         room.close()
         link.unbind()
         notifier.stop()
@@ -237,6 +240,28 @@ class MatrixPlugin(
         empty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
         roomList.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
         notifier.update(list, room.roomId?.takeIf { paneShowing() })
+    }
+
+    // "Message" on a TAK contact's radial menu: their direct chat, in the pane.
+    private fun messageFromMap(
+        matrixId: String,
+        callsign: String,
+    ) {
+        showPane()
+        link.directChat(matrixId) { roomId ->
+            if (roomId.isEmpty()) {
+                Toast.makeText(context, context.getString(R.string.map_no_account, callsign), Toast.LENGTH_LONG).show()
+                return@directChat
+            }
+            // The chat list knows the name MAS gives them (UX-1); a chat made a moment ago is not in it yet.
+            openRoom(
+                rooms.rooms.firstOrNull { it.id == roomId } ?: RoomSummary().apply {
+                    id = roomId
+                    name = callsign
+                    direct = true
+                },
+            )
+        }
     }
 
     private fun openRoom(summary: RoomSummary) {

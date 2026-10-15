@@ -17,6 +17,7 @@
     <string name="chats_empty">No chats yet. Rooms you join in Element X show here.</string>
     <string name="chats_more">More rooms in %1$s</string>
     <string name="action_join">Join</string>
+    <string name="map_no_account">%1$s has no Matrix account yet, or the server did not answer.</string>
     <string name="join_failed">The room could not be joined. Try again.</string>
     <plurals name="members">
         <item quantity="one">%1$d member</item>
