@@ -393,13 +393,14 @@ Attack paths:
 
 ## 7. Changes outside this repo
 
-| #   | Repo                                                                     | Change                                                                                                                                                                                                              | Needed by |
-| --- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| P1  | docker-atak-server, opendefence-platform `k8s/app-tak`, python-tak-rmapi | Add the APK and `product.infz` under `update/<baseline>/` and bump the image tag. Add the `shouldLoad` line to `TAK_defaults.pref`                                                                                  | S10       |
-| P2  | docker-mas-server                                                        | Only if S1 Q2 shows extra screens: force the upstream localpart to `preferred_username` so that first login skips "Create account", and allow ODMatrix as a native client (dynamic registration or a static client) | S3        |
-| P3  | matrixrmapi                                                              | B only: a route on `matrix.<domain>/api` (mTLS) that maps the CN to a MAS user, creating the user and its upstream link if missing, and returns a personal session with a device scope and an expiry                | 1.x       |
-| P4  | markdown-opendefence-pm                                                  | Close voice plan N12 and §2.6 with B1 (decided 2026-10-15)                                                                                                                                                          | Now       |
-| P5  | opendefence-platform `k8s/app-matrix` (Synapse, MAS)                     | Optional: enable MSC4108 QR login (whole-quail reports `org.matrix.msc4108: false`), so that Element X on another device can sign ODMatrix in and verify it with one scan                                           | 1.x       |
+| #   | Repo                                                                     | Change                                                                                                                                                                                                      | Needed by |
+| --- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| P1  | docker-atak-server, opendefence-platform `k8s/app-tak`, python-tak-rmapi | Add the APK and `product.infz` under `update/<baseline>/` and bump the image tag. Add the `shouldLoad` line to `TAK_defaults.pref`                                                                          | S10       |
+| P2  | docker-mas-server                                                        | S1 Q2 showed both screens: force the upstream localpart to `preferred_username` so that first login skips "Create account", and allow ODMatrix as a native client (dynamic registration or a static client) | S3        |
+| P3  | matrixrmapi                                                              | B only: a route on `matrix.<domain>/api` (mTLS) that maps the CN to a MAS user, creating the user and its upstream link if missing, and returns a personal session with a device scope and an expiry        | 1.x       |
+| P4  | markdown-opendefence-pm                                                  | Close voice plan N12 and §2.6 with B1 (decided 2026-10-15)                                                                                                                                                  | Now       |
+| P5  | opendefence-platform `k8s/app-matrix` (Synapse, MAS)                     | Optional: enable MSC4108 QR login (whole-quail reports `org.matrix.msc4108: false`), so that Element X on another device can sign ODMatrix in and verify it with one scan                                   | 1.x       |
+| P6  | opendefence-platform keycloak config                                     | Turn off the X.509 authenticator's confirmation page (`x509-cert-auth.confirmation-page-disallowed`) for the browser flow, so a certificate sign-in needs no extra "Continue"                               | S3        |
 
 **Seen on the way, outside this plan's scope:** the ephemeral auto-import link in python-tak-rmapi
 `api/tak_missionpackage.py`, in both 1.14.3 (edf31cc, run by k8s) and 1d93fe5.
@@ -459,8 +460,19 @@ handsets only (template rule).
     size waits for ProGuard keep rules for JNA and the SDK.
   - **Q8, in part:** a newly installed plugin gets ATAK's one-tap "Load plugin?" prompt. Whether `shouldLoad-<pkg>`
     skips it is still open.
-  - **Q2 is blocked on a signed-in browser.** The emulator has no Deploy App certificate. Either enrol an emulator test
-    user in whole-quail, or book the A35 with the voice agent.
+  - **Q2, yes, in 5 taps on first sign-in** (emulator user `ODMXEMU1`, enrolled through the Deploy App UI with
+    an `addcode` first-admin code, certificate in KeyChain). The taps:
+    1. tap the pane;
+    2. pick the certificate in Chrome (`kc.<domain>:9443`);
+    3. "Continue" on Keycloak's X.509 confirmation;
+    4. "Create Account" in MAS, first time only: `@odmxemu1:<domain>` is enforced from the callsign;
+    5. "Continue" on MAS's consent.
+
+    MAS accepted dynamic registration with `client_uri` `https://opendefence.fi/` and redirect
+    `fi.opendefence.atak.matrix:/callback`. The redirect lands in `LoginActivity` in the Matrix process, which
+    finishes the login, starts sync and brings ATAK back. Rooms appear at once: 98-General, the whole-quail space,
+    99-Helpdesk and 97-Offtopic. With P2 and P6, the taps drop to 2: the pane, and the certificate.
+
   - **Login options found in the SDK:** browser OAuth (`urlForOauth`, then `loginWithOauthCallback`), and MSC4108 QR
     login (`newLoginWithQrCodeHandler().generate()`). With QR login, Element X on another device scans ODMatrix's code,
     which signs in and verifies E2EE in one step. It cannot work on a single phone, and it needs P5.
