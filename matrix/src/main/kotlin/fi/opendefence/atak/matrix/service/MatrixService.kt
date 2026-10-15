@@ -73,6 +73,13 @@ class MatrixService : Service() {
 
             override fun searchMessages(query: String?): List<SearchHit> = Search.messages(query.orEmpty())
 
+            override fun shareCot(
+                roomId: String?,
+                cotXml: String?,
+                name: String?,
+                geoUri: String?,
+            ) = OpenRoom.shareCot(roomId.orEmpty(), cotXml.orEmpty(), name.orEmpty(), geoUri.orEmpty())
+
             override fun joinableRooms(): List<RoomSummary> = Spaces.joinable()
 
             override fun joinRoom(roomId: String?): Boolean = Spaces.join(roomId.orEmpty())
@@ -155,6 +162,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 14
+        const val API_VERSION = 15
     }
 }

@@ -45,4 +45,7 @@ parcelable MessageItem {
     long duration;
     // How many replies the thread this message starts has; 0 when it starts none.
     int threadReplies;
+    // A shared map item's CoT (PLAN.md R7), as the sender's message carries it, at most 16 KiB; "" for none. Untrusted:
+    // ATAK's side parses it with ATAK's own CoT parser and checks it before anything goes on the map.
+    String cot;
 }

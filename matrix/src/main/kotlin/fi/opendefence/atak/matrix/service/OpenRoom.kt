@@ -5,15 +5,18 @@ import android.os.ParcelFileDescriptor
 import android.os.RemoteException
 import android.util.Log
 import fi.opendefence.atak.matrix.core.Attachments
+import fi.opendefence.atak.matrix.core.CotRules
 import fi.opendefence.atak.matrix.core.Position
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
 import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.Origin
+import fi.opendefence.atak.matrix.ipc.RoomSummary
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
+import org.matrix.rustcomponents.sdk.AssetType
 import org.matrix.rustcomponents.sdk.AttachmentKind
 import org.matrix.rustcomponents.sdk.AudioInfo
 import org.matrix.rustcomponents.sdk.DateDividerMode
@@ -23,8 +26,10 @@ import org.matrix.rustcomponents.sdk.EventOrTransactionId
 import org.matrix.rustcomponents.sdk.EventSendState
 import org.matrix.rustcomponents.sdk.EventTimelineItem
 import org.matrix.rustcomponents.sdk.InReplyToDetails
+import org.matrix.rustcomponents.sdk.LocationContent
 import org.matrix.rustcomponents.sdk.Membership
 import org.matrix.rustcomponents.sdk.MembershipState
+import org.matrix.rustcomponents.sdk.MessageType
 import org.matrix.rustcomponents.sdk.MsgLikeKind
 import org.matrix.rustcomponents.sdk.Reaction
 import org.matrix.rustcomponents.sdk.ReceiptType
@@ -45,6 +50,7 @@ import org.matrix.rustcomponents.sdk.UploadParameters
 import org.matrix.rustcomponents.sdk.UploadSource
 import org.matrix.rustcomponents.sdk.VirtualTimelineItem
 import org.matrix.rustcomponents.sdk.messageEventContentFromMarkdown
+import org.matrix.rustcomponents.sdk.messageEventContentNew
 import uniffi.matrix_sdk_ui.TimelineReadReceiptTracking
 import java.io.File
 import java.time.Duration
@@ -71,6 +77,8 @@ internal object OpenRoom {
     private const val LOCATION = "fi.opendefence.location"
     private const val OPEN_WAIT_MS = 500L
     private const val MAX_MIME = 255
+    private const val COT = "fi.opendefence.cot"
+    private const val MAX_PIN_NAME = 200
     private const val OGG = "audio/ogg"
     private val VOICE_TYPES = setOf(OGG, "audio/mp4")
     private const val MAX_VOICE_MS = 15 * 60_000L
@@ -302,6 +310,30 @@ internal object OpenRoom {
                 into.deleteRecursively()
             }
         }
+    }
+
+    /**
+     * Shares a map item ATAK made into CoT (PLAN.md R7) to any of the user's rooms, open or not: an `m.location` pin
+     * for Element X, with the CoT beside it for ODMatrix. Tracks never come here; ATAK's side offers only map items.
+     */
+    fun shareCot(
+        roomId: String,
+        cotXml: String,
+        name: String,
+        geoUri: String,
+    ) = background("share a map item") {
+        require(CotRules.markup(cotXml) == null) { "not shareable CoT" }
+        val at = requireNotNull(Position.parse(geoUri)) { "not a position" }
+        val label =
+            name
+                .replace('\n', ' ')
+                .trim()
+                .take(MAX_PIN_NAME)
+                .ifEmpty { "Map item" }
+        val target = Rooms.room(checkId(roomId))
+        val into = (if (target.id() == room?.id()) timeline else null) ?: target.timeline()
+        val pin = LocationContent(label, at.geoUri(), null, null, AssetType.PIN)
+        into.sendWithExtraContent(messageEventContentNew(MessageType.Location(pin)), JSONObject().put(COT, cotXml).toString())
     }
 
     /** An image message's picture as raw pixels of at most [maxPx] (PLAN.md §5); its thumbnail when [maxPx] is small. */
@@ -552,7 +584,7 @@ internal object OpenRoom {
         var budget = BUDGET
         for (row in rows.asReversed()) {
             if (row == null) continue
-            budget -= ROW_COST + row.body.length + row.replyBody.length
+            budget -= ROW_COST + row.body.length + row.replyBody.length + row.cot.length
             if (budget < 0) break
             newest.addFirst(row)
         }
@@ -617,7 +649,8 @@ internal object OpenRoom {
                 ?.numReplies()
                 ?.coerceAtMost(Int.MAX_VALUE.toULong())
                 ?.toInt() ?: 0
-            locationOf(event)?.let {
+            if (kind == RoomSummary.LOCATION) cot = cotOf(event)
+            (locationOf(event) ?: pinOf(event.content))?.let {
                 located = true
                 lat = it.lat
                 lon = it.lon
@@ -671,6 +704,24 @@ internal object OpenRoom {
             ?.let(::parseLocation)
     }
 
+    // A location message's own position: Element X's pins, and shared map items.
+    private fun pinOf(content: TimelineItemContent): Position? {
+        val message = ((content as? TimelineItemContent.MsgLike)?.content?.kind as? MsgLikeKind.Message)?.content ?: return null
+        return (message.msgType as? MessageType.Location)?.content?.geoUri?.let(Position::parse)
+    }
+
+    // The CoT a shared map item carries; "" for none, or for more than R7 allows.
+    private fun cotOf(event: EventTimelineItem): String =
+        runCatching {
+            val json = event.lazyProvider.latestJson() ?: return ""
+            JSONObject(json)
+                .optJSONObject("content")
+                ?.optString(COT)
+                .orEmpty()
+                .takeIf { it.length <= CotRules.MAX_BYTES }
+                .orEmpty()
+        }.getOrDefault("")
+
     private fun parseLocation(json: String): Position? =
         runCatching {
             val content = JSONObject(json).optJSONObject("content") ?: return null
@@ -686,6 +737,7 @@ internal object OpenRoom {
     private fun blank() =
         MessageItem().apply {
             id = ""
+            cot = ""
             sender = ""
             senderName = ""
             body = ""

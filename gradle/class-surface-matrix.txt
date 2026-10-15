@@ -176,6 +176,10 @@ fi/opendefence/atak/matrix/core/Attachments.fit
 fi/opendefence/atak/matrix/core/Attachments.refused
 fi/opendefence/atak/matrix/core/Attachments.safeName
 fi/opendefence/atak/matrix/core/Attachments.withExtension
+fi/opendefence/atak/matrix/core/CotRules
+fi/opendefence/atak/matrix/core/CotRules$Refusal
+fi/opendefence/atak/matrix/core/CotRules.INSTANCE
+fi/opendefence/atak/matrix/core/CotRules.markup
 fi/opendefence/atak/matrix/core/Position
 fi/opendefence/atak/matrix/core/Position$Companion
 fi/opendefence/atak/matrix/core/Position$Companion.keepLine
@@ -543,6 +547,8 @@ org/json/JSONObject.optJSONObject
 org/json/JSONObject.optString
 org/json/JSONObject.put
 org/json/JSONObject.toString
+org/matrix/rustcomponents/sdk/AssetType
+org/matrix/rustcomponents/sdk/AssetType.PIN
 org/matrix/rustcomponents/sdk/AttachmentKind
 org/matrix/rustcomponents/sdk/AttachmentKind$File
 org/matrix/rustcomponents/sdk/AttachmentKind$File.<init>
@@ -690,8 +696,13 @@ org/matrix/rustcomponents/sdk/LazyTimelineItemProvider
 org/matrix/rustcomponents/sdk/LazyTimelineItemProvider.debugInfo
 org/matrix/rustcomponents/sdk/LazyTimelineItemProvider.getShields
 org/matrix/rustcomponents/sdk/LazyTimelineItemProvider.latestJson
+org/matrix/rustcomponents/sdk/LocationContent
+org/matrix/rustcomponents/sdk/LocationContent.<init>
+org/matrix/rustcomponents/sdk/LocationContent.getBody
+org/matrix/rustcomponents/sdk/LocationContent.getGeoUri
 org/matrix/rustcomponents/sdk/Matrix_sdk_ffiKt
 org/matrix/rustcomponents/sdk/Matrix_sdk_ffiKt.messageEventContentFromMarkdown
+org/matrix/rustcomponents/sdk/Matrix_sdk_ffiKt.messageEventContentNew
 org/matrix/rustcomponents/sdk/MediaFileHandle
 org/matrix/rustcomponents/sdk/MediaFileHandle.path
 org/matrix/rustcomponents/sdk/MediaSource
@@ -722,6 +733,8 @@ org/matrix/rustcomponents/sdk/MessageType$File.getContent
 org/matrix/rustcomponents/sdk/MessageType$Image
 org/matrix/rustcomponents/sdk/MessageType$Image.getContent
 org/matrix/rustcomponents/sdk/MessageType$Location
+org/matrix/rustcomponents/sdk/MessageType$Location.<init>
+org/matrix/rustcomponents/sdk/MessageType$Location.getContent
 org/matrix/rustcomponents/sdk/MessageType$Notice
 org/matrix/rustcomponents/sdk/MessageType$Text
 org/matrix/rustcomponents/sdk/MessageType$Video
@@ -767,6 +780,7 @@ org/matrix/rustcomponents/sdk/Room.membership
 org/matrix/rustcomponents/sdk/Room.ownUserId
 org/matrix/rustcomponents/sdk/Room.roomInfo
 org/matrix/rustcomponents/sdk/Room.subscribeToTypingNotifications
+org/matrix/rustcomponents/sdk/Room.timeline
 org/matrix/rustcomponents/sdk/Room.timelineWithConfiguration
 org/matrix/rustcomponents/sdk/Room.typingNotice
 org/matrix/rustcomponents/sdk/RoomInfo

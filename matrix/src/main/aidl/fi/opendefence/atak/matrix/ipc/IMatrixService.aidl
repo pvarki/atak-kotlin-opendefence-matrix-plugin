@@ -40,6 +40,10 @@ interface IMatrixService {
     // it has decrypted, since the server cannot search encrypted rooms. Empty when none, or failed.
     List<SearchHit> searchMessages(String query);
 
+    // Shares a map item to a room (PLAN.md R7): a location Element X shows as a pin, carrying the item's CoT for
+    // ODMatrix. name labels the pin; geoUri is the item's position.
+    void shareCot(String roomId, String cotXml, String name, String geoUri);
+
     // Rooms of the user's spaces that they may join and have not (RoomSummary.joinable); empty when none or offline.
     List<RoomSummary> joinableRooms();
     // Joins one of those rooms; false when it failed.

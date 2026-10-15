@@ -45,6 +45,7 @@ internal fun bodyOf(content: TimelineItemContent): String {
         is MessageType.File -> type.content.filename
         is MessageType.Image -> Position.withoutLine(type.content.caption.orEmpty())
         is MessageType.Text, is MessageType.Notice, is MessageType.Emote -> Position.withoutLine(message.body)
+        is MessageType.Location -> type.content.body
         else -> ""
     }
 }
