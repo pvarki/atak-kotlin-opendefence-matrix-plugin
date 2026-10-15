@@ -6,6 +6,7 @@ import android.content.Context
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
+import android.text.format.DateUtils
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -18,6 +19,7 @@ import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
 import com.atak.plugins.impl.PluginLayoutInflater
+import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 
@@ -43,6 +45,22 @@ internal class RoomScreen(
     private val copy: Button = view.findViewById(R.id.action_copy)
     private val edit: Button = view.findViewById(R.id.action_edit)
     private val delete: Button = view.findViewById(R.id.action_delete)
+    private val info: Button = view.findViewById(R.id.action_info)
+    private val retry: Button = view.findViewById(R.id.action_retry)
+    private val infoPanel: View = view.findViewById(R.id.info)
+    private val infoText: TextView = view.findViewById(R.id.info_text)
+
+    // MessageInfo.trustReason, the SDK's code, in words.
+    private val trustReasons =
+        mapOf(
+            "AUTHENTICITY_NOT_GUARANTEED" to R.string.trust_AUTHENTICITY_NOT_GUARANTEED,
+            "UNKNOWN_DEVICE" to R.string.trust_UNKNOWN_DEVICE,
+            "UNSIGNED_DEVICE" to R.string.trust_UNSIGNED_DEVICE,
+            "UNVERIFIED_IDENTITY" to R.string.trust_UNVERIFIED_IDENTITY,
+            "VERIFICATION_VIOLATION" to R.string.trust_VERIFICATION_VIOLATION,
+            "MISMATCHED_SENDER" to R.string.trust_MISMATCHED_SENDER,
+            "SENT_IN_CLEAR" to R.string.trust_SENT_IN_CLEAR,
+        )
     private val composer: View = view.findViewById(R.id.composer)
     private val text: EditText = view.findViewById(R.id.text)
     private val adapter = MessageAdapter(context)
@@ -63,6 +81,9 @@ internal class RoomScreen(
         onClick(view.findViewById(R.id.send)) { send() }
         onClick(view.findViewById(R.id.context_cancel)) { clearContext() }
         onClick(view.findViewById(R.id.actions_close)) { hideActions() }
+        onClick(view.findViewById(R.id.info_close)) { hideInfo() }
+        onClick(info) { act { showInfo(it) } }
+        onClick(retry) { act { link.retry(it.id) } }
         onClick(reply) { act { replyTo = it } }
         onClick(edit) {
             act {
@@ -90,7 +111,7 @@ internal class RoomScreen(
             onClick(button) { act { link.react(it.id, key) } }
             reactions.addView(button, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
-        // "Not sent. Tap to retry."
+        // A tap, or a long press as in Element X, opens what can be done with the message.
         list.onItemClickListener =
             object : AdapterView.OnItemClickListener {
                 override fun onItemClick(
@@ -99,8 +120,7 @@ internal class RoomScreen(
                     position: Int,
                     id: Long,
                 ) {
-                    val item = adapter.getItem(position)
-                    if (item.sendState == MessageItem.FAILED) link.retry(item.id)
+                    pick(position)
                 }
             }
         list.onItemLongClickListener =
@@ -110,12 +130,7 @@ internal class RoomScreen(
                     row: View,
                     position: Int,
                     id: Long,
-                ): Boolean {
-                    val item = adapter.getItem(position)
-                    if (item.kind == MessageItem.DAY || item.kind == RoomSummary.DELETED) return false
-                    showActions(item)
-                    return true
-                }
+                ): Boolean = pick(position)
             }
         list.setOnScrollListener(
             object : AbsListView.OnScrollListener {
@@ -206,6 +221,7 @@ internal class RoomScreen(
         text.setText("")
         showContext()
         hideActions()
+        hideInfo()
         showTyping(emptyList())
     }
 
@@ -262,18 +278,62 @@ internal class RoomScreen(
         showContext()
     }
 
+    private fun pick(position: Int): Boolean {
+        val item = adapter.getItem(position)
+        if (item.kind == MessageItem.DAY) return false
+        showActions(item)
+        return true
+    }
+
     private fun showActions(item: MessageItem) {
         selected = item
         confirmDelete = false
         delete.setText(R.string.action_delete)
-        val sent = item.id.startsWith("$") // a reply needs the server's event id
-        reply.visibility = if (sent) View.VISIBLE else View.GONE
+        hideInfo()
+        val sent = item.id.startsWith("$") // a reply, a reaction and the details need the server's event id
+        val gone = item.kind == RoomSummary.DELETED
+        reply.visibility = if (sent && !gone) View.VISIBLE else View.GONE
         reactions.visibility = reply.visibility
+        info.visibility = if (sent) View.VISIBLE else View.GONE
         copy.visibility = if (item.kind == RoomSummary.TEXT) View.VISIBLE else View.GONE
         edit.visibility = if (item.editable && item.kind == RoomSummary.TEXT) View.VISIBLE else View.GONE
-        delete.visibility = if (item.own) View.VISIBLE else View.GONE
+        delete.visibility = if (item.own && !gone) View.VISIBLE else View.GONE
+        retry.visibility = if (item.sendState == MessageItem.FAILED) View.VISIBLE else View.GONE
         composer.visibility = View.GONE
         actions.visibility = View.VISIBLE
+    }
+
+    private fun showInfo(item: MessageItem) =
+        link.messageInfo(item.id) { details ->
+            if (details == null) return@messageInfo
+            infoText.text = describeInfo(details)
+            infoPanel.visibility = View.VISIBLE
+        }
+
+    private fun hideInfo() {
+        infoPanel.visibility = View.GONE
+    }
+
+    private fun describeInfo(details: MessageInfo): String {
+        val time = { ms: Long -> DateUtils.formatDateTime(context, ms, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME) }
+        val trust =
+            when (details.trust) {
+                MessageInfo.TRUSTED -> context.getString(R.string.trust_ok)
+                else -> trustReasons[details.trustReason]?.let(context::getString) ?: context.getString(R.string.trust_unknown)
+            }
+        val readers = details.readers.orEmpty()
+        return buildList {
+            add(context.getString(R.string.info_from, details.senderName, details.senderId))
+            add(context.getString(R.string.info_sent, time(details.time)))
+            if (details.edited) add(context.getString(R.string.info_edited))
+            add(trust)
+            if (readers.isEmpty()) {
+                add(context.getString(R.string.info_read_by_none))
+            } else {
+                add(context.getString(R.string.info_read_by))
+                readers.indices.forEach { add(context.getString(R.string.info_reader, readers[it], time(details.readTimes[it]))) }
+            }
+        }.joinToString("\n")
     }
 
     private fun hideActions() {

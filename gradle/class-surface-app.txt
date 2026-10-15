@@ -340,11 +340,14 @@ java/lang/Integer
 java/lang/Integer.valueOf
 java/lang/Iterable
 java/lang/Iterable.iterator
+java/lang/Long
+java/lang/Long.valueOf
 java/lang/Math
 java/lang/Math.floorMod
 java/lang/NoSuchFieldError
 java/lang/Number
 java/lang/Number.intValue
+java/lang/Number.longValue
 java/lang/Object
 java/lang/Object.<init>
 java/lang/Object.clone
@@ -443,8 +446,11 @@ kotlin/collections/CollectionsKt.joinToString$default
 kotlin/collections/CollectionsKt.listOf
 kotlin/collections/CollectionsKt.plus
 kotlin/collections/CollectionsKt.toList
+kotlin/collections/IntIterator
+kotlin/collections/IntIterator.nextInt
 kotlin/collections/MapsKt
 kotlin/collections/MapsKt.mapCapacity
+kotlin/collections/MapsKt.mapOf
 kotlin/enums/EnumEntriesKt
 kotlin/enums/EnumEntriesKt.enumEntries
 kotlin/jvm/functions/Function0

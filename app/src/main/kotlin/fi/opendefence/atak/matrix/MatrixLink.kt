@@ -14,6 +14,7 @@ import fi.opendefence.atak.matrix.core.PluginLog
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
+import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.Person
 import fi.opendefence.atak.matrix.ipc.RoomSummary
@@ -205,6 +206,15 @@ internal class MatrixLink(
     fun delete(itemId: String) = call { connected().delete(itemId) }
 
     fun retry(itemId: String) = call { connected().retry(itemId) }
+
+    /** A message's details; [then] gets them on the UI thread, or null when the server does not have it yet. */
+    fun messageInfo(
+        itemId: String,
+        then: (MessageInfo?) -> Unit,
+    ) = call {
+        val details = connected().messageInfo(itemId)
+        onMain { then(details) }
+    }
 
     fun react(
         itemId: String,

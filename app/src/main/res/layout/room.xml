@@ -89,7 +89,7 @@
             android:src="@drawable/ic_close" />
     </LinearLayout>
 
-    <!-- A long-pressed message: reactions and actions, in place of the composer. -->
+    <!-- A tapped message: reactions and what can be done with it, in place of the composer. -->
     <LinearLayout
         android:id="@+id/actions"
         android:layout_width="match_parent"
@@ -101,10 +101,26 @@
         android:visibility="gone">
 
         <LinearLayout
-            android:id="@+id/reactions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/reactions"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="horizontal" />
+
+            <ImageButton
+                android:id="@+id/actions_close"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/action_cancel"
+                android:src="@drawable/ic_close" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -120,7 +136,15 @@
                 android:minHeight="48dp"
                 android:text="@string/action_reply"
                 android:textColor="@color/accent" />
-
+            <Button
+                android:id="@+id/action_info"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="@string/action_info"
+                android:textColor="@color/accent" />
             <Button
                 android:id="@+id/action_copy"
                 style="?android:attr/borderlessButtonStyle"
@@ -130,6 +154,12 @@
                 android:minHeight="48dp"
                 android:text="@string/action_copy"
                 android:textColor="@color/accent" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
 
             <Button
                 android:id="@+id/action_edit"
@@ -140,7 +170,6 @@
                 android:minHeight="48dp"
                 android:text="@string/action_edit"
                 android:textColor="@color/accent" />
-
             <Button
                 android:id="@+id/action_delete"
                 style="?android:attr/borderlessButtonStyle"
@@ -150,15 +179,50 @@
                 android:minHeight="48dp"
                 android:text="@string/action_delete"
                 android:textColor="@color/danger" />
-
-            <ImageButton
-                android:id="@+id/actions_close"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@android:color/transparent"
-                android:contentDescription="@string/action_cancel"
-                android:src="@drawable/ic_close" />
+            <Button
+                android:id="@+id/action_retry"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="@string/action_retry"
+                android:textColor="@color/accent" />
         </LinearLayout>
+    </LinearLayout>
+
+    <!-- A message's details: who sent it and when, its encryption, who read it. -->
+    <LinearLayout
+        android:id="@+id/info"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/field"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="0dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/info_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:lineSpacingMultiplier="1.2"
+            android:maxLines="10"
+            android:scrollbars="vertical"
+            android:textColor="@color/text"
+            android:textIsSelectable="true"
+            android:textSize="14sp" />
+
+        <ImageButton
+            android:id="@+id/info_close"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/action_cancel"
+            android:src="@drawable/ic_close" />
     </LinearLayout>
 
     <LinearLayout
