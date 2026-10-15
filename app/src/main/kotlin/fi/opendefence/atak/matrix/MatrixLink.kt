@@ -21,6 +21,7 @@ import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.Origin
 import fi.opendefence.atak.matrix.ipc.Person
 import fi.opendefence.atak.matrix.ipc.RoomSummary
+import fi.opendefence.atak.matrix.ipc.SearchHit
 import java.util.concurrent.Executors
 
 /**
@@ -149,6 +150,15 @@ internal class MatrixLink(
     ) = call {
         val roomId = connected().directChat(userId).orEmpty()
         onMain { then(roomId) }
+    }
+
+    /** Messages whose contents match [query], from the Matrix process's index; [then] gets them on the UI thread. */
+    fun searchMessages(
+        query: String,
+        then: (List<SearchHit>) -> Unit,
+    ) = call {
+        val found = connected().searchMessages(query).orEmpty().toList()
+        onMain { then(found) }
     }
 
     /** The rooms the user's spaces offer; [then] gets them on the UI thread, empty when none or the service is away. */
@@ -352,7 +362,7 @@ internal class MatrixLink(
         const val SIGNING_IN = 1
         const val SIGNED_IN = 2
         const val FAILED = 3
-        private const val API_VERSION = 11
+        private const val API_VERSION = 12
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
     }
 }

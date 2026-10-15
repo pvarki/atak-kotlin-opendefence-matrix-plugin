@@ -30,13 +30,27 @@ internal class RoomAdapter(
             rebuild()
         }
 
+    /** Only rooms whose name has this in it: searching channels (docs/ux.md, Chats search). */
+    var filter: String = ""
+        set(value) {
+            field = value
+            rebuild()
+        }
+
     // null is the heading above the joinable rooms.
     private var rows: List<RoomSummary?> = emptyList()
 
+    /** Whether any room shows: none may match the filter. */
+    val shown: Boolean get() = rows.isNotEmpty()
+
     private fun rebuild() {
-        rows = if (joinable.isEmpty()) rooms else rooms + null + joinable
+        val mine = rooms.filter(::matches)
+        val offered = joinable.filter(::matches)
+        rows = if (offered.isEmpty()) mine else mine + null + offered
         notifyDataSetChanged()
     }
+
+    private fun matches(room: RoomSummary) = filter.isEmpty() || room.name.orEmpty().contains(filter, ignoreCase = true)
 
     override fun getCount() = rows.size
 
@@ -62,7 +76,7 @@ internal class RoomAdapter(
             background = avatar(context, room.id, round = room.direct)
         }
         row.findViewById<TextView>(R.id.name).text = room.name
-        row.findViewById<TextView>(R.id.time).text = timeOf(room.time)
+        row.findViewById<TextView>(R.id.time).text = shortTime(room.time)
         row.findViewById<TextView>(R.id.preview).text =
             if (room.joinable) {
                 context.resources.getQuantityString(
@@ -98,10 +112,6 @@ internal class RoomAdapter(
             setPadding((18 * density).toInt(), (16 * density).toInt(), (18 * density).toInt(), (6 * density).toInt())
         }
 
-    // Today's messages show their time, older ones their date.
-    private fun timeOf(ms: Long) =
-        if (ms == 0L) "" else DateUtils.formatSameDayTime(ms, System.currentTimeMillis(), DateFormat.SHORT, DateFormat.SHORT)
-
     private fun pill(color: Int) =
         GradientDrawable().apply {
             setColor(context.getColor(color))
@@ -116,6 +126,10 @@ internal class RoomAdapter(
 
 // Muted fills that keep white initials readable on the dark pane.
 private val AVATARS = longArrayOf(0xFF2C4D55, 0xFF3C4130, 0xFF3A2D4A, 0xFF4A3A2A, 0xFF2D3F5C, 0xFF4A2D36)
+
+/** A list row's time: today's messages show their time, older ones their date. */
+internal fun shortTime(ms: Long): CharSequence =
+    if (ms == 0L) "" else DateUtils.formatSameDayTime(ms, System.currentTimeMillis(), DateFormat.SHORT, DateFormat.SHORT)
 
 internal fun initials(name: String) = name.filter(Char::isLetterOrDigit).take(2).uppercase()
 

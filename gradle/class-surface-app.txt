@@ -192,6 +192,7 @@ android/view/ViewGroup$LayoutParams.height
 android/view/ViewGroup$LayoutParams.width
 android/view/ViewGroup.getWidth
 android/view/inputmethod/InputMethodManager
+android/view/inputmethod/InputMethodManager.hideSoftInputFromWindow
 android/view/inputmethod/InputMethodManager.showSoftInput
 android/widget/AbsListView
 android/widget/AbsListView$OnScrollListener
@@ -206,6 +207,7 @@ android/widget/Button.setText
 android/widget/EditText
 android/widget/EditText.addTextChangedListener
 android/widget/EditText.getText
+android/widget/EditText.getWindowToken
 android/widget/EditText.length
 android/widget/EditText.requestFocus
 android/widget/EditText.setHint
@@ -276,6 +278,7 @@ android/widget/TextView.setLetterSpacing
 android/widget/TextView.setMaxWidth
 android/widget/TextView.setOnClickListener
 android/widget/TextView.setPadding
+android/widget/TextView.setSelected
 android/widget/TextView.setText
 android/widget/TextView.setTextColor
 android/widget/TextView.setTextSize
@@ -732,6 +735,7 @@ kotlin/text/Regex.<init>
 kotlin/text/Regex.matchEntire
 kotlin/text/Regex.matches
 kotlin/text/StringsKt
+kotlin/text/StringsKt.contains
 kotlin/text/StringsKt.contains$default
 kotlin/text/StringsKt.indexOf$default
 kotlin/text/StringsKt.isBlank

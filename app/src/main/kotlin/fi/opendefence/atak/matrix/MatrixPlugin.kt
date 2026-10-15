@@ -20,6 +20,7 @@ import com.atakmap.comms.TAKServerListener
 import fi.opendefence.atak.matrix.core.PluginLog
 import fi.opendefence.atak.matrix.core.ServerName
 import fi.opendefence.atak.matrix.ipc.MessageItem
+import fi.opendefence.atak.matrix.ipc.Person
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import gov.tak.api.commons.graphics.Bitmap
 import gov.tak.api.plugin.IPlugin
@@ -54,7 +55,7 @@ class MatrixPlugin(
     private val chats = inflate(R.layout.chats)
     private val rooms = RoomAdapter(context)
     private val roomList: ListView = chats.findViewById(R.id.rooms)
-    private val empty: View = chats.findViewById(R.id.empty)
+    private val empty: TextView = chats.findViewById(R.id.empty)
     private val attention: View = chats.findViewById(R.id.attention)
     private val offline: View = chats.findViewById(R.id.offline)
     private val security: TextView = chats.findViewById(R.id.security)
@@ -80,6 +81,7 @@ class MatrixPlugin(
             room.answer(item)
         }
     private var photoPane: Pane? = null
+    private val search: ChatSearch = ChatSearch(context, chats, link, rooms, roomList, empty, ::openRoom, ::messagePerson)
     private val people = PeopleScreen(context, link, { showScreen(chats) }, ::openRoom)
     private val fromMap = MapMessage(context, ::serverName, { signedIn }, ::messageContact)
     private val contacts = MatrixContacts(context, ::serverName, ::messageContact)
@@ -155,6 +157,7 @@ class MatrixPlugin(
                     position: Int,
                     id: Long,
                 ) {
+                    if (search.tapped(position)) return
                     val picked = rooms.getItem(position) ?: return
                     if (picked.joinable) join(picked) else openRoom(picked)
                 }
@@ -258,8 +261,12 @@ class MatrixPlugin(
 
     private fun showRooms(list: List<RoomSummary>) {
         rooms.rooms = list
-        empty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
-        roomList.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
+        if (search.active) {
+            search.roomsChanged()
+        } else {
+            empty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+            roomList.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
+        }
         notifier.update(list, room.roomId?.takeIf { paneShowing() })
     }
 
@@ -288,7 +295,21 @@ class MatrixPlugin(
         }
     }
 
+    // Someone found in a search: the direct chat with them, made if there is none.
+    private fun messagePerson(person: Person) =
+        link.directChat(person.userId) { roomId ->
+            if (roomId.isEmpty()) return@directChat Toast.makeText(context, R.string.people_failed, Toast.LENGTH_LONG).show()
+            openRoom(
+                RoomSummary().apply {
+                    id = roomId
+                    name = person.name
+                    direct = true
+                },
+            )
+        }
+
     private fun openRoom(summary: RoomSummary) {
+        search.stop() // back from the room is the chat list, as before searching
         room.open(summary)
         showScreen(room.view)
     }

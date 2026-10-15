@@ -13,6 +13,16 @@
     <string name="action_back">Back</string>
     <string name="action_open">Open</string>
     <string name="chats_title">Chats</string>
+    <string name="search_channels">Channels</string>
+    <string name="search_contents">Contents</string>
+    <string name="search_people">People</string>
+    <string name="search_open">Search %1$s</string>
+    <string name="search_close">Stop searching</string>
+    <string name="search_hint_channels">Channel name</string>
+    <string name="search_hint_contents">Words in a message</string>
+    <string name="search_none_channels">No channels by that name.</string>
+    <string name="search_prompt_contents">Type words from a message. Messages this device has received can be searched.</string>
+    <string name="search_none_contents">No messages with those words on this device.</string>
     <string name="offline">Offline. Messages send when you reconnect.</string>
     <string name="chats_empty">No chats yet. Rooms you join in Element X show here.</string>
     <string name="chats_more">More rooms in %1$s</string>
