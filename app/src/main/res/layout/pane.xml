@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The pane holds one screen at a time: sign-in or chats (MatrixPlugin.showScreen). -->
+<!-- The pane holds one screen at a time: sign-in, chats or settings (MatrixPlugin.showScreen). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/screen"
     android:layout_width="match_parent"

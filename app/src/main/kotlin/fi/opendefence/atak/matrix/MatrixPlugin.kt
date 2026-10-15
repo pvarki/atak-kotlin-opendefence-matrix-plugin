@@ -29,7 +29,7 @@ import gov.tak.platform.marshal.MarshalManager
 /**
  * The plugin's composition root in ATAK's process. ATAK creates it from assets/plugin.xml; whatever onStart
  * registers, onStop unregisters. Matrix itself runs in the plugin's own process, behind [MatrixLink]. The pane shows
- * one screen at a time: sign-in or chats (docs/ux.md).
+ * one screen at a time: sign-in, chats or settings (docs/ux.md).
  */
 class MatrixPlugin(
     services: IServiceController,
@@ -54,6 +54,10 @@ class MatrixPlugin(
     private val security: TextView = chats.findViewById(R.id.security)
     private val securityAction: Button = chats.findViewById(R.id.security_action)
 
+    private val settings = inflate(R.layout.settings)
+    private val account: TextView = settings.findViewById(R.id.account)
+    private val securitySummary: TextView = settings.findViewById(R.id.security_summary)
+
     private val link = MatrixLink(context, log, ::show, ::showSecurity, ::showRooms)
     private var signedIn = false
     private var pane: Pane? = null
@@ -75,6 +79,10 @@ class MatrixPlugin(
         roomList.adapter = rooms
         onClick(action) { act() }
         onClick(securityAction) { link.openSecurity() }
+        onClick(chats.findViewById(R.id.settings)) { showScreen(settings) }
+        onClick(settings.findViewById(R.id.back)) { showScreen(chats) }
+        onClick(settings.findViewById(R.id.security_open)) { link.openSecurity() }
+        onClick(settings.findViewById(R.id.sign_out)) { link.signOut() }
         roomList.onItemClickListener =
             object : AdapterView.OnItemClickListener {
                 override fun onItemClick(
@@ -125,6 +133,7 @@ class MatrixPlugin(
         val wasSignedIn = signedIn
         signedIn = state == MatrixLink.SIGNED_IN
         if (signedIn) {
+            account.text = context.getString(R.string.settings_account, userId)
             if (!wasSignedIn) showScreen(chats)
             return
         }
@@ -156,6 +165,7 @@ class MatrixPlugin(
             security.setText(message)
             securityAction.setText(button)
         }
+        securitySummary.setText(need?.first ?: R.string.security_ok)
     }
 
     private fun showRooms(list: List<RoomSummary>) {

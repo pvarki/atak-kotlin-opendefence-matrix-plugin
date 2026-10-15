@@ -216,6 +216,7 @@ java/util/logging/Logger.log
 kotlin/Pair
 kotlin/Pair.component1
 kotlin/Pair.component2
+kotlin/Pair.getFirst
 kotlin/Result
 kotlin/Result.Companion
 kotlin/Result.constructor-impl
