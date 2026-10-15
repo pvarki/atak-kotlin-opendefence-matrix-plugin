@@ -5,8 +5,6 @@ import fi.opendefence.atak.matrix.ipc.RoomSummary
 import kotlinx.coroutines.runBlocking
 import org.matrix.rustcomponents.sdk.LatestEventValue
 import org.matrix.rustcomponents.sdk.Membership
-import org.matrix.rustcomponents.sdk.MessageType
-import org.matrix.rustcomponents.sdk.MsgLikeKind
 import org.matrix.rustcomponents.sdk.ProfileDetails
 import org.matrix.rustcomponents.sdk.Room
 import org.matrix.rustcomponents.sdk.RoomListEntriesDynamicFilterKind
@@ -161,7 +159,7 @@ internal object Rooms {
     ) {
         time = at.toLong()
         own = mine
-        sender = (profile as? ProfileDetails.Ready)?.displayName ?: userId
+        sender = nameOf(profile, userId)
         kind = kindOf(content)
         body =
             when (kind) {
@@ -169,45 +167,5 @@ internal object Rooms {
                 RoomSummary.FILE -> bodyOf(content)
                 else -> ""
             }
-    }
-}
-
-/** What a message is, as RoomSummary's kinds; NONE for what is not a message, such as a join. */
-internal fun kindOf(content: TimelineItemContent): Int {
-    val like = (content as? TimelineItemContent.MsgLike)?.content?.kind ?: return RoomSummary.NONE
-    return when (like) {
-        is MsgLikeKind.Message -> {
-            when (val type = like.content.msgType) {
-                is MessageType.Text, is MessageType.Notice, is MessageType.Emote -> RoomSummary.TEXT
-                is MessageType.Image -> RoomSummary.IMAGE
-                is MessageType.Audio -> if (type.content.voice != null) RoomSummary.VOICE else RoomSummary.AUDIO
-                is MessageType.Video -> RoomSummary.VIDEO
-                is MessageType.File -> RoomSummary.FILE
-                is MessageType.Location -> RoomSummary.LOCATION
-                else -> RoomSummary.OTHER
-            }
-        }
-
-        is MsgLikeKind.Redacted -> {
-            RoomSummary.DELETED
-        }
-
-        is MsgLikeKind.UnableToDecrypt -> {
-            RoomSummary.UNDECRYPTABLE
-        }
-
-        else -> {
-            RoomSummary.OTHER
-        }
-    }
-}
-
-/** A text message's plain body, or a file's name; "" for anything else. */
-internal fun bodyOf(content: TimelineItemContent): String {
-    val message = ((content as? TimelineItemContent.MsgLike)?.content?.kind as? MsgLikeKind.Message)?.content ?: return ""
-    return when (val type = message.msgType) {
-        is MessageType.File -> type.content.filename
-        is MessageType.Text, is MessageType.Notice, is MessageType.Emote -> message.body
-        else -> ""
     }
 }

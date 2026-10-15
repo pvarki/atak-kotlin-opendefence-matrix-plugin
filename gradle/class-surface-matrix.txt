@@ -373,6 +373,8 @@ org/matrix/rustcomponents/sdk/Encryption.verificationStateListener
 org/matrix/rustcomponents/sdk/Encryption.waitForE2eeInitializationTasks
 org/matrix/rustcomponents/sdk/FileMessageContent
 org/matrix/rustcomponents/sdk/FileMessageContent.getFilename
+org/matrix/rustcomponents/sdk/ImageMessageContent
+org/matrix/rustcomponents/sdk/ImageMessageContent.getCaption
 org/matrix/rustcomponents/sdk/LatestEventValue
 org/matrix/rustcomponents/sdk/LatestEventValue$Local
 org/matrix/rustcomponents/sdk/LatestEventValue$Local.getContent
@@ -400,6 +402,7 @@ org/matrix/rustcomponents/sdk/MessageType$Emote
 org/matrix/rustcomponents/sdk/MessageType$File
 org/matrix/rustcomponents/sdk/MessageType$File.getContent
 org/matrix/rustcomponents/sdk/MessageType$Image
+org/matrix/rustcomponents/sdk/MessageType$Image.getContent
 org/matrix/rustcomponents/sdk/MessageType$Location
 org/matrix/rustcomponents/sdk/MessageType$Notice
 org/matrix/rustcomponents/sdk/MessageType$Text
