@@ -407,6 +407,7 @@ org/matrix/rustcomponents/sdk/Client.createRoom
 org/matrix/rustcomponents/sdk/Client.enableAllSendQueues
 org/matrix/rustcomponents/sdk/Client.encryption
 org/matrix/rustcomponents/sdk/Client.getDmRoom
+org/matrix/rustcomponents/sdk/Client.getProfile
 org/matrix/rustcomponents/sdk/Client.getSessionVerificationController
 org/matrix/rustcomponents/sdk/Client.joinRoomById
 org/matrix/rustcomponents/sdk/Client.loginWithOauthCallback

@@ -29,8 +29,10 @@ internal object People {
     fun directChat(with: String): String =
         Matrix.signedIn("") { client ->
             require(userId.matches(with)) { "not a user id" }
-            client.getDmRoom(with)?.id()
-                ?: client.createRoom(
+            client.getDmRoom(with)?.id() ?: run {
+                // A TAK contact who has never signed in to Matrix has no account yet: no room for an unknown user.
+                client.getProfile(with)
+                client.createRoom(
                     CreateRoomParameters(
                         name = null,
                         isEncrypted = true,
@@ -40,5 +42,6 @@ internal object People {
                         invite = listOf(with),
                     ),
                 )
+            }
         }
 }
