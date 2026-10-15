@@ -146,6 +146,20 @@ class ConstantPool(
     // A name-and-type constant's descriptor (tag 12).
     fun descriptor(index: Int) = text(second[index])
 
+    // Every class this one names: class constants (arrays unwrapped), and every L...; type in any text constant, which
+    // covers member descriptors, declared field and method types and signatures. Over-approximates, which is the safe
+    // side for reachability.
+    fun referencedClasses(): Set<String> =
+        indices.flatMapTo(HashSet()) { n ->
+            when (tags[n]) {
+                7 -> listOf(className(n).trimStart('[').removeSurrounding("L", ";"))
+                1 -> descriptorTypes.findAll(utf8[n].orEmpty()).map { it.groupValues[1] }.toList()
+                else -> emptyList()
+            }
+        }
+
+    private val descriptorTypes = Regex("L([\\w/\$]+);")
+
     // What this class references outside `own`: each class (arrays unwrapped) as owner, and each field and method
     // as owner.name, without descriptors.
     fun surface(own: (String) -> Boolean): Set<String> =
@@ -335,6 +349,38 @@ abstract class ScanClasses : DefaultTask() {
     @get:Input
     abstract val refuseAll: Property<Boolean>
 
+    // The classes ATAK's process instantiates (plugin.xml's impl attributes). When set, the scan judges every class
+    // reachable from them and only those: the rest of the APK runs in the plugin's own process (PLAN.md B12).
+    @get:Input
+    abstract val roots: ListProperty<String>
+
+    // scanReach: the exact set of classes the scan must refuse, so pruning that drops a reachable class fails the build.
+    @get:Input
+    abstract val expectRefused: SetProperty<String>
+
+    // The classes reachable from `roots` among the scanned ones; null when no roots are set (scan everything). Fails
+    // closed: a root missing from the scanned classes, as after a rename, would otherwise leave nothing to judge.
+    private fun reachable(
+        pools: List<ConstantPool>,
+        roots: List<String>,
+    ): Set<String>? {
+        if (roots.isEmpty()) return null
+        val byName = pools.associateBy { it.thisClass }
+        roots.filter { it !in byName }.takeIf { it.isNotEmpty() }?.let {
+            throw GradleException("Scan roots not among the scanned classes: $it")
+        }
+        val seen = roots.toMutableSet()
+        val queue = ArrayDeque(roots)
+        while (queue.isNotEmpty()) {
+            byName
+                .getValue(queue.removeFirst())
+                .referencedClasses()
+                .filter { it in byName && seen.add(it) }
+                .forEach(queue::addLast)
+        }
+        return seen
+    }
+
     @TaskAction
     fun scan() {
         val out = report.get().asFile
@@ -367,10 +413,12 @@ abstract class ScanClasses : DefaultTask() {
         }
         // Every class is read before any is judged: the rules match through the scanned classes' supertypes too.
         val pools = read.mapNotNull { it.second.getOrNull() }
+        val reached = reachable(pools, roots.get())
+        val judged = read.filter { (_, pool) -> reached == null || pool.getOrNull()?.thisClass?.let(reached::contains) != false }
         val results =
             Hierarchy(pools, classpath.files)
                 .use { hierarchy ->
-                    read.map { (label, pool) ->
+                    judged.map { (label, pool) ->
                         label to
                             try {
                                 rules.hits(pool.getOrThrow(), hierarchy::lineage)
@@ -382,18 +430,26 @@ abstract class ScanClasses : DefaultTask() {
                     }
                 }.sortedBy { it.first }
         val failed = results.filter { it.second.isNotEmpty() }
+        val scope = reached?.let { " of ${read.size} dexed, reached from ${roots.get().joinToString()}" }.orEmpty()
         out.writeText(
             results.joinToString("") { (label, hits) -> "$label: ${hits.joinToString().ifEmpty { "ok" }}\n" } +
-                "${results.size} classes, ${failed.size} with forbidden references\n",
+                "${results.size} classes$scope, ${failed.size} with forbidden references\n",
         )
-        val own = pools.map { it.thisClass }.toSet()
+        val surfacePools = pools.filter { reached == null || it.thisClass in reached }
+        val own = surfacePools.map { it.thisClass }.toSet()
         val generated = namespace.orNull?.let { Regex(Regex.escape(it.replace('.', '/')) + "/R(\\$.*)?") }
         surface.get().asFile.writeText(
-            pools
+            surfacePools
                 .flatMapTo(sortedSetOf()) { pool -> pool.surface { it in own || generated?.matches(it) == true } }
                 .joinToString("") { "$it\n" },
         )
         if (results.isEmpty()) throw GradleException("No classes to scan: the scan's inputs are wired wrong")
+        // A set property is never absent, only empty; an empty expectation would be no check at all.
+        expectRefused.get().takeIf { it.isNotEmpty() }?.let { expected ->
+            val refused = failed.map { it.first.substringAfter('!').removeSuffix(".class") }.toSet()
+            if (refused == expected) return
+            throw GradleException("The reachability scan refused $refused, but must refuse exactly $expected")
+        }
         if (refuseAll.get()) {
             val passed = results.filter { it.second.isEmpty() }
             if (passed.isEmpty()) return
@@ -462,6 +518,7 @@ subprojects {
         report = project.layout.buildDirectory.file("reports/class-scan/$name.txt")
         surface = project.layout.buildDirectory.file("reports/class-surface/$name.txt")
         refuseAll.convention(false)
+        roots.convention(emptyList())
     }
     tasks.withType<CheckClassSurface>().configureEach {
         group = LifecycleBasePlugin.VERIFICATION_GROUP
@@ -492,8 +549,29 @@ subprojects {
                 }
             tasks.named("check") { dependsOn(probes) }
         }
+        // Reachability (PLAN.md B12): from ReachRoot the scan must refuse ReachLeaf, and never judge Unreached.
+        extensions.getByType<SourceSetContainer>().matching { it.name == "reach" }.configureEach {
+            val reach =
+                tasks.register<ScanClasses>("scanReach") {
+                    description = "Checks that a scan with roots judges exactly the classes it reaches."
+                    dirs.add(tasks.named<KotlinJvmCompile>(getCompileTaskName("kotlin")).flatMap { it.destinationDirectory })
+                    classpath.from(configurations.named(compileClasspathConfigurationName))
+                    roots = listOf("ReachRoot")
+                    expectRefused = setOf("ReachLeaf")
+                }
+            tasks.named("check") { dependsOn(reach) }
+        }
     }
     pluginManager.withPlugin("com.android.application") {
+        // ATAK's process instantiates only plugin.xml's impl classes; Android runs the manifest's components in the
+        // plugin's own process. So the scan judges what those classes reach (PLAN.md B12).
+        val pluginXml = file("src/main/assets/plugin.xml")
+        val roots =
+            Regex("impl=\"([^\"]+)\"")
+                .findAll(pluginXml.takeIf { it.isFile }?.readText().orEmpty())
+                .map { it.groupValues[1].replace('.', '/') }
+                .toList()
+        check(roots.isNotEmpty()) { "$pluginXml names no impl class: the scan would have no roots" }
         val all =
             tasks.register("scanClasses") {
                 group = LifecycleBasePlugin.VERIFICATION_GROUP
@@ -508,6 +586,7 @@ subprojects {
                 tasks.register<ScanClasses>("scan${variant.name.replaceFirstChar { it.uppercase() }}Classes") {
                     namespace = variant.namespace
                     classpath.from(variant.compileClasspath, components.sdkComponents.bootClasspath)
+                    this.roots = roots
                 }
             // What gets dexed: the module, :core and any bundled library; ATAK's main.jar stays compileOnly.
             variant.artifacts

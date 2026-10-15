@@ -55,8 +55,8 @@ from the unreleased harness branch.
 TODO(owner): confirm with `pvarki-crown-jewels`.
 
 - J1, ATAK's process (TAK credentials, certificates, positions): plugin code runs there. Guarded by the deny scan
-  (the hard stop) and the surface lock (reviewed) of everything that gets dexed, review, no runtime dependencies,
-  the compileOnly stdlib, `no-java-sources` and the ATAK-ships guard. CODEOWNERS, at harness adoption, owns
+  (the hard stop) and the surface lock (reviewed) of every dexed class ATAK's process can reach, review, no runtime
+  dependencies outside the plugin process's allow-list, the compileOnly stdlib, `no-java-sources` and the ATAK-ships guard. CODEOWNERS, at harness adoption, owns
   `gradle/class-scan-rules.txt`, `gradle/class-surface-core.txt` and `gradle/class-surface-app.txt`.
 - J2, release and signing: release builds are unsigned and TPP signs them; the debug key loads only in developer
   ATAK; the TPP zip comes from `git archive` of a tag on reviewed `main`, and `v*` tags cannot move.
@@ -110,9 +110,11 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
 - Sources are Kotlin and build scripts `.kts` only.
 - The deny scan is J1's hard stop over the entry points `gradle/class-scan-rules.txt` enumerates in the JDK,
   Android, Kotlin and ATAK: reflection, class loading, process execution, custom trust, process-wide JVM hooks,
-  web content and the ATAK credential, certificate, key and token stores it names. It reads the compiled classes
-  of `:core` and of every `:app` variant, and also refuses invokedynamic, which the root compiler flags keep
-  Kotlin from emitting. A class rule also matches subtypes, and a method or field rule also matches a reference
+  web content and the ATAK credential, certificate, key and token stores it names. It reads `:core`'s classes, and
+  in every `:app` variant the dexed classes reachable from `plugin.xml`'s `impl` classes, the only ones ATAK's
+  process instantiates (PLAN.md B12). A missing root fails the scan; the rest of the APK runs in the plugin's own
+  process. `scanReach` proves the pruning on `:core`'s reach probes. It also refuses invokedynamic, which the root
+  compiler flags keep Kotlin from emitting. A class rule also matches subtypes, and a method or field rule also matches a reference
   through a subtype, resolved from the scanned classes, the compile classpath and the build's JDK (the SDK-free
   `:core` scan has no android.jar; `:app` rescans `:core` with it). ATAK's `main.jar` itself is not scanned, so
   an ATAK API the rules do not name passes: review covers the rest. A rule change needs security review.
