@@ -21,8 +21,8 @@ start now.
    signer-checked binder. That is the template's documented exception, and the voice plugin's pattern.
 2. **Element X features in tiers, written fresh.** Tiers 1 and 2 (§2 R5) cover everyday chat: text, reactions,
    media, voice messages, polls, threads, E2EE. Calls and room administration stay in Element X. Element X is a
-   behavioural reference only: no code, strings or assets are copied from it. That lets ODMatrix be AGPL-3.0
-   with an exception that allows running inside ATAK (§3).
+   feature target only. ODMatrix builds on the Apache-2.0 Matrix SDK, and no Element X code, strings or assets
+   are copied into it. So it contains no AGPL code and can be Apache-2.0, like the voice plugin (§3).
 3. **"Absolutely nothing" becomes one tap, plus one E2EE verification.** Zero taps is possible later, with platform
    work and a reviewed J1 change. The verification is the price of E2EE when the user also runs Element X.
 
@@ -139,8 +139,9 @@ mostly UI over them. So the tiers below are mostly UI work in our code.
     ATAK can open it. It accepts only a room ID, and never acts without a tap.
 - **Toolkit:** Android Views in both places, with no Compose. That means fewer dependencies (J3) and one toolkit.
   Revisit Compose before tier 2 if Views slow us down.
-- **Calls:** Element Call is an AGPL web app in a WebView. J1 refuses WebViews in ATAK's process, and a WebView
-  holding Matrix keys in the plugin process is a large surface. Native calls (MatrixRTC on the LiveKit Android
+- **Calls:** Element Call is an AGPL web app in a WebView. Bundling it would bring AGPL code into the APK. J1
+  refuses WebViews in ATAK's process, and a WebView holding Matrix keys in the plugin process is a large
+  surface. Native calls (MatrixRTC on the LiveKit Android
   SDK) are a separate project of their own (B10). Until then, "Call" opens the room in Element X.
 
 ### R6. Location on messages: yes, opt-in per room
@@ -181,43 +182,64 @@ mostly UI over them. So the tiers below are mostly UI work in our code.
   (0.5 messages per second) would refuse them anyway.
 - **Later and cheap:** Element X users who share live location (v26.05.1 and later) appear on the ATAK map.
 
-## 3. Licence: AGPL-3.0, plus an exception for ATAK
+## 3. Licence: Apache-2.0, with no AGPL code
 
-**AGPL does not spread beyond ODMatrix, once one exception is added.** Spread happens when code is copied or
-combined into one program. It does not happen between programs that talk over a network, IPC or files.
+**ODMatrix uses only the Apache-2.0 Matrix SDK and treats Element X as a feature target.** Nothing in it is
+AGPL, so it can be Apache-2.0, like the voice plugin. Apache-2.0 has no copyleft. Running inside ATAK needs no
+exception, and nothing spreads to ATAK, other plugins or the platform.
 
-| Neighbour | Affected? | Why |
+| Part | Licence (checked 2026-10-15) | Use |
 |---|---|---|
-| ATAK and the TAK-SDK | No, given the exception below | ATAK-CIV's object code and the TAK-SDK are under the TAK Software License Agreement (SDK `license/LICENSE-atak-civ.txt`): no reverse engineering, and the SDK may not be redistributed. That agreement counts plugins as "derived works" of the SDK. AGPL would otherwise require us to supply ATAK's source alongside the plugin, which we cannot. The FSF's answer for a plugin to a non-free host is an extra permission from the plugin's authors |
-| Other OpenDefence plugins (voice is Apache-2.0) | No | They are separate programs. Shipping them on the same update server is aggregation (AGPL §5) |
-| Synapse, MAS, matrixrmapi, TAK Server | No | They talk over network protocols. Synapse and MAS are themselves AGPL-3.0 (Element relicensed them), and the platform already runs them |
-| matrix-rust-sdk (Apache-2.0), JNA (Apache-2.0 or LGPL-2.1), kotlinx-coroutines (Apache-2.0) | No | Each keeps its own licence. All of them can be combined into an AGPL-3.0 program |
-| Messages and CoT | No | Licences cover code, not the data it carries |
+| matrix-rust-sdk, its FFI crate `matrix-sdk-ffi`, vodozemac | Apache-2.0 (matrix-org repos, `Cargo.toml`) | Use |
+| `org.matrix.rustcomponents:sdk-android` (matrix-rust-components-kotlin) | Apache-2.0 (Maven POM and README) | Use |
+| JNA | Apache-2.0 or LGPL-2.1, at our choice | Use, under Apache-2.0 |
+| kotlinx-coroutines, androidx.annotation | Apache-2.0 | Use |
+| Element X Android, including its `libraries/*` modules and its own SDK wrapper | AGPL-3.0 | Feature target only |
+| Compound (`compound-android`, `compound-design-tokens`) | AGPL-3.0 | Do not use: no Element colours, icons or components |
+| Element Call (`element-call-embedded`) | AGPL-3.0 | Do not bundle. Calls go to Element X (B10) |
 
-- **The exception**, added under AGPL §7. A sketch for counsel to word: *"As an additional permission, you may
-  combine or link this program with ATAK, its plugin API and the TAK-SDK, and convey the result without the
-  Corresponding Source of those TAK parts."*
-- **The exception only works for code we own.** Element did not grant it for Element X. Copying Element X code
-  would therefore bring in AGPL code that may not run inside ATAK, which is why no Element X code is copied.
-  - Every contribution must arrive under the same terms: inbound licence equals outbound, with DCO sign-off.
-- **§13, the "Affero" network clause,** concerns users who reach a modified program over a network. ODMatrix runs
-  on the user's own device, so §13 adds nothing beyond the normal duty to provide source. It would matter only if
-  ODMatrix code were ever turned into a server.
-- **Duties:**
-  - A public repository, with source at every release tag. TPP builds from `git archive` of that tag, so the
-    published source matches the binary.
-  - The licence and a link to the source in the plugin's About screen.
-- **Installation information:** GPLv3's rule on installation information applies only when software comes with a
-  device whose ownership passes to the user. Plugins on an update server are not that. Anyone can rebuild
-  ODMatrix; loading a self-built copy into release ATAK still needs TPP signing, which is ATAK's restriction,
-  not ours.
-- **Element X as a behavioural reference** (rule for AGENTS.md, next to the template's existing "do not copy"
-  list):
-  - Copyright covers code and assets, not features, user flows or the Matrix spec. Write from the spec, from
-    matrix-rust-sdk's own Apache-2.0 bindings, tests and examples, and from watching Element X as an app.
-  - Never copy, translate or closely paraphrase Element X's source, strings, icons or Compound design assets.
-  - No Element branding.
-- **Not legal advice.** Counsel confirms the wording of the exception before the first public release (B9).
+"The SDK" means matrix-rust-sdk and its Kotlin bindings. It never means anything from the element-x-android
+repository.
+
+**Element X as a feature target.** Copyright covers code and assets, not ideas. This is the rule for AGENTS.md,
+next to the template's existing "do not copy" list.
+
+- **Allowed:**
+  - which features exist and how they behave;
+  - user flows ("what happens when");
+  - which Matrix events and MSCs a feature uses;
+  - which SDK service backs a feature (an SDK API name is a fact about the SDK);
+  - the Matrix spec;
+  - matrix-rust-sdk's own docs, examples and tests, which are Apache-2.0.
+- **Forbidden:**
+  - copying Element X source, translating it with renamed identifiers, or closely paraphrasing it;
+  - its strings and translations;
+  - its icons, illustrations and Compound tokens;
+  - its screens reproduced pixel for pixel;
+  - the Element name and logo, apart from the label "Open in Element X".
+- **Working rule ("clean room light"):**
+  1. Watch Element X running.
+  2. Read its source only to learn which SDK call backs a feature.
+  3. Close that file, and write our code from the SDK's own docs.
+
+  Never paste. A strict clean room, where one person reads and writes a spec and another implements it, is only
+  worth it if a dispute ever looks likely.
+- **Agents follow the same rule.** Never put Element X source into an agent's context while it writes code, and
+  never prompt "do it like Element X does". Models have seen Element X's AGPL code and can reproduce it, so review
+  flags any block that looks lifted.
+
+**Duties under Apache-2.0:**
+- Ship our licence and the third-party notices (Apache-2.0 §4).
+- The native SDK bundles many Rust crates, mostly MIT or Apache-2.0. S2 generates their notices from
+  matrix-rust-sdk's `Cargo.lock` at the pinned version.
+- Every SDK bump re-checks those notices and the SDK's own licence. Released versions stay Apache-2.0, and a
+  future relicence would show up at a bump.
+
+**AGPL-3.0 stays possible** if the owner wants copyleft. It would then need an extra permission under AGPL §7, so
+that it may run linked with ATAK. The reason is that ATAK-CIV and the TAK-SDK are under the TAK Software
+License Agreement (SDK `license/LICENSE-atak-civ.txt`), not a GPL-compatible licence. It would also need DCO
+sign-off on contributions. Apache-2.0 is simpler: there is no licence text of our own to word, and ODMatrix and
+the voice plugin can share code (the binder, CallerGate) in both directions (B9).
 
 ## 4. Architecture
 
@@ -336,7 +358,8 @@ The HMAC still protects integrity. Worth a platform ticket.
   - import the template and rename it;
   - add the modules and set the scan scope;
   - add the dependencies;
-  - add the LICENSE (AGPL-3.0 plus the exception), and the "Element X is a reference only" rule in AGENTS.md.
+  - add the LICENSE (Apache-2.0) and the third-party notices;
+  - add the §3 "Element X is a feature target" rule to AGENTS.md.
 - **S3.** `feat/login`: the service, CallerGate, login A, and homeserver discovery.
 - **S4.** `feat/e2ee`: cross-signing setup, emoji verification, and recovery-key entry (activity).
 - **S5.** `feat/chat-pane`: tier 1 in the pane.
@@ -364,7 +387,7 @@ The HMAC still protects integrity. Worth a platform ticket.
 | B6 | Dependencies: sdk-android, JNA, kotlinx-coroutines, androidx.annotation, and kotlin-stdlib in `:matrix` only. arm64-v8a only. No Compose | Approve | S2 |
 | B7 | Import CoT from senders on our homeserver only, with the type allow-list | Yes | S7 |
 | B8 | Event namespace `fi.opendefence.*`, matching the template's package root | Yes | S6 |
-| B9 | Licence: AGPL-3.0 (choose `-only` or `-or-later`) plus the §3 ATAK exception, worded by counsel. DCO sign-off on contributions. No Element X code | Yes; `-only`, matching Synapse and MAS | S2 |
+| B9 | Licence: Apache-2.0. No AGPL code (Element X, Compound, Element Call). Element X is a feature target under the §3 rule | Yes | S2 |
 | B10 | Calls: hand off to Element X, or build native MatrixRTC on LiveKit later | Hand off; reconsider after tier 2 | – |
 | B11 | Which ATAK baselines are fielded (the update server offers 5.6, 5.7 and 5.8; the template targets 5.6) | One build per fielded baseline; tell us which | S2 |
 
@@ -393,6 +416,7 @@ The HMAC still protects integrity. Worth a platform ticket.
 - Matrix OAuth 2.0 (spec v1.15 and later): https://spec.matrix.org/latest/client-server-api/
 - Live location, MSC3489: https://github.com/matrix-org/matrix-spec-proposals/pull/3489
 - Embedded browsers are not allowed for OAuth (RFC 8252): https://datatracker.ietf.org/doc/html/rfc8252
-- GPL plugins for non-free programs, and aggregation: https://www.gnu.org/licenses/gpl-faq.html#GPLPluginsInNF ,
-  https://www.gnu.org/licenses/gpl-faq.html#MereAggregation
-- GNU AGPL-3.0, §7 (additional permissions) and §13 (network use): https://www.gnu.org/licenses/agpl-3.0.html
+- Licences: https://repo1.maven.org/maven2/org/matrix/rustcomponents/sdk-android/26.09.28/sdk-android-26.09.28.pom ,
+  https://github.com/matrix-org/matrix-rust-components-kotlin#license ,
+  https://github.com/element-hq/element-x-android/blob/develop/LICENSE
+- Why AGPL would need an ATAK exception: https://www.gnu.org/licenses/gpl-faq.html#GPLPluginsInNF
