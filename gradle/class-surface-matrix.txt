@@ -43,7 +43,11 @@ android/os/Binder.getCallingUid
 android/os/Binder.onTransact
 android/os/Build
 android/os/Build$VERSION
+android/os/Build$VERSION.RELEASE
 android/os/Build$VERSION.SDK_INT
+android/os/Build.ID
+android/os/Build.MANUFACTURER
+android/os/Build.MODEL
 android/os/IBinder
 android/os/IBinder.queryLocalInterface
 android/os/IBinder.transact
@@ -418,6 +422,7 @@ org/matrix/rustcomponents/sdk/ClientBuilder.serverNameOrHomeserverUrl
 org/matrix/rustcomponents/sdk/ClientBuilder.setSessionDelegate
 org/matrix/rustcomponents/sdk/ClientBuilder.slidingSyncVersionBuilder
 org/matrix/rustcomponents/sdk/ClientBuilder.sqliteStore
+org/matrix/rustcomponents/sdk/ClientBuilder.userAgent
 org/matrix/rustcomponents/sdk/ClientException
 org/matrix/rustcomponents/sdk/ClientException$Generic
 org/matrix/rustcomponents/sdk/ClientException$Generic.<init>

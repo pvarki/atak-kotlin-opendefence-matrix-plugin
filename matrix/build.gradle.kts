@@ -12,6 +12,8 @@ android {
     defaultConfig {
         minSdk = 28 // CallerGate needs PackageManager.hasSigningCertificate (Android 9)
         consumerProguardFiles("consumer-rules.pro") // JNA and the SDK's bindings, kept by name
+        // The plugin's version, for the User-Agent MAS shows in the user's session list.
+        buildConfigField("String", "PLUGIN_VERSION", "\"${providers.gradleProperty("pluginVersion").get()}\"")
     }
     buildFeatures {
         aidl = true

@@ -1,6 +1,7 @@
 package fi.opendefence.atak.matrix.service
 
 import android.content.Context
+import android.os.Build
 import android.os.RemoteCallbackList
 import android.os.RemoteException
 import android.util.Log
@@ -47,6 +48,11 @@ internal object Matrix {
             staticRegistrations = emptyMap(),
         )
     private val hostname = Regex("[a-z0-9.-]{1,253}")
+
+    // MAS names a session's device from this, as "name/version (model; Android version; build)".
+    private val USER_AGENT =
+        "OpenDefence Matrix/${BuildConfig.PLUGIN_VERSION} " +
+            "(${Build.MANUFACTURER} ${Build.MODEL}; Android ${Build.VERSION.RELEASE}; ${Build.ID})"
 
     private val work = Executors.newSingleThreadExecutor { Thread(it, "odmatrix-matrix") }
     private val listeners = RemoteCallbackList<IMatrixListener>()
@@ -250,6 +256,7 @@ internal object Matrix {
             .disableBuiltInRootCertificates() // PLAN.md B13: only TrustAnchors
             .addRootCertificates(TrustAnchors.der(extraCa))
             .setSessionDelegate(sessions)
+            .userAgent(USER_AGENT)
             .autoEnableCrossSigning(true) // a user's first device sets up their identity at sign-in (PLAN.md R4)
             .build()
     }
