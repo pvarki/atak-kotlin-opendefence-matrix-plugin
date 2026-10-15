@@ -5,13 +5,17 @@ import android.content.Intent
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.view.View
+import android.widget.AdapterView
 import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.ListView
 import android.widget.TextView
 import com.atak.plugins.impl.PluginContextProvider
 import com.atak.plugins.impl.PluginLayoutInflater
 import com.atakmap.comms.TAKServerListener
 import fi.opendefence.atak.matrix.core.PluginLog
 import fi.opendefence.atak.matrix.core.ServerName
+import fi.opendefence.atak.matrix.ipc.RoomSummary
 import gov.tak.api.commons.graphics.Bitmap
 import gov.tak.api.plugin.IPlugin
 import gov.tak.api.plugin.IServiceController
@@ -24,7 +28,8 @@ import gov.tak.platform.marshal.MarshalManager
 
 /**
  * The plugin's composition root in ATAK's process. ATAK creates it from assets/plugin.xml; whatever onStart
- * registers, onStop unregisters. Matrix itself runs in the plugin's own process, behind [MatrixLink].
+ * registers, onStop unregisters. Matrix itself runs in the plugin's own process, behind [MatrixLink]. The pane shows
+ * one screen at a time: sign-in or chats (docs/ux.md).
  */
 class MatrixPlugin(
     services: IServiceController,
@@ -35,12 +40,21 @@ class MatrixPlugin(
             .apply { setTheme(R.style.PluginTheme) }
     private val ui: IHostUIService? = services.getService(IHostUIService::class.java)
     private val log = PluginLog(TAG)
-    private val view: View = PluginLayoutInflater.inflate(context, R.layout.pane, null)
-    private val status: TextView = view.findViewById(R.id.status)
-    private val action: Button = view.findViewById(R.id.action)
-    private val security: TextView = view.findViewById(R.id.security)
-    private val securityAction: Button = view.findViewById(R.id.security_action)
-    private val link = MatrixLink(context, log, ::show, ::showSecurity) { } // the pane lists chats in the next step
+    private val root: FrameLayout = (inflate(R.layout.pane) as FrameLayout).apply { setBackgroundColor(context.getColor(R.color.pane)) }
+
+    private val signin = inflate(R.layout.signin)
+    private val status: TextView = signin.findViewById(R.id.status)
+    private val action: Button = signin.findViewById(R.id.action)
+
+    private val chats = inflate(R.layout.chats)
+    private val rooms = RoomAdapter(context)
+    private val roomList: ListView = chats.findViewById(R.id.rooms)
+    private val empty: View = chats.findViewById(R.id.empty)
+    private val attention: View = chats.findViewById(R.id.attention)
+    private val security: TextView = chats.findViewById(R.id.security)
+    private val securityAction: Button = chats.findViewById(R.id.security_action)
+
+    private val link = MatrixLink(context, log, ::show, ::showSecurity, ::showRooms)
     private var signedIn = false
     private var pane: Pane? = null
 
@@ -58,16 +72,19 @@ class MatrixPlugin(
             ).build()
 
     init {
-        action.setOnClickListener(
-            object : View.OnClickListener {
-                override fun onClick(v: View) = act()
-            },
-        )
-        securityAction.setOnClickListener(
-            object : View.OnClickListener {
-                override fun onClick(v: View) = link.openSecurity()
-            },
-        )
+        roomList.adapter = rooms
+        onClick(action) { act() }
+        onClick(securityAction) { link.openSecurity() }
+        roomList.onItemClickListener =
+            object : AdapterView.OnItemClickListener {
+                override fun onItemClick(
+                    parent: AdapterView<*>,
+                    view: View,
+                    position: Int,
+                    id: Long,
+                ) = Unit // the room screen comes next (PLAN.md §8 S5)
+            }
+        showScreen(signin)
     }
 
     override fun onStart() {
@@ -86,11 +103,10 @@ class MatrixPlugin(
 
     private fun act() {
         action.isEnabled = false
-        if (signedIn) return link.signOut()
         val server = serverName() ?: return show(MatrixLink.SIGNED_OUT, "", context.getString(R.string.status_no_server))
         link.signIn(
             server,
-        ) { url -> view.context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        ) { url -> root.context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
     // The deployment's Matrix server, from the TAK server ATAK is connected to (PLAN.md §5).
@@ -106,16 +122,20 @@ class MatrixPlugin(
         userId: String,
         detail: String,
     ) {
+        val wasSignedIn = signedIn
         signedIn = state == MatrixLink.SIGNED_IN
+        if (signedIn) {
+            if (!wasSignedIn) showScreen(chats)
+            return
+        }
         status.text =
             when (state) {
-                MatrixLink.SIGNED_IN -> context.getString(R.string.status_signed_in, userId)
                 MatrixLink.SIGNING_IN -> context.getString(R.string.status_signing_in)
                 MatrixLink.FAILED -> detail
                 else -> detail.ifEmpty { context.getString(R.string.status_signed_out) }
             }
-        action.setText(if (signedIn) R.string.action_sign_out else R.string.action_sign_in)
         action.isEnabled = state != MatrixLink.SIGNING_IN
+        showScreen(signin)
     }
 
     // One line and one button when E2EE needs the user, nothing otherwise (PLAN.md §4: no nagging).
@@ -126,24 +146,34 @@ class MatrixPlugin(
     ) {
         val need =
             when {
-                !signedIn -> null
                 requestWaiting -> R.string.security_request to R.string.action_review
                 verification == UNVERIFIED -> R.string.security_unverified to R.string.action_verify
                 verification == VERIFIED && recovery == RECOVERY_DISABLED -> R.string.security_no_recovery to R.string.action_set_up
                 else -> null
             }
-        security.visibility = if (need == null) View.GONE else View.VISIBLE
-        securityAction.visibility = security.visibility
+        attention.visibility = if (need == null) View.GONE else View.VISIBLE
         need?.let { (message, button) ->
             security.setText(message)
             securityAction.setText(button)
         }
     }
 
+    private fun showRooms(list: List<RoomSummary>) {
+        rooms.rooms = list
+        empty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+        roomList.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun showScreen(screen: View) {
+        if (root.getChildAt(0) === screen) return
+        root.removeAllViews()
+        root.addView(screen)
+    }
+
     private fun showPane() {
         val host = ui ?: return
         val shown =
-            pane ?: PaneBuilder(view)
+            pane ?: PaneBuilder(root)
                 .setMetaValue(Pane.RELATIVE_LOCATION, Pane.Location.Default)
                 .setMetaValue(Pane.PREFERRED_WIDTH_RATIO, 0.5)
                 .setMetaValue(Pane.PREFERRED_HEIGHT_RATIO, 0.5)
@@ -151,6 +181,17 @@ class MatrixPlugin(
                 .also { pane = it }
         if (!host.isPaneVisible(shown)) host.showPane(shown, null)
     }
+
+    private fun inflate(layout: Int): View = PluginLayoutInflater.inflate(context, layout, null)
+
+    private fun onClick(
+        view: View,
+        then: () -> Unit,
+    ) = view.setOnClickListener(
+        object : View.OnClickListener {
+            override fun onClick(v: View) = then()
+        },
+    )
 
     private companion object {
         const val TAG = "OdMatrix"

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The pane's palette, from the wireframes (docs/ux.md): dark, for use beside ATAK's map. -->
+    <color name="pane">#FF15191C</color>
+    <color name="line">#FF2E363C</color>
+    <color name="text">#FFEEF2F4</color>
+    <color name="muted">#FFA9B4BA</color>
+    <color name="accent">#FF3FD6E8</color>
+    <color name="on_accent">#FF062126</color>
+    <color name="warn_fill">#FF2A2716</color>
+    <color name="warn_text">#FFF4E7BF</color>
+    <color name="warn_button">#FFE8B93F</color>
+    <color name="on_warn">#FF241A02</color>
+</resources>
