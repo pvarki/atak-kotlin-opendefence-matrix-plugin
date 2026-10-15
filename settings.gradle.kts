@@ -24,4 +24,5 @@ rootProject.name = "atak-opendefence-matrix-plugin"
 
 include(":core")
 // :app needs the ATAK SDK, which may not be redistributed; -PsdkFree=true checks everything else.
-if (providers.gradleProperty("sdkFree").orNull != "true") include(":app")
+// :matrix is an Android library, so it needs the Android SDK as well.
+if (providers.gradleProperty("sdkFree").orNull != "true") include(":matrix", ":app")

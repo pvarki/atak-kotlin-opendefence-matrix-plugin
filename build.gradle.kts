@@ -1,5 +1,6 @@
 import com.android.build.api.artifact.ScopedArtifact
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
+import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import com.android.build.api.variant.ScopedArtifacts
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
@@ -15,6 +16,7 @@ import java.util.zip.ZipFile
 plugins {
     base
     alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.library) apply false
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.jvm) apply false
 }
@@ -44,6 +46,26 @@ val atakShips =
         ).joinToString("|"),
     )
 
+// The one exception (PLAN.md B12): what :matrix bundles for the plugin's own process, by exact coordinates. ATAK's
+// parent-first class loader keeps ATAK's own copies in ATAK's process, and the deny scan refuses ATAK's side reaching
+// these. Owner-approved; a change needs review.
+val pluginProcessShips =
+    setOf(
+        "org.jetbrains.kotlin:kotlin-stdlib",
+        "org.jetbrains.kotlin:kotlin-stdlib-common",
+        "org.jetbrains.kotlin:kotlin-stdlib-jdk7",
+        "org.jetbrains.kotlin:kotlin-stdlib-jdk8",
+        "org.jetbrains:annotations",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-bom",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-core",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm",
+    )
+
+// ATAK's process loads these packages from ATAK's own copies: its plugin class loader asks ATAK's first, so the copies
+// :matrix bundles never run there (S1: kotlin.Unit came from ATAK's loader). Reachability stops at them, as at main.jar;
+// a reference into them is still judged by the rules. Only what pluginProcessShips bundles and atakShips names.
+val atakProvidedPackages = listOf("kotlin/", "kotlinx/coroutines/", "org/jetbrains/annotations/", "org/intellij/lang/annotations/")
+
 subprojects {
     tasks.withType<KotlinJvmCompile>().configureEach {
         compilerOptions {
@@ -60,7 +82,7 @@ subprojects {
         .matching { it.name.endsWith("RuntimeClasspath", ignoreCase = true) && !it.name.contains("test", ignoreCase = true) }
         .configureEach {
             resolutionStrategy.eachDependency {
-                check(!atakShips.matches(requested.group)) {
+                check(!atakShips.matches(requested.group) || "${requested.group}:${requested.name}" in pluginProcessShips) {
                     "ATAK ships ${requested.group}:${requested.name}; declare it compileOnly"
                 }
             }
@@ -354,6 +376,10 @@ abstract class ScanClasses : DefaultTask() {
     @get:Input
     abstract val roots: ListProperty<String>
 
+    // Package prefixes ATAK's process loads from ATAK, not from the APK: reachability never enters them.
+    @get:Input
+    abstract val external: ListProperty<String>
+
     // scanReach: the exact set of classes the scan must refuse, so pruning that drops a reachable class fails the build.
     @get:Input
     abstract val expectRefused: SetProperty<String>
@@ -375,7 +401,7 @@ abstract class ScanClasses : DefaultTask() {
             byName
                 .getValue(queue.removeFirst())
                 .referencedClasses()
-                .filter { it in byName && seen.add(it) }
+                .filter { it in byName && external.get().none(it::startsWith) && seen.add(it) }
                 .forEach(queue::addLast)
         }
         return seen
@@ -519,6 +545,7 @@ subprojects {
         surface = project.layout.buildDirectory.file("reports/class-surface/$name.txt")
         refuseAll.convention(false)
         roots.convention(emptyList())
+        external.convention(emptyList())
     }
     tasks.withType<CheckClassSurface>().configureEach {
         group = LifecycleBasePlugin.VERIFICATION_GROUP
@@ -562,6 +589,35 @@ subprojects {
             tasks.named("check") { dependsOn(reach) }
         }
     }
+    // :matrix runs in the plugin's own process. Its own classes pass the deny scan and have a surface lock; its
+    // dependencies are the allow-list (pluginProcessShips) and are not scanned (PLAN.md B12).
+    pluginManager.withPlugin("com.android.library") {
+        val all =
+            tasks.register("scanClasses") {
+                group = LifecycleBasePlugin.VERIFICATION_GROUP
+                description = "Scans every variant's own classes for forbidden references."
+            }
+        val checkSurface = tasks.register<CheckClassSurface>("checkClassSurface")
+        val writeSurface = tasks.register<WriteClassSurface>("writeClassSurface")
+        tasks.named("check") { dependsOn(all, checkSurface) }
+        val components = extensions.getByType<LibraryAndroidComponentsExtension>()
+        components.onVariants { variant ->
+            val scan =
+                tasks.register<ScanClasses>("scan${variant.name.replaceFirstChar { it.uppercase() }}Classes") {
+                    namespace = variant.namespace
+                    classpath.from(variant.compileClasspath, components.sdkComponents.bootClasspath)
+                }
+            variant.artifacts
+                .forScope(ScopedArtifacts.Scope.PROJECT)
+                .use(scan)
+                .toGet(ScopedArtifact.CLASSES, ScanClasses::jars, ScanClasses::dirs)
+            all.configure { dependsOn(scan) }
+            if (variant.name == "release") {
+                checkSurface.configure { surface = scan.flatMap { it.surface } }
+                writeSurface.configure { surface = scan.flatMap { it.surface } }
+            }
+        }
+    }
     pluginManager.withPlugin("com.android.application") {
         // ATAK's process instantiates only plugin.xml's impl classes; Android runs the manifest's components in the
         // plugin's own process. So the scan judges what those classes reach (PLAN.md B12).
@@ -587,6 +643,7 @@ subprojects {
                     namespace = variant.namespace
                     classpath.from(variant.compileClasspath, components.sdkComponents.bootClasspath)
                     this.roots = roots
+                    external = atakProvidedPackages
                 }
             // What gets dexed: the module, :core and any bundled library; ATAK's main.jar stays compileOnly.
             variant.artifacts

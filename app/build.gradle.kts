@@ -118,6 +118,7 @@ android {
         // From gradle.properties: TPP builds have no .git, so never takdev's git-based versions.
         versionName = pluginVersion
         versionCode = versionCodeOf(pluginVersion, atakVersion)
+        ndk { abiFilters += "arm64-v8a" } // the Matrix SDK's native library, for 64-bit ARM only (PLAN.md B6)
     }
     flavorDimensions += "application"
     productFlavors {
@@ -202,5 +203,6 @@ androidComponents.onVariants { variant ->
 
 dependencies {
     implementation(project(":core"))
+    implementation(project(":matrix")) // runs in the plugin's own process; ATAK's side may reach only its AIDL
     compileOnly(libs.kotlin.stdlib) // ATAK provides it; takdev adds ATAK's main.jar compileOnly
 }

@@ -5,4 +5,7 @@
     <issue id="AndroidGradlePluginVersion" severity="ignore" />
     <issue id="GradleDependency" severity="ignore" />
     <issue id="NewerVersionAvailable" severity="ignore" />
+    <!-- The Matrix SDK's native library ships for arm64-v8a only, by owner decision (PLAN.md B6): ATAK handsets, not
+         ChromeOS. -->
+    <issue id="ChromeOsAbiSupport" severity="ignore" />
 </lint>
