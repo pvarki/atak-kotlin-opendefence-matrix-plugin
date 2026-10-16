@@ -55,21 +55,17 @@ from the unreleased harness branch.
 
 ## Crown jewels
 
-TODO(owner): confirm with `pvarki-crown-jewels`.
+Checked with `pvarki-crown-jewels` on 2026-10-16; the owner confirms. The report names unpatched platform paths, so it
+stays out of this repo.
 
-- J1, ATAK's process (TAK credentials, certificates, positions): plugin code runs there. Guarded by the deny scan
-  (the hard stop) and the surface lock (reviewed) of every dexed class ATAK's process can reach, review, no runtime
-  dependencies outside the plugin process's allow-list, the compileOnly stdlib, `no-java-sources` and the ATAK-ships guard. CODEOWNERS, at harness adoption, owns
-  `gradle/class-scan-rules.txt`, `gradle/class-surface-core.txt` and `gradle/class-surface-app.txt`.
-- J2, release and signing: release builds are unsigned and TPP signs them; the debug key loads only in developer
-  ATAK; the TPP zip comes from `git archive` of a tag on reviewed `main`, and `v*` tags cannot move.
-- J3, the build supply chain: wrapper sha256, strict dependency verification, the takdev sha256 pin, exact
-  versions, the `gradle-*` and `no-groovy-scripts` fences and actions pinned by SHA.
-- JM, the Matrix session and E2EE keys: they live only in the plugin process's data dir and never cross the binder
-  outwards. Guarded by the process split, CallerGate on every binder call (S3), and `TrustAnchors` (ISRG roots plus
-  a deployment CA, CA certificates only).
-- J4, SDK licence material: the `no-binaries` and `ci-sealed` fences and the ignored `espresso/`; every file here
-  is written fresh.
+- J1, ATAK's process (TAK key, positions, map): plugin code runs there. Chokepoints: the deny scan and surface locks
+  (CODEOWNERS owns them at harness adoption), and CotImport, which lets only allowed types and details through.
+- JM, the Matrix session and E2EE keys, Keystore-sealed in the `:matrix` data dir. Chokepoints: the process split,
+  CallerGate on every binder call, `TrustAnchors`, and Files/Attach, which leave nothing decrypted in shared storage.
+- JP (platform), matrixrmapi's MAS admin credential: it mints any user's session. Chokepoint: matrixrmapi's mesh policy
+  and Traefik-identity check; S12's P3 only behind both.
+- J2 release and signing (TPP signs; `git archive` of a reviewed tag), J3 the supply chain (wrapper sha256, strict
+  verification, exact versions, fences), J4 SDK licence material (`no-binaries`, `ci-sealed`): as the template.
 
 ## Gotchas
 
