@@ -183,6 +183,23 @@ internal class MatrixLink(
         onMain { then(joined) }
     }
 
+    /** The space new rooms go into; [then] gets its name on the UI thread, or "" when there is none. */
+    fun roomSpace(then: (String) -> Unit) =
+        call {
+            val name = connected().roomSpace().orEmpty()
+            onMain { then(name) }
+        }
+
+    /** Makes a room in that space; [then] gets its id on the UI thread, or "" when it failed. */
+    fun createRoom(
+        name: String,
+        topic: String,
+        then: (String) -> Unit,
+    ) = call {
+        val roomId = connected().createRoom(name, topic).orEmpty()
+        onMain { then(roomId) }
+    }
+
     /**
      * Opens a room, or its thread when [threadRoot] is the thread's first message; its rows and who is typing arrive
      * on the UI thread until the next openRoom or closeRoom.

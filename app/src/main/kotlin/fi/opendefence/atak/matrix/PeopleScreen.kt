@@ -16,17 +16,22 @@ import fi.opendefence.atak.matrix.ipc.RoomSummary
 
 /**
  * New message (docs/ux.md, Chats): find someone in the server's directory by name or callsign and open the direct
- * chat with them. People appear by the name MAS gives them (UX-1).
+ * chat with them. People appear by the name MAS gives them (UX-1). Above them, New room in the deployment's space
+ * (PLAN.md S11).
  */
 internal class PeopleScreen(
     private val context: Context,
     private val link: MatrixLink,
     back: () -> Unit,
     private val open: (RoomSummary) -> Unit,
+    newRoom: (space: String) -> Unit,
 ) {
     val view: View = PluginLayoutInflater.inflate(context, R.layout.people, null)
     private val search: EditText = view.findViewById(R.id.search)
     private val status: TextView = view.findViewById(R.id.people_status)
+    private val newRoomRow: View = view.findViewById(R.id.new_room)
+    private val newRoomLabel: TextView = view.findViewById(R.id.new_room_label)
+    private var space = ""
     private val main = Handler(Looper.getMainLooper())
     private var people: List<Person> = emptyList()
     private var asked = 0
@@ -57,6 +62,11 @@ internal class PeopleScreen(
                     ) = chat(people[position])
                 }
         }
+        newRoomRow.setOnClickListener(
+            object : View.OnClickListener {
+                override fun onClick(v: View) = newRoom(space)
+            },
+        )
         view.findViewById<View>(R.id.back).setOnClickListener(
             object : View.OnClickListener {
                 override fun onClick(v: View) = back()
@@ -89,6 +99,11 @@ internal class PeopleScreen(
     fun reset() {
         search.setText("")
         show(emptyList(), R.string.people_empty)
+        link.roomSpace { name ->
+            space = name
+            newRoomLabel.text = context.getString(R.string.new_room_in, name)
+            newRoomRow.visibility = if (name.isEmpty()) View.GONE else View.VISIBLE
+        }
     }
 
     private fun chat(person: Person) {

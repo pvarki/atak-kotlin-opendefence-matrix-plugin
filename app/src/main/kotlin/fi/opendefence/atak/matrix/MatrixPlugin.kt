@@ -35,7 +35,7 @@ import gov.tak.platform.marshal.MarshalManager
 /**
  * The plugin's composition root in ATAK's process. ATAK creates it from assets/plugin.xml; whatever onStart
  * registers, onStop unregisters. Matrix itself runs in the plugin's own process, behind [MatrixLink]. The pane shows
- * one screen at a time: sign-in, chats, a room, new message or settings (docs/ux.md).
+ * one screen at a time: sign-in, chats, a room, new message, new room or settings (docs/ux.md).
  */
 class MatrixPlugin(
     services: IServiceController,
@@ -93,7 +93,12 @@ class MatrixPlugin(
         }
     private var photoPane: Pane? = null
     private val search: ChatSearch = ChatSearch(context, chats, link, rooms, roomList, empty, ::openRoom, ::messagePerson)
-    private val people = PeopleScreen(context, link, { showScreen(chats) }, ::openRoom)
+    private val newRoom: NewRoomScreen = NewRoomScreen(context, link, { showScreen(people.view) }, ::openRoom)
+    private val people: PeopleScreen =
+        PeopleScreen(context, link, { showScreen(chats) }, ::openRoom) { space ->
+            newRoom.show(space)
+            showScreen(newRoom.view)
+        }
     private val fromMap = MapMessage(context, ::serverName, { signedIn }, ::messageContact)
     private val contacts = MatrixContacts(context, ::serverName, ::messageContact)
     private val shareItem = MapShare(context, { signedIn }, { rooms.rooms }, link::shareCot)
