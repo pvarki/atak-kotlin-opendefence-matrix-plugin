@@ -17,12 +17,12 @@ import fi.opendefence.atak.matrix.ipc.RoomSummary
 /**
  * New message (docs/ux.md, Chats): find someone in the server's directory by name or callsign and open the direct
  * chat with them. People appear by the name MAS gives them (UX-1). Above them, New room in the deployment's space
- * (PLAN.md S11).
+ * (PLAN.md S11). The same search picks someone to invite to a room.
  */
 internal class PeopleScreen(
     private val context: Context,
     private val link: MatrixLink,
-    back: () -> Unit,
+    private val toChats: () -> Unit,
     private val open: (RoomSummary) -> Unit,
     newRoom: (space: String) -> Unit,
 ) {
@@ -32,6 +32,11 @@ internal class PeopleScreen(
     private val newRoomRow: View = view.findViewById(R.id.new_room)
     private val newRoomLabel: TextView = view.findViewById(R.id.new_room_label)
     private var space = ""
+    private val title: TextView = view.findViewById(R.id.people_title)
+    private var back = toChats
+
+    // Set while picking someone to invite: a tap gives them here, not their direct chat.
+    private var pick: ((Person) -> Unit)? = null
     private val main = Handler(Looper.getMainLooper())
     private var people: List<Person> = emptyList()
     private var asked = 0
@@ -59,7 +64,7 @@ internal class PeopleScreen(
                         row: View,
                         position: Int,
                         id: Long,
-                    ) = chat(people[position])
+                    ) = people[position].let { person -> pick?.invoke(person) ?: chat(person) }
                 }
         }
         newRoomRow.setOnClickListener(
@@ -97,13 +102,31 @@ internal class PeopleScreen(
     }
 
     fun reset() {
+        title.setText(R.string.new_message)
+        pick = null
+        back = toChats
         search.setText("")
         show(emptyList(), R.string.people_empty)
         link.roomSpace { name ->
+            if (pick != null) return@roomSpace
             space = name
             newRoomLabel.text = context.getString(R.string.new_room_in, name)
             newRoomRow.visibility = if (name.isEmpty()) View.GONE else View.VISIBLE
         }
+    }
+
+    /** The search as a picker: [then] gets the person tapped, and back goes to [onBack]. */
+    fun pickFor(
+        heading: String,
+        onBack: () -> Unit,
+        then: (Person) -> Unit,
+    ) {
+        title.text = heading
+        pick = then
+        back = onBack
+        newRoomRow.visibility = View.GONE
+        search.setText("")
+        show(emptyList(), R.string.people_empty)
     }
 
     private fun chat(person: Person) {
