@@ -390,6 +390,13 @@ Attack paths:
 | 6   | Covert recording                                                         | Recording runs only while the record button is held in the pane, and Android's microphone indicator shows it                              |
 | 7   | A flood of events                                                        | Rate caps on the binder and on CoT import, plus Synapse's own rate limit                                                                  |
 
+**Crown-jewel check** (`pvarki-crown-jewels`, 2026-10-16; the report stays out of this repo): ODMatrix's own
+guards held (the binder gate, sealed storage, logs, rendering). Fixed after it, with the owner's agreement: CoT details
+on an allow-list (a shared card could make a fake TAK contact), new rooms for their creator alone and the deployment
+space found by its maker (B14), opened files kept out of shared storage, no message text in notifications, and the
+sign-in redirect and link hardened. The platform findings are P8, P10 to P13, and the template's P9; issue drafts wait
+offline.
+
 **Security delta:**
 
 - an exported service, and an exported OAuth redirect activity;
@@ -411,7 +418,11 @@ Attack paths:
 | P6  | opendefence-platform keycloak config                                     | Turn off the X.509 authenticator's confirmation page (`x509-cert-auth.confirmation-page-disallowed`) for the browser flow, so a certificate sign-in needs no extra "Continue"                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | S3        |
 | P7  | python-tak-rmapi                                                         | For deployments not on Let's Encrypt: add the deployment CA, as PEM, to the data package's `TAK_defaults.pref` under `odmatrix_trust_ca` (B13)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | S3        |
 | P8  | python-tak-rmapi                                                         | Before S12, since a stolen TAK p12 will then reach Matrix too. (a) The `client-zip` and `ephemeral` routes build the package for whatever user the body names, behind `MTLSHeader` only, and `tak.<host>/api` reaches them with any user's certificate (read 2026-10-16, python-tak-rmapi 0c6d049): anyone enrolled who knows a user's UUID and callsign gets that user's p12. Both also go unchecked into file paths. Require `comes_from_rm`, and validate both. The ephemeral URL, a bearer link, is logged at info. (b) The ephemeral link: check the GCM tag (`decryptor`), compare the HMAC with `hmac.compare_digest`, and allow one use | S12       |
-| P9  | atak-kotlin-opendefence-plugin-template                                  | Name `com/atakmap/net/CertificateManager getSockFactory` in the deny list: it hands out a socket factory holding the user's TAK key, and no rule names it today. S12's use is then the reviewed exception (B15)                                                                                                                                                                                                                                                                                                                                                                                                                                 | S12       |
+| P9  | atak-kotlin-opendefence-plugin-template                                  | Deny, as class rules, the ATAK APIs that carry the user's TAK key: `CertificateManager$ExtendedSSLSocketFactory`, `TakHttpClient`, `IHttpClientBuilder`, `UriFactory.open`. A method rule on `getSockFactory` alone is bypassable. Add a per-class exception to the scanner, so S12's relaxation (B15) opens one reviewed class, not all of `:app`                                                                                                                                                                                                                                                                                              | S12       |
+| P10 | python-matrix-rmapi, opendefence-platform `k8s/app-matrix`               | Accept calls only from Traefik and rasenmaeher: a Linkerd policy on the API port, `MTLS_REQUIRE_L5D`, and libpvarki 2.4 or later, as mumblermapi does. Today any pod in the cluster can claim another identity (crown jewels, 2026-10-16)                                                                                                                                                                                                                                                                                                                                                                                                       | Now; S12  |
+| P11 | opendefence-platform `k8s/app-matrix`                                    | Split `matrix-secrets`: Synapse gets only its own secret, not MAS's admin credential                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Now       |
+| P12 | opendefence-platform (logging), python-tak-rmapi                         | Keep bearer links and user ids out of logs (takrmapi and Traefik access logs); authentication and a network policy on Loki; Grafana behind mTLS                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Now; S12  |
+| P13 | python-matrix-rmapi                                                      | Members can relink or blank any room in the deployment's space (`m.space.child` at 0): add user rooms through the bot instead, and sweep the space's rooms on demotion                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 1.x       |
 
 **Seen on the way, outside this plan's scope:**
 
@@ -547,7 +558,8 @@ handsets only (template rule).
     reactions, copy, typing, "Read by" on the newest own message, day dividers, and older messages on scroll. Send
     works from the keyboard's Send key too. Element X shows ODMatrix's read receipts.
   - **Settings:** account, the UX-6 notification choice, message security, sign out.
-  - **Notifications** go through ATAK's NotificationUtil, follow the UX-6 choice, open the chat when tapped, clear
+  - **Notifications** name the chat and how much is new, never the message: ATAK shows them on a locked screen.
+    They go through ATAK's NotificationUtil, follow the UX-6 choice, open the chat when tapped, clear
     when the chat is read anywhere, and stay quiet for the chat open in the pane. The unread count shows on the
     toolbar icon (NavButtonManager).
   - **Offline:** with the network off, Chats shows "Offline. Messages send when you reconnect." A message written
@@ -605,9 +617,11 @@ handsets only (template rule).
     at full height (UX-2) with sender, room, time, Reply and caption; drag, double tap to fit, and pinch to zoom
     (pinch cannot be sent through adb; U2 tries it on the handset). ATAK gets only raw pixels, at most 1280 px: Q9,
     yes, through `Bitmap`'s own parcel, with no binder errors.
-  - **Received files** open on tap: the Matrix process decrypts the file and hands ATAK a read-only descriptor. ATAK
-    saves it under a safe name in `atak/odmatrix/` and offers it to other apps, never to ATAK itself, whose importer
-    comes in 1.x behind a confirmation (§2 R5).
+  - **Received files** open on tap: the Matrix process decrypts the file into its own private cache, and the app the
+    user picks reads it through a provider that is not exported, with a grant for that file alone (since the
+    crown-jewel check; before, a copy stayed in `atak/odmatrix/`). Never offered to ATAK itself, whose importer comes
+    in 1.x behind a confirmation (§2 R5). Camera photos wait in `atak/odmatrix/` until sent or dropped; the folder has
+    `.nomedia` and is swept at start.
   - **Lint** refuses `android.media.ExifInterface` (known bugs), and AndroidX's would be a new dependency;
     `ImageDecoder` (API 28, the Matrix process's minSdk) applies the orientation itself.
   - **Replies** (2026-10-16): a photo or a file sent while replying answers that message, in a room or a thread, as
@@ -669,9 +683,10 @@ handsets only (template rule).
     - is encrypted, as the standard rooms are (R6 needs it);
     - lets anyone in the space join, and so shows under "More rooms in <space>" for the rest;
     - shows members the history from when they joined, as the standard rooms do;
-    - gives the users who have power in the space the same level in the room (B14), so Deploy App admins can
-      moderate every room of the deployment; call events stay at 0, as matrixrmapi sets them, so Element X calls work;
-    - goes into the space as its child, with the space as its parent.
+    - has its creator as its only admin (B14, changed after the crown-jewel check); call events stay at 0, as
+      matrixrmapi sets them, so Element X calls work;
+    - goes into the deployment's space, the one the platform's bot made, as its child, with the space as its parent.
+      "More rooms" lists only that space's rooms.
   - **Room info:** tapping the room's title, or its info button, opens the name, the topic, and the members with
     their roles. It offers what the user may do there, read from the room's power levels:
     - rename the room and set its topic;
@@ -696,11 +711,12 @@ handsets only (template rule).
       keyboard.
     - History shows from when a member joined, as in the standard rooms: an invitee does not see what was said before
       they joined.
-    - **Not tried:** roles, remove and ban. They need a member the user outranks, and the deployment has none:
-      ODMXEMU2 is a Deploy App admin, so B14 makes them an admin in every new room. U2 tries them.
+    - Roles, remove and ban, once new rooms stopped copying the space's admins: ODMXEMU2 made moderator, removed,
+      invited again and banned; the server then refused to invite them.
     - **For review:** an admin may also remove a standard room from the space (confirmed first); matrixrmapi links it
       again when it restarts.
-- **S12.** `feat/auto-login`: zero-touch login (R3 B; owner, 2026-10-16). It waits for B15, B16, P3 and P8:
+- **S12.** `feat/auto-login`: zero-touch login (R3 B; owner, 2026-10-16). It waits for B15, B16, P3, P8, P9 and
+  P10: the crown-jewel check found that P3 would sit on a credential any cluster pod can reach today:
   - **The trigger:** ATAK connects to `tak.<domain>`, which is what the Deploy App's "Auto import package" leads to
     (R1). If ODMatrix is not signed in, it signs in with no tap. The same check runs when the plugin starts with ATAK
     already connected. Nothing is read from the package itself.
@@ -724,8 +740,9 @@ handsets only (template rule).
     session for the client API and one device, never Synapse admin.
   - **S12a, a spike first**, on the emulator against whole-quail, with P3 on an unpushed matrixrmapi branch:
     - Q12. Does MAS accept a new personal session for the same device, so the E2EE device survives a renewal?
-    - Q13. Does the factory from `getSockFactory` work with `HttpsURLConnection` against `matrix.<domain>`, with
-      Let's Encrypt trust and the hostname check unchanged?
+    - Q13. The factory from `getSockFactory` is not a `javax.net.ssl.SSLSocketFactory`: does a wrapper work with
+      `HttpsURLConnection` against `matrix.<domain>`, using the overload that keeps the hostname check and ATAK's
+      public CAs (`false`)?
     - Q14. When a user P3 made later signs in to Element X through Keycloak, does MAS link them to the same account
       (P2)?
 - **S10.** `chore/release` 1.0.0, after S11 and S12: U3, TPP, the update server (P1), and the third-party notices,
@@ -735,7 +752,8 @@ handsets only (template rule).
 ## 9. Decisions
 
 B1, B2 and B11 to B13 were answered by the owner on 2026-10-15. B3 to B10 were accepted as recommended with the
-owner's "Go!" the same day. On 2026-10-16 the owner changed B2 and B3. B14 to B16 are open.
+owner's "Go!" the same day. On 2026-10-16 the owner changed B2 and B3, and B14 after the crown-jewel check. B15 and
+B16 are open.
 
 | #   | Decision                                                                                                                                                                                                                                                                                                 | Taken                                                                                                                                                                                                                                                                                                                                  | Blocks |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
@@ -752,7 +770,7 @@ owner's "Go!" the same day. On 2026-10-16 the owner changed B2 and B3. B14 to B1
 | B11 | Which ATAK baselines to build for                                                                                                                                                                                                                                                                        | **5.6 only** (owner, 2026-10-15)                                                                                                                                                                                                                                                                                                       | S10    |
 | B12 | How the plugin process gets its own allow-list                                                                                                                                                                                                                                                           | **One APK** (owner, 2026-10-15). The deny scan covers every class reachable from the ATAK entry point (`plugin.xml`), and stays a hard stop there. `:matrix` gets its own owner-approved allow-list, and the ATAK-ships guard exempts its exact coordinates only. The scanner change gets a security review in S2                      | S2     |
 | B13 | TLS trust for Matrix traffic                                                                                                                                                                                                                                                                             | **Pinned ISRG roots plus the platform CA** (owner, 2026-10-15). The ISRG Root X1 and X2 ship in the APK. A deployment that is not on Let's Encrypt delivers its CA as a PEM preference in the data package (P7). ATAK's side reads that public preference and hands it to the Matrix process, without touching ATAK's trust store (J1) | S3     |
-| B14 | Rooms that users make give the users who have power in the space the same level, so Deploy App admins moderate every room of the deployment. It gives no read access: E2EE rooms need a join, which the space allows anyway                                                                              | **Recommended: yes.** S11 builds it so unless the owner says no                                                                                                                                                                                                                                                                        | S11    |
+| B14 | Who has power in a room a user makes                                                                                                                                                                                                                                                                     | **The creator alone** (owner, 2026-10-16, after the crown-jewel check). Copying the space's admins left a demoted admin with power nobody could take back                                                                                                                                                                              | S11    |
 | B15 | S12's J1 relaxation: `:app` makes one mTLS call to `matrix.<domain>/api` with ATAK's socket factory for the connected TAK server. The plugin never holds the key or its password, the token goes one way into the Matrix process, and the surface lock shows the call. P9 first closes the deny-list gap | **Open:** security review                                                                                                                                                                                                                                                                                                              | S12    |
 | B16 | P3: we write it on an unpushed python-matrix-rmapi branch for the owner to take upstream. Sessions last 7 days and are renewed at half-life; `/revoked` deactivates the MAS user, which ends them at once                                                                                                | **Open**                                                                                                                                                                                                                                                                                                                               | S12    |
 
