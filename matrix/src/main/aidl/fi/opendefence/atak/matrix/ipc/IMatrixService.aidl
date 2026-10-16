@@ -8,6 +8,7 @@ import fi.opendefence.atak.matrix.ipc.ITimelineListener;
 import fi.opendefence.atak.matrix.ipc.MessageInfo;
 import fi.opendefence.atak.matrix.ipc.Origin;
 import fi.opendefence.atak.matrix.ipc.Person;
+import fi.opendefence.atak.matrix.ipc.RoomDetails;
 import fi.opendefence.atak.matrix.ipc.RoomSummary;
 import fi.opendefence.atak.matrix.ipc.SearchHit;
 
@@ -48,6 +49,24 @@ interface IMatrixService {
     List<RoomSummary> joinableRooms();
     // Joins one of those rooms; false when it failed.
     boolean joinRoom(String roomId);
+
+    // Rooms of the deployment's space (PLAN.md S11). The space new rooms go into: its name, or "" when there is none.
+    String roomSpace();
+    // Makes a room in that space: encrypted, open to the space's members, and its child. The room id, or "" on failure.
+    String createRoom(String name, String topic);
+    // A room's info screen; null when it failed.
+    RoomDetails roomDetails(String roomId);
+    // Changes to a room; each is false when it failed, or the server refused it.
+    boolean renameRoom(String roomId, String name);
+    boolean setTopic(String roomId, String topic);
+    boolean invite(String roomId, String userId);
+    // Removes a member; a ban also stops them joining again.
+    boolean removeMember(String roomId, String userId, boolean ban);
+    // Gives a member a role: Rooms.MEMBER, MODERATOR or ADMIN.
+    boolean setRole(String roomId, String userId, int level);
+    // Takes the room out of its space; it stays, but the space no longer offers it.
+    boolean removeFromSpace(String roomId);
+    boolean leaveRoom(String roomId);
 
     // One room is open at a time; opening another closes the first. Joins the room first if it is an invite.
     void openRoom(String roomId, ITimelineListener listener);

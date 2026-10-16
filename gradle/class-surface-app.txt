@@ -179,6 +179,7 @@ android/os/ParcelFileDescriptor.open
 android/os/Parcelable
 android/os/Parcelable$Creator
 android/os/Parcelable$Creator.createFromParcel
+android/os/Parcelable.describeContents
 android/os/Parcelable.writeToParcel
 android/os/RemoteException
 android/os/SystemClock
@@ -709,6 +710,7 @@ java/util/Arrays.copyOf
 java/util/Collection
 java/util/Collection.add
 java/util/Collection.isEmpty
+java/util/Collection.iterator
 java/util/Collection.toArray
 java/util/Date
 java/util/Date.<init>

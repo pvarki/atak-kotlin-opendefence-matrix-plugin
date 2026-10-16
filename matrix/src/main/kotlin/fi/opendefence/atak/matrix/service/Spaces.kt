@@ -11,7 +11,7 @@ import org.matrix.rustcomponents.sdk.RoomType
  */
 internal object Spaces {
     // A Matrix room id: '!' then an opaque id and the server name.
-    private val roomId = Regex("![A-Za-z0-9._=/+-]{1,200}:[a-z0-9.-]{1,253}")
+    val roomId = Regex("![A-Za-z0-9._=/+-]{1,200}:[a-z0-9.-]{1,253}")
 
     // ponytail: the first page of each space's rooms; paginate further when a space holds more than a page
     fun joinable(): List<RoomSummary> =

@@ -14,6 +14,7 @@ import fi.opendefence.atak.matrix.ipc.ITimelineListener
 import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.Origin
 import fi.opendefence.atak.matrix.ipc.Person
+import fi.opendefence.atak.matrix.ipc.RoomDetails
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import fi.opendefence.atak.matrix.ipc.SearchHit
 
@@ -83,6 +84,46 @@ class MatrixService : Service() {
             override fun joinableRooms(): List<RoomSummary> = Spaces.joinable()
 
             override fun joinRoom(roomId: String?): Boolean = Spaces.join(roomId.orEmpty())
+
+            override fun roomSpace(): String = RoomAdmin.space()
+
+            override fun createRoom(
+                name: String?,
+                topic: String?,
+            ): String = RoomAdmin.create(name.orEmpty(), topic.orEmpty())
+
+            override fun roomDetails(roomId: String?): RoomDetails? = RoomAdmin.details(roomId.orEmpty())
+
+            override fun renameRoom(
+                roomId: String?,
+                name: String?,
+            ): Boolean = RoomAdmin.rename(roomId.orEmpty(), name.orEmpty())
+
+            override fun setTopic(
+                roomId: String?,
+                topic: String?,
+            ): Boolean = RoomAdmin.setTopic(roomId.orEmpty(), topic.orEmpty())
+
+            override fun invite(
+                roomId: String?,
+                userId: String?,
+            ): Boolean = RoomAdmin.invite(roomId.orEmpty(), userId.orEmpty())
+
+            override fun removeMember(
+                roomId: String?,
+                userId: String?,
+                ban: Boolean,
+            ): Boolean = RoomAdmin.remove(roomId.orEmpty(), userId.orEmpty(), ban)
+
+            override fun setRole(
+                roomId: String?,
+                userId: String?,
+                level: Int,
+            ): Boolean = RoomAdmin.setRole(roomId.orEmpty(), userId.orEmpty(), level)
+
+            override fun removeFromSpace(roomId: String?): Boolean = RoomAdmin.removeFromSpace(roomId.orEmpty())
+
+            override fun leaveRoom(roomId: String?): Boolean = RoomAdmin.leave(roomId.orEmpty())
 
             override fun openRoom(
                 roomId: String?,
@@ -164,6 +205,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 16
+        const val API_VERSION = 17
     }
 }
