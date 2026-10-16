@@ -57,9 +57,11 @@ android/content/SharedPreferences$Editor
 android/content/SharedPreferences$Editor.apply
 android/content/SharedPreferences$Editor.putBoolean
 android/content/SharedPreferences$Editor.putString
+android/content/SharedPreferences$Editor.putStringSet
 android/content/SharedPreferences.edit
 android/content/SharedPreferences.getBoolean
 android/content/SharedPreferences.getString
+android/content/SharedPreferences.getStringSet
 android/content/res/AssetManager
 android/content/res/AssetManager.open
 android/content/res/Resources
@@ -250,6 +252,10 @@ android/view/ViewPropertyAnimator
 android/view/ViewPropertyAnimator.setDuration
 android/view/ViewPropertyAnimator.start
 android/view/ViewPropertyAnimator.translationX
+android/view/ViewTreeObserver
+android/view/ViewTreeObserver$OnWindowFocusChangeListener
+android/view/ViewTreeObserver.addOnWindowFocusChangeListener
+android/view/ViewTreeObserver.removeOnWindowFocusChangeListener
 android/view/inputmethod/InputMethodManager
 android/view/inputmethod/InputMethodManager.hideSoftInputFromWindow
 android/view/inputmethod/InputMethodManager.showSoftInput
@@ -448,6 +454,8 @@ com/atakmap/android/maps/MapView.getDeviceUid
 com/atakmap/android/maps/MapView.getMapView
 com/atakmap/android/maps/MapView.getRootGroup
 com/atakmap/android/maps/MapView.getSelfMarker
+com/atakmap/android/maps/MapView.getViewTreeObserver
+com/atakmap/android/maps/MapView.hasWindowFocus
 com/atakmap/android/maps/Marker
 com/atakmap/android/maps/Marker.<init>
 com/atakmap/android/maps/Marker.getPoint
@@ -525,8 +533,14 @@ com/atakmap/android/util/NotificationUtil.clearNotification
 com/atakmap/android/util/NotificationUtil.getInstance
 com/atakmap/android/util/NotificationUtil.postNotification
 com/atakmap/android/util/NotificationUtil.reserveNotifyId
+com/atakmap/comms/CommsMapComponent
+com/atakmap/comms/CommsMapComponent.addOutputsChangedListener
+com/atakmap/comms/CommsMapComponent.getInstance
+com/atakmap/comms/CommsMapComponent.removeOutputsChangedListener
 com/atakmap/comms/CotDispatcher
 com/atakmap/comms/CotDispatcher.dispatch
+com/atakmap/comms/CotServiceRemote
+com/atakmap/comms/CotServiceRemote$OutputsChangedListener
 com/atakmap/comms/TAKServer
 com/atakmap/comms/TAKServer.getConnectString
 com/atakmap/comms/TAKServerListener
@@ -828,6 +842,8 @@ kotlin/collections/MapsKt.getValue
 kotlin/collections/MapsKt.mapCapacity
 kotlin/collections/MapsKt.mapOf
 kotlin/collections/SetsKt
+kotlin/collections/SetsKt.emptySet
+kotlin/collections/SetsKt.plus
 kotlin/collections/SetsKt.setOf
 kotlin/enums/EnumEntriesKt
 kotlin/enums/EnumEntriesKt.enumEntries

@@ -109,6 +109,8 @@ class MatrixPlugin(
     private val shareItem = MapShare(context, { signedIn }, { rooms.rooms }, link::shareCot)
     private val geoChatSlot = GeoChatSlot(context.packageName)
     private var signedIn = false
+    private var state = UNKNOWN
+    private val trigger = SignInTrigger({ state == MatrixLink.SIGNED_OUT }, ::serverName, ::act)
     private var userId = ""
     private var pane: Pane? = null
 
@@ -204,10 +206,12 @@ class MatrixPlugin(
         shareItem.register()
         attach.start()
         link.bind()
+        trigger.start()
         log.info("started")
     }
 
     override fun onStop() {
+        trigger.stop()
         fromMap.unregister()
         shareItem.unregister()
         attach.stop()
@@ -251,10 +255,12 @@ class MatrixPlugin(
         detail: String,
     ) {
         val wasSignedIn = signedIn
+        this.state = state
         signedIn = state == MatrixLink.SIGNED_IN
         this.userId = if (signedIn) userId else ""
         contacts.signedIn(signedIn)
         if (signedIn) {
+            trigger.signedIn(userId.substringAfter(':', ""))
             account.text = context.getString(R.string.settings_account, userId)
             if (!wasSignedIn) showScreen(chats)
             return
@@ -272,6 +278,7 @@ class MatrixPlugin(
             }
         action.isEnabled = state != MatrixLink.SIGNING_IN && state != MatrixLink.STARTING
         showScreen(signin)
+        if (state == MatrixLink.SIGNED_OUT) trigger.check()
     }
 
     // One line and one button when E2EE needs the user, nothing otherwise (PLAN.md §4: no nagging).
@@ -456,6 +463,9 @@ class MatrixPlugin(
         const val TAG = "OdMatrix"
         const val NOTICES = "third-party-notices.txt"
         const val PANE_HEIGHT = 0.65
+
+        // No state reported yet: the Matrix process has not answered.
+        const val UNKNOWN = -1
 
         // IMatrixListener.onSecurity's codes.
         const val VERIFIED = 1
