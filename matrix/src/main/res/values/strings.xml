@@ -25,4 +25,8 @@
     <string name="matrix_security_all_good">This device is verified and your message keys are backed up.</string>
     <string name="matrix_security_cancel">Cancel</string>
     <string name="matrix_security_close">Close</string>
+    <string name="matrix_call_channel">Calls</string>
+    <string name="matrix_call_ongoing">Call in progress</string>
+    <string name="matrix_call_return">Tap to return to the call</string>
+    <string name="matrix_call_hang_up">Hang up</string>
 </resources>

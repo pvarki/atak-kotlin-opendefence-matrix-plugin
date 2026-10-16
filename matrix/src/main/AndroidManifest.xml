@@ -7,6 +7,10 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
 
     <uses-feature
         android:name="android.hardware.camera"
@@ -73,8 +77,17 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:process=":call"
+            android:resizeableActivity="true"
+            android:supportsPictureInPicture="true"
             android:taskAffinity="fi.opendefence.atak.matrix.call"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
+        <!-- Keeps a call going behind the map: Android freezes a background process and withholds its microphone. -->
+        <service
+            android:name="fi.opendefence.atak.matrix.service.CallForeground"
+            android:exported="false"
+            android:foregroundServiceType="microphone|camera"
+            android:process=":call" />
 
         <!-- Files the user opens, from this process's private storage. Not exported: a viewer reads one file through
              the grant FilesProvider's PendingIntent gives it. -->

@@ -3,17 +3,20 @@ package fi.opendefence.atak.matrix.service
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.PictureInPictureParams
 import android.content.ComponentName
 import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.util.Log
+import android.util.Rational
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
@@ -22,6 +25,8 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import org.json.JSONObject
 
 /**
@@ -37,6 +42,8 @@ class CallActivity : Activity() {
     private var service: ICallService? = null
     private var origin = ""
     private var listening = false
+    private var asking = false
+    private var widgetId: String? = null
 
     // Element Call is a script: the reviewed relaxation of PLAN.md B17 (docs/security/calls.md).
     @SuppressLint("SetJavaScriptEnabled")
@@ -59,9 +66,24 @@ class CallActivity : Activity() {
         web.webViewClient = Page()
         web.webChromeClient = Chrome()
         web.addJavascriptInterface(Bridge(), BRIDGE)
-        val needed = if (intent.getBooleanExtra(VIDEO, false)) VIDEO_PERMISSIONS else VOICE_PERMISSIONS
+        // Back keeps the call: it goes to a small window over the map. Element Call's own button hangs up.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                object : OnBackInvokedCallback {
+                    override fun onBackInvoked() = shrink(back = true)
+                },
+            )
+        }
+        var needed = if (intent.getBooleanExtra(VIDEO, false)) VIDEO_PERMISSIONS else VOICE_PERMISSIONS
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) needed = needed + Manifest.permission.POST_NOTIFICATIONS
         val missing = needed.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
-        if (missing.isEmpty()) connect() else requestPermissions(missing.toTypedArray(), ASK)
+        if (missing.isEmpty()) {
+            connect()
+        } else {
+            asking = true
+            requestPermissions(missing.toTypedArray(), ASK)
+        }
     }
 
     // Denied, the call still opens: the page shows that it has no microphone or camera.
@@ -69,10 +91,45 @@ class CallActivity : Activity() {
         requestCode: Int,
         permissions: Array<out String>,
         grantResults: IntArray,
-    ) = connect()
+    ) {
+        asking = false
+        connect()
+    }
 
     private fun connect() {
+        startForegroundService(Intent(this, CallForeground::class.java).putExtra(VIDEO, intent.getBooleanExtra(VIDEO, false)))
         bindService(Intent(this, CallService::class.java), connection, BIND_AUTO_CREATE)
+    }
+
+    @Deprecated("Back before Android 13")
+    override fun onBackPressed() = shrink(back = true)
+
+    // Home, or the recent-apps switch, while in a call: the call stays on screen, small. Android also says this when
+    // its own permission prompt opens over the call, which must stay.
+    override fun onUserLeaveHint() = shrink(back = false)
+
+    private fun shrink(back: Boolean) {
+        if (asking || isInPictureInPictureMode) return
+        val shape = PictureInPictureParams.Builder().setAspectRatio(Rational(3, 4)).build()
+        val small = listening && runCatching { enterPictureInPictureMode(shape) }.getOrDefault(false)
+        // Without picture-in-picture (the user may turn it off), Back still leaves the call running behind the map.
+        if (!small && back) moveTaskToBack(true)
+    }
+
+    // The ongoing-call notification: its tap brings the call back; its Hang up ends it.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == HANG_UP) hangUp()
+    }
+
+    // Asks Element Call to leave, as its host would, so the others see it go at once; closes regardless soon after.
+    private fun hangUp() {
+        val id = widgetId
+        if (listening && id != null) {
+            val request = JSONObject().put("api", "toWidget").put("widgetId", id).put("requestId", "odmatrix-hangup")
+            deliver(request.put("action", HANGUP).put("data", JSONObject()).toString())
+        }
+        main.postDelayed({ finish() }, HANG_UP_GRACE_MS)
     }
 
     private val connection =
@@ -104,6 +161,7 @@ class CallActivity : Activity() {
             return
         }
         origin = "${page.scheme}://${page.authority}"
+        widgetId = Uri.parse("${CallWidgets.HOST}/" + page.fragment.orEmpty()).getQueryParameter("widgetId")
         // As a Matrix client hosts any widget: Element Call in an iframe of a page of our own, which listens before
         // Element Call loads. Each side takes messages from the other's origin only.
         web.loadDataWithBaseURL("${CallWidgets.HOST}/", host(url), "text/html", "utf-8", null)
@@ -139,6 +197,7 @@ call.src=${JSONObject.quote(url)};
         }
 
     override fun onDestroy() {
+        stopService(Intent(this, CallForeground::class.java))
         if (service != null) runCatching { unbindService(connection) } // CallService closes the widget driver
         service = null
         web.destroy()
@@ -197,6 +256,7 @@ call.src=${JSONObject.quote(url)};
     companion object {
         const val ROOM = "room"
         const val VIDEO = "video"
+        const val HANG_UP = "fi.opendefence.atak.matrix.HANG_UP"
         private const val HANG_UP_GRACE_MS = 1500L
         private const val ASK = 1
         private const val BRIDGE = "odmatrixCall"
