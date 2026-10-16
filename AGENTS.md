@@ -58,8 +58,10 @@ from the unreleased harness branch.
 Checked with `pvarki-crown-jewels` on 2026-10-16; the owner confirms. The report names unpatched platform paths, so it
 stays out of this repo.
 
-- J1, ATAK's process (TAK key, positions, map): plugin code runs there. Chokepoints: the deny scan and surface locks
-  (CODEOWNERS owns them at harness adoption), and CotImport, which lets only allowed types and details through.
+- J1, ATAK's process (TAK key, positions, map): plugin code runs there. Chokepoints: the deny scan and surface locks,
+  whose one exception (`gradle/class-scan-exceptions-app.txt`: `TakKeySockets`, zero-touch sign-in) is written up in
+  docs/security/zero-touch-sign-in.md; CODEOWNERS owns all three at harness adoption. And CotImport, which lets only
+  allowed types and details through.
 - JM, the Matrix session and E2EE keys, Keystore-sealed in the `:matrix` data dir. Chokepoints: the process split,
   CallerGate on every binder call, `TrustAnchors`, and Files/Attach, which leave nothing decrypted in shared storage.
 - JP (platform), matrixrmapi's MAS admin credential: it mints any user's session. Chokepoint: matrixrmapi's mesh policy
