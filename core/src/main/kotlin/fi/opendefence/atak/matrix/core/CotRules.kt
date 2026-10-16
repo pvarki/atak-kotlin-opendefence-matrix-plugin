@@ -129,7 +129,10 @@ object CotRules {
     ): String = listOf(from, clean(said, multiline = true)).filter { it.isNotBlank() }.joinToString("\n")
 
     /** A sender's display name for the attribution: one line, nothing hidden, at most 64 long. */
-    fun name(display: String): String = clean(display, multiline = false).take(MAX_NAME)
+    fun name(display: String): String = line(display).take(MAX_NAME)
+
+    /** Untrusted text as one line: no control or direction characters, nothing hidden. */
+    fun line(text: String): String = clean(text, multiline = false)
 
     private fun clean(
         text: String,
