@@ -5,6 +5,8 @@ import fi.opendefence.atak.matrix.core.Rooms
 import fi.opendefence.atak.matrix.ipc.Member
 import fi.opendefence.atak.matrix.ipc.RoomDetails
 import kotlinx.coroutines.withTimeout
+import org.json.JSONArray
+import org.json.JSONObject
 import org.matrix.rustcomponents.sdk.AllowRule
 import org.matrix.rustcomponents.sdk.Client
 import org.matrix.rustcomponents.sdk.CreateRoomParameters
@@ -73,11 +75,9 @@ internal object RoomAdmin {
                         historyVisibilityOverride = RoomHistoryVisibility.Joined,
                     ),
                 )
-            // Adding it to the space reads its power levels, which arrive with the next sync. A room that could not be
-            // added still opens; its info shows it is in no space.
+            // A room that could not be added still opens; its info shows it is in no space.
             try {
-                withTimeout(ECHO_MS) { client.awaitRoomRemoteEcho(id) }
-                client.spaceService().addChildToSpace(id, space.roomId)
+                link(client, withTimeout(ECHO_MS) { client.awaitRoomRemoteEcho(id) }, space.roomId, true)
             } catch (e: Exception) {
                 Log.w(TAG, "the new room is not in the space", e)
             }
@@ -145,10 +145,10 @@ internal object RoomAdmin {
 
     fun removeFromSpace(roomId: String) =
         change { client ->
-            room(client, roomId)
+            val room = room(client, roomId)
             val spaces = client.spaceService()
             val editable = spaces.editableSpaces().map { it.roomId }.toSet()
-            spaces.joinedParentIdsOfChild(roomId).filter { it in editable }.forEach { spaces.removeChildFromSpace(roomId, it) }
+            spaces.joinedParentIdsOfChild(roomId).filter { it in editable }.forEach { link(client, room, it, false) }
         }
 
     fun leave(roomId: String) = change { client -> room(client, roomId).leave() }
@@ -169,6 +169,24 @@ internal object RoomAdmin {
     }
 
     private fun user(userId: String): String = userId.also { require(People.userId.matches(it)) { "not a user id" } }
+
+    // The space's child and the room's parent, as matrixrmapi links the standard rooms, or empty to unlink. The SDK's
+    // own helper reads both rooms' state from its cache, which a room made a moment ago does not have yet.
+    private suspend fun link(
+        client: Client,
+        room: Room,
+        spaceId: String,
+        on: Boolean,
+    ) {
+        val space = checkNotNull(client.getRoom(spaceId)) { "not a space of this user" }
+        val via = JSONArray().put(client.userId().substringAfter(':'))
+        space.sendStateEventRaw("m.space.child", room.id(), (if (on) JSONObject().put("via", via) else JSONObject()).toString())
+        room.sendStateEventRaw(
+            "m.space.parent",
+            spaceId,
+            (if (on) JSONObject().put("via", via).put("canonical", true) else JSONObject()).toString(),
+        )
+    }
 
     // The space new rooms go into: the deployment's, among those the user may add rooms to (PLAN.md S11).
     private suspend fun deploymentSpace(client: Client): SpaceRoom? {

@@ -817,6 +817,7 @@ org/matrix/rustcomponents/sdk/Room.members
 org/matrix/rustcomponents/sdk/Room.membership
 org/matrix/rustcomponents/sdk/Room.ownUserId
 org/matrix/rustcomponents/sdk/Room.roomInfo
+org/matrix/rustcomponents/sdk/Room.sendStateEventRaw
 org/matrix/rustcomponents/sdk/Room.setName
 org/matrix/rustcomponents/sdk/Room.setTopic
 org/matrix/rustcomponents/sdk/Room.subscribeToTypingNotifications
@@ -993,11 +994,9 @@ org/matrix/rustcomponents/sdk/SpaceRoomList
 org/matrix/rustcomponents/sdk/SpaceRoomList.paginate
 org/matrix/rustcomponents/sdk/SpaceRoomList.rooms
 org/matrix/rustcomponents/sdk/SpaceService
-org/matrix/rustcomponents/sdk/SpaceService.addChildToSpace
 org/matrix/rustcomponents/sdk/SpaceService.editableSpaces
 org/matrix/rustcomponents/sdk/SpaceService.joinedParentIdsOfChild
 org/matrix/rustcomponents/sdk/SpaceService.joinedParentsOfChild
-org/matrix/rustcomponents/sdk/SpaceService.removeChildFromSpace
 org/matrix/rustcomponents/sdk/SpaceService.spaceRoomList
 org/matrix/rustcomponents/sdk/SpaceService.topLevelJoinedSpaces
 org/matrix/rustcomponents/sdk/SqliteStoreBuilder
