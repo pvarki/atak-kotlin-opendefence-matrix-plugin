@@ -10,6 +10,7 @@ import org.matrix.rustcomponents.sdk.TimelineItemContent
 
 /** What a message is, as RoomSummary's kinds; NONE for what is not a message, such as a join. */
 internal fun kindOf(content: TimelineItemContent): Int {
+    if (content is TimelineItemContent.RtcNotification || content is TimelineItemContent.CallInvite) return RoomSummary.CALL
     val like = (content as? TimelineItemContent.MsgLike)?.content?.kind ?: return RoomSummary.NONE
     return when (like) {
         is MsgLikeKind.Message -> {

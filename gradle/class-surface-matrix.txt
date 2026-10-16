@@ -993,8 +993,11 @@ org/matrix/rustcomponents/sdk/RoomHistoryVisibility
 org/matrix/rustcomponents/sdk/RoomHistoryVisibility$Joined
 org/matrix/rustcomponents/sdk/RoomHistoryVisibility$Joined.INSTANCE
 org/matrix/rustcomponents/sdk/RoomInfo
+org/matrix/rustcomponents/sdk/RoomInfo.getActiveRoomCallConsensusIntent
+org/matrix/rustcomponents/sdk/RoomInfo.getActiveRoomCallParticipants
 org/matrix/rustcomponents/sdk/RoomInfo.getCreators
 org/matrix/rustcomponents/sdk/RoomInfo.getDisplayName
+org/matrix/rustcomponents/sdk/RoomInfo.getHasRoomCall
 org/matrix/rustcomponents/sdk/RoomInfo.getId
 org/matrix/rustcomponents/sdk/RoomInfo.getMembership
 org/matrix/rustcomponents/sdk/RoomInfo.getNumUnreadMentions-s-VKNKU
@@ -1068,6 +1071,14 @@ org/matrix/rustcomponents/sdk/RoomType$Space.INSTANCE
 org/matrix/rustcomponents/sdk/RoomVisibility
 org/matrix/rustcomponents/sdk/RoomVisibility$Private
 org/matrix/rustcomponents/sdk/RoomVisibility$Private.INSTANCE
+org/matrix/rustcomponents/sdk/RtcCallIntent
+org/matrix/rustcomponents/sdk/RtcCallIntent.VIDEO
+org/matrix/rustcomponents/sdk/RtcCallIntentConsensus
+org/matrix/rustcomponents/sdk/RtcCallIntentConsensus$Full
+org/matrix/rustcomponents/sdk/RtcCallIntentConsensus$Full.getV1
+org/matrix/rustcomponents/sdk/RtcCallIntentConsensus$None
+org/matrix/rustcomponents/sdk/RtcCallIntentConsensus$Partial
+org/matrix/rustcomponents/sdk/RtcCallIntentConsensus$Partial.getIntent
 org/matrix/rustcomponents/sdk/SearchService
 org/matrix/rustcomponents/sdk/SearchService.setQuery
 org/matrix/rustcomponents/sdk/SearchService.subscribeToResults
@@ -1234,8 +1245,10 @@ org/matrix/rustcomponents/sdk/TimelineItem
 org/matrix/rustcomponents/sdk/TimelineItem.asEvent
 org/matrix/rustcomponents/sdk/TimelineItem.asVirtual
 org/matrix/rustcomponents/sdk/TimelineItemContent
+org/matrix/rustcomponents/sdk/TimelineItemContent$CallInvite
 org/matrix/rustcomponents/sdk/TimelineItemContent$MsgLike
 org/matrix/rustcomponents/sdk/TimelineItemContent$MsgLike.getContent
+org/matrix/rustcomponents/sdk/TimelineItemContent$RtcNotification
 org/matrix/rustcomponents/sdk/TimelineListener
 org/matrix/rustcomponents/sdk/TypingNotificationsListener
 org/matrix/rustcomponents/sdk/UnstableAudioDetailsContent

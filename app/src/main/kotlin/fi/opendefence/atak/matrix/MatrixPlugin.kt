@@ -328,6 +328,7 @@ class MatrixPlugin(
             roomList.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
         }
         notifier.update(list, room.roomId?.takeIf { paneShowing() })
+        room.update(list)
     }
 
     // A TAK contact's direct chat, in the pane: from their radial menu, or from ATAK's contacts, which have

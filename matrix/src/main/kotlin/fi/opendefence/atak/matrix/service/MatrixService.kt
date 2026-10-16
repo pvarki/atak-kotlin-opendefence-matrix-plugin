@@ -250,6 +250,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 21
+        const val API_VERSION = 22
     }
 }

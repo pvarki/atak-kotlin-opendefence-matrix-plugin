@@ -46,6 +46,8 @@ internal class RoomScreen(
 ) {
     val view: View = PluginLayoutInflater.inflate(context, R.layout.room, null)
     private val title: TextView = view.findViewById(R.id.title)
+    private val callBar: View = view.findViewById(R.id.call_bar)
+    private val callBarText: TextView = view.findViewById(R.id.call_bar_text)
     private val list = SwipeList(context)
     private val typing: TextView = view.findViewById(R.id.typing)
     private val contextBar: View = view.findViewById(R.id.context)
@@ -103,6 +105,7 @@ internal class RoomScreen(
     private var atStart = false
     private var roomName = ""
     private var direct = false
+    private var videoCall = true
 
     // The thread open here, by its first message's event id; null for the room itself.
     private var threadRoot: String? = null
@@ -141,6 +144,7 @@ internal class RoomScreen(
         onClick(title) { roomId?.let(onInfo) }
         onClick(view.findViewById(R.id.room_info)) { roomId?.let(onInfo) }
         onClick(view.findViewById(R.id.room_call)) { roomId?.let(::call) }
+        onClick(view.findViewById(R.id.call_join)) { roomId?.let { link.openCall(it, videoCall) } }
         onClick(inThread) { act { openThread(it) } }
         val size = (BUTTON_DP * context.resources.displayMetrics.density).toInt()
         sendButton.background = null
@@ -304,6 +308,17 @@ internal class RoomScreen(
         )
     }
 
+    /** The chat list changed: the open room's call may have started or ended. */
+    fun update(rooms: List<RoomSummary>) {
+        rooms.firstOrNull { it.id == roomId }?.let(::showCall)
+    }
+
+    private fun showCall(room: RoomSummary) {
+        callBar.visibility = if (room.call) View.VISIBLE else View.GONE
+        callBarText.text = context.resources.getQuantityString(R.plurals.in_call, room.inCall, room.inCall)
+        videoCall = room.videoCall
+    }
+
     fun open(room: RoomSummary) {
         if (roomId == room.id) return markRead()
         close()
@@ -312,6 +327,7 @@ internal class RoomScreen(
         roomName = room.name.orEmpty()
         adapter.direct = room.direct
         direct = room.direct
+        showCall(room)
         showWhere()
         positionAllowed = false
         refreshPin()

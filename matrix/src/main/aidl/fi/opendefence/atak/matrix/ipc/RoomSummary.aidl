@@ -13,6 +13,7 @@ parcelable RoomSummary {
     const int DELETED = 8;
     const int UNDECRYPTABLE = 9;
     const int OTHER = 10;
+    const int CALL = 11;
 
     String id;
     String name;
@@ -30,4 +31,8 @@ parcelable RoomSummary {
     boolean joinable;
     String space;
     int members;
+    // The room's call (PLAN.md S13): whether one is going, how many are in it, and whether they agree on video.
+    boolean call;
+    int inCall;
+    boolean videoCall;
 }

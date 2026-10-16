@@ -331,5 +331,6 @@ internal fun describe(
         RoomSummary.LOCATION -> body.ifEmpty { context.getString(R.string.kind_location) }
         RoomSummary.DELETED -> context.getString(R.string.kind_deleted)
         RoomSummary.UNDECRYPTABLE -> context.getString(R.string.kind_undecryptable)
+        RoomSummary.CALL -> context.getString(R.string.kind_call)
         else -> context.getString(R.string.kind_elsewhere)
     }

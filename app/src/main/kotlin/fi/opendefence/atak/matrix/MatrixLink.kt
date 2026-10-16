@@ -522,7 +522,7 @@ internal class MatrixLink(
         const val SIGNED_IN = 2
         const val FAILED = 3
         const val STARTING = 4
-        private const val API_VERSION = 21
+        private const val API_VERSION = 22
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
     }
 }

@@ -77,16 +77,16 @@ internal class RoomAdapter(
         }
         row.findViewById<TextView>(R.id.name).text = room.name
         row.findViewById<TextView>(R.id.time).text = shortTime(room.time)
-        row.findViewById<TextView>(R.id.preview).text =
-            if (room.joinable) {
-                context.resources.getQuantityString(
-                    R.plurals.members,
-                    room.members,
-                    room.members,
-                )
-            } else {
-                preview(context, room)
-            }
+        // A room with a call says so, in the accent colour (docs/ux.md UX-10).
+        row.findViewById<TextView>(R.id.preview).apply {
+            text =
+                when {
+                    room.joinable -> context.resources.getQuantityString(R.plurals.members, room.members, room.members)
+                    room.call -> context.resources.getQuantityString(R.plurals.in_call, room.inCall, room.inCall)
+                    else -> preview(context, room)
+                }
+            setTextColor(context.getColor(if (room.call) R.color.accent else R.color.muted))
+        }
         row.findViewById<TextView>(R.id.badge).apply {
             val count = room.unread
             visibility = if (count > 0 || room.invite || room.joinable) View.VISIBLE else View.GONE

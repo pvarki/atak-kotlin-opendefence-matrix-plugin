@@ -12,6 +12,8 @@ import org.matrix.rustcomponents.sdk.RoomListEntriesListener
 import org.matrix.rustcomponents.sdk.RoomListEntriesUpdate
 import org.matrix.rustcomponents.sdk.RoomListEntriesWithDynamicAdaptersResult
 import org.matrix.rustcomponents.sdk.RoomListService
+import org.matrix.rustcomponents.sdk.RtcCallIntent
+import org.matrix.rustcomponents.sdk.RtcCallIntentConsensus
 import org.matrix.rustcomponents.sdk.SyncService
 import org.matrix.rustcomponents.sdk.TaskHandle
 import org.matrix.rustcomponents.sdk.TimelineItemContent
@@ -147,6 +149,14 @@ internal object Rooms {
             invite = info.membership == Membership.INVITED
             unread = info.numUnreadMessages.toInt()
             mentions = info.numUnreadMentions.toInt()
+            call = info.hasRoomCall
+            inCall = info.activeRoomCallParticipants.size
+            videoCall =
+                when (val agreed = info.activeRoomCallConsensusIntent) {
+                    is RtcCallIntentConsensus.Full -> agreed.v1 == RtcCallIntent.VIDEO
+                    is RtcCallIntentConsensus.Partial -> agreed.intent == RtcCallIntent.VIDEO
+                    is RtcCallIntentConsensus.None -> true
+                }
             sender = ""
             body = ""
             when (val latest = room.latestEvent()) {
