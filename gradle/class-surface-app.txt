@@ -725,6 +725,7 @@ java/util/Arrays
 java/util/Arrays.copyOf
 java/util/Collection
 java/util/Collection.add
+java/util/Collection.contains
 java/util/Collection.isEmpty
 java/util/Collection.iterator
 java/util/Collection.toArray

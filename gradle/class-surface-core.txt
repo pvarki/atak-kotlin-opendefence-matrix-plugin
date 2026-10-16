@@ -59,6 +59,7 @@ java/util/Arrays
 java/util/Arrays.copyOf
 java/util/Collection
 java/util/Collection.add
+java/util/Collection.contains
 java/util/Collection.isEmpty
 java/util/HashMap
 java/util/HashMap.<init>
@@ -147,6 +148,7 @@ kotlin/text/StringsKt.contains
 kotlin/text/StringsKt.contains$default
 kotlin/text/StringsKt.endsWith$default
 kotlin/text/StringsKt.indexOf$default
+kotlin/text/StringsKt.isBlank
 kotlin/text/StringsKt.lastIndexOf$default
 kotlin/text/StringsKt.padStart
 kotlin/text/StringsKt.split$default

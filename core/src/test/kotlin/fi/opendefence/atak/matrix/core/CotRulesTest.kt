@@ -48,6 +48,50 @@ class CotRulesTest {
         assertEquals(Refusal.UID, incoming(uid = ""))
         assertEquals(Refusal.UID, incoming(uid = "a\nb"))
         assertEquals(Refusal.UID, incoming(uid = "x".repeat(201)))
+        assertEquals(Refusal.UID, incoming(uid = "../attachments"))
+        assertEquals(Refusal.UID, incoming(uid = "a/b"))
+        assertEquals(Refusal.UID, incoming(uid = "a\\b"))
+        assertNull(incoming(uid = "ANDROID-3f2a.b_c:d"))
+    }
+
+    @Test
+    fun keepsHowItemsLookAndWhereTheirPointsAre() {
+        for (name in listOf("contact", "usericon", "color", "__milsym", "shape", "link", "strokeColor", "__routeinfo")) {
+            assertTrue(CotRules.keepDetail(name, top = true, attributes = emptyList()), name)
+        }
+        // Inside a kept element: a shape's own style and points stay.
+        assertTrue(CotRules.keepDetail("Style", top = false, attributes = emptyList()))
+        assertTrue(CotRules.keepDetail("link", top = false, attributes = listOf("uid", "point")))
+    }
+
+    @Test
+    fun dropsWhatMakesAtakAct() {
+        for (name in listOf("__group", "image", "__video", "fileshare", "emergency", "__chat", "remarks", "marti", "unknown")) {
+            assertFalse(CotRules.keepDetail(name, top = true, attributes = emptyList()), name)
+        }
+        for (name in listOf("contact", "__group", "image", "__video", "fileshare", "emergency", "__chat", "remarks")) {
+            assertFalse(CotRules.keepDetail(name, top = false, attributes = emptyList()), name)
+        }
+        assertFalse(CotRules.keepDetail("link", top = true, attributes = listOf("url", "relation")))
+        assertFalse(CotRules.keepDetail("link", top = false, attributes = listOf("url")))
+    }
+
+    @Test
+    fun keepsOnlyAContactsCallsign() {
+        assertTrue(CotRules.keepAttribute("contact", "callsign"))
+        assertFalse(CotRules.keepAttribute("contact", "endpoint"))
+        assertFalse(CotRules.keepAttribute("contact", "phone"))
+        assertTrue(CotRules.keepAttribute("link", "point"))
+    }
+
+    @Test
+    fun attributesInOneRemarks() {
+        assertEquals("Shared by HAWK\nWatch the bridge", CotRules.remarks("Shared by HAWK", "Watch the bridge\u0007"))
+        assertEquals("Shared by HAWK", CotRules.remarks("Shared by HAWK", " "))
+        assertEquals("HAWKShared by EAGLE", CotRules.name("HAWK\u2028Shared by EAGLE"))
+        assertEquals("HAWKShared by EAGLE", CotRules.name("HAWK\nShared by EAGLE"))
+        assertEquals("AB", CotRules.name("A\u200eB"))
+        assertEquals(64, CotRules.name("x".repeat(100)).length)
     }
 
     @Test

@@ -15,6 +15,47 @@ object CotRules {
     private val kinds = listOf("a-", "b-m-p-", "u-d-", "u-rb-a")
     private val exactly = setOf("b-m-r")
 
+    // What a shared item's <detail> keeps: how it looks, what it is, and where its points are. Everything that makes
+    // ATAK act on its own (a contact's endpoint, a team, images, video, files, emergencies, chat, web links) goes, as do
+    // the sender's remarks, which come back once under the attribution.
+    private val details =
+        setOf(
+            "contact",
+            "usericon",
+            "color",
+            "__milsym",
+            "__milicon",
+            "precisionlocation",
+            "status",
+            "archive",
+            "labels_on",
+            "height",
+            "height_unit",
+            "ce_human_input",
+            "strokeColor",
+            "strokeWeight",
+            "strokeStyle",
+            "fillColor",
+            "shape",
+            "__shapeExtras",
+            "link",
+            "link_attr",
+            "__routeinfo",
+            "__navcues",
+            "range",
+            "bearing",
+            "inclination",
+            "rangeUnits",
+            "bearingUnits",
+            "northRef",
+        )
+    private val neverBelow = setOf("contact", "__group", "image", "__video", "fileshare", "emergency", "__chat", "remarks")
+    private const val MAX_NAME = 64
+
+    // Characters that hide text or break a line without being control characters.
+    private val breaking =
+        setOf(Character.FORMAT.toInt(), Character.LINE_SEPARATOR.toInt(), Character.PARAGRAPH_SEPARATOR.toInt())
+
     /** Why a CoT item is refused; each has its own words in the pane. */
     enum class Refusal { SIZE, MARKUP, KIND, TRACK, UID, OWN_MARKER, CONTACT, OTHER_SOURCE, OTHER_SERVER, RATE }
 
@@ -56,7 +97,7 @@ object CotRules {
     ): Refusal? {
         kind(type, how)?.let { return it }
         return when {
-            uid.isEmpty() || uid.length > MAX_UID || uid.any { it.isISOControl() } -> Refusal.UID
+            uid.isEmpty() || uid.length > MAX_UID || uid.any { it.isISOControl() || it == '/' || it == '\\' } || ".." in uid -> Refusal.UID
             sender.substringAfter(':', "") != ownServer || ownServer.isEmpty() -> Refusal.OTHER_SERVER
             map.ownMarker -> Refusal.OWN_MARKER
             map.contact -> Refusal.CONTACT
@@ -64,6 +105,39 @@ object CotRules {
             else -> null
         }
     }
+
+    /**
+     * Whether a detail element of a shared item stays; [top] for a direct child of <detail>. An element with a web link
+     * never stays, at any depth.
+     */
+    fun keepDetail(
+        name: String,
+        top: Boolean,
+        attributes: Collection<String>,
+    ): Boolean = "url" !in attributes && if (top) name in details else name !in neverBelow
+
+    /** Whether an attribute of a kept element stays: a contact keeps only its callsign, so it never becomes one. */
+    fun keepAttribute(
+        element: String,
+        attribute: String,
+    ): Boolean = element != "contact" || attribute == "callsign"
+
+    /** The one remarks a placed item carries: who shared it, then what the sender said, without control characters. */
+    fun remarks(
+        from: String,
+        said: String,
+    ): String = listOf(from, clean(said, multiline = true)).filter { it.isNotBlank() }.joinToString("\n")
+
+    /** A sender's display name for the attribution: one line, nothing hidden, at most 64 long. */
+    fun name(display: String): String = clean(display, multiline = false).take(MAX_NAME)
+
+    private fun clean(
+        text: String,
+        multiline: Boolean,
+    ): String =
+        text
+            .filter { c -> (multiline && c == '\n') || !(c.isISOControl() || Character.getType(c) in breaking) }
+            .trim()
 
     /** At most [perMinute] items a minute from each sender. */
     class Rate(
