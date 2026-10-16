@@ -24,6 +24,7 @@ import android.widget.TextView
 import android.widget.Toast
 import com.atak.plugins.impl.PluginLayoutInflater
 import fi.opendefence.atak.matrix.core.Attachments
+import fi.opendefence.atak.matrix.core.Polls
 import fi.opendefence.atak.matrix.core.Voice
 import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.MessageItem
@@ -62,6 +63,7 @@ internal class RoomScreen(
     private val delete: TextView = view.findViewById(R.id.action_delete)
     private val info: TextView = view.findViewById(R.id.action_info)
     private val retry: TextView = view.findViewById(R.id.action_retry)
+    private val endPoll: TextView = view.findViewById(R.id.action_end_poll)
     private val map: TextView = view.findViewById(R.id.action_map)
     private val inThread: TextView = view.findViewById(R.id.action_thread)
     private val pin: ImageButton = view.findViewById(R.id.position)
@@ -181,6 +183,24 @@ internal class RoomScreen(
         onClick(view.findViewById(R.id.info_close)) { hideInfo() }
         onClick(info) { act { showInfo(it) } }
         onClick(retry) { act { link.retry(it.id) } }
+        onClick(endPoll) {
+            act { poll ->
+                Dialogs.confirm(context, context.getString(R.string.poll_end_question), context.getString(R.string.action_end_poll)) {
+                    link.endPoll(poll.id)
+                }
+            }
+        }
+        onClick(view.findViewById(R.id.attach_poll)) {
+            showAttach(false)
+            Dialogs.poll(context) { question, answers, disclosed ->
+                val draft = Polls.draft(question, answers)
+                if (draft == null) {
+                    Toast.makeText(context, R.string.poll_invalid, Toast.LENGTH_LONG).show()
+                } else {
+                    link.createPoll(draft.first, draft.second, disclosed)
+                }
+            }
+        }
         onClick(map) { act { MapPosition.show(it.lat, it.lon, it.senderName) } }
         onClick(pin) { togglePosition() }
         onClick(reply) { act { replyTo = it } }
@@ -607,6 +627,7 @@ internal class RoomScreen(
         edit.visibility = if (item.editable && item.kind == RoomSummary.TEXT) View.VISIBLE else View.GONE
         delete.visibility = if (item.own && !gone) View.VISIBLE else View.GONE
         retry.visibility = if (item.sendState == MessageItem.FAILED) View.VISIBLE else View.GONE
+        endPoll.visibility = if (item.own && sent && item.kind == RoomSummary.POLL && !item.pollEnded) View.VISIBLE else View.GONE
         map.visibility = if (item.located) View.VISIBLE else View.GONE
         inThread.visibility = if (sent && !gone && threadRoot == null) View.VISIBLE else View.GONE
         composer.visibility = View.GONE

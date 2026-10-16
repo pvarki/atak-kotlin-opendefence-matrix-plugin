@@ -136,6 +136,13 @@
     <string name="kind_undecryptable">Waiting for this message</string>
     <string name="kind_call">Call</string>
     <string name="kind_poll">Poll: %1$s</string>
+    <string name="attach_poll">Poll</string>
+    <string name="poll_question">Question</string>
+    <string name="poll_answers">Answers, one a line</string>
+    <string name="poll_disclosed">Show results before the poll ends</string>
+    <string name="poll_invalid">A poll needs a question and 2 to 20 answers</string>
+    <string name="action_end_poll">End poll</string>
+    <string name="poll_end_question">End this poll? Votes stop and everyone sees the final result.</string>
     <string name="poll_undisclosed">Results show when the poll ends</string>
     <plurals name="poll_votes">
         <item quantity="one">%1$d vote</item>

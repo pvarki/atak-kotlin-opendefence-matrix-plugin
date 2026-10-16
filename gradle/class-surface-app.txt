@@ -278,6 +278,11 @@ android/widget/Button.setAlpha
 android/widget/Button.setEnabled
 android/widget/Button.setOnClickListener
 android/widget/Button.setText
+android/widget/CheckBox
+android/widget/CheckBox.<init>
+android/widget/CheckBox.isChecked
+android/widget/CheckBox.setChecked
+android/widget/CheckBox.setText
 android/widget/EditText
 android/widget/EditText.<init>
 android/widget/EditText.addTextChangedListener
@@ -288,6 +293,7 @@ android/widget/EditText.requestFocus
 android/widget/EditText.setFilters
 android/widget/EditText.setHint
 android/widget/EditText.setInputType
+android/widget/EditText.setMinLines
 android/widget/EditText.setOnEditorActionListener
 android/widget/EditText.setRawInputType
 android/widget/EditText.setSelection
@@ -328,12 +334,15 @@ android/widget/LinearLayout
 android/widget/LinearLayout$LayoutParams
 android/widget/LinearLayout$LayoutParams.<init>
 android/widget/LinearLayout$LayoutParams.topMargin
+android/widget/LinearLayout.<init>
 android/widget/LinearLayout.addView
 android/widget/LinearLayout.findViewById
 android/widget/LinearLayout.getContext
 android/widget/LinearLayout.removeAllViews
 android/widget/LinearLayout.setAlpha
 android/widget/LinearLayout.setGravity
+android/widget/LinearLayout.setOrientation
+android/widget/LinearLayout.setPadding
 android/widget/LinearLayout.setVisibility
 android/widget/ListAdapter
 android/widget/ListView
@@ -1006,6 +1015,7 @@ kotlin/text/StringsKt.contains$default
 kotlin/text/StringsKt.indexOf$default
 kotlin/text/StringsKt.isBlank
 kotlin/text/StringsKt.lastIndexOf$default
+kotlin/text/StringsKt.lines
 kotlin/text/StringsKt.padStart
 kotlin/text/StringsKt.split$default
 kotlin/text/StringsKt.startsWith$default

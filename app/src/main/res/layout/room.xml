@@ -181,6 +181,11 @@
                     android:text="@string/action_info"
                     android:textColor="@color/text" />
                 <TextView
+                    android:id="@+id/action_end_poll"
+                    style="@style/ActionRow"
+                    android:text="@string/action_end_poll"
+                    android:textColor="@color/text" />
+                <TextView
                     android:id="@+id/action_retry"
                     style="@style/ActionRow"
                     android:text="@string/action_retry"
@@ -322,6 +327,18 @@
                 android:drawableTop="@drawable/ic_file"
                 android:minHeight="64dp"
                 android:text="@string/attach_file"
+                android:textAllCaps="false"
+                android:textColor="@color/text" />
+
+            <Button
+                android:id="@+id/attach_poll"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableTop="@drawable/ic_poll"
+                android:minHeight="64dp"
+                android:text="@string/attach_poll"
                 android:textAllCaps="false"
                 android:textColor="@color/text" />
 
