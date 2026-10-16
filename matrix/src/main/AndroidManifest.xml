@@ -11,6 +11,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <uses-feature
         android:name="android.hardware.camera"
@@ -88,6 +89,22 @@
             android:exported="false"
             android:foregroundServiceType="microphone|camera"
             android:process=":call" />
+
+        <!-- An incoming call's ring (PLAN.md S13): the screen a locked phone shows, and Decline. Neither is exported:
+             only the ring notification's PendingIntents reach them. -->
+        <activity
+            android:name="fi.opendefence.atak.matrix.service.RingActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:process=":matrix"
+            android:taskAffinity="fi.opendefence.atak.matrix.ring"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
+        <receiver
+            android:name="fi.opendefence.atak.matrix.service.RingReceiver"
+            android:exported="false"
+            android:process=":matrix" />
 
         <!-- Files the user opens, from this process's private storage. Not exported: a viewer reads one file through
              the grant FilesProvider's PendingIntent gives it. -->

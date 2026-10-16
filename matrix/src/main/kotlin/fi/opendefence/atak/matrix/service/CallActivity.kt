@@ -50,6 +50,8 @@ class CallActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // Answered on a locked phone, the call shows over the lock screen, as a phone call does; started calls do not.
+        if (intent.getBooleanExtra(ANSWERED, false)) setShowWhenLocked(true)
         volumeControlStream = AudioManager.STREAM_VOICE_CALL
         web = WebView(this)
         setContentView(web)
@@ -256,6 +258,7 @@ call.src=${JSONObject.quote(url)};
     companion object {
         const val ROOM = "room"
         const val VIDEO = "video"
+        const val ANSWERED = "answered"
         const val HANG_UP = "fi.opendefence.atak.matrix.HANG_UP"
         private const val HANG_UP_GRACE_MS = 1500L
         private const val ASK = 1

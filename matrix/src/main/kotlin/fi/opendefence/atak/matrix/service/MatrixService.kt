@@ -28,6 +28,7 @@ class MatrixService : Service() {
         gate = CallerGate(packageManager, CallerGate.pins(BuildConfig.ATAK_SIGNERS))
         Matrix.init(this)
         Media.init(cacheDir)
+        Ringer.init(this)
     }
 
     private val binder =

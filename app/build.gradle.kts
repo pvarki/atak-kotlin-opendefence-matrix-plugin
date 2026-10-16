@@ -206,10 +206,12 @@ androidComponents.onVariants { variant ->
                     )
                 check(exported == allowed) { "Exported components: $exported" }
                 // The Matrix process's network; then calls (PLAN.md S13): the microphone and camera, audio routing, the
-                // ongoing call's notification, and the foreground service that keeps a call going behind the map.
+                // call notifications and the ring's full screen, and the foreground service that keeps a call going
+                // behind the map.
                 val requested =
                     setOf("INTERNET", "RECORD_AUDIO", "CAMERA", "MODIFY_AUDIO_SETTINGS", "POST_NOTIFICATIONS") +
-                        setOf("FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MICROPHONE", "FOREGROUND_SERVICE_CAMERA")
+                        setOf("USE_FULL_SCREEN_INTENT", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MICROPHONE") +
+                        setOf("FOREGROUND_SERVICE_CAMERA")
                 check(permissions == requested.map { "android.permission.$it" }.toSet()) { "Requested permissions: $permissions" }
             }
         }

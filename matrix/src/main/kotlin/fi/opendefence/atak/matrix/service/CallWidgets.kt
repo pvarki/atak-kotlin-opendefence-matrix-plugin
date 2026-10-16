@@ -49,6 +49,7 @@ internal object CallWidgets {
         video: Boolean,
     ): String {
         close()
+        Ringer.answered(roomId) // answered here, or from the ring
         val base = elementCall() ?: return ""
         val opened =
             Matrix.signedIn<Pair<Call, String>?>(null) { client ->

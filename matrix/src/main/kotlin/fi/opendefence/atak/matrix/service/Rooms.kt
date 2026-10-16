@@ -142,6 +142,8 @@ internal object Rooms {
 
     private suspend fun row(room: Room): RoomSummary {
         val info = room.roomInfo()
+        val newest = room.latestEvent()
+        Ringer.consider(room, info, newest)
         return RoomSummary().apply {
             id = info.id
             name = info.displayName ?: info.id
@@ -159,7 +161,7 @@ internal object Rooms {
                 }
             sender = ""
             body = ""
-            when (val latest = room.latestEvent()) {
+            when (val latest = newest) {
                 is LatestEventValue.Remote -> latest(latest.timestamp, latest.isOwn, latest.sender, latest.profile, latest.content)
                 is LatestEventValue.Local -> latest(latest.timestamp, true, latest.sender, latest.profile, latest.content)
                 is LatestEventValue.RemoteInvite -> time = latest.timestamp.toLong()
