@@ -656,7 +656,7 @@ handsets only (template rule).
     Element X's Forward drops the CoT, so the import from a second account waits for a second ODMatrix (U2).
   - **Not yet:** the sender's ownership of an item is kept in memory only, so after ATAK restarts only a fresh UID can
     come in; Element X users' live locations on the map (1.x).
-- **S11.** `feat/rooms`: make rooms in the deployment's space and run them (owner, 2026-10-16):
+- **S11.** `feat/rooms`: make rooms in the deployment's space and run them (owner, 2026-10-16). **Done**:
   - **What the platform allows** (matrixrmapi 1.3.1, read 2026-10-16):
     - The space (`#<deployment>-space`) is invite-only, and any member may add a room to it: `m.space.child` is at
       power level 0 there.
@@ -686,6 +686,20 @@ handsets only (template rule).
 
   - **Not in S11:** making or changing spaces, invite-only rooms, room pictures. Matrix cannot delete a room: its
     admins remove it from the space and leave.
+  - **Done on the emulator** (2026-10-16), as ODMXEMU1, a Deploy App admin, with ODMXEMU2 in Element X:
+    - "New room in whole-quail" made "S11 Patrol B": encrypted, open to the space, in it. Element X lists it in
+      whole-quail as open to space members. The SDK's space helper reads both rooms' state from its cache, which a
+      room made a moment ago lacks, so ODMatrix sends `m.space.child` and `m.space.parent` itself, as matrixrmapi does.
+    - Room info: rename (the room's title follows), topic, invite (ODMXEMU2 accepted in Element X), remove from the
+      space, and leave. In 98-General an admin sees every action; in a room where the user has no power, only Leave.
+    - ATAK's pane does not resize for the keyboard, so Create sits in the header and every screen change closes the
+      keyboard.
+    - History shows from when a member joined, as in the standard rooms: an invitee does not see what was said before
+      they joined.
+    - **Not tried:** roles, remove and ban. They need a member the user outranks, and the deployment has none:
+      ODMXEMU2 is a Deploy App admin, so B14 makes them an admin in every new room. U2 tries them.
+    - **For review:** an admin may also remove a standard room from the space (confirmed first); matrixrmapi links it
+      again when it restarts.
 - **S12.** `feat/auto-login`: zero-touch login (R3 B; owner, 2026-10-16). It waits for B15, B16, P3 and P8:
   - **The trigger:** ATAK connects to `tak.<domain>`, which is what the Deploy App's "Auto import package" leads to
     (R1). If ODMatrix is not signed in, it signs in with no tap. The same check runs when the plugin starts with ATAK
