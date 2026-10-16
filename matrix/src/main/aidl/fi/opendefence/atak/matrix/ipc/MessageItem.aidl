@@ -1,8 +1,13 @@
 package fi.opendefence.atak.matrix.ipc;
 
-// One row of a room's timeline (PLAN.md §8 S5): a message, or a day divider. Kinds are RoomSummary's.
+// One row of a room's timeline (PLAN.md §8 S5): a message, a call notice, or a day divider. Kinds are RoomSummary's.
 parcelable MessageItem {
     const int DAY = 100;
+
+    // A call notice's body (kind RoomSummary.CALL, PLAN.md S13): how the call went.
+    const String CALL_VOICE = "voice";
+    const String CALL_VIDEO = "video";
+    const String CALL_DECLINED = "declined";
 
     // In order: a message shows the worst of its own, its edit's and its deletion's.
     const int SENT = 0;

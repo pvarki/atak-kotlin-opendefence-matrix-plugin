@@ -135,6 +135,10 @@
     <string name="kind_deleted">Message deleted</string>
     <string name="kind_undecryptable">Waiting for this message</string>
     <string name="kind_call">Call</string>
+    <string name="call_you">You</string>
+    <string name="call_started_voice">%1$s started a voice call · %2$s</string>
+    <string name="call_started_video">%1$s started a video call · %2$s</string>
+    <string name="call_declined">Call declined · %1$s</string>
     <string name="call_join">Join</string>
     <plurals name="in_call">
         <item quantity="one">Call in progress · %1$d person</item>

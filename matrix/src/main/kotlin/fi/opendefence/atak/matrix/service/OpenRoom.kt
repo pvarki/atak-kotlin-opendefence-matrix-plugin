@@ -642,6 +642,31 @@ internal object OpenRoom {
         }
     }
 
+    // Element Call's notice of a call (PLAN.md S13): who started it, and whether it was voice, video, or declined.
+    private fun call(
+        event: EventTimelineItem,
+        notice: TimelineItemContent.RtcNotification,
+    ) = blank().apply {
+        id = idOf(event)
+        sender = event.sender
+        senderName = nameOf(event.senderProfile, event.sender)
+        own = event.isOwn
+        time = event.timestamp.toLong()
+        kind = RoomSummary.CALL
+        body =
+            when {
+                notice.declinedBy.isNotEmpty() -> MessageItem.CALL_DECLINED
+                notice.callIntent == "audio" -> MessageItem.CALL_VOICE
+                else -> MessageItem.CALL_VIDEO
+            }
+    }
+
+    private fun idOf(event: EventTimelineItem) =
+        when (val target = event.eventOrTransactionId) {
+            is EventOrTransactionId.EventId -> target.eventId
+            is EventOrTransactionId.TransactionId -> target.transactionId
+        }
+
     // ponytail: joins, leaves and room changes stay out of the pane; Element X shows them
     private suspend fun row(item: TimelineItem): MessageItem? {
         item.asVirtual()?.let { virtual ->
@@ -652,13 +677,10 @@ internal object OpenRoom {
             }
         }
         val event = item.asEvent() ?: return null
+        (event.content as? TimelineItemContent.RtcNotification)?.let { return call(event, it) }
         val content = (event.content as? TimelineItemContent.MsgLike)?.content ?: return null
         return blank().apply {
-            id =
-                when (val target = event.eventOrTransactionId) {
-                    is EventOrTransactionId.EventId -> target.eventId
-                    is EventOrTransactionId.TransactionId -> target.transactionId
-                }
+            id = idOf(event)
             sender = event.sender
             senderName = nameOf(event.senderProfile, event.sender)
             own = event.isOwn

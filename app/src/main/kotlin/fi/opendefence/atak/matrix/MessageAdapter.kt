@@ -40,7 +40,7 @@ internal class MessageAdapter(
     var items: List<MessageItem> = emptyList()
         set(value) {
             field = value
-            newestOwn = value.indexOfLast { it.own && it.kind != MessageItem.DAY }
+            newestOwn = value.indexOfLast { it.own && !it.isNotice() }
             notifyDataSetChanged()
         }
     private var newestOwn = -1
@@ -86,7 +86,7 @@ internal class MessageAdapter(
 
     override fun getViewTypeCount() = 2
 
-    override fun getItemViewType(position: Int) = if (items[position].kind == MessageItem.DAY) DAY else MESSAGE
+    override fun getItemViewType(position: Int) = if (items[position].isNotice()) DAY else MESSAGE
 
     override fun getView(
         position: Int,
@@ -94,6 +94,7 @@ internal class MessageAdapter(
         parent: ViewGroup,
     ): View = if (getItemViewType(position) == DAY) day(items[position], convertView) else message(position, convertView, parent)
 
+    // A day divider, or a call notice (docs/ux.md UX-10): a centred line, not a message.
     private fun day(
         item: MessageItem,
         reuse: View?,
@@ -103,7 +104,20 @@ internal class MessageAdapter(
         setTextColor(context.getColor(R.color.muted))
         textSize = 12f
         setPadding(0, dp(10), 0, dp(4))
-        text = DateUtils.formatDateTime(context, item.time, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY)
+        text =
+            if (item.kind == RoomSummary.CALL) {
+                callNotice(item)
+            } else {
+                DateUtils.formatDateTime(context, item.time, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY)
+            }
+    }
+
+    private fun callNotice(item: MessageItem): String {
+        val time = DateFormat.getTimeFormat(context).format(Date(item.time))
+        if (item.body == MessageItem.CALL_DECLINED) return context.getString(R.string.call_declined, time)
+        val who = if (item.own) context.getString(R.string.call_you) else item.senderName.orEmpty()
+        val what = if (item.body == MessageItem.CALL_VOICE) R.string.call_started_voice else R.string.call_started_video
+        return context.getString(what, who, time)
     }
 
     private fun message(
@@ -116,7 +130,7 @@ internal class MessageAdapter(
         val previous = items.getOrNull(position - 1)
         // A run of messages from one person within five minutes shows their name once.
         val sameRun =
-            previous != null && previous.kind != MessageItem.DAY && previous.sender == item.sender && item.time - previous.time < RUN_MS
+            previous != null && !previous.isNotice() && previous.sender == item.sender && item.time - previous.time < RUN_MS
         (row as LinearLayout).gravity = if (item.own) Gravity.END else Gravity.START
         val chosen = selected == item.id
         row.alpha = if (selected == null || chosen) 1f else DIMMED
@@ -314,6 +328,9 @@ internal class MessageAdapter(
         val NAMES = longArrayOf(0xFF3FD6E8, 0xFFE8B93F, 0xFF8FD694, 0xFFF4998C, 0xFFC49BE8, 0xFF7FB0F0)
     }
 }
+
+/** A row that is not a message: a day divider or a call notice. Nothing is done to it. */
+internal fun MessageItem.isNotice() = kind == MessageItem.DAY || kind == RoomSummary.CALL
 
 /** A message as words: its text, or what it is when it has none to show here. */
 internal fun describe(

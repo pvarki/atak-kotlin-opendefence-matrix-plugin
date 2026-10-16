@@ -132,7 +132,7 @@ internal class RoomScreen(
         // Swipe a message right to answer it, as the card's Reply does.
         list.canReply = { position ->
             val item = adapter.getItem(position)
-            item.id.startsWith("$") && item.kind != MessageItem.DAY && item.kind != RoomSummary.DELETED
+            item.id.startsWith("$") && !item.isNotice() && item.kind != RoomSummary.DELETED
         }
         list.onReply = { position ->
             hideActions()
@@ -575,7 +575,7 @@ internal class RoomScreen(
 
     private fun pick(position: Int): Boolean {
         val item = adapter.getItem(position)
-        if (item.kind == MessageItem.DAY) return false
+        if (item.isNotice()) return false
         showActions(item)
         return true
     }
