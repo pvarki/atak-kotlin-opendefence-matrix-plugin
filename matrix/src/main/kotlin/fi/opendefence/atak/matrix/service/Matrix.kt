@@ -7,6 +7,7 @@ import android.os.RemoteException
 import android.util.Log
 import fi.opendefence.atak.matrix.core.ClientSessions
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
+import fi.opendefence.atak.matrix.ipc.LiveShare
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import kotlinx.coroutines.runBlocking
 import org.matrix.rustcomponents.sdk.Client
@@ -117,6 +118,7 @@ internal object Matrix {
         runCatching { listener.onSecurity(verificationCode(), recoveryCode(), Security.flow.stage == Security.Stage.INCOMING) }
         runCatching { listener.onRooms(Rooms.snapshot) }
         runCatching { listener.onConnection(online) }
+        runCatching { listener.onLiveLocations(LiveShares.snapshot) }
         renewalDue()?.let { r -> runCatching { listener.onRenewSession(r.serverName, r.deviceId, r.clientSession.orEmpty()) } }
     }
 
@@ -166,6 +168,8 @@ internal object Matrix {
     }
 
     fun publishRooms(rooms: List<RoomSummary>) = broadcast { onRooms(rooms) }
+
+    fun publishLiveLocations(shares: List<LiveShare>) = broadcast { onLiveLocations(shares) }
 
     // The codes IMatrixListener documents.
     private fun verificationCode() =
@@ -287,6 +291,7 @@ internal object Matrix {
     private suspend fun stopClient() {
         Security.stop()
         OpenRoom.close()
+        LiveShares.stop()
         Rooms.stop()
         syncState?.cancel()
         syncState = null

@@ -17,6 +17,7 @@ import fi.opendefence.atak.matrix.core.PluginLog
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
+import fi.opendefence.atak.matrix.ipc.LiveShare
 import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.Origin
@@ -78,6 +79,9 @@ internal class MatrixLink(
             ) {
                 if (serverName != null && deviceId != null && sessionId != null) onMain { onRenew(serverName, deviceId, sessionId) }
             }
+
+            // Shown on the map from S14's next step; ignored until then.
+            override fun onLiveLocations(shares: MutableList<LiveShare>?) = Unit
 
             override fun onRooms(rooms: MutableList<RoomSummary>?) {
                 val copy = rooms.orEmpty().toList()
@@ -544,7 +548,7 @@ internal class MatrixLink(
         const val SIGNED_IN = 2
         const val FAILED = 3
         const val STARTING = 4
-        private const val API_VERSION = 23
+        private const val API_VERSION = 24
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
     }
 }

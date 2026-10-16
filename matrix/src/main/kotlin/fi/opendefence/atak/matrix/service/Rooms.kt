@@ -138,6 +138,7 @@ internal object Rooms {
     private fun publish() {
         snapshot = rows.toList()
         Matrix.publishRooms(snapshot)
+        LiveShares.track(snapshot.filter { !it.invite }.map { it.id }.toSet())
     }
 
     private suspend fun row(room: Room): RoomSummary {
