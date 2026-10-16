@@ -488,7 +488,7 @@ handsets only (template rule).
     `appops set --uid com.atakmap.app.civ MANAGE_EXTERNAL_STORAGE allow`.
 - **S2.** `chore/bootstrap`, **done** (2026-10-15):
   - the template imported and renamed;
-  - the LICENSE (Apache-2.0) and the §3 rule in AGENTS.md;
+  - the §3 rule in AGENTS.md; the LICENSE file is held back for now (owner, 2026-10-16);
   - the deny scan judging only what ATAK's process reaches, with `scanReach` proving it (B12);
   - the `:matrix` module, its exact-coordinate exception, keep rules, own deny scan and surface lock, and
     `TrustAnchors` (B13);
