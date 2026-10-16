@@ -18,6 +18,9 @@ internal data class SessionRecord(
     val homeserverUrl: String,
     val oauthData: String?,
     val slidingSync: String,
+    // Zero-touch sign-in (PLAN.md S12): matrixrmapi's session, and when to ask for its renewal (ms since the epoch).
+    val clientSession: String? = null,
+    val renewAt: Long? = null,
 ) {
     fun encode(): ByteArray {
         val props = Properties()
@@ -37,6 +40,8 @@ internal data class SessionRecord(
             "homeserverUrl" to homeserverUrl,
             "oauthData" to oauthData,
             "slidingSync" to slidingSync,
+            "clientSession" to clientSession,
+            "renewAt" to renewAt?.toString(),
         )
 
     companion object {
@@ -55,6 +60,8 @@ internal data class SessionRecord(
                 homeserverUrl = need("homeserverUrl"),
                 oauthData = props.getProperty("oauthData"),
                 slidingSync = need("slidingSync"),
+                clientSession = props.getProperty("clientSession"),
+                renewAt = props.getProperty("renewAt")?.toLongOrNull(),
             )
         }
     }

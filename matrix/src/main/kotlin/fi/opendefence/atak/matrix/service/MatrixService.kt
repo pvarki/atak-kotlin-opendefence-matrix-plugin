@@ -8,6 +8,7 @@ import android.os.Binder
 import android.os.IBinder
 import android.os.Parcel
 import android.os.ParcelFileDescriptor
+import fi.opendefence.atak.matrix.core.ClientSessions
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
@@ -59,6 +60,29 @@ class MatrixService : Service() {
             override fun signOut() {
                 Matrix.signOut()
             }
+
+            override fun clientDevice(): String = Matrix.clientDevice()
+
+            override fun clientSession(): String = Matrix.clientSession()
+
+            override fun adoptSession(
+                serverName: String?,
+                userId: String?,
+                deviceId: String?,
+                sessionId: String?,
+                accessToken: String?,
+                expiresInSeconds: Long,
+            ): Boolean =
+                Matrix.adoptSession(
+                    serverName.orEmpty(),
+                    ClientSessions.Session(
+                        userId.orEmpty(),
+                        deviceId.orEmpty(),
+                        sessionId.orEmpty(),
+                        accessToken.orEmpty(),
+                        expiresInSeconds,
+                    ),
+                )
 
             override fun securityScreen(): PendingIntent =
                 PendingIntent.getActivity(
@@ -208,6 +232,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 19
+        const val API_VERSION = 20
     }
 }

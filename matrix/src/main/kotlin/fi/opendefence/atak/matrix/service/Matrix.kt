@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.RemoteCallbackList
 import android.os.RemoteException
 import android.util.Log
+import fi.opendefence.atak.matrix.core.ClientSessions
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import kotlinx.coroutines.runBlocking
@@ -24,9 +25,11 @@ import org.matrix.rustcomponents.sdk.SyncServiceStateObserver
 import org.matrix.rustcomponents.sdk.TaskHandle
 import org.matrix.rustcomponents.sdk.VerificationState
 import java.io.File
+import java.security.SecureRandom
 import java.util.UUID
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
 /**
@@ -41,6 +44,11 @@ internal object Matrix {
     const val STARTING = 4
 
     // MAS takes a private-use redirect scheme that is the reverse DNS of a strict subdomain of client_uri's host.
+    private const val CLIENT_DEVICE = "client-device"
+    private const val DEVICE_LENGTH = 10
+    private const val DEVICE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+    private const val RENEW_RETRY_MS = 3_600_000L
+
     private const val REDIRECT = "fi.opendefence.atak.matrix:/callback"
     private val oauth =
         OAuthConfiguration(
@@ -79,6 +87,8 @@ internal object Matrix {
     private var sync: SyncService? = null
     private var syncState: TaskHandle? = null
     private val retry = Executors.newSingleThreadScheduledExecutor { Thread(it, "odmatrix-retry") }
+    private var renewal: ScheduledFuture<*>? = null
+    private val random = SecureRandom()
     private const val RETRY_S = 10L
 
     @Volatile private var online = true
@@ -107,6 +117,7 @@ internal object Matrix {
         runCatching { listener.onSecurity(verificationCode(), recoveryCode(), Security.flow.stage == Security.Stage.INCOMING) }
         runCatching { listener.onRooms(Rooms.snapshot) }
         runCatching { listener.onConnection(online) }
+        renewalDue()?.let { r -> runCatching { listener.onRenewSession(r.serverName, r.deviceId, r.clientSession.orEmpty()) } }
     }
 
     fun detach(listener: IMatrixListener) {
@@ -230,19 +241,15 @@ internal object Matrix {
     fun signOut() =
         work.execute {
             runBlocking {
-                Security.stop()
-                OpenRoom.close()
-                Rooms.stop()
-                syncState?.cancel()
-                syncState = null
-                online = true
-                runCatching { sync?.stop() }
+                renewal?.cancel(false)
                 runCatching { client?.logout() } // best effort: ends the session at MAS too
+                stopClient()
+                online = true
                 record?.storeDir?.let(::drop)
                 sessionFile.delete()
+                // A new sign-in gets a new device: this one's keys are gone with the store.
+                File(dataRoot, CLIENT_DEVICE).delete()
                 Media.clearViewing()
-                client = null
-                sync = null
                 record = null
                 publish(SIGNED_OUT)
             }
@@ -260,15 +267,141 @@ internal object Matrix {
                 } ?: return@runBlocking publish(SIGNED_OUT)
             record = saved
             try {
-                val restored = build(saved.homeserverUrl, saved.extraCa, saved.storeDir, restoring = true)
-                restored.restoreSession(saved.toSession())
-                client = restored
-                startSync(restored)
-                publish(SIGNED_IN, saved.userId)
+                resume(saved)
             } catch (e: Exception) {
                 fail("Could not reconnect", e, saved.userId)
             }
         }
+
+    // The client for a saved session, syncing; renewal scheduled when matrixrmapi issued it.
+    private suspend fun resume(saved: SessionRecord) {
+        val restored = build(saved.homeserverUrl, saved.extraCa, saved.storeDir, restoring = true)
+        restored.restoreSession(saved.toSession())
+        client = restored
+        startSync(restored)
+        scheduleRenewal()
+        publish(SIGNED_IN, saved.userId)
+    }
+
+    // Everything a signed-in client runs, stopped and closed; the stores stay.
+    private suspend fun stopClient() {
+        Security.stop()
+        OpenRoom.close()
+        Rooms.stop()
+        syncState?.cancel()
+        syncState = null
+        runCatching { sync?.stop() }
+        runCatching { sync?.close() }
+        runCatching { client?.close() }
+        client = null
+        sync = null
+    }
+
+    /** The device zero-touch sign-in asks for (PLAN.md S12): made once and kept, so a renewal keeps its keys. */
+    fun clientDevice(): String = work.submit(Callable { device() }).get()
+
+    private fun device(): String {
+        val file = File(dataRoot, CLIENT_DEVICE)
+        file
+            .takeIf { it.isFile }
+            ?.readText()
+            ?.trim()
+            ?.takeIf(ClientSessions::isDevice)
+            ?.let { return it }
+        return String(CharArray(DEVICE_LENGTH) { DEVICE_CHARS[random.nextInt(DEVICE_CHARS.length)] }).also(file::writeText)
+    }
+
+    /** matrixrmapi's session in use, for renewal and sign-out; "" when signed in otherwise, or not at all. */
+    fun clientSession(): String = record?.clientSession.orEmpty()
+
+    /**
+     * Adopts a session matrixrmapi issued (PLAN.md S12; docs/security/zero-touch-sign-in.md): the first sign-in of
+     * this device, or the renewal of the session in use. Checked again here: ATAK's side checked it too. False when
+     * it is not a session for this device, or it did not start.
+     */
+    fun adoptSession(
+        serverName: String,
+        session: ClientSessions.Session,
+    ): Boolean =
+        work
+            .submit(
+                Callable {
+                    runBlocking {
+                        val now = System.currentTimeMillis()
+                        if (!hostname.matches(serverName) || ClientSessions.check(session, serverName, device()) == null) {
+                            Log.w(TAG, "AUDIT refused a client session that is not this device's")
+                            return@runBlocking false
+                        }
+                        val renewAt = ClientSessions.renewAt(now, session.expiresInSeconds)
+                        val current = record
+                        if (client != null) {
+                            // A renewal: the same session and device, a new token, the same stores.
+                            if (current?.clientSession != session.sessionId) return@runBlocking false
+                            stopClient()
+                            val renewed = current.copy(accessToken = session.accessToken, renewAt = renewAt)
+                            save(renewed)
+                            try {
+                                resume(renewed)
+                            } catch (e: Exception) {
+                                fail("Could not reconnect", e, renewed.userId)
+                            }
+                            return@runBlocking true
+                        }
+                        val storeDir = "store-" + UUID.randomUUID()
+                        try {
+                            val built = build(serverName, null, storeDir, restoring = false)
+                            val first =
+                                SessionRecord(
+                                    serverName = serverName,
+                                    extraCa = null,
+                                    storeDir = storeDir,
+                                    accessToken = session.accessToken,
+                                    refreshToken = null,
+                                    userId = session.userId,
+                                    deviceId = session.deviceId,
+                                    homeserverUrl = built.homeserver(),
+                                    oauthData = null,
+                                    slidingSync = SlidingSyncVersion.NATIVE.name,
+                                    clientSession = session.sessionId,
+                                    renewAt = renewAt,
+                                )
+                            built.restoreSession(first.toSession())
+                            save(first)
+                            client = built
+                            startSync(built)
+                            scheduleRenewal()
+                            publish(SIGNED_IN, first.userId)
+                            true
+                        } catch (e: Exception) {
+                            Log.e(TAG, "a client session did not start", e)
+                            drop(storeDir)
+                            false
+                        }
+                    }
+                },
+            ).get()
+
+    // A zero-touch session due for renewal, or null.
+    private fun renewalDue(): SessionRecord? =
+        record?.takeIf { it.clientSession != null && (it.renewAt ?: 0) <= System.currentTimeMillis() }
+
+    // Asks ATAK's side to renew halfway through the session's life, then hourly until it has.
+    private fun scheduleRenewal() {
+        renewal?.cancel(false)
+        val r = record ?: return
+        val at = r.renewAt ?: return
+        if (r.clientSession == null) return
+        val delay = (at - System.currentTimeMillis()).coerceAtLeast(0)
+        renewal =
+            retry.scheduleWithFixedDelay(
+                {
+                    renewalDue()?.let { due -> broadcast { onRenewSession(due.serverName, due.deviceId, due.clientSession.orEmpty()) } }
+                },
+                delay,
+                RENEW_RETRY_MS,
+                TimeUnit.MILLISECONDS,
+            )
+    }
 
     private suspend fun build(
         server: String,

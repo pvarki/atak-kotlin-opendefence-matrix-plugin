@@ -45,6 +45,9 @@ internal class MatrixLink(
 
     @Volatile private var service: IMatrixService? = null
 
+    /** Zero-touch sign-in's session is due for renewal (IMatrixListener.onRenewSession); on the UI thread. */
+    var onRenew: (serverName: String, deviceId: String, sessionId: String) -> Unit = { _, _, _ -> }
+
     private val listener =
         object : IMatrixListener.Stub() {
             override fun onState(
@@ -66,6 +69,14 @@ internal class MatrixLink(
             }
 
             override fun onConnection(online: Boolean) = onMain { this@MatrixLink.onConnection(online) }
+
+            override fun onRenewSession(
+                serverName: String?,
+                deviceId: String?,
+                sessionId: String?,
+            ) {
+                if (serverName != null && deviceId != null && sessionId != null) onMain { onRenew(serverName, deviceId, sessionId) }
+            }
 
             override fun onRooms(rooms: MutableList<RoomSummary>?) {
                 val copy = rooms.orEmpty().toList()
@@ -474,7 +485,7 @@ internal class MatrixLink(
         const val SIGNED_IN = 2
         const val FAILED = 3
         const val STARTING = 4
-        private const val API_VERSION = 19
+        private const val API_VERSION = 20
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
     }
 }

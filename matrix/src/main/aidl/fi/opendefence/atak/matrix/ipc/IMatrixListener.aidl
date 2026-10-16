@@ -15,4 +15,8 @@ oneway interface IMatrixListener {
 
     // Whether the Matrix server is reachable. Messages sent while offline wait and go when it is back.
     void onConnection(boolean online);
+
+    // Zero-touch sign-in (PLAN.md S12): the session matrixrmapi issued is halfway through its life. ATAK's side asks for
+    // its renewal with the TAK certificate and hands it over with adoptSession; until then this repeats hourly.
+    void onRenewSession(String serverName, String deviceId, String sessionId);
 }

@@ -28,6 +28,16 @@ interface IMatrixService {
 
     void signOut();
 
+    // Zero-touch sign-in (PLAN.md S12; docs/security/zero-touch-sign-in.md). The device this process asks
+    // matrixrmapi's client-session route for: made once, kept until sign-out.
+    String clientDevice();
+    // That route's session in use, for its renewal and revocation; "" when signed in otherwise, or not at all.
+    String clientSession();
+    // Adopts a session the route issued for clientDevice(): a first sign-in, or a renewal of clientSession(). The
+    // token goes one way, into this process. False when it is not a session for this device, or did not start.
+    boolean adoptSession(String serverName, String userId, String deviceId, String sessionId, String accessToken,
+        long expiresInSeconds);
+
     // Opens SecurityActivity in the Matrix process: the only screen that shows or takes a recovery key.
     PendingIntent securityScreen();
 

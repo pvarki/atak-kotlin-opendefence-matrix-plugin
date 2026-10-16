@@ -205,6 +205,18 @@ fi/opendefence/atak/matrix/core/Attachments.fit
 fi/opendefence/atak/matrix/core/Attachments.refused
 fi/opendefence/atak/matrix/core/Attachments.safeName
 fi/opendefence/atak/matrix/core/Attachments.withExtension
+fi/opendefence/atak/matrix/core/ClientSessions
+fi/opendefence/atak/matrix/core/ClientSessions$Session
+fi/opendefence/atak/matrix/core/ClientSessions$Session.<init>
+fi/opendefence/atak/matrix/core/ClientSessions$Session.getAccessToken
+fi/opendefence/atak/matrix/core/ClientSessions$Session.getDeviceId
+fi/opendefence/atak/matrix/core/ClientSessions$Session.getExpiresInSeconds
+fi/opendefence/atak/matrix/core/ClientSessions$Session.getSessionId
+fi/opendefence/atak/matrix/core/ClientSessions$Session.getUserId
+fi/opendefence/atak/matrix/core/ClientSessions.INSTANCE
+fi/opendefence/atak/matrix/core/ClientSessions.check
+fi/opendefence/atak/matrix/core/ClientSessions.isDevice
+fi/opendefence/atak/matrix/core/ClientSessions.renewAt
 fi/opendefence/atak/matrix/core/CotRules
 fi/opendefence/atak/matrix/core/CotRules$Refusal
 fi/opendefence/atak/matrix/core/CotRules.INSTANCE
@@ -306,12 +318,15 @@ java/lang/Runnable
 java/lang/SecurityException
 java/lang/SecurityException.<init>
 java/lang/String
+java/lang/String.<init>
+java/lang/String.charAt
 java/lang/String.format
 java/lang/String.getBytes
 java/lang/String.hashCode
 java/lang/String.length
 java/lang/String.substring
 java/lang/String.toLowerCase
+java/lang/String.valueOf
 java/lang/StringBuilder
 java/lang/StringBuilder.<init>
 java/lang/StringBuilder.append
@@ -334,6 +349,7 @@ java/security/KeyStore.load
 java/security/SecureRandom
 java/security/SecureRandom.<init>
 java/security/SecureRandom.nextBytes
+java/security/SecureRandom.nextInt
 java/security/cert/Certificate
 java/security/cert/CertificateException
 java/security/cert/CertificateFactory
@@ -412,8 +428,12 @@ java/util/concurrent/Future
 java/util/concurrent/Future.get
 java/util/concurrent/ScheduledExecutorService
 java/util/concurrent/ScheduledExecutorService.schedule
+java/util/concurrent/ScheduledExecutorService.scheduleWithFixedDelay
+java/util/concurrent/ScheduledFuture
+java/util/concurrent/ScheduledFuture.cancel
 java/util/concurrent/ThreadFactory
 java/util/concurrent/TimeUnit
+java/util/concurrent/TimeUnit.MILLISECONDS
 java/util/concurrent/TimeUnit.SECONDS
 javax/crypto/Cipher
 javax/crypto/Cipher.doFinal
@@ -436,6 +456,7 @@ kotlin/Pair.getFirst
 kotlin/Pair.getSecond
 kotlin/Result
 kotlin/Result.Companion
+kotlin/Result.box-impl
 kotlin/Result.constructor-impl
 kotlin/Result.exceptionOrNull-impl
 kotlin/Result.isFailure-impl
@@ -521,7 +542,9 @@ kotlin/io/FilesKt
 kotlin/io/FilesKt.copyTo$default
 kotlin/io/FilesKt.deleteRecursively
 kotlin/io/FilesKt.readBytes
+kotlin/io/FilesKt.readText$default
 kotlin/io/FilesKt.writeBytes
+kotlin/io/FilesKt.writeText$default
 kotlin/jdk7/AutoCloseableKt
 kotlin/jdk7/AutoCloseableKt.closeFinally
 kotlin/jvm/functions/Function0
@@ -572,6 +595,7 @@ kotlin/text/StringsKt.split$default
 kotlin/text/StringsKt.startsWith$default
 kotlin/text/StringsKt.substringAfter$default
 kotlin/text/StringsKt.take
+kotlin/text/StringsKt.toLongOrNull
 kotlin/text/StringsKt.trim
 kotlinx/coroutines/BuildersKt
 kotlinx/coroutines/BuildersKt.runBlocking$default
@@ -621,6 +645,7 @@ org/matrix/rustcomponents/sdk/AudioMessageContent.getSource
 org/matrix/rustcomponents/sdk/AudioMessageContent.getVoice
 org/matrix/rustcomponents/sdk/Client
 org/matrix/rustcomponents/sdk/Client.awaitRoomRemoteEcho
+org/matrix/rustcomponents/sdk/Client.close
 org/matrix/rustcomponents/sdk/Client.createRoom
 org/matrix/rustcomponents/sdk/Client.enableAllSendQueues
 org/matrix/rustcomponents/sdk/Client.encryption
@@ -630,6 +655,7 @@ org/matrix/rustcomponents/sdk/Client.getMediaFile
 org/matrix/rustcomponents/sdk/Client.getProfile
 org/matrix/rustcomponents/sdk/Client.getRoom
 org/matrix/rustcomponents/sdk/Client.getSessionVerificationController
+org/matrix/rustcomponents/sdk/Client.homeserver
 org/matrix/rustcomponents/sdk/Client.joinRoomById
 org/matrix/rustcomponents/sdk/Client.loginWithOauthCallback
 org/matrix/rustcomponents/sdk/Client.logout
@@ -1033,6 +1059,7 @@ org/matrix/rustcomponents/sdk/SqliteStoreBuilder
 org/matrix/rustcomponents/sdk/SqliteStoreBuilder.<init>
 org/matrix/rustcomponents/sdk/SqliteStoreBuilder.key
 org/matrix/rustcomponents/sdk/SyncService
+org/matrix/rustcomponents/sdk/SyncService.close
 org/matrix/rustcomponents/sdk/SyncService.roomListService
 org/matrix/rustcomponents/sdk/SyncService.start
 org/matrix/rustcomponents/sdk/SyncService.state
