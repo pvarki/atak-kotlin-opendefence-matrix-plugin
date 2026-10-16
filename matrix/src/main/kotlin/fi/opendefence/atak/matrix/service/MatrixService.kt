@@ -177,6 +177,9 @@ class MatrixService : Service() {
 
             override fun file(itemId: String?): ParcelFileDescriptor? = OpenRoom.file(itemId.orEmpty())
 
+            override fun viewFile(itemId: String?): PendingIntent? =
+                OpenRoom.viewable(itemId.orEmpty())?.let { (uri, mime) -> FilesProvider.viewer(this@MatrixService, uri, mime) }
+
             override fun sendMedia(
                 data: ParcelFileDescriptor?,
                 name: String?,
@@ -205,6 +208,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 17
+        const val API_VERSION = 18
     }
 }

@@ -234,6 +234,7 @@ internal object Matrix {
                 runCatching { client?.logout() } // best effort: ends the session at MAS too
                 record?.storeDir?.let(::drop)
                 sessionFile.delete()
+                Media.clearViewing()
                 client = null
                 sync = null
                 record = null

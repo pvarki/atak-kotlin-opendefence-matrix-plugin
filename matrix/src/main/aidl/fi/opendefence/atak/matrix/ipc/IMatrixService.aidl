@@ -95,6 +95,9 @@ interface IMatrixService {
     Bitmap image(String itemId, int maxPx);
     // An image's or a file's content, decrypted, read only; null on failure.
     ParcelFileDescriptor file(String itemId);
+    // Opens a file message in the app the user picks: the file stays in this process's private storage, and the viewer
+    // gets a read grant for it alone. ATAK, in front, sends the PendingIntent. Null on failure.
+    PendingIntent viewFile(String itemId);
     // Sends data to the open room: a photo, decoded and re-encoded here without its metadata (scaled down unless
     // original), or a file. caption and replyTo may be null; replyTo and from are as in send.
     void sendMedia(in ParcelFileDescriptor data, String name, String mime, boolean image, boolean original,

@@ -42,5 +42,14 @@
             android:exported="false"
             android:process=":matrix"
             android:theme="@android:style/Theme.DeviceDefault" />
+
+        <!-- Files the user opens, from this process's private storage. Not exported: a viewer reads one file through
+             the grant FilesProvider's PendingIntent gives it. -->
+        <provider
+            android:name="fi.opendefence.atak.matrix.service.FilesProvider"
+            android:authorities="fi.opendefence.atak.matrix.files"
+            android:exported="false"
+            android:grantUriPermissions="true"
+            android:process=":matrix" />
     </application>
 </manifest>

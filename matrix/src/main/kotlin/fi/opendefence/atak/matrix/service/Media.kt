@@ -31,11 +31,28 @@ internal object Media {
     private const val PNG = "image/png"
 
     private lateinit var dir: File
+    private lateinit var view: File
 
     /** Clears what an earlier run left: an attachment is copied here only until the SDK has queued it. */
     fun init(cache: File) {
         dir = File(cache, "media").apply { mkdirs() }
         dir.listFiles()?.forEach { it.deleteRecursively() }
+        view = viewing(cache).apply { mkdirs() }
+        clearViewing()
+    }
+
+    /** Where a file the user opened waits for the app that shows it (FilesProvider): private to this process. */
+    fun viewing(cache: File): File = File(cache, "view")
+
+    /** A new folder there for one opened file. */
+    fun viewingSlot(): Pair<String, File> {
+        val token = UUID.randomUUID().toString().replace("-", "")
+        return token to File(view, token).apply { mkdirs() }
+    }
+
+    /** Forgets every opened file: at start, and at sign-out. */
+    fun clearViewing() {
+        view.listFiles()?.forEach { it.deleteRecursively() }
     }
 
     fun scratch(): File = File(dir, UUID.randomUUID().toString()).apply { mkdirs() }

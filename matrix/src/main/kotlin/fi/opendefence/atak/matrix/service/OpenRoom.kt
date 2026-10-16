@@ -1,6 +1,7 @@
 package fi.opendefence.atak.matrix.service
 
 import android.graphics.Bitmap
+import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.os.RemoteException
 import android.util.Log
@@ -388,6 +389,31 @@ internal object OpenRoom {
                 null
             } finally {
                 into.deleteRecursively() // an open descriptor keeps the bytes until ATAK closes it
+            }
+        }
+    }
+
+    /**
+     * A file or image message's content, decrypted into this process's private storage for another app to show
+     * (FilesProvider): its content URI and type, or null on failure.
+     */
+    fun viewable(itemId: String): Pair<Uri, String>? {
+        val attached = answer("open a file") { attachedOf(eventOf(itemId)?.content ?: return@answer null) } ?: return null
+        val client = Matrix.client() ?: return null
+        val name = Attachments.safeName(attached.name)
+        val mime = attached.mime.ifEmpty { FilesProvider.mimeOf(name) }
+        val (token, slot) = Media.viewingSlot()
+        val into = Media.scratch()
+        return runBlocking {
+            try {
+                client.getMediaFile(attached.source, name, mime, true, into.path).use { File(it.path()).copyTo(File(slot, name)) }
+                FilesProvider.uri(token, name) to mime
+            } catch (e: Exception) {
+                Log.e(TAG, "could not open a file", e)
+                slot.deleteRecursively()
+                null
+            } finally {
+                into.deleteRecursively()
             }
         }
     }
