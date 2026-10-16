@@ -552,6 +552,8 @@ handsets only (template rule).
     sender's trust in words, and who has read it and when. Redrawn after owner review as the wireframe's card over
     the room: the message named at the top, round reaction chips with a close chip, one action a row (scrolling in a
     short pane), Delete last in red, and the rest of the room dimmed with the message ringed.
+  - **Swipe to reply** (2026-10-16; §4, 4): a message dragged right follows the finger, and let go past 72 dp it
+    becomes the reply target, as the card's Reply does. Scrolling, taps and long presses are unchanged.
   - **Search** (UX-7, owner, 2026-10-15): Channels filters the chat list and the joinable rooms by name; People asks
     the server's directory; Contents asks the SDK's search index, which the Matrix process keeps encrypted with the
     store key. The index covers messages decrypted since it began; the SDK's history backfill is off, to save data.
@@ -602,9 +604,10 @@ handsets only (template rule).
     comes in 1.x behind a confirmation (§2 R5).
   - **Lint** refuses `android.media.ExifInterface` (known bugs), and AndroidX's would be a new dependency;
     `ImageDecoder` (API 28, the Matrix process's minSdk) applies the orientation itself.
-  - **Not yet:** replying with a photo or a file (the SDK takes `inReplyTo`); downloads "automatically on Wi-Fi"
-    (§4, 6): thumbnails always load, full photos and files on tap; the server's upload limit, which a fixed 100 MB cap
-    stands in for.
+  - **Replies** (2026-10-16): a photo or a file sent while replying answers that message, in a room or a thread, as
+    text does; the bar above the composer shows both. Element X shows them as replies.
+  - **Not yet:** downloads "automatically on Wi-Fi" (§4, 6): thumbnails always load, full photos and files on tap;
+    the server's upload limit, which a fixed 100 MB cap stands in for.
 - **S7.** `feat/voice-messages`: recording and playback. **Done on the emulator** (2026-10-15):
   - **Recording (UX-4):** the send button is the microphone while there is nothing to send. Pressing it starts
     recording at once, with ATAK's microphone permission (no prompt; Android's indicator shows); the field shows a red
@@ -617,7 +620,8 @@ handsets only (template rule).
     decrypts and hands over a descriptor; `MediaPlayer` parses it in Android's media service. Element X's voice
     messages play too. Lengths show as Element X shows them.
   - **Q10, yes.**
-  - **Not yet:** replying with a voice message; a drawn waveform in ODMatrix's own rows.
+  - **Replies** (2026-10-16): a voice message recorded while replying answers that message; Element X shows it so.
+  - **Not yet:** a drawn waveform in ODMatrix's own rows.
 - **S7b.** `feat/threads`: threads (owner, 2026-10-15, after voice messages): a message's thread opens from it, and
   the room shows a thread's reply count. Brought forward from 1.x (§2 R5). **Done on the emulator** (2026-10-15):
   - The room hides what is said in threads (the SDK's live timeline with threaded events hidden); a thread's first
