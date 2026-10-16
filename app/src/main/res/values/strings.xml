@@ -69,7 +69,7 @@
     <string name="new_room_where">In %1$s: everyone there can find and join it. Messages are encrypted.</string>
     <string name="new_room_name">Room name</string>
     <string name="new_room_topic">Topic (optional)</string>
-    <string name="new_room_create">Create room</string>
+    <string name="new_room_create">Create</string>
     <string name="new_room_failed">The room could not be made. Check the connection and try again.</string>
     <string name="settings_account">Signed in as\n%1$s</string>
     <string name="notify_title">Notify me in ATAK about</string>

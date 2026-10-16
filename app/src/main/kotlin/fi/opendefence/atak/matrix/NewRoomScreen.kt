@@ -55,9 +55,7 @@ internal class NewRoomScreen(
                     count: Int,
                 ) = Unit
 
-                override fun afterTextChanged(s: Editable) {
-                    create.isEnabled = Rooms.name(s.toString()) != null
-                }
+                override fun afterTextChanged(s: Editable) = ready(Rooms.name(s.toString()) != null)
             },
         )
     }
@@ -68,18 +66,23 @@ internal class NewRoomScreen(
         name.setText("")
         topic.setText("")
         status.visibility = View.GONE
-        create.isEnabled = false
+        ready(false)
         name.requestFocus()
+    }
+
+    private fun ready(on: Boolean) {
+        create.isEnabled = on
+        create.alpha = if (on) 1f else DIMMED
     }
 
     private fun make() {
         val title = Rooms.name(name.text.toString()) ?: return
-        create.isEnabled = false
+        ready(false)
         status.visibility = View.GONE
         link.createRoom(title, topic.text.toString()) { roomId ->
             if (roomId.isEmpty()) {
                 status.visibility = View.VISIBLE
-                create.isEnabled = true
+                ready(true)
                 return@createRoom
             }
             open(
@@ -89,5 +92,9 @@ internal class NewRoomScreen(
                 },
             )
         }
+    }
+
+    private companion object {
+        const val DIMMED = 0.4f
     }
 }

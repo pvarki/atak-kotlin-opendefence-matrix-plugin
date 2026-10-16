@@ -264,6 +264,7 @@ android/widget/AdapterView$OnItemLongClickListener
 android/widget/BaseAdapter
 android/widget/BaseAdapter.<init>
 android/widget/Button
+android/widget/Button.setAlpha
 android/widget/Button.setEnabled
 android/widget/Button.setOnClickListener
 android/widget/Button.setText

@@ -10,7 +10,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="4dp"
-        android:paddingEnd="18dp">
+        android:paddingEnd="4dp">
 
         <ImageButton
             android:id="@+id/back"
@@ -21,11 +21,26 @@
             android:src="@drawable/ic_back" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:text="@string/new_room"
             android:textColor="@color/text"
             android:textSize="17sp" />
+
+        <!-- In the header, where the keyboard never covers it: ATAK's pane does not resize for the keyboard. -->
+        <Button
+            android:id="@+id/create"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:enabled="false"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:text="@string/new_room_create"
+            android:textAllCaps="false"
+            android:textColor="@color/accent"
+            android:textSize="16sp" />
     </LinearLayout>
 
     <ScrollView
@@ -99,14 +114,4 @@
         </LinearLayout>
     </ScrollView>
 
-    <Button
-        android:id="@+id/create"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="12dp"
-        android:backgroundTint="@color/accent"
-        android:enabled="false"
-        android:minHeight="48dp"
-        android:text="@string/new_room_create"
-        android:textColor="@color/on_accent" />
 </LinearLayout>
