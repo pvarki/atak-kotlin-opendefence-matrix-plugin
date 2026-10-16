@@ -69,19 +69,36 @@ internal object CotImport {
             CotRules.incoming(event.type.orEmpty(), event.how.orEmpty(), uid, item.sender, me.substringAfter(':', ""), onMap)
                 ?: if (rate.allow(item.sender, System.currentTimeMillis())) null else Refusal.RATE
         if (refusal != null) return refuse(context, refusal)
-        attribute(event, context.getString(R.string.cot_from, item.senderName, item.sender))
+        attribute(event, context.getString(R.string.cot_from, CotRules.name(item.senderName.orEmpty()), item.sender))
         CotMapComponent.getInternalDispatcher().dispatch(event)
         settle(uid, item.sender, FIND_TRIES)
     }
 
-    // The remarks say who shared it, ahead of whatever they said.
+    // Only what CotRules keeps reaches ATAK, and one remarks says who shared it, ahead of what they said.
     private fun attribute(
         event: CotEvent,
         from: String,
     ) {
         val detail = event.detail ?: CotDetail("detail").also(event::setDetail)
-        val remarks = detail.getChild("remarks") ?: CotDetail("remarks").also(detail::addChild)
-        remarks.setInnerText(listOf(from, remarks.innerText.orEmpty()).filter { it.isNotBlank() }.joinToString("\n"))
+        val said = detail.getChild("remarks")?.innerText.orEmpty()
+        prune(detail, top = true)
+        detail.addChild(CotDetail("remarks").apply { setInnerText(CotRules.remarks(from, said)) })
+    }
+
+    // Drops, at every depth, each element and attribute CotRules does not keep.
+    private fun prune(
+        parent: CotDetail,
+        top: Boolean,
+    ) {
+        for (child in parent.children.toList()) {
+            val names = child.attributes.orEmpty().map { it.name }
+            if (!CotRules.keepDetail(child.elementName.orEmpty(), top, names)) {
+                parent.removeChild(child)
+                continue
+            }
+            names.filterNot { CotRules.keepAttribute(child.elementName.orEmpty(), it) }.forEach { child.removeAttribute(it) }
+            prune(child, top = false)
+        }
     }
 
     // ATAK places dispatched CoT on its own thread: once the item is there, mark whose it is and go to it.
