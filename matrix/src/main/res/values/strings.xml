@@ -34,4 +34,5 @@
     <string name="matrix_ring_voice">Incoming voice call</string>
     <string name="matrix_ring_answer">Answer</string>
     <string name="matrix_ring_decline">Decline</string>
+    <string name="matrix_call_unavailable">Calls are not available on this deployment yet</string>
 </resources>

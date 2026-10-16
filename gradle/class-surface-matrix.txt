@@ -308,6 +308,9 @@ android/widget/TextView.setText
 android/widget/TextView.setTextIsSelectable
 android/widget/TextView.setTextSize
 android/widget/TextView.setTypeface
+android/widget/Toast
+android/widget/Toast.makeText
+android/widget/Toast.show
 android/window/OnBackInvokedCallback
 android/window/OnBackInvokedDispatcher
 android/window/OnBackInvokedDispatcher.registerOnBackInvokedCallback

@@ -21,10 +21,13 @@ import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import org.json.JSONObject
@@ -222,6 +225,25 @@ call.src=${JSONObject.quote(url)};
             listening = true
             runCatching { service?.ready(widget) }
         }
+
+        // Element Call's page itself did not load: this deployment does not serve it (P14), or cannot be reached.
+        override fun onReceivedError(
+            view: WebView,
+            request: WebResourceRequest,
+            error: WebResourceError,
+        ) = unavailable(request)
+
+        override fun onReceivedHttpError(
+            view: WebView,
+            request: WebResourceRequest,
+            errorResponse: WebResourceResponse,
+        ) = unavailable(request)
+    }
+
+    private fun unavailable(request: WebResourceRequest) {
+        if (!sameOrigin(request.url) || request.url.path != "/room") return // one of its files: the page copes
+        Toast.makeText(this, R.string.matrix_call_unavailable, Toast.LENGTH_LONG).show()
+        finish()
     }
 
     // The microphone and camera, for Element Call's origin alone.
