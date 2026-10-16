@@ -109,6 +109,20 @@ class com/atakmap/net/CertificateEnrollmentClient
 method com/atakmap/comms/app/TLSUtils createSSLContext
 method com/atakmap/comms/app/TLSUtils createSSLSocketFactory
 
+## ATAK network clients that present the user's TAK client key to any host the caller names (main.jar 5.6.0.18)
+# The socket factory falls back to the default client certificate for any server, and the 2-argument getSockFactory
+# turns hostname checks off. Feature APIs that reach the configured TAK server for their own purpose (mission packages,
+# updates, video, raster map sources) are not named here: review covers them.
+class com/atakmap/net/CertificateManager$ExtendedSSLSocketFactory
+method com/atakmap/net/CertificateManager getSockFactory
+package com/atakmap/comms/http/
+class gov/tak/api/engine/net/IHttpClientBuilder
+class gov/tak/api/engine/net/IHttpClient
+class gov/tak/api/engine/net/HttpClientBuilder
+package com/atakmap/android/http/rest/
+class com/atakmap/android/network/TakServerHttpsProtocolHandler
+method com/atakmap/io/UriFactory open
+
 ## ATAK main.jar wrappers of the capabilities above (5.6.0.18; sweep again on every ATAK upgrade)
 package org/apache/commons/lang/reflect/
 method org/apache/commons/lang/ClassUtils getClass
