@@ -286,6 +286,7 @@ android/widget/FrameLayout$LayoutParams.<init>
 android/widget/FrameLayout.addView
 android/widget/FrameLayout.getChildAt
 android/widget/FrameLayout.getContext
+android/widget/FrameLayout.getWindowToken
 android/widget/FrameLayout.removeAllViews
 android/widget/FrameLayout.setBackgroundColor
 android/widget/ImageButton
