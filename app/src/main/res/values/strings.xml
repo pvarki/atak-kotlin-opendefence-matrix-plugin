@@ -73,6 +73,9 @@
     <string name="new_room_create">Create</string>
     <string name="new_room_failed">The room could not be made. Check the connection and try again.</string>
     <string name="room_info">Room info</string>
+    <string name="call_title">Call</string>
+    <string name="call_voice">Voice call</string>
+    <string name="call_video">Video call</string>
     <string name="info_in_space">In %1$s</string>
     <string name="info_rename">Rename room</string>
     <string name="info_topic">Topic</string>

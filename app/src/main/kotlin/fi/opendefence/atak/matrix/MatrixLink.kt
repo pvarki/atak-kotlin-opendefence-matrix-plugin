@@ -452,6 +452,19 @@ internal class MatrixLink(
             )
         }
 
+    /** Opens the call screen for the room (PLAN.md S13), with the camera when [video]; ATAK, in front, sends it. */
+    fun openCall(
+        roomId: String,
+        video: Boolean,
+    ) = call {
+        val screen = connected().callScreen(roomId, video)
+        main.post(
+            object : Runnable {
+                override fun run() = screen.send(context, 0, null, null, null, null, startFromForeground())
+            },
+        )
+    }
+
     // Android 14+ starts another app's activity from a PendingIntent only when the sender in front opts in.
     private fun startFromForeground(): Bundle? =
         when {
@@ -509,7 +522,7 @@ internal class MatrixLink(
         const val SIGNED_IN = 2
         const val FAILED = 3
         const val STARTING = 4
-        private const val API_VERSION = 20
+        private const val API_VERSION = 21
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
     }
 }

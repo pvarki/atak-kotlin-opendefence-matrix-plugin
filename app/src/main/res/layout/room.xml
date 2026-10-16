@@ -32,6 +32,14 @@
             android:textSize="17sp" />
 
         <ImageButton
+            android:id="@+id/room_call"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/call_title"
+            android:src="@drawable/ic_call" />
+
+        <ImageButton
             android:id="@+id/room_info"
             android:layout_width="48dp"
             android:layout_height="48dp"

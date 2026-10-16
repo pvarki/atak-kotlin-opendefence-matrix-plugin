@@ -92,6 +92,24 @@ class MatrixService : Service() {
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
 
+            override fun callScreen(
+                roomId: String?,
+                video: Boolean,
+            ): PendingIntent {
+                val room = roomId.orEmpty()
+                val screen =
+                    Intent(this@MatrixService, CallActivity::class.java)
+                        .putExtra(CallActivity.ROOM, room)
+                        .putExtra(CallActivity.VIDEO, video)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                return PendingIntent.getActivity(
+                    this@MatrixService,
+                    "$room/$video".hashCode(),
+                    screen,
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+            }
+
             override fun searchPeople(term: String?): List<Person> = People.search(term.orEmpty())
 
             override fun directChat(userId: String?): String = People.directChat(userId.orEmpty())
@@ -232,6 +250,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 20
+        const val API_VERSION = 21
     }
 }

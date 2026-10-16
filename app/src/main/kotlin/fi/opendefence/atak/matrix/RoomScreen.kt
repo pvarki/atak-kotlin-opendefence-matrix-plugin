@@ -102,6 +102,7 @@ internal class RoomScreen(
     var onInfo: (roomId: String) -> Unit = {}
     private var atStart = false
     private var roomName = ""
+    private var direct = false
 
     // The thread open here, by its first message's event id; null for the room itself.
     private var threadRoot: String? = null
@@ -139,6 +140,7 @@ internal class RoomScreen(
         // The room's info, from its name or the button beside it (PLAN.md S11).
         onClick(title) { roomId?.let(onInfo) }
         onClick(view.findViewById(R.id.room_info)) { roomId?.let(onInfo) }
+        onClick(view.findViewById(R.id.room_call)) { roomId?.let(::call) }
         onClick(inThread) { act { openThread(it) } }
         val size = (BUTTON_DP * context.resources.displayMetrics.density).toInt()
         sendButton.background = null
@@ -288,6 +290,20 @@ internal class RoomScreen(
         )
     }
 
+    // A direct message offers voice or video; a room's call starts or joins with Element Call's own lobby (docs/ux.md
+    // UX-10).
+    private fun call(id: String) {
+        if (!direct) return link.openCall(id, true)
+        Dialogs.choose(
+            context,
+            context.getString(R.string.call_title),
+            listOf(
+                context.getString(R.string.call_voice) to { link.openCall(id, false) },
+                context.getString(R.string.call_video) to { link.openCall(id, true) },
+            ),
+        )
+    }
+
     fun open(room: RoomSummary) {
         if (roomId == room.id) return markRead()
         close()
@@ -295,6 +311,7 @@ internal class RoomScreen(
         roomId = opened
         roomName = room.name.orEmpty()
         adapter.direct = room.direct
+        direct = room.direct
         showWhere()
         positionAllowed = false
         refreshPin()

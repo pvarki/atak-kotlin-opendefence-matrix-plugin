@@ -116,4 +116,8 @@ interface IMatrixService {
     // Element X draws. replyTo and from are as in send.
     void sendVoice(in ParcelFileDescriptor data, String mime, long durationMs, in float[] waveform, String replyTo,
         in Origin from);
+
+    // Opens the call screen for the room (PLAN.md S13): a new call, or the room's call when it has one. video asks for
+    // the camera too. ATAK, in front, sends the PendingIntent.
+    PendingIntent callScreen(String roomId, boolean video);
 }
