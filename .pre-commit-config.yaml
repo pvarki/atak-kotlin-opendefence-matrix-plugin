@@ -138,7 +138,9 @@ repos:
         stages: [pre-commit]
         entry: 'ProcessBuilder|ProcessHandle|\bRuntime\b|System\.load|\w*ClassLoader\b|loadClass|Class(\.|::)forName|ServiceLoader|MethodHandles|\bget(Declared)?(Method|Field|Constructor)s?\b|setAccessible|java\.lang\.reflect|kotlin\.reflect|X509(Extended)?TrustManager|(?i:hostnameVerifier)|SSLContext\.getDefault|SSLSocketFactory\.getDefault|SSLCertificateSocketFactory|AndroidCAStore|WebView|Html\.fromHtml|defineClass|\bUnsafe\b|\.(declared(Methods|Fields|Constructors)|methods|fields|constructors)\b|\b(isAccessible|trySetAccessible)\b'
         files: '\.kt$'
-        exclude: "^core/src/(probe|reach)/" # the scanner's probes, which must stay forbidden
+        # The scanner's probes, which must stay forbidden; and the call screen, the scan's reviewed exception for web
+        # content (gradle/class-scan-exceptions-matrix.txt, PLAN.md B17).
+        exclude: "^(core/src/(probe|reach)/|matrix/src/main/kotlin/fi/opendefence/atak/matrix/service/CallActivity\\.kt$)"
       # SDK material in build/ must never leave through artifacts or caches; no pwn-request shapes; images by digest.
       - id: ci-sealed
         name: Workflows keep no artifacts or caches and hand out no secrets

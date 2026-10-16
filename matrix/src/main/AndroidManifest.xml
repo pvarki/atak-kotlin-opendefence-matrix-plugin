@@ -3,6 +3,14 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Calls (PLAN.md S13): the call screen asks for them at the first call. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 
     <!-- LoginActivity puts ATAK back in front after sign-in. -->
     <queries>
@@ -10,6 +18,14 @@
     </queries>
 
     <application>
+        <!-- The call screen's web view (PLAN.md S13): no Safe Browsing lookups to Google, no usage metrics. -->
+        <meta-data
+            android:name="android.webkit.WebView.EnableSafeBrowsing"
+            android:value="false" />
+        <meta-data
+            android:name="android.webkit.WebView.MetricsOptOut"
+            android:value="true" />
+
         <!-- The plugin's own process: the SDK's JNA and native code never load in ATAK. No permission can guard it: ATAK
              and the plugin have different signers, and ATAK requests no permission of ours. CallerGate checks the
              caller's UID and ATAK's signer on every transaction instead (PLAN.md §6, attack 3). -->
@@ -43,12 +59,22 @@
             android:process=":matrix"
             android:theme="@android:style/Theme.DeviceDefault" />
 
-        <!-- Calls (PLAN.md S13): the call screen talks to the Matrix process through CallService. Not exported: only
-             the plugin's own UID binds it. -->
+        <!-- Calls (PLAN.md S13). The call screen runs Element Call in a web view, in a process of its own, and talks to
+             the Matrix process through CallService. Neither is exported: ATAK opens the screen through the
+             PendingIntent MatrixService hands out, and only the plugin's own UID binds the service. -->
         <service
             android:name="fi.opendefence.atak.matrix.service.CallService"
             android:exported="false"
             android:process=":matrix" />
+
+        <activity
+            android:name="fi.opendefence.atak.matrix.service.CallActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:process=":call"
+            android:taskAffinity="fi.opendefence.atak.matrix.call"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
 
         <!-- Files the user opens, from this process's private storage. Not exported: a viewer reads one file through
              the grant FilesProvider's PendingIntent gives it. -->

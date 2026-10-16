@@ -164,8 +164,9 @@ android {
     }
 }
 
-// The merged manifest exports exactly the discovery stub and requests no permission. Anything but an absent
-// attribute or a literal false counts as exported, so a resource reference cannot hide one.
+// The merged manifest exports exactly the discovery stub and the Matrix process's two entry points, and requests the
+// network and, for calls, what a call needs. Anything but an absent attribute or a literal false counts as exported, so
+// a resource reference cannot hide one.
 androidComponents.onVariants { variant ->
     val manifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
     val checkSurface =
@@ -204,7 +205,9 @@ androidComponents.onVariants { variant ->
                         "fi.opendefence.atak.matrix.service.LoginActivity",
                     )
                 check(exported == allowed) { "Exported components: $exported" }
-                check(permissions == setOf("android.permission.INTERNET")) { "Requested permissions: $permissions" }
+                // The Matrix process's network; then calls (PLAN.md S13): the microphone and camera, and audio routing.
+                val requested = setOf("INTERNET", "RECORD_AUDIO", "CAMERA", "MODIFY_AUDIO_SETTINGS")
+                check(permissions == requested.map { "android.permission.$it" }.toSet()) { "Requested permissions: $permissions" }
             }
         }
     tasks.named("check") { dependsOn(checkSurface) }
