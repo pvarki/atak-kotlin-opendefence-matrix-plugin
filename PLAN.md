@@ -1,7 +1,7 @@
 # OpenDefence Matrix plugin (ODMatrix): plan
 
-Plan of record. The owner took the decisions on 2026-10-15 and 2026-10-16 (§9). Next: S11 rooms, then S12
-zero-touch login, then the S10 release. The repo is made from `atak-kotlin-opendefence-plugin-template`
+Plan of record. The owner took the decisions on 2026-10-15 and 2026-10-16 (§9). S11 rooms and S12 zero-touch
+login are built; next S13 calls, then the S10 release. The repo is made from `atak-kotlin-opendefence-plugin-template`
 (`chore/bootstrap` c11c459).
 **Good UX is the top priority** (§4).
 
@@ -22,22 +22,22 @@ start now.
    input, and it would sit next to TAK keys and positions. It runs in the plugin APK's own process, behind a
    signer-checked binder. That is the template's documented exception, and the voice plugin's pattern.
 2. **Element X features on a roadmap, written fresh.** 1.0 covers everyday tactical chat (§2 R5): the rooms the
-   user already has, direct messages, text, reactions, voice messages, images, files and E2EE. Calls and video
-   come later. Rooms in the deployment's space are made and run in ODMatrix too (S11); spaces stay in Element X.
+   user already has, direct messages, text, reactions, voice messages, images, files and E2EE. Calls, voice and
+   video, one-to-one and group, come in S13 (B17). Rooms in the deployment's space are made and run in ODMatrix too (S11); spaces stay in Element X.
    Element X is a feature target only. ODMatrix builds on the Apache-2.0 Matrix SDK, and no Element X code, strings
    or assets are copied into it. So it contains no AGPL code and can be Apache-2.0, like the voice plugin (§3).
 3. **"Absolutely nothing" becomes one tap, plus one E2EE verification.** Zero taps comes in S12, with platform
    work (P3) and a reviewed J1 change (B15). The verification is the price of E2EE when the user also runs Element X.
 
-| #   | Requirement                                         | Verdict                                | What changes                                                                                                                          |
-| --- | --------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| R1  | Enrol, then "Auto import package"                   | Works as is                            | Nothing                                                                                                                               |
-| R2  | The TAK update server ships ODMatrix                | Works                                  | The APK goes into the TAK image's `update/<ATAK version>/`. Android still asks once to install                                        |
-| R3  | Automatic login with the client certificate         | One tap now; zero taps in S12          | §2 R3, decision B3                                                                                                                    |
-| R4  | Same Matrix user in ODMatrix and Element X, via MAS | Yes                                    | One E2EE verification per new device                                                                                                  |
-| R5  | Element X features                                  | Yes, on a roadmap                      | 1.0 must-haves include voice messages, images and files. Calls and video later. Rooms of the deployment's space in ODMatrix (B2, S11) |
-| R6  | Location on every message                           | Yes                                    | Opt-in per room, with OPSEC rules                                                                                                     |
-| R7  | Send and receive CoT through Matrix                 | Yes, for items a user chooses to share | Never position tracks; inbound CoT is filtered and stays local                                                                        |
+| #   | Requirement                                         | Verdict                                | What changes                                                                                                                |
+| --- | --------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| R1  | Enrol, then "Auto import package"                   | Works as is                            | Nothing                                                                                                                     |
+| R2  | The TAK update server ships ODMatrix                | Works                                  | The APK goes into the TAK image's `update/<ATAK version>/`. Android still asks once to install                              |
+| R3  | Automatic login with the client certificate         | One tap now; zero taps in S12          | §2 R3, decision B3                                                                                                          |
+| R4  | Same Matrix user in ODMatrix and Element X, via MAS | Yes                                    | One E2EE verification per new device                                                                                        |
+| R5  | Element X features                                  | Yes, on a roadmap                      | 1.0 must-haves include voice messages, images, files and calls (S13). Rooms of the deployment's space in ODMatrix (B2, S11) |
+| R6  | Location on every message                           | Yes                                    | Opt-in per room, with OPSEC rules                                                                                           |
+| R7  | Send and receive CoT through Matrix                 | Yes, for items a user chooses to share | Never position tracks; inbound CoT is filtered and stays local                                                              |
 
 ## 1. What the platform does today
 
@@ -135,15 +135,17 @@ is mostly UI over them. So the roadmap is mostly UI work in our code.
 in, joins rooms the space offers, opens direct messages, makes rooms in the space, and runs the rooms the user has the
 power for: name, topic, members and roles. Spaces, and rooms outside the deployment's space, stay in Element X.
 
-| Release        | Features                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1.0** (must) | **Rooms:** the user's rooms and the space's joinable rooms, with unread counts and mentions, and search; making and running rooms in the deployment's space (S11). **Zero-touch login** (S12). **Threads.** **Direct messages:** start one from the people directory, or from a TAK contact on the map, matching the callsign to the Matrix ID. **Messages:** text, replies, edits, deletions, reactions, mentions, read receipts, typing. **Voice messages**, **images** and **files**, both sending and receiving. **R6:** location chips. **R7:** CoT cards. **E2EE:** setup, verification, recovery key. **Notices:** an unread badge and ATAK notifications |
-| 1.x            | Polls. Playing received video. Element X users' live locations on the map. Opening received KML, KMZ, GPX and data packages in ATAK's importer, after confirmation.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| 2.x            | Calls, voice and video, over MatrixRTC on the platform's LiveKit (B10). Recording and sending video                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| In Element X   | Spaces, and rooms outside the deployment's space. Account, device and security settings beyond ODMatrix's own                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Release        | Features                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1.0** (must) | **Rooms:** the user's rooms and the space's joinable rooms, with unread counts and mentions, and search; making and running rooms in the deployment's space (S11). **Zero-touch login** (S12). **Threads.** **Direct messages:** start one from the people directory, or from a TAK contact on the map, matching the callsign to the Matrix ID. **Messages:** text, replies, edits, deletions, reactions, mentions, read receipts, typing. **Voice messages**, **images** and **files**, both sending and receiving. **R6:** location chips. **R7:** CoT cards. **E2EE:** setup, verification, recovery key. **Notices:** an unread badge and ATAK notifications. **Calls** (S13): voice and video, one-to-one and group, through Element Call served by the platform (B17) |
+| 1.x            | Polls. Playing received video. Element X users' live locations on the map. Opening received KML, KMZ, GPX and data packages in ATAK's importer, after confirmation.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 2.x            | Recording and sending video                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| In Element X   | Spaces, and rooms outside the deployment's space. Account, device and security settings beyond ODMatrix's own                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
-- **Calls:** Element Call is an AGPL web app in a WebView. Bundling it would bring AGPL code into the APK. J1
-  refuses WebViews in ATAK's process. Until 2.x, "Call" opens the room in Element X.
+- **Calls** (B17, S13): Element Call is the AGPL web app that Element X embeds for MatrixRTC calls on LiveKit. ODMatrix
+  never bundles it: the platform serves it unmodified at `call.<domain>` (P14), and ODMatrix opens it in its own
+  `:call` process. The SDK's widget driver, in the Matrix process, answers it, so the call screen never holds the
+  Matrix token. J1 is unchanged: no web content in ATAK's process.
 - **Direct message from the map:** a TAK contact's callsign is lowercased to `@<callsign>:<domain>`. ODMatrix
   checks that the profile exists before opening the DM. Callsigns that users have edited in ATAK fall back to a
   directory search.
@@ -201,7 +203,7 @@ exception, and nothing spreads to ATAK, other plugins or the platform.
 | kotlinx-coroutines, androidx.annotation                                        | Apache-2.0                                  | Use                                                 |
 | Element X Android, including its `libraries/*` modules and its own SDK wrapper | AGPL-3.0                                    | Feature target only                                 |
 | Compound (`compound-android`, `compound-design-tokens`)                        | AGPL-3.0                                    | Do not use: no Element colours, icons or components |
-| Element Call (`element-call-embedded`)                                         | AGPL-3.0                                    | Do not bundle. Calls go to Element X (B10)          |
+| Element Call (`element-call-embedded`)                                         | AGPL-3.0                                    | Never in the APK: the platform serves it (P14, B17) |
 
 "The SDK" means matrix-rust-sdk and its Kotlin bindings. It never means anything from the element-x-android
 repository.
@@ -305,19 +307,23 @@ Each principle is a review check, and every UI pull request says how it meets th
 ## 5. Architecture
 
 ```
- ATAK process (ATAK's UID)                               Plugin process (plugin's UID, INTERNET only)
+ ATAK process (ATAK's UID)                              Plugin processes (the plugin's UID)
  +-- :app [ATAK edge; J1 rules unchanged] ---------+    +-- :matrix [Android edge; own allow-list] -----+
  | MatrixPlugin       <- composition root A        |    | MatrixService      <- composition root B      |
  |   ChatPane: every screen (Views)                |    |   CallerGate: ATAK's signer when it attaches, |
  |   MapGlue: CoT in and out, own position         |    |   its UID on every call                       |
  |   Capture: hold-to-record, camera, picker       |    |   matrix-rust-sdk (JNA, libmatrix_sdk_ffi)    |
  |   Playback, notifications (ATAK's permissions)  |    |   crypto store in the plugin's data dir       |
- |   ServiceClient (explicit component) -----------+----+-> Media: decrypt, decode, scale, re-encode   |
- |      ^  rooms, timeline, bitmaps, files, state <+----+-- LoginActivity (OAuth redirect only)       |
- | :core [pure Kotlin]: CoT filter, location rules,|    +----------------------------------------------+
- |   server-name derivation                        |          | HTTPS, system trust
- +-------------------------------------------------+          v
-                     synapse.<domain>, mas.<domain>, <domain>/.well-known, kc.<domain>:9443 (browser only)
+ |   ServiceClient (explicit component) -----------+----+-> Media: decrypt, decode, scale, re-encode    |
+ |      ^  rooms, timeline, bitmaps, files, state <+----+-- LoginActivity (OAuth redirect only)         |
+ | :core [pure Kotlin]: CoT filter, location rules,|    | CallService: one widget driver per call       |
+ |   server-name derivation                        |    +----------------------^------------------------+
+ +-------------------------------------------------+    +-- :call [own process, same APK] --------------+
+                                                        | CallActivity: Element Call in a WebView,      |
+                                                        |   from call.<domain>; camera and microphone   |
+                                                        +-----------------------------------------------+
+                                                              | HTTPS: synapse., mas., <domain>/.well-known,
+                                                              v call., matrix-rtc. (LiveKit); kc.:9443 (browser)
 ```
 
 **What runs where.** The rule: untrusted bytes are parsed only in the plugin process, while the user-facing pieces
@@ -333,17 +339,22 @@ use ATAK's existing permissions.
 | Playing voice messages                                              | ATAK (`MediaPlayer` from a file descriptor) | Parsing happens in Android's sandboxed media processes, not in ATAK                         |
 | Camera and picking photos or files                                  | ATAK                                        | Uses ATAK's permissions and its activity (S1 Q11)                                           |
 | Notifications                                                       | ATAK                                        | ATAK's style, and ATAK's permission                                                         |
+| Calls: Element Call, camera and microphone (S13)                    | Plugin, its own `:call` process             | J1 refuses web content in ATAK; the web engine stays out of the SDK's process               |
+| Ringing for a call (S13)                                            | Plugin (`:matrix`)                          | A full-screen ring needs the plugin's own notification permissions                          |
 
 - **Modules:**
   - `:core`: pure Kotlin, runs in ATAK's process.
   - `:app`: the ATAK edge.
-  - `:matrix`: an Android library that runs in its own process.
+  - `:matrix`: an Android library that runs in its own process. Its call screen runs in a third process, `:call`
+    (S13).
 
   `:app` may use only `:matrix`'s AIDL package, enforced by a fence as in voice.
 
 - **Scans:**
   - The deny scan and the surface lock cover `:core` and `:app`.
   - `:matrix` gets its own owner-approved allow-list (template AGENTS.md).
+  - `:matrix`'s own classes pass the deny scan too. Only the call screen's classes may use `android/webkit/`, listed
+    in `gradle/class-scan-exceptions-matrix.txt` (B17).
   - The ATAK-ships guard exempts `:matrix` only, so that it can bundle its own kotlin-stdlib, coroutines and JNA.
 - **Homeserver discovery** needs no new platform work:
   1. ATAK's connected TAK server `tak.<domain>` gives the server name `<domain>`.
@@ -359,36 +370,42 @@ use ATAK's existing permissions.
   - CoT XML, capped;
   - the user's own position, only when R6 allows it;
   - the login and verification state;
-  - in S12 only, the minted token, one way into the plugin.
+  - in S12 only, the minted token, one way into the plugin;
+  - in S13, whether a room has a call, and a PendingIntent that opens the call screen.
 
   **Never:** TAK keys, Matrix tokens on their way out of the plugin, or E2EE keys.
 
+- **Calls** (S13): the call screen binds a service of the Matrix process that is not exported, so only the plugin's
+  own UID reaches it. Element Call's widget messages cross that binder as JSON; the token never does.
 - **Lifetime:** ATAK keeps the service bound while ATAK runs, so v1 has no push.
 - **Dependencies (B6), exact versions with verification metadata:**
   - `org.matrix.rustcomponents:sdk-android`: Apache-2.0, a prebuilt native AAR from Maven Central.
   - JNA 5.18.1, kotlinx-coroutines-core, androidx.annotation.
   - kotlin-stdlib, bundled in `:matrix` only.
+  - S13 adds none: the call screen uses the system WebView. androidx.webkit only if S13a Q15 needs it (B18).
 
 ## 6. Security
 
 | Jewel    | What                                | Guard                                                                                                                                                                                                                                                                    |
 | -------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | J1       | ATAK's process: TAK keys, positions | The template's rules, unchanged. New flows: the user's own position goes out under the R6 rules; CoT comes in through the R7 filter, internal dispatch only; raw bitmaps and file descriptors from the plugin. In S12, one reviewed mTLS call with ATAK's socket factory |
-| JM (new) | The Matrix session and E2EE keys    | Kept in the plugin's data dir. The crypto store is encrypted with a key held in Android Keystore. Never sent across the binder. Logout wipes them. Revoking a user in Deploy App deactivates the account                                                                 |
+| JM (new) | The Matrix session and E2EE keys    | Kept in the plugin's data dir. The crypto store is encrypted with a key held in Android Keystore. Never sent across the binder. Logout wipes them. Revoking a user in Deploy App deactivates the account. The call screen never holds the token (S13)                    |
 | J2       | Release and signing                 | Unchanged: TPP signs. CallerGate pins the production ATAK signers in release builds, and the SDK signer in debug builds only                                                                                                                                             |
 | J3       | Supply chain                        | The largest third-party binary in the stack: Element's prebuilt native SDK. Exact pin with sha256, an SBOM from TPP, and an update within days of an SDK security release                                                                                                |
 
 Attack paths:
 
-| #   | Attack                                                                   | Mitigation                                                                                                                                |
-| --- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | A room member forges CoT to move a friendly marker or plant a fake one   | UID rules, the type allow-list, sender attribution, internal dispatch only                                                                |
-| 2   | A position leaks to another server, or through a photo's EXIF data       | R6's encrypted, same-homeserver-only rule; federation is off; outgoing images are re-encoded                                              |
-| 3   | Another app binds the exported service to read chats or send as the user | CallerGate (signer and UID), as voice does                                                                                                |
-| 4   | Another app sends a crafted redirect to the OAuth activity               | The SDK checks the OAuth state and PKCE values; the activity takes nothing else                                                           |
-| 5   | A hostile media file, or a parsing bug in the Rust SDK                   | Both are handled in the plugin process. ATAK receives raw pixels, audio for the system's sandboxed media processes, and capped plain data |
-| 6   | Covert recording                                                         | Recording runs only while the record button is held in the pane, and Android's microphone indicator shows it                              |
-| 7   | A flood of events                                                        | Rate caps on the binder and on CoT import, plus Synapse's own rate limit                                                                  |
+| #   | Attack                                                                    | Mitigation                                                                                                                                                                                                                                                                                                                                                                                                                |
+| --- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | A room member forges CoT to move a friendly marker or plant a fake one    | UID rules, the type allow-list, sender attribution, internal dispatch only                                                                                                                                                                                                                                                                                                                                                |
+| 2   | A position leaks to another server, or through a photo's EXIF data        | R6's encrypted, same-homeserver-only rule; federation is off; outgoing images are re-encoded                                                                                                                                                                                                                                                                                                                              |
+| 3   | Another app binds the exported service to read chats or send as the user  | CallerGate (signer and UID), as voice does                                                                                                                                                                                                                                                                                                                                                                                |
+| 4   | Another app sends a crafted redirect to the OAuth activity                | The SDK checks the OAuth state and PKCE values; the activity takes nothing else                                                                                                                                                                                                                                                                                                                                           |
+| 5   | A hostile media file, or a parsing bug in the Rust SDK                    | Both are handled in the plugin process. ATAK receives raw pixels, audio for the system's sandboxed media processes, and capped plain data                                                                                                                                                                                                                                                                                 |
+| 6   | Covert recording                                                          | Recording runs only while the record button is held in the pane, and Android's microphone indicator shows it                                                                                                                                                                                                                                                                                                              |
+| 7   | A flood of events                                                         | Rate caps on the binder and on CoT import, plus Synapse's own rate limit                                                                                                                                                                                                                                                                                                                                                  |
+| 8   | `call.<domain>` serves hostile script (a compromised platform web server) | The widget driver grants only Element Call's capabilities, in that room, for this device; no token. The camera and microphone work only while the call screen is open, under Android's indicators. Navigation stays on that origin; no file or content access. The page runs in WebView's sandboxed renderer. Limit: `:call` shares the plugin's UID, so a renderer that escapes its sandbox reaches the Matrix store too |
+| 9   | A call joins, or turns the camera on, without the user                    | Only the user's tap starts, answers or joins a call. A ring never answers itself                                                                                                                                                                                                                                                                                                                                          |
 
 **Crown-jewel check** (`pvarki-crown-jewels`, 2026-10-16; the report stays out of this repo): ODMatrix's own
 guards held (the binder gate, sealed storage, logs, rendering). Fixed after it, with the owner's agreement: CoT details
@@ -404,7 +421,9 @@ offline.
 - the new dependencies (B6);
 - ATAK's microphone and camera are used for voice messages and photos;
 - positions leave the device into Matrix (opt-in);
-- CoT enters ATAK from outside TAK Server.
+- CoT enters ATAK from outside TAK Server;
+- S13: a web engine in a third process, loading Element Call from the platform; the plugin's own camera,
+  microphone, full-screen ring and foreground-service permissions.
 
 ## 7. Changes outside this repo
 
@@ -423,6 +442,7 @@ offline.
 | P11 | opendefence-platform `k8s/app-matrix`                                    | Split `matrix-secrets`: Synapse gets only its own secret, not MAS's admin credential                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Now                                                                                  |
 | P12 | opendefence-platform (logging), python-tak-rmapi                         | Keep bearer links and user ids out of logs (takrmapi and Traefik access logs); authentication and a network policy on Loki; Grafana behind mTLS                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Now; S12                                                                             |
 | P13 | python-matrix-rmapi                                                      | Members can relink or blank any room in the deployment's space (`m.space.child` at 0): add user rooms through the bot instead, and sweep the space's rooms on demotion                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 1.x                                                                                  |
+| P14 | opendefence-platform `k8s/app-matrix`                                    | Serve Element Call 0.26.1 (`ghcr.io/element-hq/element-call`, AGPL-3.0, unmodified, pinned by digest) at `call.<domain>`: a deployment, a service and an IngressRoute, with DNS and TLS for the host. Its `config.json` names the homeserver and the LiveKit focus. Security headers: a strict CSP, `frame-ancestors 'none'`, no referrer. The well-known and lk-jwt-service already serve calls (§1)                                                                                                                                                                                                                                           | S13                                                                                  |
 
 **Seen on the way, outside this plan's scope:**
 
@@ -748,7 +768,44 @@ handsets only (template rule).
       deployed matrixrmapi, which answered 404 as it has no P3 yet; ODMatrix then fell back to the browser.
     - Q14. When a user P3 made later signs in to Element X through Keycloak, does MAS link them to the same account
       (P2)?
-- **S10.** `chore/release` 1.0.0, after S11 and S12: U3, TPP, the update server (P1), and the third-party notices,
+- **S13.** `feat/calls`: voice and video calls, one-to-one and group (owner, 2026-10-16; B17). The plan:
+  - **The engine:** Element Call, served by the platform at `call.<domain>` (P14), is the same app Element X embeds,
+    so calls work with Element X users from the start. The Matrix process builds the call with the SDK's widget API
+    (`newVirtualElementCallWidget`, `generateWebviewUrl`, `makeWidgetDriver`) and grants it only
+    `getElementCallRequiredPermissions` for that room and device. Rooms are encrypted, so calls use per-participant
+    keys.
+  - **The call screen:** `CallActivity` in a third process, `:call`. It is not exported, and opens through a
+    PendingIntent the Matrix process hands ATAK's side, as `SecurityActivity` does. It shows the page full screen and
+    asks for the camera and microphone at the first call. Home or Back shrinks it to picture-in-picture over the
+    map. An ongoing-call notification (a foreground service for the microphone, and the camera in video) brings it
+    back or hangs up.
+  - **The page:** only `https://call.<domain>`. Navigation elsewhere is refused, file and content access are off,
+    media permission requests from any other origin are refused, Safe Browsing is off (it would send lookups to
+    Google), and the WebView keeps its own data directory.
+  - **Ringing:** a direct-message call rings the other person (Element Call's `m.rtc.notification`). The Matrix
+    process sees it and shows a full-screen ring with Answer and Decline (`declineCall`). Group calls notify only,
+    and their rooms show Join.
+  - **The pane (UX-10):** a Call button in the room header; Voice or Video in a direct message; Join while a room has
+    a call (`hasActiveRoomCall`, `activeRoomCallParticipants`); a call mark in Chats.
+  - **Permissions:** `CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `POST_NOTIFICATIONS`,
+    `USE_FULL_SCREEN_INTENT`, `FOREGROUND_SERVICE` with `_MICROPHONE` and `_CAMERA`; `BLUETOOTH_CONNECT` only if Q19
+    needs it.
+  - **Before P14 runs on a deployment:** debug builds may load the upstream release from the developer's machine
+    over `adb reverse` (`http://localhost`, a secure context), set in `local.properties`. Release builds know only
+    `https://call.<domain>`.
+  - **The write-up** docs/security/calls.md comes with the build, for the owner's review.
+  - **S13a, a spike first**, on the emulator against whole-quail, with Element X as the other side:
+    - Q15. Does a bridge of the framework's own APIs (a JavaScript interface in, `evaluateJavascript` out) carry the
+      widget API from the page's first message? If not, androidx.webkit's document-start script and origin-checked
+      listener (B18).
+    - Q16. A direct-message call and a group call with Element X, end-to-end encrypted, with audio and video both
+      ways.
+    - Q17. Does the Matrix process see an incoming ring while ATAK runs, soon enough to ring? Does Element X see a
+      decline?
+    - Q18. Does the call carry on in picture-in-picture while the user works the map?
+    - Q19. Earpiece, speaker and Bluetooth: does WebView's own audio route do, or does ODMatrix need Element Call's
+      `controlledAudioDevices` and its own switch?
+- **S10.** `chore/release` 1.0.0, after S11, S12 and S13: U3, TPP, the update server (P1), and the third-party notices,
   generated from matrix-rust-sdk's `Cargo.lock` at the pinned version (Apache-2.0 §4). The notices are done (§3).
 - **Then 1.x and 2.x**, one slice per feature (§2 R5).
 
@@ -756,12 +813,13 @@ handsets only (template rule).
 
 B1, B2 and B11 to B13 were answered by the owner on 2026-10-15. B3 to B10 were accepted as recommended with the
 owner's "Go!" the same day. On 2026-10-16 the owner changed B2 and B3, and B14 after the crown-jewel check. B15 and
-B16 go ahead (owner, 2026-10-16).
+B16 go ahead (owner, 2026-10-16). The same day the owner brought calls into 1.0 (B2, B10) and chose their engine
+(B17); B18 is open.
 
 | #   | Decision                                                                                                                                                                                            | Taken                                                                                                                                                                                                                                                                                                                                  | Blocks |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | B1  | Matrix runs on the device, in the plugin's own process. This closes voice N12 the other way                                                                                                         | Yes (owner)                                                                                                                                                                                                                                                                                                                            | S1     |
-| B2  | Scope: the §2 R5 roadmap. 1.0 must include voice messages, images and files. Calls and video come later. Rooms of the deployment's space are made and run in ODMatrix                               | **Changed** (owner, 2026-10-16): room management was Element X's                                                                                                                                                                                                                                                                       | S11    |
+| B2  | Scope: the §2 R5 roadmap. 1.0 must include voice messages, images, files and calls. Rooms of the deployment's space are made and run in ODMatrix                                                    | **Changed** (owner, 2026-10-16): room management was Element X's; calls were 2.x                                                                                                                                                                                                                                                       | S11    |
 | B3  | Login: A now; B (zero taps: P3 and one mTLS call with ATAK's socket factory) before 1.0                                                                                                             | **Changed** (owner, 2026-10-16): B was 1.x                                                                                                                                                                                                                                                                                             | S12    |
 | B4  | E2EE: accept the one-time verification. The first device turns on key backup and shows the recovery key once                                                                                        | Yes                                                                                                                                                                                                                                                                                                                                    | S4     |
 | B5  | Location on messages: on in every room R6 allows, direct messages included (owner, 2026-10-15)                                                                                                      | Yes                                                                                                                                                                                                                                                                                                                                    | S8     |
@@ -769,13 +827,15 @@ B16 go ahead (owner, 2026-10-16).
 | B7  | Import CoT from senders on our homeserver only, with the type allow-list                                                                                                                            | Yes                                                                                                                                                                                                                                                                                                                                    | S9     |
 | B8  | Event namespace `fi.opendefence.*`                                                                                                                                                                  | Yes                                                                                                                                                                                                                                                                                                                                    | S8     |
 | B9  | Licence: Apache-2.0, with no AGPL code. Element X is a feature target under the §3 rule                                                                                                             | Yes                                                                                                                                                                                                                                                                                                                                    | S2     |
-| B10 | Calls: hand off to Element X until 2.x, then MatrixRTC on LiveKit                                                                                                                                   | Yes                                                                                                                                                                                                                                                                                                                                    | 2.x    |
+| B10 | Calls: hand off to Element X until 2.x, then MatrixRTC on LiveKit                                                                                                                                   | **Changed** (owner, 2026-10-16): calls in ODMatrix in S13, through Element Call (B17)                                                                                                                                                                                                                                                  | S13    |
 | B11 | Which ATAK baselines to build for                                                                                                                                                                   | **5.6 only** (owner, 2026-10-15)                                                                                                                                                                                                                                                                                                       | S10    |
 | B12 | How the plugin process gets its own allow-list                                                                                                                                                      | **One APK** (owner, 2026-10-15). The deny scan covers every class reachable from the ATAK entry point (`plugin.xml`), and stays a hard stop there. `:matrix` gets its own owner-approved allow-list, and the ATAK-ships guard exempts its exact coordinates only. The scanner change gets a security review in S2                      | S2     |
 | B13 | TLS trust for Matrix traffic                                                                                                                                                                        | **Pinned ISRG roots plus the platform CA** (owner, 2026-10-15). The ISRG Root X1 and X2 ship in the APK. A deployment that is not on Let's Encrypt delivers its CA as a PEM preference in the data package (P7). ATAK's side reads that public preference and hands it to the Matrix process, without touching ATAK's trust store (J1) | S3     |
 | B14 | Who has power in a room a user makes                                                                                                                                                                | **The creator alone** (owner, 2026-10-16, after the crown-jewel check). Copying the space's admins left a demoted admin with power nobody could take back                                                                                                                                                                              | S11    |
 | B15 | S12's J1 relaxation: one class in ATAK's process (`TakKeySockets`) uses ATAK's key-carrying socket factory for HTTPS to `matrix.<domain>` of a connected TAK server; the plugin never holds the key | **Going ahead with B** (owner, 2026-10-16), over A+ made zero-touch by an MDM (odmdmkit: silent installs, Chrome's automatic certificate choice). docs/security/zero-touch-sign-in.md is the write-up; its production preconditions stand                                                                                              | S12    |
 | B16 | P3 in python-matrix-rmapi: client sessions for the verified certificate's callsign, client API on one device, 7 days, renewed by MAS's regenerate, revocable; behind issue 01's fix                 | **Going ahead** (owner, 2026-10-16), with B15. Built locally on `feat/client-session` (a worktree at `../python-matrix-rmapi`), never pushed                                                                                                                                                                                           | S12    |
+| B17 | The call engine                                                                                                                                                                                     | **Element Call, served by the platform** (owner, 2026-10-16; P14), in ODMatrix's own `:call` process, with one scan exception for its web view. Not chosen: native LiveKit (new dependencies, and our own MatrixRTC and E2EE key exchange to keep in step with Element Call), or Element X hand-off                                    | S13    |
+| B18 | androidx.webkit for the call screen's message bridge                                                                                                                                                | **Open:** only if S13a Q15 shows the framework's own APIs cannot carry the widget API reliably                                                                                                                                                                                                                                         | S13    |
 
 ## 10. Risks
 
