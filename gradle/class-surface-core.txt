@@ -1,5 +1,7 @@
 java/lang/Appendable
 java/lang/Appendable.append
+java/lang/Boolean
+java/lang/Boolean.hashCode
 java/lang/CharSequence
 java/lang/CharSequence.charAt
 java/lang/CharSequence.length
@@ -22,6 +24,7 @@ java/lang/Integer.valueOf
 java/lang/Iterable
 java/lang/Iterable.iterator
 java/lang/Long
+java/lang/Long.hashCode
 java/lang/Long.valueOf
 java/lang/Math
 java/lang/Math.abs
@@ -39,10 +42,12 @@ java/lang/Number.longValue
 java/lang/Object
 java/lang/Object.<init>
 java/lang/Object.clone
+java/lang/Object.hashCode
 java/lang/Object.toString
 java/lang/String
 java/lang/String.format
 java/lang/String.getBytes
+java/lang/String.hashCode
 java/lang/String.length
 java/lang/String.substring
 java/lang/String.toLowerCase
