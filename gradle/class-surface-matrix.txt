@@ -317,7 +317,6 @@ java/time/Duration.ofMillis
 java/time/Duration.toMillis
 java/util/ArrayList
 java/util/ArrayList.<init>
-java/util/ArrayList.add
 java/util/Arrays
 java/util/Arrays.copyOf
 java/util/Collection
@@ -329,9 +328,6 @@ java/util/Comparator
 java/util/HashMap
 java/util/HashMap.<init>
 java/util/HashMap.get
-java/util/HashSet
-java/util/HashSet.<init>
-java/util/HashSet.add
 java/util/Iterator
 java/util/Iterator.hasNext
 java/util/Iterator.next
@@ -462,6 +458,7 @@ kotlin/collections/IntIterator.nextInt
 kotlin/collections/MapsKt
 kotlin/collections/MapsKt.emptyMap
 kotlin/collections/MapsKt.getValue
+kotlin/collections/MapsKt.mapCapacity
 kotlin/collections/SetsKt
 kotlin/collections/SetsKt.setOf
 kotlin/comparisons/ComparisonsKt
@@ -514,6 +511,7 @@ kotlin/jvm/internal/Lambda.<init>
 kotlin/ranges/IntRange
 kotlin/ranges/IntRange.<init>
 kotlin/ranges/RangesKt
+kotlin/ranges/RangesKt.coerceAtLeast
 kotlin/ranges/RangesKt.coerceIn
 kotlin/ranges/URangesKt
 kotlin/ranges/URangesKt.coerceAtMost-eb3DHEI
@@ -829,6 +827,7 @@ org/matrix/rustcomponents/sdk/RoomHistoryVisibility
 org/matrix/rustcomponents/sdk/RoomHistoryVisibility$Joined
 org/matrix/rustcomponents/sdk/RoomHistoryVisibility$Joined.INSTANCE
 org/matrix/rustcomponents/sdk/RoomInfo
+org/matrix/rustcomponents/sdk/RoomInfo.getCreators
 org/matrix/rustcomponents/sdk/RoomInfo.getDisplayName
 org/matrix/rustcomponents/sdk/RoomInfo.getId
 org/matrix/rustcomponents/sdk/RoomInfo.getMembership
@@ -983,7 +982,6 @@ org/matrix/rustcomponents/sdk/SlidingSyncVersionBuilder
 org/matrix/rustcomponents/sdk/SlidingSyncVersionBuilder.DISCOVER_NATIVE
 org/matrix/rustcomponents/sdk/SlidingSyncVersionBuilder.NATIVE
 org/matrix/rustcomponents/sdk/SpaceRoom
-org/matrix/rustcomponents/sdk/SpaceRoom.getCanonicalAlias
 org/matrix/rustcomponents/sdk/SpaceRoom.getDisplayName
 org/matrix/rustcomponents/sdk/SpaceRoom.getJoinRule
 org/matrix/rustcomponents/sdk/SpaceRoom.getNumJoinedMembers-s-VKNKU

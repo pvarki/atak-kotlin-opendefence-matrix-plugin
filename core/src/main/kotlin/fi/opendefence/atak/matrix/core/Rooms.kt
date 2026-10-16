@@ -38,29 +38,23 @@ object Rooms {
             "org.matrix.msc3401.call.member" to MEMBER,
         )
 
-    /**
-     * The space new rooms go into, from those the user may add rooms to, as (room id, canonical alias): matrixrmapi's
-     * `#<deployment>-space` on the user's server, else the only one. Null when there is none, or no telling which.
-     */
-    fun deploymentSpace(
-        spaces: List<Pair<String, String?>>,
-        server: String,
-    ): String? =
-        spaces.firstOrNull { (_, alias) -> alias != null && alias.startsWith("#") && alias.endsWith("-space:$server") }?.first
-            ?: spaces.singleOrNull()?.first
+    /** The platform's bot (matrixrmapi's `SYNAPSE_BOT_USERNAME`), which makes the deployment's space. */
+    const val BOT = "matrixrmapi-bot"
 
     /**
-     * A new room's users and their levels: whoever has power in the space keeps it there (PLAN.md B14), so the
-     * deployment's admins can moderate every room in it, and the creator is an admin.
+     * The deployment's space among the user's spaces, given each one's creators: the one the platform's bot made on
+     * the user's server. No user can make a room whose creator is the bot, so a lookalike name or alias cannot stand in.
      */
-    fun users(
-        space: Map<String, Long>,
-        creator: String,
-    ): Map<String, Int> {
-        // ponytail: room version 10 lists the creator; room version 12 refuses it there, so drop it on that upgrade
-        val kept = space.filterValues { it > MEMBER }.mapValues { it.value.coerceAtMost(Int.MAX_VALUE.toLong()).toInt() }
-        return kept + (creator to maxOf(ADMIN, kept[creator] ?: MEMBER))
-    }
+    fun deploymentSpace(
+        creators: Map<String, List<String>>,
+        server: String,
+    ): String? = creators.entries.firstOrNull { (_, made) -> "@$BOT:$server" in made }?.key
+
+    /**
+     * A new room's users and their levels: its creator, as admin, and nobody else (owner, 2026-10-16, after the
+     * crown-jewel check). Copying the space's admins left a demoted admin with power nobody could take back.
+     */
+    fun users(creator: String): Map<String, Int> = mapOf(creator to ADMIN)
 
     /** The role a level shows as: admin, moderator or member. */
     fun role(level: Long): Int =

@@ -43,12 +43,6 @@ internal object RoomAdmin {
             val title = requireNotNull(Rooms.name(name)) { "not a room name" }
             val about = requireNotNull(Rooms.topic(topic)) { "not a topic" }
             val space = checkNotNull(deploymentSpace(client)) { "no space to add rooms to" }
-            val spaceLevels =
-                client
-                    .getRoom(space.roomId)
-                    ?.getPowerLevels()
-                    ?.userPowerLevels()
-                    .orEmpty()
             val id =
                 client.createRoom(
                     CreateRoomParameters(
@@ -68,7 +62,7 @@ internal object RoomAdmin {
                                 null,
                                 null,
                                 null,
-                                Rooms.users(spaceLevels, client.userId()),
+                                Rooms.users(client.userId()),
                                 Rooms.EVENTS,
                             ),
                         joinRuleOverride = JoinRule.Restricted(listOf(AllowRule.RoomMembership(space.roomId))),
@@ -188,12 +182,9 @@ internal object RoomAdmin {
         )
     }
 
-    // The space new rooms go into: the deployment's, among those the user may add rooms to (PLAN.md S11).
-    private suspend fun deploymentSpace(client: Client): SpaceRoom? {
-        val spaces = client.spaceService().editableSpaces()
-        val id = Rooms.deploymentSpace(spaces.map { it.roomId to it.canonicalAlias }, client.userId().substringAfter(':'))
-        return spaces.firstOrNull { it.roomId == id }
-    }
+    // The space new rooms go into: the deployment's, when the user may add rooms to it (PLAN.md S11).
+    private suspend fun deploymentSpace(client: Client): SpaceRoom? =
+        Spaces.deployment(client)?.takeIf { space -> client.spaceService().editableSpaces().any { it.roomId == space.roomId } }
 
     // Joined members, then invited ones; within each, by rank, then by name.
     private suspend fun members(room: Room): List<Member> {

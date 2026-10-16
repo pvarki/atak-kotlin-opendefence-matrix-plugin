@@ -675,7 +675,6 @@ java/lang/IllegalArgumentException.<init>
 java/lang/IllegalStateException
 java/lang/IllegalStateException.<init>
 java/lang/Integer
-java/lang/Integer.intValue
 java/lang/Integer.valueOf
 java/lang/Iterable
 java/lang/Iterable.iterator
@@ -753,9 +752,9 @@ java/util/Iterator.hasNext
 java/util/Iterator.next
 java/util/LinkedHashMap
 java/util/LinkedHashMap.<init>
-java/util/LinkedHashMap.put
 java/util/List
 java/util/List.add
+java/util/List.contains
 java/util/List.get
 java/util/List.isEmpty
 java/util/List.iterator
@@ -776,7 +775,6 @@ java/util/Map.containsKey
 java/util/Map.entrySet
 java/util/Map.get
 java/util/Map.put
-java/util/Map.size
 java/util/Set
 java/util/Set.contains
 java/util/Set.iterator
@@ -835,7 +833,6 @@ kotlin/collections/CollectionsKt.listOfNotNull
 kotlin/collections/CollectionsKt.maxOrThrow
 kotlin/collections/CollectionsKt.plus
 kotlin/collections/CollectionsKt.reversed
-kotlin/collections/CollectionsKt.singleOrNull
 kotlin/collections/CollectionsKt.toFloatArray
 kotlin/collections/CollectionsKt.toList
 kotlin/collections/IntIterator
@@ -844,7 +841,6 @@ kotlin/collections/MapsKt
 kotlin/collections/MapsKt.getValue
 kotlin/collections/MapsKt.mapCapacity
 kotlin/collections/MapsKt.mapOf
-kotlin/collections/MapsKt.plus
 kotlin/collections/SetsKt
 kotlin/collections/SetsKt.setOf
 kotlin/enums/EnumEntriesKt
@@ -882,7 +878,6 @@ kotlin/math/MathKt
 kotlin/math/MathKt.roundToInt
 kotlin/ranges/RangesKt
 kotlin/ranges/RangesKt.coerceAtLeast
-kotlin/ranges/RangesKt.coerceAtMost
 kotlin/ranges/RangesKt.coerceIn
 kotlin/text/Charsets
 kotlin/text/Charsets.UTF_8
@@ -898,7 +893,6 @@ kotlin/text/Regex.matches
 kotlin/text/StringsKt
 kotlin/text/StringsKt.contains
 kotlin/text/StringsKt.contains$default
-kotlin/text/StringsKt.endsWith$default
 kotlin/text/StringsKt.indexOf$default
 kotlin/text/StringsKt.isBlank
 kotlin/text/StringsKt.lastIndexOf$default
