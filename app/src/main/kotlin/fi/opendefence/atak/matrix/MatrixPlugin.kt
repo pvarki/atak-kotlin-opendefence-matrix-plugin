@@ -36,7 +36,7 @@ import gov.tak.platform.marshal.MarshalManager
 /**
  * The plugin's composition root in ATAK's process. ATAK creates it from assets/plugin.xml; whatever onStart
  * registers, onStop unregisters. Matrix itself runs in the plugin's own process, behind [MatrixLink]. The pane shows
- * one screen at a time: sign-in, chats, a room, new message, new room or settings (docs/ux.md).
+ * one screen at a time: sign-in, chats, a room and its info, new message, new room or settings (docs/ux.md).
  */
 class MatrixPlugin(
     services: IServiceController,
@@ -100,6 +100,10 @@ class MatrixPlugin(
             newRoom.show(space)
             showScreen(newRoom.view)
         }
+    private val roomInfo: RoomInfoScreen =
+        RoomInfoScreen(context, link, { userId }, { showScreen(room.view) }, ::inviteTo, ::messagePerson, ::closeRoom) {
+            room.renamed(it)
+        }
     private val fromMap = MapMessage(context, ::serverName, { signedIn }, ::messageContact)
     private val contacts = MatrixContacts(context, ::serverName, ::messageContact)
     private val shareItem = MapShare(context, { signedIn }, { rooms.rooms }, link::shareCot)
@@ -136,6 +140,10 @@ class MatrixPlugin(
 
     init {
         roomList.adapter = rooms
+        room.onInfo = { id ->
+            roomInfo.show(id, room.name)
+            showScreen(roomInfo.view)
+        }
         onClick(action) { act() }
         onClick(securityAction) { link.openSecurity() }
         onClick(chats.findViewById(R.id.settings)) { showScreen(settings) }
@@ -331,6 +339,26 @@ class MatrixPlugin(
                 },
             )
         }
+
+    // The people search, picking someone to invite to a room; back, and an invite, return to its info.
+    private fun inviteTo(
+        roomId: String,
+        roomName: String,
+    ) {
+        people.pickFor(context.getString(R.string.invite_title, roomName), { showScreen(roomInfo.view) }) { person ->
+            link.invite(roomId, person.userId) { ok ->
+                Toast
+                    .makeText(
+                        context,
+                        if (ok) context.getString(R.string.invited, person.name) else context.getString(R.string.info_failed),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                roomInfo.refresh()
+                showScreen(roomInfo.view)
+            }
+        }
+        showScreen(people.view)
+    }
 
     private fun openRoom(summary: RoomSummary) {
         search.stop() // back from the room is the chat list, as before searching

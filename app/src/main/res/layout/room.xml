@@ -30,6 +30,14 @@
             android:singleLine="true"
             android:textColor="@color/text"
             android:textSize="17sp" />
+
+        <ImageButton
+            android:id="@+id/room_info"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/room_info"
+            android:src="@drawable/ic_info" />
     </LinearLayout>
 
     <View

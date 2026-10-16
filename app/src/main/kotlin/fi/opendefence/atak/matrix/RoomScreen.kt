@@ -97,6 +97,9 @@ internal class RoomScreen(
 
     var roomId: String? = null
         private set
+
+    /** Opens the info of the room open here. */
+    var onInfo: (roomId: String) -> Unit = {}
     private var atStart = false
     private var roomName = ""
 
@@ -133,6 +136,9 @@ internal class RoomScreen(
             showContext()
         }
         onClick(view.findViewById(R.id.back)) { if (threadRoot != null) leaveThread() else back() }
+        // The room's info, from its name or the button beside it (PLAN.md S11).
+        onClick(title) { roomId?.let(onInfo) }
+        onClick(view.findViewById(R.id.room_info)) { roomId?.let(onInfo) }
         onClick(inThread) { act { openThread(it) } }
         val size = (BUTTON_DP * context.resources.displayMetrics.density).toInt()
         sendButton.background = null
@@ -315,6 +321,14 @@ internal class RoomScreen(
     }
 
     // What the title and the field say: the room, or a thread of it.
+
+    /** The open room's name, as its info last read it. */
+    fun renamed(name: String) {
+        if (name.isEmpty() || name == roomName) return
+        roomName = name
+        showWhere()
+    }
+
     private fun showWhere() {
         adapter.inThread = threadRoot != null
         title.text = if (threadRoot != null) context.getString(R.string.thread_title, roomName) else roomName

@@ -6,8 +6,11 @@ android/app/AlertDialog
 android/app/AlertDialog$Builder
 android/app/AlertDialog$Builder.<init>
 android/app/AlertDialog$Builder.setItems
+android/app/AlertDialog$Builder.setMessage
 android/app/AlertDialog$Builder.setNegativeButton
+android/app/AlertDialog$Builder.setPositiveButton
 android/app/AlertDialog$Builder.setTitle
+android/app/AlertDialog$Builder.setView
 android/app/AlertDialog$Builder.show
 android/app/PendingIntent
 android/app/PendingIntent$OnFinished
@@ -185,6 +188,10 @@ android/os/RemoteException
 android/os/SystemClock
 android/os/SystemClock.elapsedRealtime
 android/text/Editable
+android/text/Editable.length
+android/text/InputFilter
+android/text/InputFilter$LengthFilter
+android/text/InputFilter$LengthFilter.<init>
 android/text/TextWatcher
 android/text/format/DateFormat
 android/text/format/DateFormat.getTimeFormat
@@ -269,12 +276,15 @@ android/widget/Button.setEnabled
 android/widget/Button.setOnClickListener
 android/widget/Button.setText
 android/widget/EditText
+android/widget/EditText.<init>
 android/widget/EditText.addTextChangedListener
 android/widget/EditText.getText
 android/widget/EditText.getWindowToken
 android/widget/EditText.length
 android/widget/EditText.requestFocus
+android/widget/EditText.setFilters
 android/widget/EditText.setHint
+android/widget/EditText.setInputType
 android/widget/EditText.setOnEditorActionListener
 android/widget/EditText.setRawInputType
 android/widget/EditText.setSelection
@@ -322,6 +332,8 @@ android/widget/LinearLayout.setVisibility
 android/widget/ListAdapter
 android/widget/ListView
 android/widget/ListView.<init>
+android/widget/ListView.addHeaderView
+android/widget/ListView.getHeaderViewsCount
 android/widget/ListView.onInterceptTouchEvent
 android/widget/ListView.onTouchEvent
 android/widget/ListView.performClick
@@ -779,6 +791,7 @@ kotlin/Pair
 kotlin/Pair.component1
 kotlin/Pair.component2
 kotlin/Pair.getFirst
+kotlin/Pair.getSecond
 kotlin/Result
 kotlin/Result.Companion
 kotlin/Result.constructor-impl
@@ -810,8 +823,10 @@ kotlin/collections/CollectionsKt.firstOrNull
 kotlin/collections/CollectionsKt.getOrNull
 kotlin/collections/CollectionsKt.joinToString$default
 kotlin/collections/CollectionsKt.listOf
+kotlin/collections/CollectionsKt.listOfNotNull
 kotlin/collections/CollectionsKt.maxOrThrow
 kotlin/collections/CollectionsKt.plus
+kotlin/collections/CollectionsKt.reversed
 kotlin/collections/CollectionsKt.singleOrNull
 kotlin/collections/CollectionsKt.toFloatArray
 kotlin/collections/CollectionsKt.toList
