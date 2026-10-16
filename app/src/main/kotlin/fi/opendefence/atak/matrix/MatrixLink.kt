@@ -348,6 +348,18 @@ internal class MatrixLink(
         onMain { then(content) }
     }
 
+    /** Opens a file message in the app the user picks, from the Matrix process's private storage; else [failed]. */
+    fun viewFile(
+        itemId: String,
+        failed: () -> Unit,
+    ) = fetch(failed) {
+        val viewer = connected().viewFile(itemId)
+        onMain {
+            if (viewer == null) return@onMain failed()
+            viewer.send(context, 0, null, null, null, null, startFromForeground())
+        }
+    }
+
     /** Sends a photo or a file to the open room; the Matrix process reads [data], and ATAK's copy closes here. */
     fun sendMedia(
         data: ParcelFileDescriptor,

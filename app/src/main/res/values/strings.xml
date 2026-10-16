@@ -191,7 +191,6 @@
     <string name="file_size">%1$s · %2$s</string>
     <string name="file_fetching">Fetching %1$s…</string>
     <string name="file_failed">Could not fetch %1$s</string>
-    <string name="file_saved">Saved to %1$s</string>
     <string name="react_with">React with %1$s</string>
     <string name="meta_edited">edited</string>
     <string name="meta_sending">Sending…</string>

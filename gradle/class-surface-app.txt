@@ -35,7 +35,6 @@ android/content/Context.getCacheDir
 android/content/Context.getColor
 android/content/Context.getContentResolver
 android/content/Context.getDrawable
-android/content/Context.getPackageManager
 android/content/Context.getPackageName
 android/content/Context.getResources
 android/content/Context.getSharedPreferences
@@ -49,7 +48,6 @@ android/content/DialogInterface$OnClickListener
 android/content/Intent
 android/content/Intent.<init>
 android/content/Intent.addFlags
-android/content/Intent.createChooser
 android/content/Intent.getStringExtra
 android/content/Intent.putExtra
 android/content/Intent.setComponent
@@ -62,13 +60,6 @@ android/content/SharedPreferences$Editor.putString
 android/content/SharedPreferences.edit
 android/content/SharedPreferences.getBoolean
 android/content/SharedPreferences.getString
-android/content/pm/ActivityInfo
-android/content/pm/ActivityInfo.name
-android/content/pm/ActivityInfo.packageName
-android/content/pm/PackageManager
-android/content/pm/PackageManager.queryIntentActivities
-android/content/pm/ResolveInfo
-android/content/pm/ResolveInfo.activityInfo
 android/content/res/AssetManager
 android/content/res/AssetManager.open
 android/content/res/Resources
@@ -174,8 +165,6 @@ android/os/Parcel.writeString
 android/os/Parcel.writeStringArray
 android/os/Parcel.writeStrongInterface
 android/os/ParcelFileDescriptor
-android/os/ParcelFileDescriptor$AutoCloseInputStream
-android/os/ParcelFileDescriptor$AutoCloseInputStream.<init>
 android/os/ParcelFileDescriptor.CREATOR
 android/os/ParcelFileDescriptor.close
 android/os/ParcelFileDescriptor.getFileDescriptor
@@ -525,7 +514,6 @@ com/atakmap/android/preference/AtakPreferences.getInstance
 com/atakmap/android/preference/AtakPreferences.getSharedPrefs
 com/atakmap/android/util/FileProviderHelper
 com/atakmap/android/util/FileProviderHelper.fromFile
-com/atakmap/android/util/FileProviderHelper.setDataAndType
 com/atakmap/android/util/IconUtilities
 com/atakmap/android/util/IconUtilities.encodeBitmap
 com/atakmap/android/util/IconUtilities.getBitmap
@@ -573,7 +561,6 @@ com/atakmap/coremap/cot/event/CotEvent.setDetail
 com/atakmap/coremap/cot/event/CotEvent.toString
 com/atakmap/coremap/filesystem/FileSystemUtils
 com/atakmap/coremap/filesystem/FileSystemUtils.getItem
-com/atakmap/coremap/filesystem/FileSystemUtils.getRoot
 com/atakmap/coremap/maps/coords/GeoPoint
 com/atakmap/coremap/maps/coords/GeoPoint.<init>
 com/atakmap/coremap/maps/coords/GeoPoint.getCE
@@ -632,19 +619,14 @@ java/io/Closeable
 java/io/File
 java/io/File.<init>
 java/io/File.delete
-java/io/File.exists
 java/io/File.getName
-java/io/File.getParent
 java/io/File.getPath
 java/io/File.length
 java/io/File.listFiles
 java/io/File.mkdirs
-java/io/FileOutputStream
-java/io/FileOutputStream.<init>
 java/io/InputStream
 java/io/InputStreamReader
 java/io/InputStreamReader.<init>
-java/io/OutputStream
 java/io/Reader
 java/lang/Appendable
 java/lang/Appendable.append
@@ -719,8 +701,6 @@ java/lang/StringBuilder.toString
 java/lang/System
 java/lang/System.currentTimeMillis
 java/lang/Throwable
-java/net/URLConnection
-java/net/URLConnection.guessContentTypeFromName
 java/nio/charset/Charset
 java/text/DateFormat
 java/text/DateFormat.format
@@ -846,8 +826,6 @@ kotlin/collections/SetsKt
 kotlin/collections/SetsKt.setOf
 kotlin/enums/EnumEntriesKt
 kotlin/enums/EnumEntriesKt.enumEntries
-kotlin/io/ByteStreamsKt
-kotlin/io/ByteStreamsKt.copyTo$default
 kotlin/io/CloseableKt
 kotlin/io/CloseableKt.closeFinally
 kotlin/io/TextStreamsKt
@@ -873,8 +851,6 @@ kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue
 kotlin/jvm/internal/Intrinsics.checkNotNullParameter
 kotlin/jvm/internal/Lambda
 kotlin/jvm/internal/Lambda.<init>
-kotlin/jvm/internal/Ref
-kotlin/jvm/internal/Ref$ObjectRef
 kotlin/math/MathKt
 kotlin/math/MathKt.roundToInt
 kotlin/ranges/RangesKt
@@ -898,14 +874,11 @@ kotlin/text/StringsKt.indexOf$default
 kotlin/text/StringsKt.isBlank
 kotlin/text/StringsKt.lastIndexOf$default
 kotlin/text/StringsKt.padStart
-kotlin/text/StringsKt.removePrefix
 kotlin/text/StringsKt.split$default
 kotlin/text/StringsKt.startsWith$default
 kotlin/text/StringsKt.substringAfter
-kotlin/text/StringsKt.substringAfterLast
 kotlin/text/StringsKt.substringAfterLast$default
 kotlin/text/StringsKt.substringBefore$default
-kotlin/text/StringsKt.substringBeforeLast$default
 kotlin/text/StringsKt.take
 kotlin/text/StringsKt.toDoubleOrNull
 kotlin/text/StringsKt.trim
