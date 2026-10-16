@@ -31,7 +31,7 @@ import java.util.concurrent.TimeUnit
 internal object Ringer {
     const val DECLINE = "fi.opendefence.atak.matrix.DECLINE"
     const val ROOM = "room"
-    private const val CHANNEL = "matrix_ring"
+    const val CHANNEL = "matrix_ring"
     private const val RINGING = 2
 
     class Ring(

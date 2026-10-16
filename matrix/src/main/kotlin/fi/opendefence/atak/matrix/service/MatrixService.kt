@@ -111,6 +111,16 @@ class MatrixService : Service() {
                 )
             }
 
+            override fun callAlerts(): Int = CallAlertsActivity.missing(this@MatrixService)
+
+            override fun callAlertsScreen(): PendingIntent =
+                PendingIntent.getActivity(
+                    this@MatrixService,
+                    0,
+                    Intent(this@MatrixService, CallAlertsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+
             override fun searchPeople(term: String?): List<Person> = People.search(term.orEmpty())
 
             override fun directChat(userId: String?): String = People.directChat(userId.orEmpty())
@@ -251,6 +261,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 22
+        const val API_VERSION = 23
     }
 }

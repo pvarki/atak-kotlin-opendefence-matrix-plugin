@@ -28,10 +28,14 @@ android/app/Notification$Style
 android/app/Notification.flags
 android/app/NotificationChannel
 android/app/NotificationChannel.<init>
+android/app/NotificationChannel.getImportance
 android/app/NotificationChannel.setSound
 android/app/NotificationManager
+android/app/NotificationManager.areNotificationsEnabled
+android/app/NotificationManager.canUseFullScreenIntent
 android/app/NotificationManager.cancel
 android/app/NotificationManager.createNotificationChannel
+android/app/NotificationManager.getNotificationChannel
 android/app/NotificationManager.notify
 android/app/PendingIntent
 android/app/PendingIntent.CREATOR
@@ -615,6 +619,7 @@ kotlin/collections/ArrayDeque.<init>
 kotlin/collections/ArrayDeque.addFirst
 kotlin/collections/ArrayDeque.size
 kotlin/collections/ArraysKt
+kotlin/collections/ArraysKt.firstOrNull
 kotlin/collections/ArraysKt.joinToString$default
 kotlin/collections/ArraysKt.plus
 kotlin/collections/ArraysKt.take

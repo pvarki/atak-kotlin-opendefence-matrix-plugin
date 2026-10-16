@@ -689,6 +689,7 @@ java/lang/IllegalArgumentException.<init>
 java/lang/IllegalStateException
 java/lang/IllegalStateException.<init>
 java/lang/Integer
+java/lang/Integer.intValue
 java/lang/Integer.valueOf
 java/lang/Iterable
 java/lang/Iterable.iterator

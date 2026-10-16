@@ -452,6 +452,28 @@ internal class MatrixLink(
             )
         }
 
+    /** What keeps calls from ringing on this phone (IMatrixService.callAlerts), on the UI thread; nothing while unbound. */
+    fun callAlerts(then: (Int) -> Unit) =
+        calls.execute(
+            object : Runnable {
+                override fun run() {
+                    val missing = runCatching { service?.callAlerts() }.getOrNull() ?: return
+                    onMain { then(missing) }
+                }
+            },
+        )
+
+    /** Asks for what lets calls ring here; ATAK, in front, sends the PendingIntent. */
+    fun openCallAlerts() =
+        call {
+            val screen = connected().callAlertsScreen()
+            main.post(
+                object : Runnable {
+                    override fun run() = screen.send(context, 0, null, null, null, null, startFromForeground())
+                },
+            )
+        }
+
     /** Opens the call screen for the room (PLAN.md S13), with the camera when [video]; ATAK, in front, sends it. */
     fun openCall(
         roomId: String,
@@ -522,7 +544,7 @@ internal class MatrixLink(
         const val SIGNED_IN = 2
         const val FAILED = 3
         const val STARTING = 4
-        private const val API_VERSION = 22
+        private const val API_VERSION = 23
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
     }
 }

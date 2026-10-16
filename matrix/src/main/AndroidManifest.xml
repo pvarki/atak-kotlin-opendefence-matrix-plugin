@@ -90,6 +90,15 @@
             android:foregroundServiceType="microphone|camera"
             android:process=":call" />
 
+        <!-- Asks for what lets calls ring here (PLAN.md S13). Not exported: ATAK opens it through MatrixService's
+             PendingIntent when the user taps Allow. -->
+        <activity
+            android:name="fi.opendefence.atak.matrix.service.CallAlertsActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:process=":matrix"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- An incoming call's ring (PLAN.md S13): the screen a locked phone shows, and Decline. Neither is exported:
              only the ring notification's PendingIntents reach them. -->
         <activity

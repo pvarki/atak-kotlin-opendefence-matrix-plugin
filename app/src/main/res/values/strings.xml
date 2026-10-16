@@ -139,6 +139,11 @@
     <string name="call_started_voice">%1$s started a voice call · %2$s</string>
     <string name="call_started_video">%1$s started a video call · %2$s</string>
     <string name="call_declined">Call declined · %1$s</string>
+    <string name="calls_title">Calls</string>
+    <string name="calls_ring">Calls ring on this phone</string>
+    <string name="calls_cannot_ring">Calls cannot ring on this phone</string>
+    <string name="calls_not_on_lock_screen">Calls ring, but not on the lock screen</string>
+    <string name="action_allow">Allow</string>
     <string name="call_join">Join</string>
     <plurals name="in_call">
         <item quantity="one">Call in progress · %1$d person</item>

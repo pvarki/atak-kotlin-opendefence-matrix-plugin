@@ -20,6 +20,7 @@ import com.atakmap.android.ipc.AtakBroadcast
 import com.atakmap.comms.TAKServerListener
 import fi.opendefence.atak.matrix.core.PluginLog
 import fi.opendefence.atak.matrix.core.ServerName
+import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.Person
 import fi.opendefence.atak.matrix.ipc.RoomSummary
@@ -65,6 +66,11 @@ class MatrixPlugin(
     private val settings = inflate(R.layout.settings)
     private val account: TextView = settings.findViewById(R.id.account)
     private val securitySummary: TextView = settings.findViewById(R.id.security_summary)
+    private val callsSummary: TextView = settings.findViewById(R.id.calls_summary)
+    private val callsAllow: View = settings.findViewById(R.id.calls_allow)
+    private var securityNeed: Pair<Int, Int>? = null
+    private var callAlerts = 0
+    private var callAlertsCheckedAt = 0L
     private val notify: RadioGroup = settings.findViewById(R.id.notify)
 
     private val licences = inflate(R.layout.licences)
@@ -148,14 +154,18 @@ class MatrixPlugin(
             showScreen(roomInfo.view)
         }
         onClick(action) { act() }
-        onClick(securityAction) { link.openSecurity() }
-        onClick(chats.findViewById(R.id.settings)) { showScreen(settings) }
+        onClick(securityAction) { if (securityNeed != null) link.openSecurity() else allowCalls() }
+        onClick(chats.findViewById(R.id.settings)) {
+            showScreen(settings)
+            link.callAlerts(::showCallAlerts)
+        }
         onClick(chats.findViewById(R.id.new_message)) {
             people.reset()
             showScreen(people.view)
         }
         onClick(settings.findViewById(R.id.back)) { showScreen(chats) }
         onClick(settings.findViewById(R.id.security_open)) { link.openSecurity() }
+        onClick(callsAllow) { allowCalls() }
         onClick(settings.findViewById(R.id.sign_out)) { signOut() }
         link.onRenew = { server, device, session -> zeroTouch.renew(server, device, session) }
         onClick(settings.findViewById(R.id.licences_open)) { showLicences() }
@@ -304,19 +314,51 @@ class MatrixPlugin(
         recovery: Int,
         requestWaiting: Boolean,
     ) {
-        val need =
+        securityNeed =
             when {
                 requestWaiting -> R.string.security_request to R.string.action_review
                 verification == UNVERIFIED -> R.string.security_unverified to R.string.action_verify
                 verification == VERIFIED && recovery == RECOVERY_DISABLED -> R.string.security_no_recovery to R.string.action_set_up
                 else -> null
             }
+        securitySummary.setText(securityNeed?.first ?: R.string.security_ok)
+        showAttention()
+    }
+
+    // Calls ring only where the plugin may notify (PLAN.md S13). Settings always says so; Chats offers it once.
+    private fun showCallAlerts(missing: Int) {
+        callAlerts = missing
+        callsSummary.setText(
+            when {
+                missing and IMatrixService.CALL_ALERTS_NO_RING != 0 -> R.string.calls_cannot_ring
+                missing and IMatrixService.CALL_ALERTS_NO_LOCK_SCREEN != 0 -> R.string.calls_not_on_lock_screen
+                else -> R.string.calls_ring
+            },
+        )
+        callsAllow.visibility = if (missing == 0) View.GONE else View.VISIBLE
+        showAttention()
+    }
+
+    private fun allowCalls() {
+        Prefs
+            .get()
+            .edit()
+            .putBoolean(CALL_ALERTS_OFFERED, true)
+            .apply()
+        link.openCallAlerts()
+        showAttention()
+    }
+
+    // The one thing that needs the user: message security first, then calls that cannot ring, offered once.
+    private fun showAttention() {
+        val offerCalls =
+            callAlerts and IMatrixService.CALL_ALERTS_NO_RING != 0 && !Prefs.get().getBoolean(CALL_ALERTS_OFFERED, false)
+        val need = securityNeed ?: (R.string.calls_cannot_ring to R.string.action_allow).takeIf { offerCalls }
         attention.visibility = if (need == null) View.GONE else View.VISIBLE
         need?.let { (message, button) ->
             security.setText(message)
             securityAction.setText(button)
         }
-        securitySummary.setText(need?.first ?: R.string.security_ok)
     }
 
     private fun showRooms(list: List<RoomSummary>) {
@@ -329,6 +371,12 @@ class MatrixPlugin(
         }
         notifier.update(list, room.roomId?.takeIf { paneShowing() })
         room.update(list)
+        // The user may have changed what lets calls ring, in Android's settings, since the last look.
+        val now = System.currentTimeMillis()
+        if (now - callAlertsCheckedAt > CALL_ALERTS_EVERY_MS) {
+            callAlertsCheckedAt = now
+            link.callAlerts(::showCallAlerts)
+        }
     }
 
     // A TAK contact's direct chat, in the pane: from their radial menu, or from ATAK's contacts, which have
@@ -432,6 +480,7 @@ class MatrixPlugin(
                 .also { pane = it }
         if (!host.isPaneVisible(shown)) host.showPane(shown, null)
         room.markRead()
+        link.callAlerts(::showCallAlerts)
     }
 
     // A photo takes the pane to full height (UX-2); closing it brings the room back.
@@ -481,6 +530,8 @@ class MatrixPlugin(
         const val TAG = "OdMatrix"
         const val NOTICES = "third-party-notices.txt"
         const val PANE_HEIGHT = 0.65
+        const val CALL_ALERTS_OFFERED = "call_alerts_offered"
+        const val CALL_ALERTS_EVERY_MS = 10_000L
 
         // No state reported yet: the Matrix process has not answered.
         const val UNKNOWN = -1

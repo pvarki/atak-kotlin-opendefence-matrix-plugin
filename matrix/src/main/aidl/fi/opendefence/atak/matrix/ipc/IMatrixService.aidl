@@ -120,4 +120,12 @@ interface IMatrixService {
     // Opens the call screen for the room (PLAN.md S13): a new call, or the room's call when it has one. video asks for
     // the camera too. ATAK, in front, sends the PendingIntent.
     PendingIntent callScreen(String roomId, boolean video);
+
+    // What keeps calls from ringing on this phone (PLAN.md S13), as flags; 0 when they ring. NO_RING: the plugin may not
+    // notify, so a call shows nowhere. NO_LOCK_SCREEN: Android 14 and later withhold the full-screen ring.
+    const int CALL_ALERTS_NO_RING = 1;
+    const int CALL_ALERTS_NO_LOCK_SCREEN = 2;
+    int callAlerts();
+    // Asks for what callAlerts says is missing. ATAK, in front, sends the PendingIntent.
+    PendingIntent callAlertsScreen();
 }
