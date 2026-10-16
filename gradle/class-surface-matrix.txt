@@ -949,6 +949,8 @@ org/matrix/rustcomponents/sdk/LazyTimelineItemProvider
 org/matrix/rustcomponents/sdk/LazyTimelineItemProvider.debugInfo
 org/matrix/rustcomponents/sdk/LazyTimelineItemProvider.getShields
 org/matrix/rustcomponents/sdk/LazyTimelineItemProvider.latestJson
+org/matrix/rustcomponents/sdk/LiveLocationContent
+org/matrix/rustcomponents/sdk/LiveLocationContent.isLive
 org/matrix/rustcomponents/sdk/LiveLocationShare
 org/matrix/rustcomponents/sdk/LiveLocationShare.getLastLocation
 org/matrix/rustcomponents/sdk/LiveLocationShare.getStartTs-s-VKNKU
@@ -1032,6 +1034,8 @@ org/matrix/rustcomponents/sdk/MsgLikeContent.getInReplyTo
 org/matrix/rustcomponents/sdk/MsgLikeContent.getKind
 org/matrix/rustcomponents/sdk/MsgLikeContent.getThreadSummary
 org/matrix/rustcomponents/sdk/MsgLikeKind
+org/matrix/rustcomponents/sdk/MsgLikeKind$LiveLocation
+org/matrix/rustcomponents/sdk/MsgLikeKind$LiveLocation.getContent
 org/matrix/rustcomponents/sdk/MsgLikeKind$Message
 org/matrix/rustcomponents/sdk/MsgLikeKind$Message.getContent
 org/matrix/rustcomponents/sdk/MsgLikeKind$Poll

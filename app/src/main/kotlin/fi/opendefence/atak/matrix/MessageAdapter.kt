@@ -357,5 +357,6 @@ internal fun describe(
         RoomSummary.UNDECRYPTABLE -> context.getString(R.string.kind_undecryptable)
         RoomSummary.CALL -> context.getString(R.string.kind_call)
         RoomSummary.POLL -> context.getString(R.string.kind_poll, body)
+        RoomSummary.LIVE -> context.getString(if (body.isEmpty()) R.string.kind_live_ended else R.string.kind_live)
         else -> context.getString(R.string.kind_elsewhere)
     }

@@ -713,6 +713,7 @@ internal object OpenRoom {
                 ?.toInt() ?: 0
             if (kind == RoomSummary.LOCATION) cot = cotOf(event)
             (content.kind as? MsgLikeKind.Poll)?.let { poll(it) }
+            if (kind == RoomSummary.LIVE) body = liveOf(event.content)
             (locationOf(event) ?: pinOf(event.content))?.let {
                 located = true
                 lat = it.lat

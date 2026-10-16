@@ -33,6 +33,10 @@ internal fun kindOf(content: TimelineItemContent): Int {
             RoomSummary.POLL
         }
 
+        is MsgLikeKind.LiveLocation -> {
+            RoomSummary.LIVE
+        }
+
         is MsgLikeKind.UnableToDecrypt -> {
             RoomSummary.UNDECRYPTABLE
         }
@@ -54,6 +58,10 @@ internal fun bodyOf(content: TimelineItemContent): String {
         else -> ""
     }
 }
+
+/** "live" for a live location share still going on; "" for anything else (RoomSummary.LIVE). */
+internal fun liveOf(content: TimelineItemContent): String =
+    if (((content as? TimelineItemContent.MsgLike)?.content?.kind as? MsgLikeKind.LiveLocation)?.content?.isLive == true) "live" else ""
 
 /** A poll's question; "" for anything else. */
 internal fun questionOf(content: TimelineItemContent): String =

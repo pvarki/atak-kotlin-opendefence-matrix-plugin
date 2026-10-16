@@ -16,6 +16,8 @@ parcelable RoomSummary {
     const int OTHER = 10;
     const int CALL = 11;
     const int POLL = 12;
+    // A live location share (PLAN.md S14): body is "live" while it goes on, "" once it has ended.
+    const int LIVE = 13;
 
     String id;
     String name;
