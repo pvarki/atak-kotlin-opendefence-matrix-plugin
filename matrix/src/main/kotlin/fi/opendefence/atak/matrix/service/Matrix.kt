@@ -200,7 +200,12 @@ internal object Matrix {
     fun finishSignIn(callbackUrl: String) =
         work.execute {
             runBlocking {
-                val started = pending ?: return@runBlocking fail("No sign-in was in progress", null)
+                // Any app or web link can open the redirect: with no sign-in of ours in progress, it changes nothing.
+                val started =
+                    pending ?: run {
+                        Log.w(TAG, "AUDIT ignored a sign-in callback with no sign-in in progress")
+                        return@runBlocking
+                    }
                 pending = null
                 try {
                     started.client.loginWithOauthCallback(callbackUrl)
