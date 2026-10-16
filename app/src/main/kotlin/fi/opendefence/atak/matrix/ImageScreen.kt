@@ -2,6 +2,8 @@ package fi.opendefence.atak.matrix
 
 import android.content.Context
 import android.graphics.Matrix
+import android.os.Handler
+import android.os.Looper
 import android.text.format.DateFormat
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -96,6 +98,9 @@ internal class ImageScreen(
         private val values = FloatArray(9)
         private var fitted = 1f
 
+        // ATAK builds plugins at start on its scanner thread, which has no looper: the detectors take the UI thread's.
+        private val main = Handler(Looper.getMainLooper())
+
         private val scaler =
             ScaleGestureDetector(
                 context,
@@ -109,6 +114,7 @@ internal class ImageScreen(
                         return true
                     }
                 },
+                main,
             )
 
         private val gestures =
@@ -131,6 +137,7 @@ internal class ImageScreen(
                         return true
                     }
                 },
+                main,
             )
 
         fun fit() {
