@@ -2,7 +2,7 @@ package fi.opendefence.atak.matrix.ipc;
 
 import fi.opendefence.atak.matrix.ipc.RoomSummary;
 
-// state: 0 signed out, 1 signing in, 2 signed in, 3 failed (Matrix.kt). detail is plain words for the user.
+// state: 0 signed out, 1 signing in, 2 signed in, 3 failed, 4 starting: the saved session is being restored (Matrix.kt). detail is plain words for the user.
 oneway interface IMatrixListener {
     void onState(int state, String userId, String detail);
 

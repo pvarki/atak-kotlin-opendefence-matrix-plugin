@@ -266,10 +266,11 @@ class MatrixPlugin(
         status.text =
             when (state) {
                 MatrixLink.SIGNING_IN -> context.getString(R.string.status_signing_in)
+                MatrixLink.STARTING -> context.getString(R.string.status_connecting)
                 MatrixLink.FAILED -> detail
                 else -> detail.ifEmpty { context.getString(R.string.status_signed_out) }
             }
-        action.isEnabled = state != MatrixLink.SIGNING_IN
+        action.isEnabled = state != MatrixLink.SIGNING_IN && state != MatrixLink.STARTING
         showScreen(signin)
     }
 

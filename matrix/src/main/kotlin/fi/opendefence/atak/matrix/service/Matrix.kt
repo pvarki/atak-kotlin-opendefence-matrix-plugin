@@ -38,6 +38,7 @@ internal object Matrix {
     const val SIGNING_IN = 1
     const val SIGNED_IN = 2
     const val FAILED = 3
+    const val STARTING = 4
 
     // MAS takes a private-use redirect scheme that is the reverse DNS of a strict subdomain of client_uri's host.
     private const val REDIRECT = "fi.opendefence.atak.matrix:/callback"
@@ -84,7 +85,8 @@ internal object Matrix {
 
     @Volatile private var record: SessionRecord? = null
 
-    @Volatile private var state = Triple(SIGNED_OUT, "", "")
+    // Until restore() has looked for a saved session: neither signed in nor out yet.
+    @Volatile private var state = Triple(STARTING, "", "")
 
     @Synchronized
     fun init(context: Context) {
@@ -181,7 +183,11 @@ internal object Matrix {
                     runBlocking {
                         try {
                             require(hostname.matches(serverName)) { "not a server name" }
-                            check(client == null) { "already signed in" }
+                            // Signed in already, as after a restore that finished meanwhile: say so again, nothing failed.
+                            client?.let {
+                                publish(SIGNED_IN, it.userId())
+                                return@runBlocking ""
+                            }
                             val storeDir = "store-" + UUID.randomUUID()
                             val started = build(serverName, extraCa, storeDir, restoring = false)
                             pending?.let { drop(it.storeDir) }
