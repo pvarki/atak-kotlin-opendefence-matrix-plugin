@@ -618,6 +618,7 @@ java/io/BufferedReader.<init>
 java/io/Closeable
 java/io/File
 java/io/File.<init>
+java/io/File.createNewFile
 java/io/File.delete
 java/io/File.getName
 java/io/File.getPath
@@ -828,6 +829,8 @@ kotlin/enums/EnumEntriesKt
 kotlin/enums/EnumEntriesKt.enumEntries
 kotlin/io/CloseableKt
 kotlin/io/CloseableKt.closeFinally
+kotlin/io/FilesKt
+kotlin/io/FilesKt.deleteRecursively
 kotlin/io/TextStreamsKt
 kotlin/io/TextStreamsKt.readText
 kotlin/jvm/functions/Function0

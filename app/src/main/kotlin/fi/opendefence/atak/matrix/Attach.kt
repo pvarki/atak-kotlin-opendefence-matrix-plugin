@@ -38,6 +38,7 @@ internal class Attach(
 
     // Registered while the plugin runs; ATAK keeps its activity across a plugin reload, so stop must unregister.
     fun start() {
+        sweep()
         val registry = (MapView.getMapView()?.context as? ComponentActivity)?.activityResultRegistry ?: return
         photo =
             registry.register(
@@ -101,6 +102,16 @@ internal class Attach(
         camera?.launch(FileProviderHelper.fromFile(atak, target))
     }
 
+    // Camera photos wait in shared storage, where the camera app can write them: hidden from the media index, and swept
+    // here, since ATAK can die before one is sent or dropped (crown jewels, PD). Earlier builds left opened files there.
+    private fun sweep() {
+        runCatching {
+            val folder = FileSystemUtils.getItem(FOLDER).apply { mkdirs() }
+            folder.listFiles()?.filter { it.name != NOMEDIA }?.forEach { it.deleteRecursively() }
+            File(folder, NOMEDIA).createNewFile()
+        }
+    }
+
     private fun describe(
         uri: Uri,
         image: Boolean,
@@ -116,8 +127,9 @@ internal class Attach(
     }
 
     companion object {
-        /** ATAK's folder for what ODMatrix saves: camera photos until sent, and files the user opened. */
+        /** ATAK's folder for camera photos, from the shot until they are sent or dropped. */
         const val FOLDER = "odmatrix"
+        private const val NOMEDIA = ".nomedia"
         private const val KEY = "fi.opendefence.atak.matrix."
         private const val JPEG = "image/jpeg"
     }
