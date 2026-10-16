@@ -17,9 +17,9 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.AbsListView
 import android.widget.AdapterView
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
-import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 import com.atak.plugins.impl.PluginLayoutInflater
@@ -46,7 +46,7 @@ internal class RoomScreen(
 ) {
     val view: View = PluginLayoutInflater.inflate(context, R.layout.room, null)
     private val title: TextView = view.findViewById(R.id.title)
-    private val list: ListView = view.findViewById(R.id.messages)
+    private val list = SwipeList(context)
     private val typing: TextView = view.findViewById(R.id.typing)
     private val contextBar: View = view.findViewById(R.id.context)
     private val contextText: TextView = view.findViewById(R.id.context_text)
@@ -115,6 +115,23 @@ internal class RoomScreen(
 
     init {
         list.adapter = adapter
+        val gap = (LIST_GAP_DP * context.resources.displayMetrics.density).toInt()
+        list.divider = null
+        list.setPadding(0, gap, 0, gap)
+        list.clipToPadding = false
+        list.isStackFromBottom = true
+        list.transcriptMode = AbsListView.TRANSCRIPT_MODE_NORMAL
+        view.findViewById<FrameLayout>(R.id.messages_frame).addView(list, 0, FrameLayout.LayoutParams(MATCH, MATCH))
+        // Swipe a message right to answer it, as the card's Reply does.
+        list.canReply = { position ->
+            val item = adapter.getItem(position)
+            item.id.startsWith("$") && item.kind != MessageItem.DAY && item.kind != RoomSummary.DELETED
+        }
+        list.onReply = { position ->
+            hideActions()
+            replyTo = adapter.getItem(position)
+            showContext()
+        }
         onClick(view.findViewById(R.id.back)) { if (threadRoot != null) leaveThread() else back() }
         onClick(inThread) { act { openThread(it) } }
         val size = (BUTTON_DP * context.resources.displayMetrics.density).toInt()
@@ -679,6 +696,8 @@ internal class RoomScreen(
         const val PREFS = "fi.opendefence.atak.matrix"
         const val POSITION = "position."
         const val FAINT = 0.4f
+        const val LIST_GAP_DP = 6
+        const val MATCH = FrameLayout.LayoutParams.MATCH_PARENT
         const val BUTTON_DP = 48
         const val CHIP_DP = 48
         const val REACTION_SP = 22f

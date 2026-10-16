@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
@@ -37,21 +38,13 @@
         android:background="@color/line" />
 
     <!-- The messages, and over them the message actions card, which this frame keeps within the room's height. -->
+    <!-- RoomScreen puts the messages here, under the card: a SwipeList, made in code, so lint sees one child. -->
     <FrameLayout
+        android:id="@+id/messages_frame"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <ListView
-            android:id="@+id/messages"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:divider="@null"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
-            android:clipToPadding="false"
-            android:stackFromBottom="true"
-            android:transcriptMode="normal" />
+        android:layout_weight="1"
+        tools:ignore="UselessParent">
 
         <!-- A tapped message: a card over the room in place of the composer, with quick reactions and what can be
              done with the message, one action a row (docs/ux.md, Message actions). The room dims every other one. -->
