@@ -817,6 +817,26 @@ handsets only (template rule).
       `controlledAudioDevices` and its own switch? **Open:** it needs a handset.
   - **Follow-ups, done** (2026-10-17): call notices in the room's timeline (`46f8b10`); calls that cannot ring are
     offered Allow once in Chats and always in Settings, with the full-screen grant on Android 14 (`c71cb16`).
+- **S14.** `feat/live-locations`: Element X users' live locations on ATAK's map (§2 R5, 1.x; R7's "later and
+  cheap"). The plan:
+  - **In:** MSC3489 live location shares in the rooms the user is in, through the SDK's per-room
+    `liveLocationsObserver`. One marker per person: their newest location across rooms.
+  - **Rules, in `:core`, as R7's for inbound CoT:**
+    - the sender is on our homeserver (B7), and is not the user;
+    - the share is live: started, not past its timeout, and its last location at most 10 minutes old;
+    - the location is a valid geo URI;
+    - a person who is already a TAK contact is left out, since TAK Server tracks them;
+    - at most 100 markers, and one update per person every 5 seconds across the binder.
+  - **The marker:**
+    - its UID is derived from the Matrix ID under an `odmatrix-live.` prefix, so it can never name a TAK contact or the
+      user's own marker;
+    - a friendly ground point with no contact detail, so ATAK neither lists it as a contact nor offers GeoChat;
+    - labelled with the display name, with remarks naming the Matrix ID;
+    - stale at the share's end or 10 minutes after its last location, and removed when the share stops, the room is
+      left or the user signs out.
+  - **Internal dispatch only,** as R7: never sent to TAK Server.
+  - **Out (the user's own live location to Element X users)** is not in this slice: TAK Server already carries it to
+    TAK users, and R6 covers messages.
 - **S10.** `chore/release` 1.0.0, after S11, S12 and S13: U3, TPP, the update server (P1), and the third-party notices,
   generated from matrix-rust-sdk's `Cargo.lock` at the pinned version (Apache-2.0 §4). The notices are done (§3).
 - **Then 1.x and 2.x**, one slice per feature (§2 R5).
