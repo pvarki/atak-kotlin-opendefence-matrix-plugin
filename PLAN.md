@@ -235,8 +235,10 @@ next to the template's existing "do not copy" list.
 **Duties under Apache-2.0:**
 
 - Ship our licence and the third-party notices (Apache-2.0 §4).
-- The native SDK bundles many Rust crates, mostly MIT or Apache-2.0. S2 generates their notices from
-  matrix-rust-sdk's `Cargo.lock` at the pinned version.
+- The native SDK bundles many Rust crates, mostly MIT or Apache-2.0. Their notices are generated from
+  matrix-rust-sdk at the pinned version (docs/third-party-notices.md). **Done 2026-10-16** for 26.09.28: 405 crates,
+  no GPL, LGPL or AGPL; 17 MPL-2.0 crates, used unmodified, with their source named. The APK ships the file, and
+  Settings shows it (Open-source licences).
 - Every SDK bump re-checks those notices and the SDK's own licence. Released versions stay Apache-2.0, and a
   future relicence would show up at a bump.
 
@@ -651,7 +653,7 @@ handsets only (template rule).
   - **Not yet:** the sender's ownership of an item is kept in memory only, so after ATAK restarts only a fresh UID can
     come in; Element X users' live locations on the map (1.x).
 - **S10.** `chore/release` 1.0.0: U3, TPP, the update server (P1), and the third-party notices, generated from
-  matrix-rust-sdk's `Cargo.lock` at the pinned version (Apache-2.0 §4).
+  matrix-rust-sdk's `Cargo.lock` at the pinned version (Apache-2.0 §4). The notices are done (§3).
 - **Then 1.x and 2.x**, one slice per feature (§2 R5).
 
 ## 9. Decisions
