@@ -15,7 +15,7 @@ internal class Notifier(
 ) {
     enum class Mode { ALL, DIRECT_AND_MENTIONS, NOTHING }
 
-    private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private val prefs by lazy { Prefs.get() }
     private var last: Map<String, RoomSummary>? = null
     private val posted = HashMap<String, Int>()
     private var unread = 0
@@ -124,7 +124,6 @@ internal class Notifier(
         /** ATAK sends this, within its own process, when the user taps a notification. */
         const val OPEN_ROOM = "fi.opendefence.atak.matrix.OPEN_ROOM"
         const val EXTRA_ROOM = "room"
-        private const val PREFS = "fi.opendefence.atak.matrix"
         private const val KEY_MODE = "notify"
     }
 }

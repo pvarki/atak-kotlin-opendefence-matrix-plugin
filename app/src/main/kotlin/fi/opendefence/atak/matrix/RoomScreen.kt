@@ -62,7 +62,7 @@ internal class RoomScreen(
     private val map: TextView = view.findViewById(R.id.action_map)
     private val inThread: TextView = view.findViewById(R.id.action_thread)
     private val pin: ImageButton = view.findViewById(R.id.position)
-    private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private val prefs by lazy { Prefs.get() }
     private var positionAllowed = false
     private val infoPanel: View = view.findViewById(R.id.info)
     private val infoText: TextView = view.findViewById(R.id.info_text)
@@ -707,7 +707,6 @@ internal class RoomScreen(
     )
 
     private companion object {
-        const val PREFS = "fi.opendefence.atak.matrix"
         const val POSITION = "position."
         const val FAINT = 0.4f
         const val LIST_GAP_DP = 6
