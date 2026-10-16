@@ -94,13 +94,23 @@ internal class Notifier(
         NotificationUtil.GeneralIcon.CHAT.id,
         room.name,
         null,
-        preview(context, room),
+        summary(room),
         Intent(OPEN_ROOM).putExtra(EXTRA_ROOM, room.id),
         alert,
         false,
         false,
         true,
     )
+
+    // What a notification says: the chat and how much is new, never the message, which a locked screen would show.
+    private fun summary(room: RoomSummary): String {
+        val count = room.unread.coerceAtLeast(1)
+        return when {
+            room.invite -> context.getString(R.string.preview_invite)
+            room.mentions > 0 -> context.getString(R.string.notify_mentioned)
+            else -> context.resources.getQuantityString(R.plurals.notify_new, count, count)
+        }
+    }
 
     private fun badge() {
         val buttons = NavButtonManager.getInstance() ?: return

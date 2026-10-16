@@ -106,7 +106,12 @@
     <string name="notify_all">All messages</string>
     <string name="notify_dm">Direct messages and mentions</string>
     <string name="notify_off">Nothing</string>
-    <string name="notify_hint">Only on this device. Element X keeps its own notification settings. The unread count on the toolbar icon always shows.</string>
+    <string name="notify_mentioned">You were mentioned</string>
+    <plurals name="notify_new">
+        <item quantity="one">%1$d new message</item>
+        <item quantity="other">%1$d new messages</item>
+    </plurals>
+    <string name="notify_hint">Only on this device. Notifications name the chat, never the message. Element X keeps its own notification settings. The unread count on the toolbar icon always shows.</string>
     <string name="security_title">Message security</string>
     <string name="security_ok">This device is verified. Keys are backed up.</string>
     <string name="security_unverified">Verify this device to read encrypted messages.</string>
