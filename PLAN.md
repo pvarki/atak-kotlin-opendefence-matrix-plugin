@@ -839,6 +839,17 @@ handsets only (template rule).
   - **Internal dispatch only,** as R7: never sent to TAK Server.
   - **Out (the user's own live location to Element X users)** is not in this slice: TAK Server already carries it to
     TAK users, and R6 covers messages.
+- **S15.** `feat/polls`: polls, as Element X makes them (§2 R5, 1.x). The plan:
+  - **Read:** a poll is a message (MSC3381 through the SDK's `MsgLikeKind.Poll`). The pane shows the question, each
+    answer with its votes as a bar and a count, the user's own choice marked, and the total. An undisclosed poll shows
+    no counts until it ends, as Element X does. An ended poll shows its final result.
+  - **Vote:** tapping an answer votes (`sendPollResponse`); tapping another changes the vote, and a poll that allows
+    several choices toggles them up to its limit. An ended poll takes no votes.
+  - **Make:** Attach offers Poll: a question, two to twenty answers, and whether results show before the end
+    (`createPoll`, one choice each, as Element X makes them).
+  - **End:** its maker ends a poll from its message actions (`endPoll`), confirmed first.
+  - **Limits:** the question and each answer at most 340 characters, as Element X; untrusted text, shown plain.
+  - **Location (R6):** a poll carries no position; the R6 rules are for messages.
 - **S10.** `chore/release` 1.0.0, after S11, S12 and S13: U3, TPP, the update server (P1), and the third-party notices,
   generated from matrix-rust-sdk's `Cargo.lock` at the pinned version (Apache-2.0 §4). The notices are done (§3).
 - **Then 1.x and 2.x**, one slice per feature (§2 R5).
