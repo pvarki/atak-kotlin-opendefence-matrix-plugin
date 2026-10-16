@@ -445,6 +445,7 @@ com/atakmap/android/maps/MapItem.getMetaString
 com/atakmap/android/maps/MapItem.getTitle
 com/atakmap/android/maps/MapItem.getType
 com/atakmap/android/maps/MapItem.getUID
+com/atakmap/android/maps/MapItem.removeFromGroup
 com/atakmap/android/maps/MapItem.setMetaString
 com/atakmap/android/maps/MapTouchController
 com/atakmap/android/maps/MapTouchController.goTo
@@ -564,8 +565,10 @@ com/atakmap/coremap/cot/event/CotDetail.getElementName
 com/atakmap/coremap/cot/event/CotDetail.getInnerText
 com/atakmap/coremap/cot/event/CotDetail.removeAttribute
 com/atakmap/coremap/cot/event/CotDetail.removeChild
+com/atakmap/coremap/cot/event/CotDetail.setAttribute
 com/atakmap/coremap/cot/event/CotDetail.setInnerText
 com/atakmap/coremap/cot/event/CotEvent
+com/atakmap/coremap/cot/event/CotEvent.<init>
 com/atakmap/coremap/cot/event/CotEvent.getDetail
 com/atakmap/coremap/cot/event/CotEvent.getGeoPoint
 com/atakmap/coremap/cot/event/CotEvent.getHow
@@ -574,7 +577,16 @@ com/atakmap/coremap/cot/event/CotEvent.getUID
 com/atakmap/coremap/cot/event/CotEvent.isValid
 com/atakmap/coremap/cot/event/CotEvent.parse
 com/atakmap/coremap/cot/event/CotEvent.setDetail
+com/atakmap/coremap/cot/event/CotEvent.setHow
+com/atakmap/coremap/cot/event/CotEvent.setPoint
+com/atakmap/coremap/cot/event/CotEvent.setStale
+com/atakmap/coremap/cot/event/CotEvent.setStart
+com/atakmap/coremap/cot/event/CotEvent.setTime
+com/atakmap/coremap/cot/event/CotEvent.setType
+com/atakmap/coremap/cot/event/CotEvent.setUID
 com/atakmap/coremap/cot/event/CotEvent.toString
+com/atakmap/coremap/cot/event/CotPoint
+com/atakmap/coremap/cot/event/CotPoint.<init>
 com/atakmap/coremap/filesystem/FileSystemUtils
 com/atakmap/coremap/filesystem/FileSystemUtils.getItem
 com/atakmap/coremap/maps/coords/GeoPoint
@@ -582,6 +594,8 @@ com/atakmap/coremap/maps/coords/GeoPoint.<init>
 com/atakmap/coremap/maps/coords/GeoPoint.getCE
 com/atakmap/coremap/maps/coords/GeoPoint.getLatitude
 com/atakmap/coremap/maps/coords/GeoPoint.getLongitude
+com/atakmap/coremap/maps/time/CoordinatedTime
+com/atakmap/coremap/maps/time/CoordinatedTime.<init>
 com/atakmap/net/CertificateManager
 com/atakmap/net/CertificateManager$ExtendedSSLSocketFactory
 com/atakmap/net/CertificateManager$ExtendedSSLSocketFactory.createSocket
@@ -664,6 +678,8 @@ java/lang/Appendable.append
 java/lang/Boolean
 java/lang/Boolean.booleanValue
 java/lang/Boolean.valueOf
+java/lang/Byte
+java/lang/Byte.valueOf
 java/lang/CharSequence
 java/lang/CharSequence.charAt
 java/lang/CharSequence.length
@@ -671,6 +687,7 @@ java/lang/Character
 java/lang/Character.getType
 java/lang/Character.isISOControl
 java/lang/Character.isLetterOrDigit
+java/lang/Comparable
 java/lang/Double
 java/lang/Double.compare
 java/lang/Double.doubleValue
@@ -694,6 +711,7 @@ java/lang/Integer.valueOf
 java/lang/Iterable
 java/lang/Iterable.iterator
 java/lang/Long
+java/lang/Long.hashCode
 java/lang/Long.valueOf
 java/lang/Math
 java/lang/Math.abs
@@ -708,6 +726,7 @@ java/lang/Math.sqrt
 java/lang/Math.toRadians
 java/lang/NoSuchFieldError
 java/lang/Number
+java/lang/Number.byteValue
 java/lang/Number.floatValue
 java/lang/Number.intValue
 java/lang/Number.longValue
@@ -741,6 +760,9 @@ java/net/URL
 java/net/URL.<init>
 java/net/URL.openConnection
 java/nio/charset/Charset
+java/security/MessageDigest
+java/security/MessageDigest.digest
+java/security/MessageDigest.getInstance
 java/text/DateFormat
 java/text/DateFormat.format
 java/util/ArrayList
@@ -755,6 +777,7 @@ java/util/Collection.contains
 java/util/Collection.isEmpty
 java/util/Collection.iterator
 java/util/Collection.toArray
+java/util/Comparator
 java/util/Date
 java/util/Date.<init>
 java/util/HashMap
@@ -772,6 +795,8 @@ java/util/Iterator.hasNext
 java/util/Iterator.next
 java/util/LinkedHashMap
 java/util/LinkedHashMap.<init>
+java/util/LinkedHashSet
+java/util/LinkedHashSet.<init>
 java/util/List
 java/util/List.add
 java/util/List.contains
@@ -795,7 +820,11 @@ java/util/Map.containsKey
 java/util/Map.entrySet
 java/util/Map.get
 java/util/Map.put
+java/util/Map.values
+java/util/NoSuchElementException
+java/util/NoSuchElementException.<init>
 java/util/Set
+java/util/Set.clear
 java/util/Set.contains
 java/util/Set.iterator
 java/util/concurrent/ExecutorService
@@ -855,8 +884,11 @@ kotlin/collections/ArrayDeque.removeFirst
 kotlin/collections/ArrayDeque.size
 kotlin/collections/ArraysKt
 kotlin/collections/ArraysKt.getIndices
+kotlin/collections/ArraysKt.joinToString$default
 kotlin/collections/ArraysKt.toList
 kotlin/collections/CollectionsKt
+kotlin/collections/CollectionsKt.addAll
+kotlin/collections/CollectionsKt.asSequence
 kotlin/collections/CollectionsKt.build
 kotlin/collections/CollectionsKt.collectionSizeOrDefault
 kotlin/collections/CollectionsKt.createListBuilder
@@ -871,8 +903,11 @@ kotlin/collections/CollectionsKt.listOfNotNull
 kotlin/collections/CollectionsKt.maxOrThrow
 kotlin/collections/CollectionsKt.plus
 kotlin/collections/CollectionsKt.reversed
+kotlin/collections/CollectionsKt.sortedWith
+kotlin/collections/CollectionsKt.take
 kotlin/collections/CollectionsKt.toFloatArray
 kotlin/collections/CollectionsKt.toList
+kotlin/collections/CollectionsKt.toSet
 kotlin/collections/IntIterator
 kotlin/collections/IntIterator.nextInt
 kotlin/collections/MapsKt
@@ -881,8 +916,12 @@ kotlin/collections/MapsKt.mapCapacity
 kotlin/collections/MapsKt.mapOf
 kotlin/collections/SetsKt
 kotlin/collections/SetsKt.emptySet
+kotlin/collections/SetsKt.minus
 kotlin/collections/SetsKt.plus
 kotlin/collections/SetsKt.setOf
+kotlin/comparisons/ComparisonsKt
+kotlin/comparisons/ComparisonsKt.compareValues
+kotlin/comparisons/ComparisonsKt__ComparisonsKt
 kotlin/enums/EnumEntriesKt
 kotlin/enums/EnumEntriesKt.enumEntries
 kotlin/io/CloseableKt
@@ -917,6 +956,11 @@ kotlin/math/MathKt.roundToInt
 kotlin/ranges/RangesKt
 kotlin/ranges/RangesKt.coerceAtLeast
 kotlin/ranges/RangesKt.coerceIn
+kotlin/sequences/Sequence
+kotlin/sequences/Sequence.iterator
+kotlin/sequences/SequencesKt
+kotlin/sequences/SequencesKt.filter
+kotlin/sequences/SequencesKt.mapNotNull
 kotlin/text/Charsets
 kotlin/text/Charsets.UTF_8
 kotlin/text/MatchResult

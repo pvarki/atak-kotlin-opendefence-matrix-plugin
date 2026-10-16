@@ -47,6 +47,9 @@ internal class MatrixLink(
 
     @Volatile private var service: IMatrixService? = null
 
+    /** Live location shares in the user's rooms (PLAN.md S14), on the UI thread. */
+    var onLiveLocations: (List<LiveShare>) -> Unit = {}
+
     /** Zero-touch sign-in's session is due for renewal (IMatrixListener.onRenewSession); on the UI thread. */
     var onRenew: (serverName: String, deviceId: String, sessionId: String) -> Unit = { _, _, _ -> }
 
@@ -80,8 +83,10 @@ internal class MatrixLink(
                 if (serverName != null && deviceId != null && sessionId != null) onMain { onRenew(serverName, deviceId, sessionId) }
             }
 
-            // Shown on the map from S14's next step; ignored until then.
-            override fun onLiveLocations(shares: MutableList<LiveShare>?) = Unit
+            override fun onLiveLocations(shares: MutableList<LiveShare>?) {
+                val copy = shares.orEmpty().toList()
+                onMain { onLiveLocations(copy) }
+            }
 
             override fun onRooms(rooms: MutableList<RoomSummary>?) {
                 val copy = rooms.orEmpty().toList()

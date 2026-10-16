@@ -83,6 +83,7 @@ class MatrixPlugin(
                 if (online) View.GONE else View.VISIBLE
         }
     private val attach = Attach(context) { room.stage(it) }
+    private val live = LiveMarkers(context)
     private val room: RoomScreen =
         RoomScreen(
             context,
@@ -148,6 +149,7 @@ class MatrixPlugin(
         }
 
     init {
+        link.onLiveLocations = live::update
         roomList.adapter = rooms
         room.onInfo = { id ->
             roomInfo.show(id, room.name)
@@ -231,6 +233,7 @@ class MatrixPlugin(
         MapPosition.clear()
         room.close()
         link.unbind()
+        live.clear()
         notifier.stop()
         AtakBroadcast.getInstance().unregisterReceiver(opener)
         photoPane?.let { ui?.closePane(it) }
@@ -285,6 +288,7 @@ class MatrixPlugin(
         this.state = state
         signedIn = state == MatrixLink.SIGNED_IN
         this.userId = if (signedIn) userId else ""
+        live.signedIn(this.userId)
         contacts.signedIn(signedIn)
         if (signedIn) {
             trigger.signedIn(userId.substringAfter(':', ""))
