@@ -96,6 +96,7 @@
     <string name="kind_deleted">Message deleted</string>
     <string name="kind_undecryptable">Waiting for this message</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
     <string name="action_send">Send</string>
     <string name="action_reply">Reply</string>
     <string name="action_copy">Copy text</string>
