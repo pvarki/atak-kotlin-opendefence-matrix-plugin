@@ -111,6 +111,19 @@ class MatrixService : Service() {
                 )
             }
 
+            override fun vote(
+                itemId: String?,
+                answerIds: Array<out String>?,
+            ) = OpenRoom.vote(itemId.orEmpty(), answerIds.orEmpty().toList())
+
+            override fun createPoll(
+                question: String?,
+                answers: Array<out String>?,
+                disclosed: Boolean,
+            ) = OpenRoom.createPoll(question.orEmpty(), answers.orEmpty().toList(), disclosed)
+
+            override fun endPoll(itemId: String?) = OpenRoom.endPoll(itemId.orEmpty())
+
             override fun callAlerts(): Int = CallAlertsActivity.missing(this@MatrixService)
 
             override fun callAlertsScreen(): PendingIntent =
@@ -261,6 +274,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 24
+        const val API_VERSION = 25
     }
 }

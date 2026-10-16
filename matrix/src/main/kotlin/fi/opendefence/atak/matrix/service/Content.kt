@@ -29,6 +29,10 @@ internal fun kindOf(content: TimelineItemContent): Int {
             RoomSummary.DELETED
         }
 
+        is MsgLikeKind.Poll -> {
+            RoomSummary.POLL
+        }
+
         is MsgLikeKind.UnableToDecrypt -> {
             RoomSummary.UNDECRYPTABLE
         }
@@ -50,6 +54,10 @@ internal fun bodyOf(content: TimelineItemContent): String {
         else -> ""
     }
 }
+
+/** A poll's question; "" for anything else. */
+internal fun questionOf(content: TimelineItemContent): String =
+    ((content as? TimelineItemContent.MsgLike)?.content?.kind as? MsgLikeKind.Poll)?.question.orEmpty()
 
 /** An image, an audio file or voice message, or a file a message carries: where to fetch it, and what it says. */
 internal class Attached(

@@ -135,6 +135,16 @@
     <string name="kind_deleted">Message deleted</string>
     <string name="kind_undecryptable">Waiting for this message</string>
     <string name="kind_call">Call</string>
+    <string name="kind_poll">Poll: %1$s</string>
+    <string name="poll_undisclosed">Results show when the poll ends</string>
+    <plurals name="poll_votes">
+        <item quantity="one">%1$d vote</item>
+        <item quantity="other">%1$d votes</item>
+    </plurals>
+    <plurals name="poll_final">
+        <item quantity="one">Final result · %1$d vote</item>
+        <item quantity="other">Final result · %1$d votes</item>
+    </plurals>
     <string name="call_you">You</string>
     <string name="call_started_voice">%1$s started a voice call · %2$s</string>
     <string name="call_started_video">%1$s started a video call · %2$s</string>

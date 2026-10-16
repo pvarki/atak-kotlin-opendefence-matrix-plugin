@@ -1,6 +1,7 @@
 package fi.opendefence.atak.matrix.ipc;
 
-// One row of the chat list (PLAN.md §8 S5). The latest message's text crosses only for kind TEXT and FILE (its name).
+// One row of the chat list (PLAN.md §8 S5). The latest message's text crosses only for kind TEXT, FILE (its name) and
+// POLL (its question).
 parcelable RoomSummary {
     const int NONE = 0;
     const int TEXT = 1;
@@ -14,6 +15,7 @@ parcelable RoomSummary {
     const int UNDECRYPTABLE = 9;
     const int OTHER = 10;
     const int CALL = 11;
+    const int POLL = 12;
 
     String id;
     String name;

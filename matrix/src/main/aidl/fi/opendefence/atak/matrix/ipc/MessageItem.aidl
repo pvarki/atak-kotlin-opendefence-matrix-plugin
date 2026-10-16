@@ -53,4 +53,14 @@ parcelable MessageItem {
     // A shared map item's CoT (PLAN.md R7), as the sender's message carries it, at most 16 KiB; "" for none. Untrusted:
     // ATAK's side parses it with ATAK's own CoT parser and checks it before anything goes on the map.
     String cot;
+    // A poll (kind RoomSummary.POLL, PLAN.md S15): body is its question. Its answers' ids and texts, in order; for each
+    // person who voted, their id in pollVoters and their choices in pollChoices, as answer ids joined by ' '; how many
+    // choices each may make; whether results show before it ends; whether it has ended. Untrusted, counted in :core.
+    String[] pollAnswerIds;
+    String[] pollAnswers;
+    String[] pollVoters;
+    String[] pollChoices;
+    int pollMax;
+    boolean pollDisclosed;
+    boolean pollEnded;
 }

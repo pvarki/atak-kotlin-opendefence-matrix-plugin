@@ -187,6 +187,7 @@ internal object Rooms {
             when (kind) {
                 RoomSummary.TEXT -> bodyOf(content).take(PREVIEW)
                 RoomSummary.FILE -> bodyOf(content)
+                RoomSummary.POLL -> questionOf(content).take(PREVIEW)
                 else -> ""
             }
     }

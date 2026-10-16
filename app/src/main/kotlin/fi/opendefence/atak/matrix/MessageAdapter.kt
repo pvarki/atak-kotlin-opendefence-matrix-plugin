@@ -36,6 +36,8 @@ internal class MessageAdapter(
     private val player: VoicePlayer,
     private val onThread: (MessageItem) -> Unit,
     private val onCot: (MessageItem) -> Unit,
+    private val me: () -> String,
+    private val onVote: (itemId: String, answerIds: List<String>) -> Unit,
 ) : BaseAdapter() {
     var items: List<MessageItem> = emptyList()
         set(value) {
@@ -171,12 +173,17 @@ internal class MessageAdapter(
                 onTap(this, null)
             }
         }
+        val poll = item.kind == RoomSummary.POLL
+        row.findViewById<LinearLayout>(R.id.poll).apply {
+            visibility = if (poll) View.VISIBLE else View.GONE
+            if (poll) PollView.fill(context, this, item, me(), (parent.width * BUBBLE_SHARE).toInt()) { onVote(item.id, it) }
+        }
         row.findViewById<TextView>(R.id.body).apply {
             maxWidth = (parent.width * BUBBLE_SHARE).toInt()
             val words = describe(context, item.kind, item.body.orEmpty())
             val size = if (file && item.size > 0) Formatter.formatShortFileSize(context, item.size) else null
             text = size?.let { context.getString(R.string.file_size, words, it) } ?: words
-            visibility = if (voice || (image && item.body.isNullOrEmpty())) View.GONE else View.VISIBLE
+            visibility = if (voice || poll || (image && item.body.isNullOrEmpty())) View.GONE else View.VISIBLE
             val faint = item.kind == RoomSummary.DELETED || item.kind == RoomSummary.UNDECRYPTABLE
             setTypeface(null, if (faint) Typeface.ITALIC else Typeface.NORMAL)
             val colour =
@@ -349,5 +356,6 @@ internal fun describe(
         RoomSummary.DELETED -> context.getString(R.string.kind_deleted)
         RoomSummary.UNDECRYPTABLE -> context.getString(R.string.kind_undecryptable)
         RoomSummary.CALL -> context.getString(R.string.kind_call)
+        RoomSummary.POLL -> context.getString(R.string.kind_poll, body)
         else -> context.getString(R.string.kind_elsewhere)
     }

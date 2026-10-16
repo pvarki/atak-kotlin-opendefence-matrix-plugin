@@ -373,6 +373,20 @@ internal class MatrixLink(
         key: String,
     ) = call { connected().react(itemId, key) }
 
+    /** The user's choices for a poll in the open room (PLAN.md S15), replacing any earlier. */
+    fun vote(
+        itemId: String,
+        answerIds: List<String>,
+    ) = call { connected().vote(itemId, answerIds.toTypedArray()) }
+
+    fun createPoll(
+        question: String,
+        answers: List<String>,
+        disclosed: Boolean,
+    ) = call { connected().createPoll(question, answers.toTypedArray(), disclosed) }
+
+    fun endPoll(itemId: String) = call { connected().endPoll(itemId) }
+
     /** An image message's picture, decoded and scaled in the Matrix process; [then] gets it on the UI thread, or null. */
     fun image(
         itemId: String,
@@ -553,7 +567,7 @@ internal class MatrixLink(
         const val SIGNED_IN = 2
         const val FAILED = 3
         const val STARTING = 4
-        private const val API_VERSION = 24
+        private const val API_VERSION = 25
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
     }
 }

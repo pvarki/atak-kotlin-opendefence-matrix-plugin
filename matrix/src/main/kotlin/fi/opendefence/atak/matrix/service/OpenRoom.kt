@@ -7,6 +7,7 @@ import android.os.RemoteException
 import android.util.Log
 import fi.opendefence.atak.matrix.core.Attachments
 import fi.opendefence.atak.matrix.core.CotRules
+import fi.opendefence.atak.matrix.core.Polls
 import fi.opendefence.atak.matrix.core.Position
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
 import fi.opendefence.atak.matrix.ipc.MessageInfo
@@ -32,6 +33,7 @@ import org.matrix.rustcomponents.sdk.Membership
 import org.matrix.rustcomponents.sdk.MembershipState
 import org.matrix.rustcomponents.sdk.MessageType
 import org.matrix.rustcomponents.sdk.MsgLikeKind
+import org.matrix.rustcomponents.sdk.PollKind
 import org.matrix.rustcomponents.sdk.Reaction
 import org.matrix.rustcomponents.sdk.ReceiptType
 import org.matrix.rustcomponents.sdk.Room
@@ -72,6 +74,8 @@ internal object OpenRoom {
     private const val MAX_TEXT = 32_000
     private const val MAX_ID = 255
     private const val MAX_KEY = 64
+    private const val MAX_POLL_ANSWERS = Polls.MAX_ANSWERS
+    private const val MAX_POLL_VOTERS = 500
     private const val OPEN_TRIES = 10
     private const val MEMBER_CHUNK = 200u
     private const val MAX_LABEL = 60
@@ -620,7 +624,7 @@ internal object OpenRoom {
         var budget = BUDGET
         for (row in rows.asReversed()) {
             if (row == null) continue
-            budget -= ROW_COST + row.body.length + row.replyBody.length + row.cot.length
+            budget -= ROW_COST + row.body.length + row.replyBody.length + row.cot.length + pollSize(row)
             if (budget < 0) break
             newest.addFirst(row)
         }
@@ -708,6 +712,7 @@ internal object OpenRoom {
                 ?.coerceAtMost(Int.MAX_VALUE.toULong())
                 ?.toInt() ?: 0
             if (kind == RoomSummary.LOCATION) cot = cotOf(event)
+            (content.kind as? MsgLikeKind.Poll)?.let { poll(it) }
             (locationOf(event) ?: pinOf(event.content))?.let {
                 located = true
                 lat = it.lat
@@ -792,6 +797,47 @@ internal object OpenRoom {
         reactionMine = all.map { reaction -> reaction.senders.any { it.senderId == me } }.toBooleanArray()
     }
 
+    // A poll's answers and voters cross the binder with its row.
+    private fun pollSize(row: MessageItem) =
+        sequenceOf(row.pollAnswerIds, row.pollAnswers, row.pollVoters, row.pollChoices).sumOf { strings -> strings.sumOf { it.length } }
+
+    // ponytail: at most MAX_POLL_VOTERS people's choices cross the binder; a larger poll's counts stop there
+    private fun MessageItem.poll(poll: MsgLikeKind.Poll) {
+        body = poll.question
+        pollAnswerIds = poll.answers.map { it.id }.toTypedArray()
+        pollAnswers = poll.answers.map { it.text }.toTypedArray()
+        val byVoter = poll.votes.flatMap { (answer, people) -> people.map { it to answer } }.groupBy({ it.first }, { it.second })
+        val voters = byVoter.keys.take(MAX_POLL_VOTERS)
+        pollVoters = voters.toTypedArray()
+        pollChoices = voters.map { byVoter.getValue(it).joinToString(" ") }.toTypedArray()
+        pollMax = poll.maxSelections.coerceAtMost(Int.MAX_VALUE.toULong()).toInt()
+        pollDisclosed = poll.kind == PollKind.DISCLOSED
+        pollEnded = poll.endTime != null
+    }
+
+    fun vote(
+        itemId: String,
+        answers: List<String>,
+    ) = background("vote") {
+        require(checkId(itemId).startsWith("$") && answers.size <= MAX_POLL_ANSWERS) { "not a vote" }
+        timeline?.sendPollResponse(itemId, answers)
+    }
+
+    fun createPoll(
+        question: String,
+        answers: List<String>,
+        disclosed: Boolean,
+    ) = background("create a poll") {
+        val draft = requireNotNull(Polls.draft(question, answers)) { "not a poll" }
+        timeline?.createPoll(draft.first, draft.second, 1u, if (disclosed) PollKind.DISCLOSED else PollKind.UNDISCLOSED)
+    }
+
+    fun endPoll(itemId: String) =
+        background("end a poll") {
+            require(checkId(itemId).startsWith("$")) { "not a poll" }
+            timeline?.endPoll(itemId, "The poll has ended")
+        }
+
     private fun blank() =
         MessageItem().apply {
             id = ""
@@ -805,5 +851,9 @@ internal object OpenRoom {
             reactionKeys = emptyArray()
             reactionCounts = IntArray(0)
             reactionMine = BooleanArray(0)
+            pollAnswerIds = emptyArray()
+            pollAnswers = emptyArray()
+            pollVoters = emptyArray()
+            pollChoices = emptyArray()
         }
 }

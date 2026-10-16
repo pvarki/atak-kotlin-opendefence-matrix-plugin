@@ -93,6 +93,7 @@ class MatrixPlugin(
             ::viewImage,
             { Files.open(context, link, it) },
             { CotImport.place(context, it, userId) },
+            { userId },
         ) { closeRoom() }
     private val photo =
         ImageScreen(context, link, ::closeImage) { item ->

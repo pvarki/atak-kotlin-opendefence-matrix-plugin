@@ -128,4 +128,10 @@ interface IMatrixService {
     int callAlerts();
     // Asks for what callAlerts says is missing. ATAK, in front, sends the PendingIntent.
     PendingIntent callAlertsScreen();
+
+    // Polls in the open room (PLAN.md S15): the user's choices for a poll, replacing any earlier; a new poll of one
+    // choice each; ending one the user made.
+    void vote(String itemId, in String[] answerIds);
+    void createPoll(String question, in String[] answers, boolean disclosed);
+    void endPoll(String itemId);
 }
