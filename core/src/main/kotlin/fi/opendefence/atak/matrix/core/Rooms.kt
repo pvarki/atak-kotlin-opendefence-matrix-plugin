@@ -1,0 +1,91 @@
+package fi.opendefence.atak.matrix.core
+
+/**
+ * Rooms of the deployment's space (PLAN.md S11): the space a new room goes into, its power levels, and what one member
+ * may do to another. The server enforces the levels; these decide only what the pane offers.
+ */
+object Rooms {
+    const val MEMBER = 0
+    const val MODERATOR = 50
+    const val ADMIN = 100
+
+    const val MAX_NAME = 100
+    const val MAX_TOPIC = 1000
+
+    /**
+     * A new room's levels by event type, in full, since an override replaces Synapse's own map: Synapse's defaults, and
+     * the call events at 0 as matrixrmapi sets them in the standard rooms, so that Element X calls work.
+     */
+    val EVENTS: Map<String, Int> =
+        mapOf(
+            "m.room.name" to MODERATOR,
+            "m.room.avatar" to MODERATOR,
+            "m.room.canonical_alias" to MODERATOR,
+            "m.room.topic" to MODERATOR,
+            "m.room.power_levels" to ADMIN,
+            "m.room.history_visibility" to ADMIN,
+            "m.room.encryption" to ADMIN,
+            "m.room.tombstone" to ADMIN,
+            "m.room.server_acl" to ADMIN,
+            "m.call.invite" to MEMBER,
+            "m.call.answer" to MEMBER,
+            "m.call.hangup" to MEMBER,
+            "m.call.candidates" to MEMBER,
+            "m.call.negotiate" to MEMBER,
+            "m.call.reject" to MEMBER,
+            "m.call.select_answer" to MEMBER,
+            "org.matrix.msc3401.call" to MEMBER,
+            "org.matrix.msc3401.call.member" to MEMBER,
+        )
+
+    /**
+     * The space new rooms go into, from those the user may add rooms to, as (room id, canonical alias): matrixrmapi's
+     * `#<deployment>-space` on the user's server, else the only one. Null when there is none, or no telling which.
+     */
+    fun deploymentSpace(
+        spaces: List<Pair<String, String?>>,
+        server: String,
+    ): String? =
+        spaces.firstOrNull { (_, alias) -> alias != null && alias.startsWith("#") && alias.endsWith("-space:$server") }?.first
+            ?: spaces.singleOrNull()?.first
+
+    /**
+     * A new room's users and their levels: whoever has power in the space keeps it there (PLAN.md B14), so the
+     * deployment's admins can moderate every room in it, and the creator is an admin.
+     */
+    fun users(
+        space: Map<String, Long>,
+        creator: String,
+    ): Map<String, Int> {
+        // ponytail: room version 10 lists the creator; room version 12 refuses it there, so drop it on that upgrade
+        val kept = space.filterValues { it > MEMBER }.mapValues { it.value.coerceAtMost(Int.MAX_VALUE.toLong()).toInt() }
+        return kept + (creator to maxOf(ADMIN, kept[creator] ?: MEMBER))
+    }
+
+    /** The role a level shows as: admin, moderator or member. */
+    fun role(level: Long): Int =
+        when {
+            level >= ADMIN -> ADMIN
+            level >= MODERATOR -> MODERATOR
+            else -> MEMBER
+        }
+
+    /** Whether a member at [own] may remove, ban or change a member at [target]: only one who ranks lower. */
+    fun outranks(
+        own: Long,
+        target: Long,
+    ): Boolean = own > target
+
+    /** The roles a member at [own] may give one at [target]: up to their own level, and not the one already held. */
+    fun rolesFor(
+        own: Long,
+        target: Long,
+    ): List<Int> =
+        if (outranks(own, target)) listOf(MEMBER, MODERATOR, ADMIN).filter { it <= own && it.toLong() != target } else emptyList()
+
+    /** A room name as typed, trimmed; null when empty, too long, or holding control characters. */
+    fun name(text: String): String? = text.trim().takeIf { it.isNotEmpty() && it.length <= MAX_NAME && it.none(Char::isISOControl) }
+
+    /** A topic as typed, trimmed; empty clears it. Null when too long, or holding control characters other than new lines. */
+    fun topic(text: String): String? = text.trim().takeIf { it.length <= MAX_TOPIC && it.none { c -> c.isISOControl() && c != '\n' } }
+}
