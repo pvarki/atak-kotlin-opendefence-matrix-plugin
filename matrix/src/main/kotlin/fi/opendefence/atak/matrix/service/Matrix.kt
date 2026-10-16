@@ -314,6 +314,9 @@ internal object Matrix {
     /** matrixrmapi's session in use, for renewal and sign-out; "" when signed in otherwise, or not at all. */
     fun clientSession(): String = record?.clientSession.orEmpty()
 
+    /** The signed-in deployment's server name, or null: where its call page lives (PLAN.md S13). */
+    fun serverName(): String? = record?.serverName
+
     /**
      * Adopts a session matrixrmapi issued (PLAN.md S12; docs/security/zero-touch-sign-in.md): the first sign-in of
      * this device, or the renewal of the session in use. Checked again here: ATAK's side checked it too. False when

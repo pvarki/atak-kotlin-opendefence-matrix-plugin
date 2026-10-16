@@ -1,9 +1,26 @@
+import java.util.Properties
+
 // The Matrix process (PLAN.md §5): matrix-rust-sdk runs here, never in ATAK's process. Its dependencies are the
 // owner-approved allow-list (B6, B12); its own classes still pass the deny scan.
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
 }
+
+val devElementCall: String =
+    Properties()
+        .apply {
+            rootDir
+                .resolve("local.properties")
+                .takeIf { it.isFile }
+                ?.reader()
+                ?.use(::load)
+        }.getProperty("odmatrix.elementCallUrl", "")
+        .also {
+            require(
+                it.isEmpty() || Regex("http://localhost:[0-9]{1,5}").matches(it),
+            ) { "odmatrix.elementCallUrl must be http://localhost:<port>" }
+        }
 
 android {
     namespace = "fi.opendefence.atak.matrix.service"
@@ -29,8 +46,14 @@ android {
                 "ATAK_SIGNERS",
                 "\"CC:B0:99:4D:EF:1E:51:28:77:A0:2B:F8:4E:F1:09:9E:BA:E3:D1:56:DD:78:E6:38:B7:7F:5C:31:C9:AC:72:34\"",
             )
+            // Until P14 serves Element Call on a deployment (PLAN.md S13): a copy on the developer's machine, reached
+            // over adb reverse, from local.properties. Release builds use the deployment's call.<domain> only.
+            buildConfigField("String", "ELEMENT_CALL_URL", "\"$devElementCall\"")
         }
-        release { buildConfigField("String", "ATAK_SIGNERS", "\"\"") }
+        release {
+            buildConfigField("String", "ATAK_SIGNERS", "\"\"")
+            buildConfigField("String", "ELEMENT_CALL_URL", "\"\"")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

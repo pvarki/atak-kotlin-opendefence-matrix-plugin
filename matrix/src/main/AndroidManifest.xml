@@ -43,6 +43,13 @@
             android:process=":matrix"
             android:theme="@android:style/Theme.DeviceDefault" />
 
+        <!-- Calls (PLAN.md S13): the call screen talks to the Matrix process through CallService. Not exported: only
+             the plugin's own UID binds it. -->
+        <service
+            android:name="fi.opendefence.atak.matrix.service.CallService"
+            android:exported="false"
+            android:process=":matrix" />
+
         <!-- Files the user opens, from this process's private storage. Not exported: a viewer reads one file through
              the grant FilesProvider's PendingIntent gives it. -->
         <provider
