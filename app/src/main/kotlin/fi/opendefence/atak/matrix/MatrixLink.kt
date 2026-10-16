@@ -20,6 +20,7 @@ import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.Origin
 import fi.opendefence.atak.matrix.ipc.Person
+import fi.opendefence.atak.matrix.ipc.RoomDetails
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import fi.opendefence.atak.matrix.ipc.SearchHit
 import java.util.concurrent.Executors
@@ -198,6 +199,66 @@ internal class MatrixLink(
     ) = call {
         val roomId = connected().createRoom(name, topic).orEmpty()
         onMain { then(roomId) }
+    }
+
+    /** A room's info; [then] gets it on the UI thread, or null when it failed. */
+    fun roomDetails(
+        roomId: String,
+        then: (RoomDetails?) -> Unit,
+    ) = call {
+        val found = connected().roomDetails(roomId)
+        onMain { then(found) }
+    }
+
+    fun renameRoom(
+        roomId: String,
+        name: String,
+        then: (Boolean) -> Unit,
+    ) = change(then) { renameRoom(roomId, name) }
+
+    fun setTopic(
+        roomId: String,
+        topic: String,
+        then: (Boolean) -> Unit,
+    ) = change(then) { setTopic(roomId, topic) }
+
+    fun invite(
+        roomId: String,
+        userId: String,
+        then: (Boolean) -> Unit,
+    ) = change(then) { invite(roomId, userId) }
+
+    fun removeMember(
+        roomId: String,
+        userId: String,
+        ban: Boolean,
+        then: (Boolean) -> Unit,
+    ) = change(then) { removeMember(roomId, userId, ban) }
+
+    fun setRole(
+        roomId: String,
+        userId: String,
+        level: Int,
+        then: (Boolean) -> Unit,
+    ) = change(then) { setRole(roomId, userId, level) }
+
+    fun removeFromSpace(
+        roomId: String,
+        then: (Boolean) -> Unit,
+    ) = change(then) { removeFromSpace(roomId) }
+
+    fun leaveRoom(
+        roomId: String,
+        then: (Boolean) -> Unit,
+    ) = change(then) { leaveRoom(roomId) }
+
+    // A change to a room; [then] learns on the UI thread whether the server made it.
+    private fun change(
+        then: (Boolean) -> Unit,
+        work: IMatrixService.() -> Boolean,
+    ) = call {
+        val ok = connected().work()
+        onMain { then(ok) }
     }
 
     /**
