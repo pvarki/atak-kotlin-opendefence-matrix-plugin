@@ -30,16 +30,18 @@ yet (P14). It waits for the owner's security review of this write-up, and for P1
 
 ODMatrix `main`, all local:
 
-| Commit    | What                                                                                 |
-| --------- | ------------------------------------------------------------------------------------ |
-| `79616a0` | `CallWidgets`, `CallService`: the widget driver and its capability grant, with tests |
-| `2575ed4` | `CallActivity`: the call screen, its page and relay; the scan exception              |
-| `1517d48` | `CallForeground`: the foreground service, picture-in-picture, Hang up                |
-| `22d4936` | The Call button and the call screen's PendingIntent (API 21)                         |
-| `cfafbf6` | `CallRing` in `:core`: when a call rings, with tests                                 |
-| `68bfc7d` | The call mark in Chats and the Join bar (API 22)                                     |
-| `4922d59` | `Ringer`, `RingActivity`, `RingReceiver`: the ring, Answer and Decline               |
-| `880203a` | Without Element Call on the deployment, the call screen says so and closes           |
+| Commit    | What                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `79616a0` | `CallWidgets`, `CallService`: the widget driver and its capability grant, with tests      |
+| `2575ed4` | `CallActivity`: the call screen, its page and relay; the scan exception                   |
+| `1517d48` | `CallForeground`: the foreground service, picture-in-picture, Hang up                     |
+| `22d4936` | The Call button and the call screen's PendingIntent (API 21)                              |
+| `cfafbf6` | `CallRing` in `:core`: when a call rings, with tests                                      |
+| `68bfc7d` | The call mark in Chats and the Join bar (API 22)                                          |
+| `4922d59` | `Ringer`, `RingActivity`, `RingReceiver`: the ring, Answer and Decline                    |
+| `880203a` | Without Element Call on the deployment, the call screen says so and closes                |
+| `46f8b10` | Call notices in the room's timeline                                                       |
+| `c71cb16` | `CallAlertsActivity`: notifications and the full-screen ring, offered before a first call |
 
 ## The relaxations
 
@@ -62,7 +64,8 @@ Each is something ODMatrix could not do before.
    and it may send those messages anyway.
 4. **New permissions:**
    - the microphone and camera, asked for at the first call (the camera for video only);
-   - notifications, for the ongoing call and the ring;
+   - notifications, for the ongoing call and the ring: asked at the first call, or earlier from Chats (offered once)
+     or Settings, through `CallAlertsActivity`, which is not exported;
    - a foreground service of the microphone and camera types;
    - full-screen intents, for the ring on a locked phone.
 
@@ -155,10 +158,9 @@ checks that a page asking for more gets only that list.
 - A call with three or more people needs a third test account or a second device.
 - Element Call served by a deployment (P14).
 - A deployment not on Let's Encrypt.
-- **Android 14 and later** do not grant full-screen intents to this plugin by default. Without the user's grant
-  (Settings, Special app access), the ring is a call notification with sound, and the phone does not wake to the ring
-  screen. Settings could take the user there.
-- The room's timeline does not yet show call notices ("Call started", "Call declined") as Element X does.
+- **Android 14 and later** may withhold full-screen intents from this plugin. Without the user's grant (Special app
+  access), the ring is a call notification with sound, and the phone does not wake to the ring screen. ODMatrix's
+  Settings says so and opens that page.
 - If a deployment stops serving Element Call after a call worked, WebView's cached copy can still open and wait at
   "Loading". Hang up ends it.
 

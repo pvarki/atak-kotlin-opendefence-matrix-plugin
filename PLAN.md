@@ -815,8 +815,8 @@ handsets only (template rule).
       service.** Without one, Android froze `:call` within a minute and the call dropped.
     - Q19. Earpiece, speaker and Bluetooth: does WebView's own audio route do, or does ODMatrix need Element Call's
       `controlledAudioDevices` and its own switch? **Open:** it needs a handset.
-  - **Follow-ups:** call notices in the room's timeline, as Element X shows them; a Settings entry for the ring's
-    full-screen grant.
+  - **Follow-ups, done** (2026-10-17): call notices in the room's timeline (`46f8b10`); calls that cannot ring are
+    offered Allow once in Chats and always in Settings, with the full-screen grant on Android 14 (`c71cb16`).
 - **S10.** `chore/release` 1.0.0, after S11, S12 and S13: U3, TPP, the update server (P1), and the third-party notices,
   generated from matrix-rust-sdk's `Cargo.lock` at the pinned version (Apache-2.0 §4). The notices are done (§3).
 - **Then 1.x and 2.x**, one slice per feature (§2 R5).
