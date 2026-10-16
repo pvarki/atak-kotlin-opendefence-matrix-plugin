@@ -58,6 +58,7 @@
         <item quantity="other">%1$d members</item>
     </plurals>
     <string name="settings_title">Settings</string>
+    <string name="licences_title">Open-source licences</string>
     <string name="new_message">New message</string>
     <string name="people_hint">Name or callsign</string>
     <string name="people_empty">Type a name or callsign to find someone.</string>

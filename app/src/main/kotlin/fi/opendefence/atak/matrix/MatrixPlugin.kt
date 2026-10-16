@@ -66,6 +66,9 @@ class MatrixPlugin(
     private val securitySummary: TextView = settings.findViewById(R.id.security_summary)
     private val notify: RadioGroup = settings.findViewById(R.id.notify)
 
+    private val licences = inflate(R.layout.licences)
+    private val licencesText: TextView = licences.findViewById(R.id.licences_text)
+
     private val notifier = Notifier(context)
     private val link =
         MatrixLink(context, log, ::show, ::showSecurity, ::showRooms) { online ->
@@ -137,6 +140,8 @@ class MatrixPlugin(
         onClick(settings.findViewById(R.id.back)) { showScreen(chats) }
         onClick(settings.findViewById(R.id.security_open)) { link.openSecurity() }
         onClick(settings.findViewById(R.id.sign_out)) { link.signOut() }
+        onClick(settings.findViewById(R.id.licences_open)) { showLicences() }
+        onClick(licences.findViewById(R.id.licences_back)) { showScreen(settings) }
         notify.check(
             when (notifier.mode) {
                 Notifier.Mode.ALL -> R.id.notify_all
@@ -384,6 +389,18 @@ class MatrixPlugin(
         showPane()
     }
 
+    // The notices the APK ships (docs/third-party-notices.md), read once when first shown.
+    private fun showLicences() {
+        if (licencesText.text.isEmpty()) {
+            licencesText.text =
+                context.assets
+                    .open(NOTICES)
+                    .bufferedReader()
+                    .use { it.readText() }
+        }
+        showScreen(licences)
+    }
+
     private fun inflate(layout: Int): View = PluginLayoutInflater.inflate(context, layout, null)
 
     private fun onClick(
@@ -397,6 +414,7 @@ class MatrixPlugin(
 
     private companion object {
         const val TAG = "OdMatrix"
+        const val NOTICES = "third-party-notices.txt"
         const val PANE_HEIGHT = 0.65
 
         // IMatrixListener.onSecurity's codes.

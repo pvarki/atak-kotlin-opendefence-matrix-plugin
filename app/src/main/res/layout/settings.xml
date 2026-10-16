@@ -150,6 +150,25 @@
                     android:textColor="@color/accent" />
             </LinearLayout>
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="12dp"
+                android:background="@color/line" />
+
+            <TextView
+                android:id="@+id/licences_open"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:text="@string/licences_title"
+                android:textColor="@color/text"
+                android:textSize="15sp" />
+
             <Button
                 android:id="@+id/sign_out"
                 android:layout_width="match_parent"

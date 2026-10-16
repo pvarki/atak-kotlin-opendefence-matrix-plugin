@@ -27,6 +27,7 @@ android/content/ContentResolver.openFileDescriptor
 android/content/ContentResolver.query
 android/content/Context
 android/content/Context.bindService
+android/content/Context.getAssets
 android/content/Context.getCacheDir
 android/content/Context.getColor
 android/content/Context.getContentResolver
@@ -65,6 +66,8 @@ android/content/pm/PackageManager
 android/content/pm/PackageManager.queryIntentActivities
 android/content/pm/ResolveInfo
 android/content/pm/ResolveInfo.activityInfo
+android/content/res/AssetManager
+android/content/res/AssetManager.open
 android/content/res/Resources
 android/content/res/Resources.getDisplayMetrics
 android/content/res/Resources.getQuantityString
@@ -599,6 +602,8 @@ gov/tak/platform/commons/graphics/Icon$Builder.setImageUri
 gov/tak/platform/commons/graphics/Icon$Builder.setSize
 gov/tak/platform/marshal/MarshalManager
 gov/tak/platform/marshal/MarshalManager.marshal
+java/io/BufferedReader
+java/io/BufferedReader.<init>
 java/io/Closeable
 java/io/File
 java/io/File.<init>
@@ -613,7 +618,10 @@ java/io/File.mkdirs
 java/io/FileOutputStream
 java/io/FileOutputStream.<init>
 java/io/InputStream
+java/io/InputStreamReader
+java/io/InputStreamReader.<init>
 java/io/OutputStream
+java/io/Reader
 java/lang/Appendable
 java/lang/Appendable.append
 java/lang/Boolean
@@ -689,6 +697,7 @@ java/lang/System.currentTimeMillis
 java/lang/Throwable
 java/net/URLConnection
 java/net/URLConnection.guessContentTypeFromName
+java/nio/charset/Charset
 java/text/DateFormat
 java/text/DateFormat.format
 java/util/ArrayList
@@ -811,6 +820,8 @@ kotlin/io/ByteStreamsKt
 kotlin/io/ByteStreamsKt.copyTo$default
 kotlin/io/CloseableKt
 kotlin/io/CloseableKt.closeFinally
+kotlin/io/TextStreamsKt
+kotlin/io/TextStreamsKt.readText
 kotlin/jvm/functions/Function0
 kotlin/jvm/functions/Function0.invoke
 kotlin/jvm/functions/Function1
