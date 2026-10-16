@@ -121,6 +121,7 @@ android/media/MediaRecorder.start
 android/media/MediaRecorder.stop
 android/net/Uri
 android/net/Uri.fromFile
+android/net/Uri.getScheme
 android/net/Uri.parse
 android/os/BadParcelableException
 android/os/BadParcelableException.<init>

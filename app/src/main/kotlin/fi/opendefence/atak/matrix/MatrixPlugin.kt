@@ -229,9 +229,12 @@ class MatrixPlugin(
     private fun act() {
         action.isEnabled = false
         val server = serverName() ?: return show(MatrixLink.SIGNED_OUT, "", context.getString(R.string.status_no_server))
-        link.signIn(
-            server,
-        ) { url -> root.context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        link.signIn(server) { url ->
+            // The Matrix process names the page; ATAK opens only a web page, never another app's link such as tak://.
+            val page = Uri.parse(url)
+            if (page.scheme != "https") return@signIn log.audit("refused a sign-in link that is not https")
+            root.context.startActivity(Intent(Intent.ACTION_VIEW, page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
     }
 
     // The deployment's Matrix server, from the TAK server ATAK is connected to (PLAN.md §5).
