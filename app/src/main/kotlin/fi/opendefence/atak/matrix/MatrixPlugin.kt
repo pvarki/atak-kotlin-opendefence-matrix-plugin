@@ -110,7 +110,8 @@ class MatrixPlugin(
     private val geoChatSlot = GeoChatSlot(context.packageName)
     private var signedIn = false
     private var state = UNKNOWN
-    private val trigger = SignInTrigger({ state == MatrixLink.SIGNED_OUT }, ::serverName, ::act)
+    private val zeroTouch = ZeroTouchSignIn(link, log)
+    private val trigger = SignInTrigger({ state == MatrixLink.SIGNED_OUT }, ::serverName, ::autoSignIn)
     private var userId = ""
     private var pane: Pane? = null
 
@@ -155,7 +156,8 @@ class MatrixPlugin(
         }
         onClick(settings.findViewById(R.id.back)) { showScreen(chats) }
         onClick(settings.findViewById(R.id.security_open)) { link.openSecurity() }
-        onClick(settings.findViewById(R.id.sign_out)) { link.signOut() }
+        onClick(settings.findViewById(R.id.sign_out)) { signOut() }
+        link.onRenew = { server, device, session -> zeroTouch.renew(server, device, session) }
         onClick(settings.findViewById(R.id.licences_open)) { showLicences() }
         onClick(licences.findViewById(R.id.licences_back)) { showScreen(settings) }
         notify.check(
@@ -240,6 +242,21 @@ class MatrixPlugin(
             root.context.startActivity(Intent(Intent.ACTION_VIEW, page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
+
+    // Zero-touch sign-in first (PLAN.md S12): the TAK certificate, through matrixrmapi; the browser when it cannot.
+    private fun autoSignIn() {
+        val server = serverName() ?: return act()
+        action.isEnabled = false
+        status.setText(R.string.status_signing_in_auto)
+        zeroTouch.signIn(server) { act() }
+    }
+
+    // A zero-touch session is revoked at MAS first, best effort; any other session ends in the Matrix process.
+    private fun signOut() =
+        link.clientSession { session ->
+            val server = serverName()
+            if (session.isEmpty() || server == null) link.signOut() else zeroTouch.revoke(server, session) { link.signOut() }
+        }
 
     // The deployment's Matrix server, from the TAK server ATAK is connected to (PLAN.md §5).
     private fun serverName(): String? =

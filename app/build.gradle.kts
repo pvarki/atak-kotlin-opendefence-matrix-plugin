@@ -112,6 +112,8 @@ fun versionCodeOf(
 android {
     namespace = "fi.opendefence.atak.matrix"
     compileSdk = 36
+    // ATAK's key-carrying socket factory extends Apache's, which ATAK loads at runtime; TakKeySockets compiles against it.
+    useLibrary("org.apache.http.legacy")
     defaultConfig {
         minSdk = 28 // the Matrix process's CallerGate needs Android 9
         targetSdk = 36

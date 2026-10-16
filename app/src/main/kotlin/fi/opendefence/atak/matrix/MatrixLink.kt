@@ -12,6 +12,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.ParcelFileDescriptor
+import fi.opendefence.atak.matrix.core.ClientSessions
 import fi.opendefence.atak.matrix.core.PluginLog
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.IMatrixService
@@ -145,6 +146,29 @@ internal class MatrixLink(
     }
 
     fun signOut() = call { connected().signOut() }
+
+    /** The device zero-touch sign-in asks for; [then] gets it on the UI thread. */
+    fun clientDevice(then: (String) -> Unit) =
+        call {
+            val device = connected().clientDevice().orEmpty()
+            onMain { then(device) }
+        }
+
+    /** Zero-touch sign-in's session in use, or ""; [then] gets it on the UI thread. */
+    fun clientSession(then: (String) -> Unit) =
+        call {
+            val session = connected().clientSession().orEmpty()
+            onMain { then(session) }
+        }
+
+    /** Hands a session matrixrmapi issued to the Matrix process; [then] learns on the UI thread whether it took it. */
+    fun adoptSession(
+        serverName: String,
+        session: ClientSessions.Session,
+        then: (Boolean) -> Unit,
+    ) = change(then) {
+        adoptSession(serverName, session.userId, session.deviceId, session.sessionId, session.accessToken, session.expiresInSeconds)
+    }
 
     /** People matching [term]; [then] gets them on the UI thread, empty when none or the service is away. */
     fun searchPeople(
