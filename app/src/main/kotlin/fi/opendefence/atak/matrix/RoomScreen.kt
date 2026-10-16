@@ -465,7 +465,7 @@ internal class RoomScreen(
         if (data == null) {
             Toast.makeText(context, R.string.attach_unreadable, Toast.LENGTH_LONG).show()
         } else {
-            link.sendMedia(data, picked.name, picked.mime, picked.image, original, caption.ifEmpty { null }, origin())
+            link.sendMedia(data, picked.name, picked.mime, picked.image, original, caption.ifEmpty { null }, replyTo?.id, origin())
             text.setText("")
             link.typing(false)
         }
@@ -618,7 +618,9 @@ internal class RoomScreen(
         val take = recorder.stop() ?: return Toast.makeText(context, R.string.voice_hint, Toast.LENGTH_SHORT).show()
         val data = runCatching { ParcelFileDescriptor.open(take.file, ParcelFileDescriptor.MODE_READ_ONLY) }.getOrNull()
         take.file.delete() // the open descriptor keeps the bytes until the Matrix process has them
-        data?.let { link.sendVoice(it, take.mime, take.durationMs, take.waveform, origin()) }
+        data?.let { link.sendVoice(it, take.mime, take.durationMs, take.waveform, replyTo?.id, origin()) }
+        replyTo = null
+        showContext()
     }
 
     private fun cancelVoice() {
@@ -639,7 +641,8 @@ internal class RoomScreen(
         contextText.text =
             when {
                 staged != null -> {
-                    context.getString(if (staged.image) R.string.attaching_photo else R.string.attaching_file, staged.name)
+                    val attaching = context.getString(if (staged.image) R.string.attaching_photo else R.string.attaching_file, staged.name)
+                    if (quoted == null) attaching else context.getString(R.string.attaching_reply, attaching, quoted.senderName)
                 }
 
                 editing != null -> {

@@ -143,9 +143,10 @@ class MatrixService : Service() {
                 image: Boolean,
                 original: Boolean,
                 caption: String?,
+                replyTo: String?,
                 from: Origin?,
             ) {
-                if (data != null) OpenRoom.sendMedia(data, name.orEmpty(), mime.orEmpty(), image, original, caption, from)
+                if (data != null) OpenRoom.sendMedia(data, name.orEmpty(), mime.orEmpty(), image, original, caption, replyTo, from)
             }
 
             override fun sendVoice(
@@ -153,15 +154,16 @@ class MatrixService : Service() {
                 mime: String?,
                 durationMs: Long,
                 waveform: FloatArray?,
+                replyTo: String?,
                 from: Origin?,
             ) {
-                if (data != null) OpenRoom.sendVoice(data, mime.orEmpty(), durationMs, waveform ?: FloatArray(0), from)
+                if (data != null) OpenRoom.sendVoice(data, mime.orEmpty(), durationMs, waveform ?: FloatArray(0), replyTo, from)
             }
         }
 
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 15
+        const val API_VERSION = 16
     }
 }

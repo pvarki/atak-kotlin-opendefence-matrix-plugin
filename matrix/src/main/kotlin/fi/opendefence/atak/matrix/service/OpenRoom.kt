@@ -184,14 +184,22 @@ internal object OpenRoom {
         val open = timeline ?: return@background
         val roomId = room?.id() ?: return@background
         val (markdown, extra) = located(checkText(text), from, roomId)
-        relation(replyTo)?.let { extra.put("m.relates_to", it) }
-        replyTo?.let { id ->
-            // As a reply in Element X does: the person answered is mentioned, so they are told.
-            runCatching { open.getEventTimelineItemByEventId(id).sender }.getOrNull()?.takeIf { it != me }?.let {
-                extra.put("m.mentions", JSONObject().put("user_ids", JSONArray().put(it)))
-            }
-        }
+        answer(extra, replyTo, open)
         open.sendWithExtraContent(messageEventContentFromMarkdown(markdown), extra.takeIf { it.length() > 0 }?.toString())
+    }
+
+    // What a message answers, as its extra content: the relation, and, as a reply in Element X does, a mention of the
+    // person answered, so they are told.
+    private suspend fun answer(
+        extra: JSONObject,
+        replyTo: String?,
+        open: Timeline,
+    ) {
+        relation(replyTo)?.let { extra.put("m.relates_to", it) }
+        val id = replyTo ?: return
+        runCatching { open.getEventTimelineItemByEventId(id).sender }.getOrNull()?.takeIf { it != me }?.let {
+            extra.put("m.mentions", JSONObject().put("user_ids", JSONArray().put(it)))
+        }
     }
 
     // What a message relates to: in a thread, the thread, answering [replyTo] or else following its newest message as
@@ -243,12 +251,13 @@ internal object OpenRoom {
         image: Boolean,
         original: Boolean,
         caption: String?,
+        replyTo: String?,
         from: Origin?,
     ) = background("send an attachment") {
         val open = timeline ?: return@background data.close()
         val roomId = room?.id() ?: return@background data.close()
         val (text, extra) = located(caption.orEmpty().take(MAX_TEXT), from, roomId)
-        relation(null)?.let { extra.put("m.relates_to", it) }
+        answer(extra, replyTo, open)
         uploads.execute {
             val into = Media.scratch()
             try {
@@ -281,13 +290,14 @@ internal object OpenRoom {
         mime: String,
         durationMs: Long,
         waveform: FloatArray,
+        replyTo: String?,
         from: Origin?,
     ) = background("send a voice message") {
         val open = timeline ?: return@background data.close()
         val roomId = room?.id() ?: return@background data.close()
         if (mime !in VOICE_TYPES || durationMs !in 1..MAX_VOICE_MS) return@background data.close()
         val (_, extra) = located("", from, roomId, line = false)
-        relation(null)?.let { extra.put("m.relates_to", it) }
+        answer(extra, replyTo, open)
         val loudness = waveform.take(MAX_WAVEFORM).map { if (it.isFinite()) it.coerceIn(0f, 1f) else 0f }
         uploads.execute {
             val into = Media.scratch()

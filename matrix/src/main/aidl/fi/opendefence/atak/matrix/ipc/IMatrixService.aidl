@@ -77,10 +77,11 @@ interface IMatrixService {
     // An image's or a file's content, decrypted, read only; null on failure.
     ParcelFileDescriptor file(String itemId);
     // Sends data to the open room: a photo, decoded and re-encoded here without its metadata (scaled down unless
-    // original), or a file. caption may be null; from is as in send.
+    // original), or a file. caption and replyTo may be null; replyTo and from are as in send.
     void sendMedia(in ParcelFileDescriptor data, String name, String mime, boolean image, boolean original,
-        String caption, in Origin from);
+        String caption, String replyTo, in Origin from);
     // Sends a voice message ATAK recorded (PLAN.md S7): its length, and loudness samples from 0 to 1 for the waveform
-    // Element X draws. from is as in send.
-    void sendVoice(in ParcelFileDescriptor data, String mime, long durationMs, in float[] waveform, in Origin from);
+    // Element X draws. replyTo and from are as in send.
+    void sendVoice(in ParcelFileDescriptor data, String mime, long durationMs, in float[] waveform, String replyTo,
+        in Origin from);
 }

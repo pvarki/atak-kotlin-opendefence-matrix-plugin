@@ -278,8 +278,9 @@ internal class MatrixLink(
         image: Boolean,
         original: Boolean,
         caption: String?,
+        replyTo: String?,
         from: Origin?,
-    ) = call { data.use { connected().sendMedia(it, name, mime, image, original, caption, from) } }
+    ) = call { data.use { connected().sendMedia(it, name, mime, image, original, caption, replyTo, from) } }
 
     /** Sends a voice message to the open room; ATAK's copy of [data] closes here. */
     fun sendVoice(
@@ -287,8 +288,9 @@ internal class MatrixLink(
         mime: String,
         durationMs: Long,
         waveform: FloatArray,
+        replyTo: String?,
         from: Origin?,
-    ) = call { data.use { connected().sendVoice(it, mime, durationMs, waveform, from) } }
+    ) = call { data.use { connected().sendVoice(it, mime, durationMs, waveform, replyTo, from) } }
 
     private fun fetch(
         failed: () -> Unit,
@@ -381,7 +383,7 @@ internal class MatrixLink(
         const val SIGNING_IN = 1
         const val SIGNED_IN = 2
         const val FAILED = 3
-        private const val API_VERSION = 15
+        private const val API_VERSION = 16
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
     }
 }

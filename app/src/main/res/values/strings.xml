@@ -138,6 +138,7 @@
     <string name="attach_hint">Photos are sent smaller, without the location stored in the file. Hold Send to send the original.</string>
     <string name="attaching_photo">Photo: %1$s</string>
     <string name="attaching_file">File: %1$s</string>
+    <string name="attaching_reply">%1$s, replying to %2$s</string>
     <string name="attach_unreadable">Could not read that. Try picking it again.</string>
     <string name="sending_original">Sending the original size</string>
     <string name="image_from">Photo from %1$s</string>
