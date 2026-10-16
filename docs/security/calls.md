@@ -164,7 +164,11 @@ checks that a page asking for more gets only that list.
 
 ## Preconditions before production
 
-1. P14 deployed, with its security headers.
+1. P14 deployed, with its security headers. Built locally (platform `feat/element-call`). Its CSP allows Element
+   Call's two inline scripts by hash and `'wasm-unsafe-eval'`, connects only to the deployment's Matrix and LiveKit
+   hosts, and admits only the call screen's page as a frame ancestor. The same headers were tried against ODMatrix on
+   the emulator: without the hashes Element Call falls back to its guest page; with them a room call ran with no
+   refusal. Each Element Call bump needs the hashes recomputed.
 2. The owner's review of this write-up (B17).
 3. Q19 on a handset.
 4. An Element Call bump in the platform, in step with ODMatrix's SDK, at each security release of either.
