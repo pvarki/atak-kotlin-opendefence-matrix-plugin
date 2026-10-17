@@ -46,6 +46,7 @@ java/lang/Math
 java/lang/Math.abs
 java/lang/Math.asin
 java/lang/Math.cos
+java/lang/Math.floorMod
 java/lang/Math.max
 java/lang/Math.min
 java/lang/Math.pow
@@ -200,6 +201,7 @@ kotlin/collections/CollectionsKt.minus
 kotlin/collections/CollectionsKt.plus
 kotlin/collections/CollectionsKt.sortedWith
 kotlin/collections/CollectionsKt.take
+kotlin/collections/CollectionsKt.throwCountOverflow
 kotlin/collections/CollectionsKt.toList
 kotlin/collections/CollectionsKt.toSet
 kotlin/collections/CollectionsKt___CollectionsKt
