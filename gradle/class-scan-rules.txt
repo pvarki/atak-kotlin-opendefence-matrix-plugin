@@ -134,5 +134,18 @@ method com/atakmap/coremap/filesystem/FileSystemUtils makeSDCardWritable
 class com/atakmap/android/gui/WebViewer
 method androidx/core/text/HtmlCompat fromHtml
 
+## ATAK importers that take settings, certificates, apps, product lists, packages or remote files (main.jar 5.6.0.18); a received file reaches only ATAK's KML, KMZ and GPX importers (PLAN.md S17, B19)
+class com/atakmap/android/importfiles/sort/ImportPrefSort
+class com/atakmap/android/importfiles/sort/ImportJSONPrefSort
+class com/atakmap/android/importfiles/sort/ImportCertSort
+class com/atakmap/android/importfiles/sort/ImportAPKSort
+class com/atakmap/android/importfiles/sort/ImportINFZSort
+class com/atakmap/android/importfiles/sort/ImportMissionPackageSort
+class com/atakmap/android/importfiles/sort/ImportKMZPackageSort
+class com/atakmap/android/importfiles/sort/ImportSupportInfoSort
+class com/atakmap/android/maps/ImportFileActivity
+package com/atakmap/android/importfiles/task/
+package com/atakmap/android/missionpackage/
+
 ## Matrix SDK logging: its per-target defaults log OAuth access and refresh tokens (sdk-android 26.09.28)
 method org/matrix/rustcomponents/sdk/ initPlatform
