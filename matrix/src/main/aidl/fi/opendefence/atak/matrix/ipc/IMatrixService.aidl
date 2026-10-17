@@ -6,6 +6,7 @@ import android.os.ParcelFileDescriptor;
 import fi.opendefence.atak.matrix.ipc.IMatrixListener;
 import fi.opendefence.atak.matrix.ipc.ITimelineListener;
 import fi.opendefence.atak.matrix.ipc.MessageInfo;
+import fi.opendefence.atak.matrix.ipc.OverlayFile;
 import fi.opendefence.atak.matrix.ipc.Origin;
 import fi.opendefence.atak.matrix.ipc.Person;
 import fi.opendefence.atak.matrix.ipc.RoomDetails;
@@ -134,4 +135,7 @@ interface IMatrixService {
     void vote(String itemId, in String[] answerIds);
     void createPoll(String question, in String[] answers, boolean disclosed);
     void endPoll(String itemId);
+
+    // A file message that may become an ATAK overlay (PLAN.md S17): fetched, checked, and handed over only if it passed.
+    OverlayFile overlay(String itemId);
 }

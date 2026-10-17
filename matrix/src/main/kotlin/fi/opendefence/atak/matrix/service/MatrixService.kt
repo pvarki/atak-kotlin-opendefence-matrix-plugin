@@ -14,6 +14,7 @@ import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
 import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.Origin
+import fi.opendefence.atak.matrix.ipc.OverlayFile
 import fi.opendefence.atak.matrix.ipc.Person
 import fi.opendefence.atak.matrix.ipc.RoomDetails
 import fi.opendefence.atak.matrix.ipc.RoomSummary
@@ -123,6 +124,8 @@ class MatrixService : Service() {
             ) = OpenRoom.createPoll(question.orEmpty(), answers.orEmpty().toList(), disclosed)
 
             override fun endPoll(itemId: String?) = OpenRoom.endPoll(itemId.orEmpty())
+
+            override fun overlay(itemId: String?): OverlayFile = OpenRoom.overlay(itemId.orEmpty())
 
             override fun callAlerts(): Int = CallAlertsActivity.missing(this@MatrixService)
 
@@ -274,6 +277,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 25
+        const val API_VERSION = 26
     }
 }

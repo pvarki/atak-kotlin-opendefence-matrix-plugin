@@ -7,12 +7,14 @@ import android.os.RemoteException
 import android.util.Log
 import fi.opendefence.atak.matrix.core.Attachments
 import fi.opendefence.atak.matrix.core.CotRules
+import fi.opendefence.atak.matrix.core.Overlays
 import fi.opendefence.atak.matrix.core.Polls
 import fi.opendefence.atak.matrix.core.Position
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
 import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.Origin
+import fi.opendefence.atak.matrix.ipc.OverlayFile
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -404,6 +406,58 @@ internal object OpenRoom {
             }
         }
     }
+
+    /**
+     * A KML, KMZ or GPX file message, checked by [Overlays] before ATAK sees a byte (PLAN.md S17, B19). Only the checked
+     * bytes are handed over, read only.
+     */
+    fun overlay(itemId: String): OverlayFile {
+        val result =
+            OverlayFile().apply {
+                result = OverlayFile.FAILED
+                kind = ""
+            }
+        val attached = answer("check an overlay") { attachedOf(eventOf(itemId)?.content ?: return@answer null) } ?: return result
+        if (Overlays.kindOf(attached.name) == null) return result.apply { this.result = OverlayFile.NOT_AN_OVERLAY }
+        if (attached.size > Overlays.MAX_BYTES) return result.apply { this.result = OverlayFile.TOO_LARGE }
+        val client = Matrix.client() ?: return result
+        val into = Media.scratch()
+        return runBlocking {
+            try {
+                val bytes =
+                    client.getMediaFile(attached.source, Attachments.safeName(attached.name), attached.mime, true, into.path).use {
+                        val file = File(it.path())
+                        if (file.length() > Overlays.MAX_BYTES) null else file.readBytes()
+                    } ?: return@runBlocking result.apply { this.result = OverlayFile.TOO_LARGE }
+                val checked = Overlays.check(attached.name, bytes)
+                val passed = checked.bytes
+                if (checked.refusal != null || passed == null) return@runBlocking result.apply { this.result = codeOf(checked.refusal) }
+                val out = File(into, "checked").apply { writeBytes(passed) }
+                result.apply {
+                    this.result = OverlayFile.PASSED
+                    kind = checked.kind?.name.orEmpty()
+                    items = checked.items
+                    data = ParcelFileDescriptor.open(out, ParcelFileDescriptor.MODE_READ_ONLY)
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "could not check an overlay", e)
+                result
+            } finally {
+                into.deleteRecursively() // an open descriptor keeps the bytes until ATAK closes it
+            }
+        }
+    }
+
+    private fun codeOf(refusal: Overlays.Refusal?) =
+        when (refusal) {
+            Overlays.Refusal.NOT_AN_OVERLAY -> OverlayFile.NOT_AN_OVERLAY
+            Overlays.Refusal.TOO_LARGE -> OverlayFile.TOO_LARGE
+            Overlays.Refusal.DECLARATIONS -> OverlayFile.DECLARATIONS
+            Overlays.Refusal.FETCHES -> OverlayFile.FETCHES
+            Overlays.Refusal.BAD_ENTRY -> OverlayFile.BAD_ENTRY
+            Overlays.Refusal.NO_KML -> OverlayFile.NO_KML
+            null -> OverlayFile.FAILED
+        }
 
     /**
      * A file or image message's content, decrypted into this process's private storage for another app to show
