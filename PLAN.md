@@ -865,6 +865,25 @@ handsets only (template rule).
     on a surface. Nothing new reaches J1.
   - **Sound:** the media stream at the phone's media volume; it stops when the screen closes or the pane hides.
   - **Recording and sending video** stays 2.x.
+- **S17.** `feat/overlays`: opening received KML, KMZ and GPX in ATAK (§2 R5, 1.x; B19: overlays only). The plan:
+  - **Which files:** a file message named `.kml`, `.kmz` or `.gpx`. Data packages stay out of ATAK: ATAK's generic
+    importer also takes preferences (TAK server connections), certificates, APKs and update-server product lists,
+    and a data package can carry any of them.
+  - **Checked in the Matrix process, in `:core`** (`Overlays`), before ATAK sees a byte:
+    - at most 10 MB; a KMZ at most 100 entries and 20 MB unpacked;
+    - a KML or GPX file whose root is `kml` or `gpx`, with no DOCTYPE or entity declarations;
+    - a KML with no network links, and no `href`, `styleUrl`, `targetHref` or `schemaUrl` that names a scheme, an
+      absolute path or `..`: ATAK fetches nothing because of it;
+    - a KMZ holding only KML and PNG, JPEG or GIF images under safe names, with at least one KML, each KML held to
+      the rules above. It is repacked from what was checked, so ATAK reads exactly that.
+  - **Confirmed by the user per file:** what it is, from whom, how many places, and that it becomes an overlay on this
+    map only. A refused file says why, and can still open in another app (S6).
+  - **Imported through ATAK's own overlay importers only** (`ImportKMLSort`, `ImportKMZSort`, `ImportGPXSort`), never
+    the generic importer or a watched folder. Nothing is sent on to TAK Server.
+  - **The deny scan** gains ATAK's importers of settings, certificates, apps and packages, and the mission package
+    API, so no ODMatrix class can reach them.
+  - **What stays:** ATAK's own parsers read the overlay in ATAK's process (J1). ODMatrix adds a delivery path for
+    ATAK's existing parsers; it does not parse anything new there.
 - **S10.** `chore/release` 1.0.0, after S11, S12 and S13: U3, TPP, the update server (P1), and the third-party notices,
   generated from matrix-rust-sdk's `Cargo.lock` at the pinned version (Apache-2.0 §4). The notices are done (§3).
 - **Then 1.x and 2.x**, one slice per feature (§2 R5).
@@ -896,6 +915,7 @@ B16 go ahead (owner, 2026-10-16). The same day the owner brought calls into 1.0 
 | B16 | P3 in python-matrix-rmapi: client sessions for the verified certificate's callsign, client API on one device, 7 days, renewed by MAS's regenerate, revocable; behind issue 01's fix                 | **Going ahead** (owner, 2026-10-16), with B15. Built locally on `feat/client-session` (a worktree at `../python-matrix-rmapi`), never pushed                                                                                                                                                                                                                   | S12    |
 | B17 | The call engine                                                                                                                                                                                     | **Element Call, served by the platform** (owner, 2026-10-16; P14), in ODMatrix's own `:call` process, with one scan exception for its web view. Not chosen: native LiveKit (new dependencies, and our own MatrixRTC and E2EE key exchange to keep in step with Element Call), or Element X hand-off. Built; docs/security/calls.md is the write-up, for review | S13    |
 | B18 | androidx.webkit for the call screen's message bridge                                                                                                                                                | **Not needed** (S13a Q15): Element Call in an iframe of the call screen's own page needs only the framework's APIs                                                                                                                                                                                                                                             | S13    |
+| B19 | Received map files in ATAK                                                                                                                                                                          | **Overlays only** (owner, 2026-10-17): KML, KMZ and GPX, checked in the Matrix process, confirmed per file, imported through ATAK's own overlay importers. Not chosen: data packages unpacked and filtered, or nothing in ATAK                                                                                                                                 | S17    |
 
 ## 10. Risks
 
