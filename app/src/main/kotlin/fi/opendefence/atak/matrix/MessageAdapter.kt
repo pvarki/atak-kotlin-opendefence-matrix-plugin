@@ -32,6 +32,7 @@ internal class MessageAdapter(
     private val context: Context,
     private val fetch: (itemId: String, then: (Bitmap?) -> Unit) -> Unit,
     private val onImage: (MessageItem) -> Unit,
+    private val onVideo: (MessageItem) -> Unit,
     private val onFile: (MessageItem) -> Unit,
     private val player: VoicePlayer,
     private val onThread: (MessageItem) -> Unit,
@@ -152,13 +153,14 @@ internal class MessageAdapter(
             text = quote(item)
         }
         val image = item.kind == RoomSummary.IMAGE
+        val video = item.kind == RoomSummary.VIDEO
         val file = item.kind == RoomSummary.FILE
         val voice = item.kind == RoomSummary.VOICE || item.kind == RoomSummary.AUDIO
         row.findViewById<View>(R.id.voice).visibility = if (voice) View.VISIBLE else View.GONE
         if (voice) voice(row, item)
         row.findViewById<ImageView>(R.id.image).apply {
-            visibility = if (image) View.VISIBLE else View.GONE
-            if (image) {
+            visibility = if (image || video) View.VISIBLE else View.GONE
+            if (image || video) {
                 val (width, height) = frame(item, parent.width)
                 layoutParams =
                     layoutParams.apply {
@@ -166,8 +168,8 @@ internal class MessageAdapter(
                         this.height = height
                     }
                 setImageBitmap(thumbnail(item))
-                contentDescription = context.getString(R.string.image_from, item.senderName)
-                onTap(this) { onImage(item) }
+                contentDescription = context.getString(if (video) R.string.video_from else R.string.image_from, item.senderName)
+                onTap(this) { if (video) onVideo(item) else onImage(item) }
             } else {
                 setImageDrawable(null)
                 onTap(this, null)
@@ -182,19 +184,31 @@ internal class MessageAdapter(
             maxWidth = (parent.width * BUBBLE_SHARE).toInt()
             val words = describe(context, item.kind, item.body.orEmpty())
             val size = if (file && item.size > 0) Formatter.formatShortFileSize(context, item.size) else null
-            text = size?.let { context.getString(R.string.file_size, words, it) } ?: words
+            text =
+                if (video) {
+                    // A video's length to play, then what its sender said about it.
+                    listOf(context.getString(R.string.video_line, Voice.clock(item.duration)), item.body.orEmpty())
+                        .filter { it.isNotEmpty() }
+                        .joinToString("\n")
+                } else {
+                    size?.let { context.getString(R.string.file_size, words, it) } ?: words
+                }
             visibility = if (voice || poll || (image && item.body.isNullOrEmpty())) View.GONE else View.VISIBLE
             val faint = item.kind == RoomSummary.DELETED || item.kind == RoomSummary.UNDECRYPTABLE
             setTypeface(null, if (faint) Typeface.ITALIC else Typeface.NORMAL)
             val colour =
                 when {
                     faint -> R.color.muted
-                    file -> R.color.accent
+                    file || video -> R.color.accent
                     else -> R.color.text
                 }
             setTextColor(context.getColor(colour))
             // A file opens from its name; anywhere else on the row opens the message's options.
-            if (file) onTap(this) { onFile(item) } else onTap(this, null)
+            when {
+                file -> onTap(this) { onFile(item) }
+                video -> onTap(this) { onVideo(item) }
+                else -> onTap(this, null)
+            }
         }
         row.findViewById<TextView>(R.id.location).apply {
             visibility = if (item.located) View.VISIBLE else View.GONE

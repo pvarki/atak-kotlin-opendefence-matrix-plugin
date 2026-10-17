@@ -136,6 +136,11 @@
     <string name="kind_undecryptable">Waiting for this message</string>
     <string name="kind_call">Call</string>
     <string name="kind_poll">Poll: %1$s</string>
+    <string name="video_from">Video from %1$s</string>
+    <string name="video_line">▶ Video · %1$s</string>
+    <string name="video_time">%1$s / %2$s</string>
+    <string name="video_loading">Fetching the video…</string>
+    <string name="video_failed">This video could not play</string>
     <string name="kind_live">📍 Sharing live location</string>
     <string name="kind_live_ended">Live location ended</string>
     <string name="attach_poll">Poll</string>

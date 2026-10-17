@@ -91,6 +91,7 @@ class MatrixPlugin(
             ::paneShowing,
             attach,
             ::viewImage,
+            ::viewVideo,
             { Files.open(context, link, it) },
             { CotImport.place(context, it, userId) },
             { userId },
@@ -101,6 +102,12 @@ class MatrixPlugin(
             room.answer(item)
         }
     private var photoPane: Pane? = null
+    private val video =
+        VideoScreen(context, link, ::closeVideo) { item ->
+            closeVideo()
+            room.answer(item)
+        }
+    private var videoPane: Pane? = null
     private val search: ChatSearch = ChatSearch(context, chats, link, rooms, roomList, empty, ::openRoom, ::messagePerson)
     private val newRoom: NewRoomScreen = NewRoomScreen(context, link, { showScreen(people.view) }, ::openRoom)
     private val people: PeopleScreen =
@@ -239,6 +246,9 @@ class MatrixPlugin(
         AtakBroadcast.getInstance().unregisterReceiver(opener)
         photoPane?.let { ui?.closePane(it) }
         photoPane = null
+        video.clear()
+        videoPane?.let { ui?.closePane(it) }
+        videoPane = null
         pane?.let { ui?.closePane(it) }
         pane = null
         geoChatSlot.stop()
@@ -500,6 +510,26 @@ class MatrixPlugin(
                 .build()
                 .also { photoPane = it }
         host.showPane(shown, null)
+    }
+
+    // A video takes the pane to full height, as a photo does (PLAN.md S16).
+    private fun viewVideo(item: MessageItem) {
+        val host = ui ?: return
+        video.show(item, room.name)
+        val shown =
+            videoPane ?: PaneBuilder(video.view)
+                .setMetaValue(Pane.RELATIVE_LOCATION, Pane.Location.Default)
+                .setMetaValue(Pane.PREFERRED_WIDTH_RATIO, 0.5)
+                .setMetaValue(Pane.PREFERRED_HEIGHT_RATIO, 1.0)
+                .build()
+                .also { videoPane = it }
+        host.showPane(shown, null)
+    }
+
+    private fun closeVideo() {
+        video.clear()
+        videoPane?.let { ui?.closePane(it) }
+        showPane()
     }
 
     private fun closeImage() {
