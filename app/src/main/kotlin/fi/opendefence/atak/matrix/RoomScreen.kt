@@ -27,6 +27,7 @@ import fi.opendefence.atak.matrix.core.Attachments
 import fi.opendefence.atak.matrix.core.Polls
 import fi.opendefence.atak.matrix.core.Voice
 import fi.opendefence.atak.matrix.ipc.IMatrixService
+import fi.opendefence.atak.matrix.ipc.ITimelineListener
 import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.RoomSummary
@@ -180,7 +181,8 @@ internal class RoomScreen(
         onClick(view.findViewById(R.id.attach_open)) { showAttach(true) }
         onClick(view.findViewById(R.id.attach_close)) { showAttach(false) }
         onClick(view.findViewById(R.id.attach_camera)) { attachWith { attach.camera() } }
-        onClick(view.findViewById(R.id.attach_photo)) { attachWith { attach.photo() } }
+        onClick(view.findViewById(R.id.attach_photo)) { attachWith { attach.gallery() } }
+        onClick(view.findViewById(R.id.attach_video)) { attachWith { attach.video() } }
         onClick(view.findViewById(R.id.attach_file)) { attachWith { attach.file() } }
         onClick(view.findViewById(R.id.context_cancel)) { clearContext() }
         onClick(view.findViewById(R.id.info_close)) { hideInfo() }
@@ -433,7 +435,22 @@ internal class RoomScreen(
                     refreshPin()
                 }
             },
+            { name, why -> notSent(name, why) },
         )
+    }
+
+    // An attachment the Matrix process did not send says so here (PLAN.md S18).
+    private fun notSent(
+        name: String,
+        why: Int,
+    ) {
+        val reason =
+            when (why) {
+                ITimelineListener.NOT_SENT_TOO_LARGE -> R.string.not_sent_too_large
+                ITimelineListener.NOT_SENT_VIDEO -> R.string.not_sent_video
+                else -> R.string.not_sent_failed
+            }
+        Toast.makeText(context, context.getString(reason, name), Toast.LENGTH_LONG).show()
     }
 
     fun close() {
@@ -563,7 +580,12 @@ internal class RoomScreen(
         if (data == null) {
             Toast.makeText(context, R.string.attach_unreadable, Toast.LENGTH_LONG).show()
         } else {
-            val kind = if (picked.image) IMatrixService.SEND_IMAGE else IMatrixService.SEND_FILE
+            val kind =
+                when {
+                    picked.video -> IMatrixService.SEND_VIDEO
+                    picked.image -> IMatrixService.SEND_IMAGE
+                    else -> IMatrixService.SEND_FILE
+                }
             link.sendMedia(data, picked.name, picked.mime, kind, original, caption.ifEmpty { null }, replyTo?.id, origin())
             text.setText("")
             link.typing(false)
@@ -741,7 +763,13 @@ internal class RoomScreen(
         contextText.text =
             when {
                 staged != null -> {
-                    val attaching = context.getString(if (staged.image) R.string.attaching_photo else R.string.attaching_file, staged.name)
+                    val what =
+                        when {
+                            staged.video -> R.string.attaching_video
+                            staged.image -> R.string.attaching_photo
+                            else -> R.string.attaching_file
+                        }
+                    val attaching = context.getString(what, staged.name)
                     if (quoted == null) attaching else context.getString(R.string.attaching_reply, attaching, quoted.senderName)
                 }
 

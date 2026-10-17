@@ -22,18 +22,23 @@ internal class Attach(
     private val context: Context,
     private val picked: (Picked) -> Unit,
 ) {
-    /** What the user picked: a URI ATAK may read, and what to call it. [shot] is a camera photo to delete once sent. */
+    /**
+     * What the user picked: a URI ATAK may read, and what to call it. [shot] is a camera photo or recording to delete
+     * once sent. A video is remuxed in the Matrix process without its metadata (PLAN.md S18).
+     */
     class Picked(
         val uri: Uri,
         val name: String,
         val mime: String,
         val image: Boolean,
         val shot: File?,
+        val video: Boolean = false,
     )
 
     private var photo: ActivityResultLauncher<PickVisualMediaRequest>? = null
     private var file: ActivityResultLauncher<Array<String>>? = null
     private var camera: ActivityResultLauncher<Uri>? = null
+    private var recorder: ActivityResultLauncher<Uri>? = null
     private var shot: File? = null
 
     // Registered while the plugin runs; ATAK keeps its activity across a plugin reload, so stop must unregister.
@@ -47,6 +52,22 @@ internal class Attach(
                 object : ActivityResultCallback<Uri?> {
                     override fun onActivityResult(result: Uri?) {
                         result?.let { picked(describe(it, true)) }
+                    }
+                },
+            )
+        recorder =
+            registry.register(
+                KEY + "video",
+                ActivityResultContracts.CaptureVideo(),
+                object : ActivityResultCallback<Boolean> {
+                    override fun onActivityResult(result: Boolean) {
+                        val taken = shot ?: return
+                        shot = null
+                        if (result && taken.length() > 0) {
+                            picked(Picked(Uri.fromFile(taken), taken.name, MP4, false, taken, video = true))
+                        } else {
+                            taken.delete()
+                        }
                     }
                 },
             )
@@ -82,6 +103,8 @@ internal class Attach(
         photo?.unregister()
         file?.unregister()
         camera?.unregister()
+        recorder?.unregister()
+        recorder = null
         photo = null
         file = null
         camera = null
@@ -89,7 +112,9 @@ internal class Attach(
         shot = null
     }
 
-    fun photo() = photo?.launch(PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly).build())
+    // Photos and videos (PLAN.md S18).
+    fun gallery() =
+        photo?.launch(PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageAndVideo).build())
 
     fun file() = file?.launch(arrayOf("*/*"))
 
@@ -100,6 +125,15 @@ internal class Attach(
         val target = File(folder, "photo-${System.currentTimeMillis()}.jpg")
         shot = target
         camera?.launch(FileProviderHelper.fromFile(atak, target))
+    }
+
+    // The camera app records into ATAK's folder the same way; the recording is deleted once sent (PLAN.md S18).
+    fun video() {
+        val atak = MapView.getMapView()?.context ?: return
+        val folder = FileSystemUtils.getItem(FOLDER).apply { mkdirs() }
+        val target = File(folder, "video-${System.currentTimeMillis()}.mp4")
+        shot = target
+        recorder?.launch(FileProviderHelper.fromFile(atak, target))
     }
 
     // Camera photos wait in shared storage, where the camera app can write them: hidden from the media index, and swept
@@ -122,8 +156,23 @@ internal class Attach(
                 if (it.moveToFirst()) it.getString(0) else null
             }
         val mime = resolver.getType(uri).orEmpty()
-        // A photo is re-encoded; a file, even an image picked as one, goes as it is.
-        return Picked(uri, name ?: if (image) "photo.jpg" else "file", mime, image, null)
+        // A photo is re-encoded and a video remuxed; a file, even an image or a video picked as one, goes as it is.
+        val video = image && mime.startsWith("video/")
+        val photo = image && !video
+        return Picked(
+            uri,
+            name ?: if (video) {
+                "video.mp4"
+            } else if (photo) {
+                "photo.jpg"
+            } else {
+                "file"
+            },
+            mime,
+            photo,
+            null,
+            video,
+        )
     }
 
     companion object {
@@ -132,5 +181,6 @@ internal class Attach(
         private const val NOMEDIA = ".nomedia"
         private const val KEY = "fi.opendefence.atak.matrix."
         private const val JPEG = "image/jpeg"
+        private const val MP4 = "video/mp4"
     }
 }

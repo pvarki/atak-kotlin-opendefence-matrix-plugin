@@ -316,6 +316,7 @@ internal class MatrixLink(
         onItems: (items: List<MessageItem>, atStart: Boolean) -> Unit,
         onTyping: (names: List<String>) -> Unit,
         onPositionRule: (allowed: Boolean) -> Unit,
+        onNotSent: (name: String, why: Int) -> Unit,
     ) = call {
         val listener =
             object : ITimelineListener.Stub() {
@@ -334,11 +335,10 @@ internal class MatrixLink(
 
                 override fun onPositionRule(allowed: Boolean) = onMain { onPositionRule(allowed) }
 
-                // Shown in the room from S18's next step.
                 override fun onNotSent(
                     name: String?,
                     why: Int,
-                ) = Unit
+                ) = onMain { onNotSent(name.orEmpty(), why) }
             }
         if (threadRoot == null) connected().openRoom(roomId, listener) else connected().openThread(roomId, threadRoot, listener)
     }

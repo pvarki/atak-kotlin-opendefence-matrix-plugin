@@ -447,11 +447,13 @@ androidx/activity/result/PickVisualMediaRequest$Builder.build
 androidx/activity/result/PickVisualMediaRequest$Builder.setMediaType
 androidx/activity/result/contract/ActivityResultContract
 androidx/activity/result/contract/ActivityResultContracts
+androidx/activity/result/contract/ActivityResultContracts$CaptureVideo
+androidx/activity/result/contract/ActivityResultContracts$CaptureVideo.<init>
 androidx/activity/result/contract/ActivityResultContracts$OpenDocument
 androidx/activity/result/contract/ActivityResultContracts$OpenDocument.<init>
 androidx/activity/result/contract/ActivityResultContracts$PickVisualMedia
-androidx/activity/result/contract/ActivityResultContracts$PickVisualMedia$ImageOnly
-androidx/activity/result/contract/ActivityResultContracts$PickVisualMedia$ImageOnly.INSTANCE
+androidx/activity/result/contract/ActivityResultContracts$PickVisualMedia$ImageAndVideo
+androidx/activity/result/contract/ActivityResultContracts$PickVisualMedia$ImageAndVideo.INSTANCE
 androidx/activity/result/contract/ActivityResultContracts$PickVisualMedia$VisualMediaType
 androidx/activity/result/contract/ActivityResultContracts$PickVisualMedia.<init>
 androidx/activity/result/contract/ActivityResultContracts$TakePicture

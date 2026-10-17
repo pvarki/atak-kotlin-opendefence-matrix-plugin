@@ -297,6 +297,9 @@
             <Button
                 android:id="@+id/attach_camera"
                 style="?android:attr/borderlessButtonStyle"
+                android:maxLines="1"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -307,8 +310,26 @@
                 android:textColor="@color/text" />
 
             <Button
+                android:id="@+id/attach_video"
+                style="?android:attr/borderlessButtonStyle"
+                android:maxLines="1"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableTop="@drawable/ic_video"
+                android:minHeight="64dp"
+                android:text="@string/attach_video"
+                android:textAllCaps="false"
+                android:textColor="@color/text" />
+
+            <Button
                 android:id="@+id/attach_photo"
                 style="?android:attr/borderlessButtonStyle"
+                android:maxLines="1"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -321,6 +342,9 @@
             <Button
                 android:id="@+id/attach_file"
                 style="?android:attr/borderlessButtonStyle"
+                android:maxLines="1"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -333,6 +357,9 @@
             <Button
                 android:id="@+id/attach_poll"
                 style="?android:attr/borderlessButtonStyle"
+                android:maxLines="1"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
