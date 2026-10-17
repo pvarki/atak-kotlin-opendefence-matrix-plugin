@@ -21,6 +21,7 @@ import fi.opendefence.atak.matrix.ipc.LiveShare
 import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.Origin
+import fi.opendefence.atak.matrix.ipc.OverlayFile
 import fi.opendefence.atak.matrix.ipc.Person
 import fi.opendefence.atak.matrix.ipc.RoomDetails
 import fi.opendefence.atak.matrix.ipc.RoomSummary
@@ -386,6 +387,24 @@ internal class MatrixLink(
     ) = call { connected().createPoll(question, answers.toTypedArray(), disclosed) }
 
     fun endPoll(itemId: String) = call { connected().endPoll(itemId) }
+
+    /** A file message checked as an overlay in the Matrix process (PLAN.md S17); [then] gets it on the UI thread. */
+    fun overlay(
+        itemId: String,
+        then: (OverlayFile) -> Unit,
+    ) = media.execute(
+        object : Runnable {
+            override fun run() {
+                val checked =
+                    runCatching { connected().overlay(itemId) }.getOrNull()
+                        ?: OverlayFile().apply {
+                            result = OverlayFile.FAILED
+                            kind = ""
+                        }
+                onMain { then(checked) }
+            }
+        },
+    )
 
     /** An image message's picture, decoded and scaled in the Matrix process; [then] gets it on the UI thread, or null. */
     fun image(

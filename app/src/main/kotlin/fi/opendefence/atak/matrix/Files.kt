@@ -3,6 +3,7 @@ package fi.opendefence.atak.matrix
 import android.content.Context
 import android.widget.Toast
 import fi.opendefence.atak.matrix.core.Attachments
+import fi.opendefence.atak.matrix.core.Overlays
 import fi.opendefence.atak.matrix.ipc.MessageItem
 
 /**
@@ -17,8 +18,12 @@ internal object Files {
         item: MessageItem,
     ) {
         val name = Attachments.safeName(item.body.orEmpty())
-        toast(context, context.getString(R.string.file_fetching, name))
-        link.viewFile(item.id) { toast(context, context.getString(R.string.file_failed, name)) }
+        val view = {
+            toast(context, context.getString(R.string.file_fetching, name))
+            link.viewFile(item.id) { toast(context, context.getString(R.string.file_failed, name)) }
+        }
+        // A KML, KMZ or GPX file is offered as an overlay on this map first (PLAN.md S17).
+        if (Overlays.kindOf(name) != null) OverlayImport.offer(context, link, item, view) else view()
     }
 
     private fun toast(

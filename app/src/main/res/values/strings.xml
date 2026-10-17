@@ -137,6 +137,20 @@
     <string name="kind_undecryptable">Waiting for this message</string>
     <string name="kind_call">Call</string>
     <string name="kind_poll">Poll: %1$s</string>
+    <plurals name="overlay_confirm">
+        <item quantity="one">%1$s from %2$s: %3$s, %4$d place. Add it to this map as an overlay? It stays on this device; nothing is sent.</item>
+        <item quantity="other">%1$s from %2$s: %3$s, %4$d places. Add it to this map as an overlay? It stays on this device; nothing is sent.</item>
+    </plurals>
+    <string name="overlay_add">Add to map</string>
+    <string name="overlay_added">Added to Overlays: %1$s</string>
+    <string name="overlay_failed">%1$s could not be added to the map</string>
+    <string name="overlay_open_other">Open in another app</string>
+    <string name="overlay_not">%1$s is not a map overlay ODMatrix can add.</string>
+    <string name="overlay_too_large">%1$s is too large to add to the map.</string>
+    <string name="overlay_declarations">%1$s declares entities, which ODMatrix does not pass to ATAK.</string>
+    <string name="overlay_fetches">%1$s would make ATAK fetch from the network or read other files, so it is not added.</string>
+    <string name="overlay_bad_entry">%1$s holds files other than KML and images, so it is not added.</string>
+    <string name="overlay_no_kml">%1$s holds no KML.</string>
     <string name="video_from">Video from %1$s</string>
     <string name="video_line">▶ Video · %1$s</string>
     <string name="video_time">%1$s / %2$s</string>
