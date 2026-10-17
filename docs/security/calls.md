@@ -154,7 +154,8 @@ checks that a page asking for more gets only that list.
 
 **Not yet:**
 
-- Q19, the audio route (earpiece, speaker, Bluetooth), needs a handset.
+- An Earpiece/Speaker switch: on the A35 (Q19) WebView played calls on the loudspeaker with no way to change it.
+  Bluetooth is untested.
 - A call with three or more people needs a third test account or a second device.
 - Element Call served by a deployment (P14).
 - A deployment not on Let's Encrypt.
