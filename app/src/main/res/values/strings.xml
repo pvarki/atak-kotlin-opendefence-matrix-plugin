@@ -6,10 +6,11 @@
     <string name="signin_hint">Opens your browser once. Choose your Deploy App certificate if asked.</string>
     <string name="status_connecting">Starting Matrix…</string>
     <string name="status_signed_out">Messages go to the same account as Element X.</string>
-    <string name="status_signing_in">Continue in the browser to finish signing in.</string>
+    <string name="status_signing_in">Continue in the browser to finish signing in. If the page did not load, start again.</string>
     <string name="status_signing_in_auto">Signing in with your TAK certificate…</string>
     <string name="status_no_server">Connect ATAK to your OpenDefence TAK server first.</string>
     <string name="action_sign_in">Sign in</string>
+    <string name="action_sign_in_again">Start again</string>
     <string name="action_sign_out">Sign out of Matrix</string>
     <string name="action_back">Back</string>
     <string name="action_open">Open</string>

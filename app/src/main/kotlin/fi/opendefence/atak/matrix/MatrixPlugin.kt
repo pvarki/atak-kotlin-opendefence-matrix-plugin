@@ -318,7 +318,10 @@ class MatrixPlugin(
                 MatrixLink.FAILED -> detail
                 else -> detail.ifEmpty { context.getString(R.string.status_signed_out) }
             }
-        action.isEnabled = state != MatrixLink.SIGNING_IN && state != MatrixLink.STARTING
+        // A browser page that never loads must not leave the user stuck: while it waits, Sign in starts afresh, and the
+        // Matrix process drops the sign-in it replaces.
+        action.isEnabled = state != MatrixLink.STARTING
+        action.setText(if (state == MatrixLink.SIGNING_IN) R.string.action_sign_in_again else R.string.action_sign_in)
         showScreen(signin)
         if (state == MatrixLink.SIGNED_OUT) trigger.check()
     }
