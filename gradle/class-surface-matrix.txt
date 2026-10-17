@@ -1029,6 +1029,7 @@ org/matrix/rustcomponents/sdk/MessageType$Location.getContent
 org/matrix/rustcomponents/sdk/MessageType$Notice
 org/matrix/rustcomponents/sdk/MessageType$Text
 org/matrix/rustcomponents/sdk/MessageType$Video
+org/matrix/rustcomponents/sdk/MessageType$Video.getContent
 org/matrix/rustcomponents/sdk/MsgLikeContent
 org/matrix/rustcomponents/sdk/MsgLikeContent.getInReplyTo
 org/matrix/rustcomponents/sdk/MsgLikeContent.getKind
@@ -1395,6 +1396,18 @@ org/matrix/rustcomponents/sdk/VerificationState.VERIFIED
 org/matrix/rustcomponents/sdk/VerificationState.ordinal
 org/matrix/rustcomponents/sdk/VerificationState.values
 org/matrix/rustcomponents/sdk/VerificationStateListener
+org/matrix/rustcomponents/sdk/VideoInfo
+org/matrix/rustcomponents/sdk/VideoInfo.getDuration
+org/matrix/rustcomponents/sdk/VideoInfo.getHeight-6VbMDqA
+org/matrix/rustcomponents/sdk/VideoInfo.getMimetype
+org/matrix/rustcomponents/sdk/VideoInfo.getSize-6VbMDqA
+org/matrix/rustcomponents/sdk/VideoInfo.getThumbnailSource
+org/matrix/rustcomponents/sdk/VideoInfo.getWidth-6VbMDqA
+org/matrix/rustcomponents/sdk/VideoMessageContent
+org/matrix/rustcomponents/sdk/VideoMessageContent.getCaption
+org/matrix/rustcomponents/sdk/VideoMessageContent.getFilename
+org/matrix/rustcomponents/sdk/VideoMessageContent.getInfo
+org/matrix/rustcomponents/sdk/VideoMessageContent.getSource
 org/matrix/rustcomponents/sdk/VirtualTimelineItem
 org/matrix/rustcomponents/sdk/VirtualTimelineItem$DateDivider
 org/matrix/rustcomponents/sdk/VirtualTimelineItem$DateDivider.getTs-s-VKNKU

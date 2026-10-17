@@ -358,11 +358,16 @@ internal object OpenRoom {
     ): Bitmap? {
         val edge = maxPx.coerceIn(1, MAX_EDGE)
         val attached = answer("read an image") { attachedOf(eventOf(itemId)?.content ?: return@answer null) }
-        if (attached == null || !attached.image) return null
+        if (attached == null || !(attached.image || attached.video)) return null
+        // A video shows its thumbnail only: this process never decodes a frame of the video itself.
         val source =
-            attached.thumbnail?.takeIf { edge <= Attachments.THUMB_EDGE }
-                ?: attached.source.takeIf { attached.size <= Media.MAX_IMAGE_BYTES }
-                ?: return null
+            if (attached.video) {
+                attached.thumbnail ?: return null
+            } else {
+                attached.thumbnail?.takeIf { edge <= Attachments.THUMB_EDGE }
+                    ?: attached.source.takeIf { attached.size <= Media.MAX_IMAGE_BYTES }
+                    ?: return null
+            }
         val client = Matrix.client() ?: return null
         // ponytail: the whole image is held to decode it; a sender who understates its size can make this process
         // run out of memory, and Android restarts it
@@ -373,7 +378,10 @@ internal object OpenRoom {
         }
     }
 
-    /** An image's or a file's content, decrypted into this process's cache and handed over read only. */
+    /**
+     * An image's, a video's or a file's content, decrypted into this process's cache and handed over read only.
+     * ponytail: a video is fetched whole before it plays; the server's upload limit bounds it, add streaming if it drags
+     */
     fun file(itemId: String): ParcelFileDescriptor? {
         val attached = answer("read a file") { attachedOf(eventOf(itemId)?.content ?: return@answer null) } ?: return null
         val client = Matrix.client() ?: return null

@@ -53,6 +53,7 @@ internal fun bodyOf(content: TimelineItemContent): String {
     return when (val type = message.msgType) {
         is MessageType.File -> type.content.filename
         is MessageType.Image -> Position.withoutLine(type.content.caption.orEmpty())
+        is MessageType.Video -> Position.withoutLine(type.content.caption.orEmpty())
         is MessageType.Text, is MessageType.Notice, is MessageType.Emote -> Position.withoutLine(message.body)
         is MessageType.Location -> type.content.body
         else -> ""
@@ -67,7 +68,10 @@ internal fun liveOf(content: TimelineItemContent): String =
 internal fun questionOf(content: TimelineItemContent): String =
     ((content as? TimelineItemContent.MsgLike)?.content?.kind as? MsgLikeKind.Poll)?.question.orEmpty()
 
-/** An image, an audio file or voice message, or a file a message carries: where to fetch it, and what it says. */
+/**
+ * An image, a video, an audio file or voice message, or a file a message carries: where to fetch it, and what it says.
+ * A video's [thumbnail] is the only picture of it this process decodes.
+ */
 internal class Attached(
     val image: Boolean,
     val source: MediaSource,
@@ -78,6 +82,7 @@ internal class Attached(
     val width: Int,
     val height: Int,
     val duration: Long = 0,
+    val video: Boolean = false,
 )
 
 /** What [content] carries, as [Attached]; null for any other message. Its sizes come from the sender, unchecked. */
@@ -111,6 +116,22 @@ internal fun attachedOf(content: TimelineItemContent): Attached? {
                 0,
                 0,
                 length?.toMillis()?.coerceIn(0, Int.MAX_VALUE.toLong()) ?: 0,
+            )
+        }
+
+        is MessageType.Video -> {
+            val info = type.content.info
+            Attached(
+                false,
+                type.content.source,
+                info?.thumbnailSource,
+                type.content.filename,
+                info?.mimetype.orEmpty(),
+                bounded(info?.size),
+                bounded(info?.width).toInt(),
+                bounded(info?.height).toInt(),
+                info?.duration?.toMillis()?.coerceIn(0, Int.MAX_VALUE.toLong()) ?: 0,
+                video = true,
             )
         }
 
