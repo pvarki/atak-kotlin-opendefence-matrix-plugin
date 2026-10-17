@@ -853,6 +853,16 @@ handsets only (template rule).
   - **End:** its maker ends a poll from its message actions (`endPoll`), confirmed first.
   - **Limits:** the question and each answer at most 340 characters, as Element X; untrusted text, shown plain.
   - **Location (R6):** a poll carries no position; the R6 rules are for messages.
+- **S16.** `feat/video`: playing received video (§2 R5, 1.x). The plan:
+  - **In the room:** a video message shows the thumbnail its sender attached, decoded in the Matrix process like a
+    photo's, with its length; never a frame of the video itself.
+  - **Playing:** a tap fetches the video on demand (as files are) and plays it in the pane at full height, as photos
+    show (UX-2): who sent it, where and when, Reply, play and pause, and a seek bar.
+  - **Where it is parsed:** the Matrix process decrypts it into its cache and hands ATAK a read-only descriptor, as for
+    voice messages (§5). Android's sandboxed media processes parse and decode it; ATAK's process only shows the frames
+    on a surface. Nothing new reaches J1.
+  - **Sound:** the media stream at the phone's media volume; it stops when the screen closes or the pane hides.
+  - **Recording and sending video** stays 2.x.
 - **S10.** `chore/release` 1.0.0, after S11, S12 and S13: U3, TPP, the update server (P1), and the third-party notices,
   generated from matrix-rust-sdk's `Cargo.lock` at the pinned version (Apache-2.0 §4). The notices are done (§3).
 - **Then 1.x and 2.x**, one slice per feature (§2 R5).
