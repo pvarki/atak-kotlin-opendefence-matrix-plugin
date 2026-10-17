@@ -333,6 +333,12 @@ internal class MatrixLink(
                 }
 
                 override fun onPositionRule(allowed: Boolean) = onMain { onPositionRule(allowed) }
+
+                // Shown in the room from S18's next step.
+                override fun onNotSent(
+                    name: String?,
+                    why: Int,
+                ) = Unit
             }
         if (threadRoot == null) connected().openRoom(roomId, listener) else connected().openThread(roomId, threadRoot, listener)
     }
@@ -442,12 +448,12 @@ internal class MatrixLink(
         data: ParcelFileDescriptor,
         name: String,
         mime: String,
-        image: Boolean,
+        kind: Int,
         original: Boolean,
         caption: String?,
         replyTo: String?,
         from: Origin?,
-    ) = call { data.use { connected().sendMedia(it, name, mime, image, original, caption, replyTo, from) } }
+    ) = call { data.use { connected().sendMedia(it, name, mime, kind, original, caption, replyTo, from) } }
 
     /** Sends a voice message to the open room; ATAK's copy of [data] closes here. */
     fun sendVoice(
@@ -586,7 +592,7 @@ internal class MatrixLink(
         const val SIGNED_IN = 2
         const val FAILED = 3
         const val STARTING = 4
-        private const val API_VERSION = 26
+        private const val API_VERSION = 27
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
     }
 }

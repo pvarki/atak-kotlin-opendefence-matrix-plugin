@@ -110,8 +110,12 @@ interface IMatrixService {
     // gets a read grant for it alone. ATAK, in front, sends the PendingIntent. Null on failure.
     PendingIntent viewFile(String itemId);
     // Sends data to the open room: a photo, decoded and re-encoded here without its metadata (scaled down unless
-    // original), or a file. caption and replyTo may be null; replyTo and from are as in send.
-    void sendMedia(in ParcelFileDescriptor data, String name, String mime, boolean image, boolean original,
+    // original); a video, remuxed here without its metadata (PLAN.md S18); or a file. caption and replyTo may be null;
+    // replyTo and from are as in send. What is not sent says so through ITimelineListener.onNotSent.
+    const int SEND_FILE = 0;
+    const int SEND_IMAGE = 1;
+    const int SEND_VIDEO = 2;
+    void sendMedia(in ParcelFileDescriptor data, String name, String mime, int kind, boolean original,
         String caption, String replyTo, in Origin from);
     // Sends a voice message ATAK recorded (PLAN.md S7): its length, and loudness samples from 0 to 1 for the waveform
     // Element X draws. replyTo and from are as in send.

@@ -22,8 +22,8 @@ internal object Media {
     // Larger downloads are not decoded for display; the file view still opens them.
     const val MAX_IMAGE_BYTES = 30L * 1024 * 1024
 
-    // ponytail: a fixed cap on what is copied in to send; ask the server's limit if deployments raise theirs
-    private const val MAX_SEND_BYTES = 100L * 1024 * 1024
+    // What is copied in to send, at most; the server's own limit applies too (PLAN.md S18).
+    const val MAX_SEND_BYTES = 100L * 1024 * 1024
     private const val SENT_QUALITY = 80
     private const val ORIGINAL_QUALITY = 92
     private const val THUMB_QUALITY = 75
@@ -63,7 +63,10 @@ internal object Media {
         maxEdge: Int,
     ): Bitmap? = decode(ImageDecoder.createSource(ByteBuffer.wrap(bytes)), maxEdge)
 
-    /** What [image] or [file] hands the SDK: the file to upload and its kind. */
+    /** More than this process or the server takes. */
+    class TooLarge : Exception("too large to send")
+
+    /** What [image], [file] or [VideoRemux.prepare] hands the SDK: the file to upload and its kind. */
     class Prepared(
         val upload: File,
         val kind: AttachmentKind,
@@ -84,7 +87,7 @@ internal object Media {
                     val read = input.read(buffer)
                     if (read < 0) break
                     total += read
-                    require(total <= MAX_SEND_BYTES) { "too large to send" }
+                    if (total > MAX_SEND_BYTES) throw TooLarge()
                     output.write(buffer, 0, read)
                 }
             }

@@ -10,6 +10,7 @@ import fi.opendefence.atak.matrix.core.CotRules
 import fi.opendefence.atak.matrix.core.Overlays
 import fi.opendefence.atak.matrix.core.Polls
 import fi.opendefence.atak.matrix.core.Position
+import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
 import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.MessageItem
@@ -255,7 +256,7 @@ internal object OpenRoom {
         data: ParcelFileDescriptor,
         name: String,
         mime: String,
-        image: Boolean,
+        kind: Int,
         original: Boolean,
         caption: String?,
         replyTo: String?,
@@ -265,11 +266,24 @@ internal object OpenRoom {
         val roomId = room?.id() ?: return@background data.close()
         val (text, extra) = located(caption.orEmpty().take(MAX_TEXT), from, roomId)
         answer(extra, replyTo, open)
+        val safe = Attachments.safeName(name)
+        val notSent = { why: Int -> tell { onNotSent(safe, why) } }
         uploads.execute {
             val into = Media.scratch()
             try {
-                val copied = Media.copyIn(data, into, Attachments.safeName(name))
-                val prepared = (if (image) Media.image(copied, original) else null) ?: Media.file(copied, mime.take(MAX_MIME))
+                val copied = Media.copyIn(data, into, safe)
+                val prepared =
+                    when (kind) {
+                        IMatrixService.SEND_VIDEO -> VideoRemux.prepare(copied) ?: return@execute notSent(ITimelineListener.NOT_SENT_VIDEO)
+                        IMatrixService.SEND_IMAGE -> Media.image(copied, original) ?: Media.file(copied, mime.take(MAX_MIME))
+                        else -> Media.file(copied, mime.take(MAX_MIME))
+                    }
+                val limit = runCatching { runBlocking { Matrix.client()?.getMaxMediaUploadSize()?.toLong() } }.getOrNull()
+                if (limit != null && limit > 0 &&
+                    prepared.upload.length() > limit
+                ) {
+                    return@execute notSent(ITimelineListener.NOT_SENT_TOO_LARGE)
+                }
                 val params =
                     UploadParameters(
                         source = UploadSource.File(prepared.upload.path),
@@ -280,8 +294,11 @@ internal object OpenRoom {
                         extraContentJson = extra.takeIf { it.length() > 0 }?.toString(),
                     )
                 runBlocking { open.sendAttachment(params, prepared.kind).join() }
+            } catch (_: Media.TooLarge) {
+                notSent(ITimelineListener.NOT_SENT_TOO_LARGE)
             } catch (e: Exception) {
                 Log.e(TAG, "could not send an attachment", e)
+                notSent(ITimelineListener.NOT_SENT_FAILED)
             } finally {
                 into.deleteRecursively()
             }

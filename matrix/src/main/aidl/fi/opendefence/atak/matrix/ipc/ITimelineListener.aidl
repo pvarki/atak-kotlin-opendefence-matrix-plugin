@@ -13,4 +13,11 @@ oneway interface ITimelineListener {
     // Whether this room may carry the user's position (PLAN.md R6): it is encrypted and every member is on our
     // server. IMatrixService.send drops the position where it may not.
     void onPositionRule(boolean allowed);
+
+    // An attachment was not sent (PLAN.md S18): it is larger than this process or the server takes, it is a video that
+    // cannot be remuxed without its metadata, or the upload failed. name is the attachment's own name.
+    const int NOT_SENT_TOO_LARGE = 1;
+    const int NOT_SENT_VIDEO = 2;
+    const int NOT_SENT_FAILED = 3;
+    void onNotSent(String name, int why);
 }

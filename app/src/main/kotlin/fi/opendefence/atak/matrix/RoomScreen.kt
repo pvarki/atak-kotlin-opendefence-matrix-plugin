@@ -26,6 +26,7 @@ import com.atak.plugins.impl.PluginLayoutInflater
 import fi.opendefence.atak.matrix.core.Attachments
 import fi.opendefence.atak.matrix.core.Polls
 import fi.opendefence.atak.matrix.core.Voice
+import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.MessageInfo
 import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.RoomSummary
@@ -562,7 +563,8 @@ internal class RoomScreen(
         if (data == null) {
             Toast.makeText(context, R.string.attach_unreadable, Toast.LENGTH_LONG).show()
         } else {
-            link.sendMedia(data, picked.name, picked.mime, picked.image, original, caption.ifEmpty { null }, replyTo?.id, origin())
+            val kind = if (picked.image) IMatrixService.SEND_IMAGE else IMatrixService.SEND_FILE
+            link.sendMedia(data, picked.name, picked.mime, kind, original, caption.ifEmpty { null }, replyTo?.id, origin())
             text.setText("")
             link.typing(false)
         }
