@@ -911,17 +911,20 @@ handsets only (template rule).
   to selection menu appear just as it appears now, but be behind odmain's send to"). ODMatrix becomes a provider of
   ODMain's in-ATAK API, version 1 (ODMain's `contract/IN-ATAK.md`), agreed with ODMain's agent. Nothing crosses to
   the Matrix process: it all runs in ATAK's process, over AtakBroadcast. **Built; ODMatrix's half tested on the
-  emulator** (2026-10-18; `3efaf22`, `ff54b4b`, `39c3014`): with no ODMain to answer its PING, the radial button
-  stayed and opened the room picker. The hand-off waits for ODMain's side, which is queued there.
+  emulator** (2026-10-18; `3efaf22`, `ff54b4b`, `39c3014`, `01b7122`, `b7abd15`, `5d62800`; checked against ODMain's
+  contract `4bd84cd`): with no ODMain to answer its PING, the radial button stayed and opened the room picker; a tap
+  250 ms after it opened did nothing, and one after 1.5 s sent to the test room. The hand-off waits for ODMain's side, which is queued there.
   - **ODMain present:** ODMatrix PINGs it at start and at sign-in, with a fresh token as `id`, and takes ODMain's
     `nonce` only from the reply to its latest PING. A DISCOVER is only a cue to PING again. While ODMain answers,
-    ODMatrix adds no radial button of its own.
+    ODMatrix adds no radial button of its own to an item Send to… lists: a uid ODMain can carry, and a point, drawing,
+    range and bearing line or route. Every other item it shares keeps the button.
   - **The offer, while signed in:** topic `element`, "To Element" (fi "Elementiin"), `where=send` (a row in ODMain's
     Send to…), `any=1` (points, drawings and routes), and a new `key` at each start. Sign-out and stop WITHDRAW it.
   - **A hand-off** with ODMatrix's own provider and key: ODMatrix finds the live item by uid and re-checks its own
     rule (never the user's own marker, a TAK contact or a track). It replies `refused` when the rule fails, or else
     opens the same room picker as today, which replies `open`, then `sent` or `cancel`. A second hand-off closes
-    the open picker (`cancel`) and opens a new one.
+    the open picker (`cancel`) and opens a new one. The picker takes no tap for its first 500 ms, so the second tap
+    of a double tap never picks a room.
   - **ODMain absent** (no reply within 500 ms): the radial button stays as it is today.
   - **Validated in `:core`** (`OdMain`, with tests): tokens, PING replies and hand-offs. Only the listed extras are
     read, with `getStringExtra`, and tokens are never logged.
