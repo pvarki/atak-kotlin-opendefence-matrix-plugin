@@ -107,6 +107,18 @@ internal class MapShare(
                         }
                     },
                 ).show()
+        // A double tap on the button or row that opened it never picks a room: the list takes taps after 500 ms.
+        picker?.listView?.let { list ->
+            list.isEnabled = false
+            list.postDelayed(
+                object : Runnable {
+                    override fun run() {
+                        list.isEnabled = true
+                    }
+                },
+                TAP_GUARD_MS,
+            )
+        }
         reply(OdMain.State.OPEN)
     }
 
@@ -124,5 +136,9 @@ internal class MapShare(
         share(to.id, xml, item.title ?: context.getString(R.string.share_item), point.geoUri())
         Toast.makeText(context, context.getString(R.string.share_sent, to.name), Toast.LENGTH_SHORT).show()
         return true
+    }
+
+    private companion object {
+        const val TAP_GUARD_MS = 500L // ODMain's contract, for a where=send picker
     }
 }

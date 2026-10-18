@@ -14,6 +14,7 @@ android/app/AlertDialog$Builder.setTitle
 android/app/AlertDialog$Builder.setView
 android/app/AlertDialog$Builder.show
 android/app/AlertDialog.dismiss
+android/app/AlertDialog.getListView
 android/app/PendingIntent
 android/app/PendingIntent$OnFinished
 android/app/PendingIntent.CREATOR
@@ -391,7 +392,9 @@ android/widget/ListView.getHeaderViewsCount
 android/widget/ListView.onInterceptTouchEvent
 android/widget/ListView.onTouchEvent
 android/widget/ListView.performClick
+android/widget/ListView.postDelayed
 android/widget/ListView.setAdapter
+android/widget/ListView.setEnabled
 android/widget/ListView.setOnItemClickListener
 android/widget/ListView.setVisibility
 android/widget/ProgressBar
