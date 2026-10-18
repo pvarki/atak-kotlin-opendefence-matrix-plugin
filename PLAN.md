@@ -910,7 +910,9 @@ handsets only (template rule).
 - **S19.** `feat/odmain-send-to`: Send to Matrix behind ODMain's Send to… (owner, 2026-10-18: "We want odmatrix send
   to selection menu appear just as it appears now, but be behind odmain's send to"). ODMatrix becomes a provider of
   ODMain's in-ATAK API, version 1 (ODMain's `contract/IN-ATAK.md`), agreed with ODMain's agent. Nothing crosses to
-  the Matrix process: it all runs in ATAK's process, over AtakBroadcast.
+  the Matrix process: it all runs in ATAK's process, over AtakBroadcast. **Built; ODMatrix's half tested on the
+  emulator** (2026-10-18; `3efaf22`, `ff54b4b`, `39c3014`): with no ODMain to answer its PING, the radial button
+  stayed and opened the room picker. The hand-off waits for ODMain's side, which is queued there.
   - **ODMain present:** ODMatrix PINGs it at start and at sign-in, with a fresh token as `id`, and takes ODMain's
     `nonce` only from the reply to its latest PING. A DISCOVER is only a cue to PING again. While ODMain answers,
     ODMatrix adds no radial button of its own.
