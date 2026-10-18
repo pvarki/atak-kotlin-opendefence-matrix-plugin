@@ -8,6 +8,7 @@ import com.atakmap.android.contact.Contacts
 import com.atakmap.android.importexport.CotEventFactory
 import com.atakmap.android.maps.MapItem
 import com.atakmap.android.maps.MapView
+import com.atakmap.android.maps.Shape
 import com.atakmap.android.menu.MapMenuHandler
 import com.atakmap.android.menu.MapMenuReceiver
 import com.atakmap.android.menu.MapMenuWidget
@@ -128,7 +129,10 @@ internal class MapShare(
     ): Boolean {
         val event = CotEventFactory.createCotEvent(item)?.takeIf { it.isValid }
         val xml = event?.toString().orEmpty()
-        val point = event?.geoPoint?.let { Position.of(it.latitude, it.longitude, 0.0) }
+        // A route's CoT says 0,0, ATAK's "no point": it then goes at the item's centre, as ODMain hands it over.
+        val point =
+            listOfNotNull(event?.geoPoint, (item as? Shape)?.center?.get())
+                .firstNotNullOfOrNull { Position.of(it.latitude, it.longitude, 0.0) }
         if (event == null || point == null || CotRules.markup(xml) != null) {
             Toast.makeText(context, R.string.share_cannot, Toast.LENGTH_LONG).show()
             return false

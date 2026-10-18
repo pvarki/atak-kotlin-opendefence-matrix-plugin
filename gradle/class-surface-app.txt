@@ -554,6 +554,8 @@ com/atakmap/android/maps/RootMapGroup.addGroup
 com/atakmap/android/maps/RootMapGroup.deepFindUID
 com/atakmap/android/maps/RootMapGroup.findMapGroup
 com/atakmap/android/maps/RootMapGroup.removeGroup
+com/atakmap/android/maps/Shape
+com/atakmap/android/maps/Shape.getCenter
 com/atakmap/android/menu/MapMenuButtonWidget
 com/atakmap/android/menu/MapMenuButtonWidget.<init>
 com/atakmap/android/menu/MapMenuButtonWidget.getButtonSpan
@@ -678,6 +680,8 @@ com/atakmap/coremap/maps/coords/GeoPoint.<init>
 com/atakmap/coremap/maps/coords/GeoPoint.getCE
 com/atakmap/coremap/maps/coords/GeoPoint.getLatitude
 com/atakmap/coremap/maps/coords/GeoPoint.getLongitude
+com/atakmap/coremap/maps/coords/GeoPointMetaData
+com/atakmap/coremap/maps/coords/GeoPointMetaData.get
 com/atakmap/coremap/maps/time/CoordinatedTime
 com/atakmap/coremap/maps/time/CoordinatedTime.<init>
 com/atakmap/net/CertificateManager
