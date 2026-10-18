@@ -913,7 +913,10 @@ handsets only (template rule).
   the Matrix process: it all runs in ATAK's process, over AtakBroadcast. **Built; ODMatrix's half tested on the
   emulator** (2026-10-18; `3efaf22`, `ff54b4b`, `39c3014`, `01b7122`, `b7abd15`, `5d62800`; checked against ODMain's
   contract `4bd84cd`): with no ODMain to answer its PING, the radial button stayed and opened the room picker; a tap
-  250 ms after it opened did nothing, and one after 1.5 s sent to the test room. The hand-off waits for ODMain's side, which is queued there.
+  250 ms after it opened did nothing, and one after 1.5 s sent to the test room. Joint test with ODMain's `feat/radial-sendto` (contract `e6f0613`) on the emulator, 2026-10-18:
+  a point, a drawing and a route went through Send to… › To Element to the test room. Routes had never sent: ATAK
+  gives a route's CoT the point 0,0, so a route now goes at its centre (`e162c81`). An imported overlay's features
+  (`u-d-feature`, with a `spatialdb::` uid of 73 characters) are not in Send to…, and keep ODMatrix's button.
   - **ODMain present:** ODMatrix PINGs it at start and at sign-in, with a fresh token as `id`, and takes ODMain's
     `nonce` only from the reply to its latest PING. A DISCOVER is only a cue to PING again. While ODMain answers,
     ODMatrix adds no radial button of its own to an item Send to… lists: a uid ODMain can carry, and a point, drawing,
