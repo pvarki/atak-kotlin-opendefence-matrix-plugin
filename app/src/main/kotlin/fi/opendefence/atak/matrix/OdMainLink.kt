@@ -23,7 +23,12 @@ internal class OdMainLink(
     private var nonce: String? = null // ODMain's, from that reply
     private var signedIn = false
 
-    private val absent = Runnable { nonce = null }
+    private val absent =
+        object : Runnable {
+            override fun run() {
+                nonce = null
+            }
+        }
 
     private val receiver =
         object : BroadcastReceiver() {
