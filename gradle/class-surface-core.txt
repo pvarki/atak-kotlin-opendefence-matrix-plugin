@@ -36,6 +36,7 @@ java/lang/IllegalArgumentException
 java/lang/Integer
 java/lang/Integer.hashCode
 java/lang/Integer.intValue
+java/lang/Integer.parseInt
 java/lang/Integer.valueOf
 java/lang/Iterable
 java/lang/Iterable.iterator
@@ -137,6 +138,9 @@ java/util/Set
 java/util/Set.contains
 java/util/Set.iterator
 java/util/Set.size
+java/util/UUID
+java/util/UUID.randomUUID
+java/util/UUID.toString
 java/util/logging/Level
 java/util/logging/Level.<init>
 java/util/logging/Level.INFO
@@ -211,6 +215,7 @@ kotlin/collections/GroupingKt.eachCount
 kotlin/collections/MapsKt
 kotlin/collections/MapsKt.mapCapacity
 kotlin/collections/MapsKt.mapOf
+kotlin/collections/MapsKt.plus
 kotlin/collections/SetsKt
 kotlin/collections/SetsKt.setOf
 kotlin/comparisons/ComparisonsKt
@@ -221,6 +226,7 @@ kotlin/enums/EnumEntriesKt.enumEntries
 kotlin/io/CloseableKt
 kotlin/io/CloseableKt.closeFinally
 kotlin/jvm/functions/Function1
+kotlin/jvm/functions/Function1.invoke
 kotlin/jvm/internal/Intrinsics
 kotlin/jvm/internal/Intrinsics.areEqual
 kotlin/jvm/internal/Intrinsics.checkNotNull
@@ -271,6 +277,7 @@ kotlin/text/StringsKt.indexOf$default
 kotlin/text/StringsKt.isBlank
 kotlin/text/StringsKt.lastIndexOf$default
 kotlin/text/StringsKt.padStart
+kotlin/text/StringsKt.replace$default
 kotlin/text/StringsKt.split$default
 kotlin/text/StringsKt.startsWith$default
 kotlin/text/StringsKt.substringAfter
