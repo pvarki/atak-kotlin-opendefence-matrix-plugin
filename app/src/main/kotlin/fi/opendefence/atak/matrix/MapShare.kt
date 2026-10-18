@@ -13,6 +13,7 @@ import com.atakmap.android.menu.MapMenuReceiver
 import com.atakmap.android.menu.MapMenuWidget
 import com.atakmap.android.util.IconUtilities
 import fi.opendefence.atak.matrix.core.CotRules
+import fi.opendefence.atak.matrix.core.OdMain
 import fi.opendefence.atak.matrix.core.Position
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import gov.tak.api.widgets.IMapMenuButtonWidget
@@ -20,14 +21,17 @@ import gov.tak.api.widgets.IMapMenuButtonWidget
 /**
  * "Send to Matrix" on a map item's radial menu (PLAN.md R7; docs/ux.md: a map item offers "Send to…"): the user picks
  * a room, and the item goes there as a pin with its CoT. Only points, routes and drawings, as [CotRules.kind] allows:
- * never the user's own marker, a TAK contact, or a track.
+ * never the user's own marker, a TAK contact, or a track. While ODMain answers, the same picker opens from ODMain's
+ * Send to… instead (PLAN.md S19), and this adds no button of its own.
  */
 internal class MapShare(
     private val context: Context,
     private val signedIn: () -> Boolean,
     private val rooms: () -> List<RoomSummary>,
+    private val behindOdMain: () -> Boolean,
     private val share: (roomId: String, cotXml: String, name: String, geoUri: String) -> Unit,
 ) : MapMenuHandler {
+    private var picker: AlertDialog? = null
     private val image =
         IconUtilities.encodeBitmap(IconUtilities.getBitmap(context.getDrawable(R.drawable.ic_share)!!, RADIAL_IMAGE, RADIAL_IMAGE))
 
@@ -46,8 +50,18 @@ internal class MapShare(
         item: MapItem?,
         itemMenu: MapMenuWidget?,
     ) {
-        if (item == null || itemMenu == null || !signedIn() || !shareable(item)) return
+        if (item == null || itemMenu == null || !signedIn() || !shareable(item) || behindOdMain()) return
         addRadialButton(itemMenu, image, click)
+    }
+
+    /** ODMain's Send to… handed over the item [uid]: the live item, held to the same rule, opens the same picker. */
+    fun handoff(
+        uid: String,
+        reply: (OdMain.State) -> Unit,
+    ) {
+        val item = MapView.getMapView()?.rootGroup?.deepFindUID(uid)
+        if (!signedIn() || item == null || !shareable(item)) return reply(OdMain.State.REFUSED)
+        pickRoom(item, reply)
     }
 
     fun register() = MapMenuReceiver.getInstance()?.registerMapMenuHandler(this)
@@ -59,36 +73,55 @@ internal class MapShare(
             Contacts.getInstance().getContactByUuid(item.uid) == null &&
             CotRules.kind(item.type.orEmpty(), item.getMetaString("how", "h-e")) == null
 
-    private fun pickRoom(item: MapItem) {
-        val atak = MapView.getMapView()?.context ?: return
+    // ODMain hears open, then sent, refused or cancel; the picker closing after a send says nothing more.
+    private fun pickRoom(
+        item: MapItem,
+        reply: (OdMain.State) -> Unit = {},
+    ) {
+        val atak = MapView.getMapView()?.context ?: return reply(OdMain.State.REFUSED)
         val choices = rooms().filter { !it.joinable && !it.invite }
-        if (choices.isEmpty()) return Toast.makeText(context, R.string.share_no_rooms, Toast.LENGTH_LONG).show()
-        AlertDialog
-            .Builder(atak)
-            .setTitle(context.getString(R.string.share_title, item.title ?: context.getString(R.string.share_item)))
-            .setItems(
-                choices.map { it.name }.toTypedArray(),
-                object : DialogInterface.OnClickListener {
-                    override fun onClick(
-                        dialog: DialogInterface,
-                        which: Int,
-                    ) = send(item, choices[which])
-                },
-            ).setNegativeButton(context.getString(R.string.action_cancel), null) // text, not an id: the dialog resolves ids in ATAK
-            .show()
+        if (choices.isEmpty()) {
+            Toast.makeText(context, R.string.share_no_rooms, Toast.LENGTH_LONG).show()
+            return reply(OdMain.State.REFUSED)
+        }
+        picker?.dismiss() // one picker: a second hand-off closes the first
+        picker =
+            AlertDialog
+                .Builder(atak)
+                .setTitle(context.getString(R.string.share_title, item.title ?: context.getString(R.string.share_item)))
+                .setItems(
+                    choices.map { it.name }.toTypedArray(),
+                    object : DialogInterface.OnClickListener {
+                        override fun onClick(
+                            dialog: DialogInterface,
+                            which: Int,
+                        ) = reply(if (send(item, choices[which])) OdMain.State.SENT else OdMain.State.REFUSED)
+                    },
+                ).setNegativeButton(context.getString(R.string.action_cancel), null) // text, not an id: the dialog resolves ids in ATAK
+                .setOnDismissListener(
+                    object : DialogInterface.OnDismissListener {
+                        override fun onDismiss(dialog: DialogInterface) {
+                            if (picker === dialog) picker = null
+                            reply(OdMain.State.CANCEL)
+                        }
+                    },
+                ).show()
+        reply(OdMain.State.OPEN)
     }
 
     private fun send(
         item: MapItem,
         to: RoomSummary,
-    ) {
+    ): Boolean {
         val event = CotEventFactory.createCotEvent(item)?.takeIf { it.isValid }
         val xml = event?.toString().orEmpty()
         val point = event?.geoPoint?.let { Position.of(it.latitude, it.longitude, 0.0) }
         if (event == null || point == null || CotRules.markup(xml) != null) {
-            return Toast.makeText(context, R.string.share_cannot, Toast.LENGTH_LONG).show()
+            Toast.makeText(context, R.string.share_cannot, Toast.LENGTH_LONG).show()
+            return false
         }
         share(to.id, xml, item.title ?: context.getString(R.string.share_item), point.geoUri())
         Toast.makeText(context, context.getString(R.string.share_sent, to.name), Toast.LENGTH_SHORT).show()
+        return true
     }
 }

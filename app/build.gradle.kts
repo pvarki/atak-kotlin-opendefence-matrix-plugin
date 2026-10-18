@@ -120,8 +120,10 @@ android {
         // From gradle.properties: TPP builds have no .git, so never takdev's git-based versions.
         versionName = pluginVersion
         versionCode = versionCodeOf(pluginVersion, atakVersion)
+        buildConfigField("String", "PLUGIN_VERSION", "\"$pluginVersion\"") // the version ODMain shows (PLAN.md S19)
         ndk { abiFilters += "arm64-v8a" } // the Matrix SDK's native library, for 64-bit ARM only (PLAN.md B6)
     }
+    buildFeatures { buildConfig = true }
     flavorDimensions += "application"
     productFlavors {
         create("civ") {

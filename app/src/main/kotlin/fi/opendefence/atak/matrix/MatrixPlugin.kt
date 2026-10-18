@@ -121,7 +121,8 @@ class MatrixPlugin(
         }
     private val fromMap = MapMessage(context, ::serverName, { signedIn }, ::messageContact)
     private val contacts = MatrixContacts(context, ::serverName, ::messageContact)
-    private val shareItem = MapShare(context, { signedIn }, { rooms.rooms }, link::shareCot)
+    private val shareItem: MapShare = MapShare(context, { signedIn }, { rooms.rooms }, { odMain.answering() }, link::shareCot)
+    private val odMain: OdMainLink = OdMainLink(BuildConfig.PLUGIN_VERSION) { call, reply -> shareItem.handoff(call.uid, reply) }
     private val geoChatSlot = GeoChatSlot(context.packageName)
     private var signedIn = false
     private var state = UNKNOWN
@@ -226,6 +227,7 @@ class MatrixPlugin(
         notifier.start()
         fromMap.register()
         shareItem.register()
+        odMain.start()
         attach.start()
         link.bind()
         trigger.start()
@@ -236,6 +238,7 @@ class MatrixPlugin(
         trigger.stop()
         fromMap.unregister()
         shareItem.unregister()
+        odMain.stop()
         attach.stop()
         contacts.stop()
         MapPosition.clear()
@@ -301,6 +304,7 @@ class MatrixPlugin(
         this.userId = if (signedIn) userId else ""
         live.signedIn(this.userId)
         contacts.signedIn(signedIn)
+        odMain.signedIn(signedIn)
         if (signedIn) {
             trigger.signedIn(userId.substringAfter(':', ""))
             account.text = context.getString(R.string.settings_account, userId)

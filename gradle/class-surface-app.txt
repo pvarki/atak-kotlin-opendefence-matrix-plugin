@@ -8,10 +8,12 @@ android/app/AlertDialog$Builder.<init>
 android/app/AlertDialog$Builder.setItems
 android/app/AlertDialog$Builder.setMessage
 android/app/AlertDialog$Builder.setNegativeButton
+android/app/AlertDialog$Builder.setOnDismissListener
 android/app/AlertDialog$Builder.setPositiveButton
 android/app/AlertDialog$Builder.setTitle
 android/app/AlertDialog$Builder.setView
 android/app/AlertDialog$Builder.show
+android/app/AlertDialog.dismiss
 android/app/PendingIntent
 android/app/PendingIntent$OnFinished
 android/app/PendingIntent.CREATOR
@@ -45,9 +47,11 @@ android/content/Context.startActivity
 android/content/Context.unbindService
 android/content/DialogInterface
 android/content/DialogInterface$OnClickListener
+android/content/DialogInterface$OnDismissListener
 android/content/Intent
 android/content/Intent.<init>
 android/content/Intent.addFlags
+android/content/Intent.getAction
 android/content/Intent.getStringExtra
 android/content/Intent.putExtra
 android/content/Intent.setComponent
@@ -505,8 +509,10 @@ com/atakmap/android/importfiles/sort/ImportKMZResolver.<init>
 com/atakmap/android/ipc/AtakBroadcast
 com/atakmap/android/ipc/AtakBroadcast$DocumentedIntentFilter
 com/atakmap/android/ipc/AtakBroadcast$DocumentedIntentFilter.<init>
+com/atakmap/android/ipc/AtakBroadcast$DocumentedIntentFilter.addAction
 com/atakmap/android/ipc/AtakBroadcast.getInstance
 com/atakmap/android/ipc/AtakBroadcast.registerReceiver
+com/atakmap/android/ipc/AtakBroadcast.sendBroadcast
 com/atakmap/android/ipc/AtakBroadcast.unregisterReceiver
 com/atakmap/android/maps/DefaultMapGroup
 com/atakmap/android/maps/DefaultMapGroup.<init>
@@ -801,6 +807,7 @@ java/lang/IllegalStateException.<init>
 java/lang/Integer
 java/lang/Integer.hashCode
 java/lang/Integer.intValue
+java/lang/Integer.parseInt
 java/lang/Integer.valueOf
 java/lang/Iterable
 java/lang/Iterable.iterator
@@ -936,10 +943,14 @@ java/util/Map.values
 java/util/NoSuchElementException
 java/util/NoSuchElementException.<init>
 java/util/Set
+java/util/Set.add
 java/util/Set.clear
 java/util/Set.contains
 java/util/Set.iterator
 java/util/Set.size
+java/util/UUID
+java/util/UUID.randomUUID
+java/util/UUID.toString
 java/util/concurrent/ExecutorService
 java/util/concurrent/ExecutorService.execute
 java/util/concurrent/Executors
@@ -1051,6 +1062,7 @@ kotlin/collections/MapsKt
 kotlin/collections/MapsKt.getValue
 kotlin/collections/MapsKt.mapCapacity
 kotlin/collections/MapsKt.mapOf
+kotlin/collections/MapsKt.plus
 kotlin/collections/SetsKt
 kotlin/collections/SetsKt.emptySet
 kotlin/collections/SetsKt.minus
@@ -1134,6 +1146,7 @@ kotlin/text/StringsKt.isBlank
 kotlin/text/StringsKt.lastIndexOf$default
 kotlin/text/StringsKt.lines
 kotlin/text/StringsKt.padStart
+kotlin/text/StringsKt.replace$default
 kotlin/text/StringsKt.split$default
 kotlin/text/StringsKt.startsWith$default
 kotlin/text/StringsKt.substringAfter
