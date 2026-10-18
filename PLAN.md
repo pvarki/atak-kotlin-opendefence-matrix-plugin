@@ -907,6 +907,22 @@ handsets only (template rule).
   - **Limits:** the server's upload limit and ODMatrix's 100 MB, whichever is smaller. A file or video that is too
     large, or a video that cannot be remuxed, now says so in the room; until now an attachment over the limit was
     dropped without a word.
+- **S19.** `feat/odmain-send-to`: Send to Matrix behind ODMain's Send to… (owner, 2026-10-18: "We want odmatrix send
+  to selection menu appear just as it appears now, but be behind odmain's send to"). ODMatrix becomes a provider of
+  ODMain's in-ATAK API, version 1 (ODMain's `contract/IN-ATAK.md`), agreed with ODMain's agent. Nothing crosses to
+  the Matrix process: it all runs in ATAK's process, over AtakBroadcast.
+  - **ODMain present:** ODMatrix PINGs it at start and at sign-in, with a fresh token as `id`, and takes ODMain's
+    `nonce` only from the reply to its latest PING. A DISCOVER is only a cue to PING again. While ODMain answers,
+    ODMatrix adds no radial button of its own.
+  - **The offer, while signed in:** topic `element`, "To Element" (fi "Elementiin"), `where=send` (a row in ODMain's
+    Send to…), `any=1` (points, drawings and routes), and a new `key` at each start. Sign-out and stop WITHDRAW it.
+  - **A hand-off** with ODMatrix's own provider and key: ODMatrix finds the live item by uid and re-checks its own
+    rule (never the user's own marker, a TAK contact or a track). It replies `refused` when the rule fails, or else
+    opens the same room picker as today, which replies `open`, then `sent` or `cancel`. A second hand-off closes
+    the open picker (`cancel`) and opens a new one.
+  - **ODMain absent** (no reply within 500 ms): the radial button stays as it is today.
+  - **Validated in `:core`** (`OdMain`, with tests): tokens, PING replies and hand-offs. Only the listed extras are
+    read, with `getStringExtra`, and tokens are never logged.
 - **S10.** `chore/release` 1.0.0, after S11, S12 and S13: U3, TPP, the update server (P1), and the third-party notices,
   generated from matrix-rust-sdk's `Cargo.lock` at the pinned version (Apache-2.0 §4). The notices are done (§3).
 - **Then 1.x and 2.x**, one slice per feature (§2 R5).
