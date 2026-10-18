@@ -75,8 +75,17 @@ class OdMainTest {
         val taken = assertNotNull(OdMain.handoff(key, handoff::get))
         assertEquals(call, taken.call)
         assertEquals("ODMAIN.4f2a-11:x_y", taken.uid)
-        assertEquals(mapOf("v" to "1", "call" to call, "state" to "refused", "key" to key), OdMain.result(taken, key, State.REFUSED))
-        assertEquals("open", OdMain.result(taken, key, State.OPEN)["state"])
+        assertEquals(mapOf("v" to "1", "call" to call, "state" to "refused", "key" to key), taken.result(key, State.REFUSED))
+    }
+
+    @Test
+    fun reportsOpenOnceThenOneEnd() {
+        val taken = assertNotNull(OdMain.handoff(key, handoff::get))
+        assertEquals("open", taken.result(key, State.OPEN)?.get("state"))
+        assertNull(taken.result(key, State.OPEN))
+        assertEquals("sent", taken.result(key, State.SENT)?.get("state"))
+        assertNull(taken.result(key, State.CANCEL)) // the picker closing after a send
+        assertNull(taken.result(key, State.OPEN))
     }
 
     @Test

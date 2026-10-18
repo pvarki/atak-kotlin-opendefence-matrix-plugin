@@ -114,6 +114,8 @@ java/util/Iterator.next
 java/util/LinkedHashMap
 java/util/LinkedHashMap.<init>
 java/util/LinkedHashMap.put
+java/util/LinkedHashSet
+java/util/LinkedHashSet.<init>
 java/util/List
 java/util/List.add
 java/util/List.contains
@@ -135,6 +137,7 @@ java/util/Map.values
 java/util/NoSuchElementException
 java/util/NoSuchElementException.<init>
 java/util/Set
+java/util/Set.add
 java/util/Set.contains
 java/util/Set.iterator
 java/util/Set.size

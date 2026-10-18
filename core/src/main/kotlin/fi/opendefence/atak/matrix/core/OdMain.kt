@@ -50,7 +50,18 @@ object OdMain {
     class Call(
         val call: String,
         val uid: String,
-    )
+    ) {
+        private val said = mutableSetOf<State>()
+
+        /** The result for [state]: `open` at most once, then one other state, which ends the call; else null. */
+        fun result(
+            key: String,
+            state: State,
+        ): Map<String, String>? {
+            if (said.any { it != State.OPEN } || !said.add(state)) return null
+            return mapOf("v" to V, "call" to call, "state" to state.name.lowercase(), "key" to key)
+        }
+    }
 
     /** A new token: 32 lower-case hex characters, from a cryptographic random source. */
     fun token(): String = UUID.randomUUID().toString().replace("-", "")
@@ -85,10 +96,4 @@ object OdMain {
         val call = extra("call")?.takeIf(token::matches) ?: return null
         return extra("uid")?.takeIf(uid::matches)?.let { Call(call, it) }
     }
-
-    fun result(
-        call: Call,
-        key: String,
-        state: State,
-    ) = mapOf("v" to V, "call" to call.call, "state" to state.name.lowercase(), "key" to key)
 }
