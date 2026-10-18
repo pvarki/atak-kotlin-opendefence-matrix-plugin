@@ -68,6 +68,17 @@ object OdMain {
 
     fun ping(id: String) = mapOf("v" to V, "id" to id)
 
+    /**
+     * Whether ODMain's Send to… lists this item: a uid it can carry, and a point, drawing, range and bearing line or
+     * route. ODMatrix keeps its own button for every other item it shares.
+     */
+    fun inSendTo(
+        uid: String,
+        type: String,
+    ): Boolean =
+        this.uid.matches(uid) &&
+            (type.startsWith("a-") || type.startsWith("b-m-p-") || type.startsWith("u-d-") || type == "u-rb-a" || type == "b-m-r")
+
     /** ODMain's nonce, from its reply to the PING [id] when it speaks this version; else null. */
     fun nonce(
         id: String,
