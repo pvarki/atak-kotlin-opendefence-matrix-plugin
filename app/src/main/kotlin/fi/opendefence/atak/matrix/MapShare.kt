@@ -22,7 +22,7 @@ import gov.tak.api.widgets.IMapMenuButtonWidget
  * "Send to Matrix" on a map item's radial menu (PLAN.md R7; docs/ux.md: a map item offers "Send to…"): the user picks
  * a room, and the item goes there as a pin with its CoT. Only points, routes and drawings, as [CotRules.kind] allows:
  * never the user's own marker, a TAK contact, or a track. While ODMain answers, the same picker opens from ODMain's
- * Send to… instead (PLAN.md S19), and this adds no button of its own.
+ * Send to… instead (PLAN.md S19), and this adds no button of its own to an item that Send to… lists.
  */
 internal class MapShare(
     private val context: Context,
@@ -50,7 +50,8 @@ internal class MapShare(
         item: MapItem?,
         itemMenu: MapMenuWidget?,
     ) {
-        if (item == null || itemMenu == null || !signedIn() || !shareable(item) || behindOdMain()) return
+        if (item == null || itemMenu == null || !signedIn() || !shareable(item)) return
+        if (OdMain.inSendTo(item.uid, item.type.orEmpty()) && behindOdMain()) return
         addRadialButton(itemMenu, image, click)
     }
 
