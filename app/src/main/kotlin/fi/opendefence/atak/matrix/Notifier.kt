@@ -12,6 +12,7 @@ import fi.opendefence.atak.matrix.ipc.RoomSummary
  */
 internal class Notifier(
     private val context: Context,
+    private val counted: (Int) -> Unit, // the count for ODMain's thumb bar too (PLAN.md S20)
 ) {
     enum class Mode { ALL, DIRECT_AND_MENTIONS, NOTHING }
 
@@ -113,6 +114,7 @@ internal class Notifier(
     }
 
     private fun badge() {
+        counted(unread)
         val buttons = NavButtonManager.getInstance() ?: return
         val model = buttons.getModelByReference(context.packageName) ?: return
         if (model.badgeCount == unread) return

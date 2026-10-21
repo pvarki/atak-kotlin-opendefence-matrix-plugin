@@ -5,16 +5,20 @@ import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import com.atakmap.android.ipc.AtakBroadcast
 import fi.opendefence.atak.matrix.core.OdMain
 
 /**
  * Send to Matrix behind ODMain's Send to… (PLAN.md S19): while ODMain answers, ODMatrix offers "To Element" there and
- * adds no radial button of its own. [OdMain] checks every message; this only moves them over ATAK's bus, reading each
- * extra with getStringExtra. Main thread only.
+ * adds no radial button of its own. And Chat on ODMain's thumb bar (S20), drawn from the toolbar item [icon] names,
+ * with the unread count; a tap on it does as the toolbar item does. [OdMain] checks every message; this only moves them
+ * over ATAK's bus, reading each extra with getStringExtra. Main thread only.
  */
 internal class OdMainLink(
     private val version: String,
+    private val icon: String,
+    private val tapped: () -> Unit,
     private val handoff: (OdMain.Call, reply: (OdMain.State) -> Unit) -> Unit,
 ) {
     private val main = Handler(Looper.getMainLooper())
@@ -22,12 +26,19 @@ internal class OdMainLink(
     private var ping = "" // the id of the latest PING: only its reply counts
     private var nonce: String? = null // ODMain's, from that reply
     private var signedIn = false
+    private var unread = 0
+    private var badged = 0L // when the last count went out, in uptime
 
     private val absent =
         object : Runnable {
             override fun run() {
                 nonce = null
             }
+        }
+
+    private val later =
+        object : Runnable {
+            override fun run() = badge()
         }
 
     private val receiver =
@@ -43,6 +54,8 @@ internal class OdMainLink(
                     OdMain.DISCOVER -> if (nonce != null && intent.getStringExtra("nonce") == nonce) offer() else ask()
 
                     OdMain.HANDOFF -> OdMain.handoff(key, intent::getStringExtra)?.let { call -> handoff(call) { answer(call, it) } }
+
+                    OdMain.BAR_TAP -> if (OdMain.tap(key, intent::getStringExtra)) tapped()
                 }
             }
         }
@@ -52,6 +65,7 @@ internal class OdMainLink(
         val filter = AtakBroadcast.DocumentedIntentFilter(OdMain.PING_RESULT)
         filter.addAction(OdMain.DISCOVER)
         filter.addAction(OdMain.HANDOFF)
+        filter.addAction(OdMain.BAR_TAP)
         AtakBroadcast.getInstance().registerReceiver(receiver, filter)
         ask()
     }
@@ -60,6 +74,7 @@ internal class OdMainLink(
         signedIn(false)
         AtakBroadcast.getInstance().unregisterReceiver(receiver)
         main.removeCallbacks(absent)
+        main.removeCallbacks(later)
         nonce = null
     }
 
@@ -67,7 +82,22 @@ internal class OdMainLink(
     fun signedIn(now: Boolean) {
         if (now == signedIn) return
         signedIn = now
-        if (now) ask() else nonce?.let { send(OdMain.WITHDRAW, OdMain.withdraw(it)) }
+        if (now) {
+            ask()
+        } else {
+            nonce?.let {
+                send(OdMain.WITHDRAW, OdMain.withdraw(it))
+                send(OdMain.BAR_WITHDRAW, OdMain.barWithdraw(it))
+            }
+        }
+    }
+
+    /** The unread count for Chat's badge: it goes out on each change, at most once a second. */
+    fun unread(count: Int) {
+        if (count == unread) return
+        unread = count
+        main.removeCallbacks(later)
+        main.postDelayed(later, (badged + BADGE_MS - SystemClock.uptimeMillis()).coerceAtLeast(0))
     }
 
     /**
@@ -90,10 +120,21 @@ internal class OdMainLink(
         offer()
     }
 
-    // A repeat of an offer ODMain holds is free.
+    // A repeat of an offer, or of a count, that ODMain holds is free. ODMain counts a tap on Chat as missed unless an
+    // offer or a count follows its DISCOVER within 3 s: so never debounced.
     private fun offer() {
         val held = nonce ?: return
-        if (signedIn) send(OdMain.OFFER, OdMain.offer(held, key, version))
+        if (!signedIn) return
+        send(OdMain.OFFER, OdMain.offer(held, key, version))
+        send(OdMain.BAR_OFFER, OdMain.barOffer(held, key, version, icon))
+        if (unread != 0) badge()
+    }
+
+    private fun badge() {
+        val held = nonce ?: return
+        if (!signedIn) return
+        badged = SystemClock.uptimeMillis()
+        send(OdMain.BAR_BADGE, OdMain.badge(held, unread))
     }
 
     private fun answer(
@@ -108,5 +149,6 @@ internal class OdMainLink(
 
     private companion object {
         const val ABSENT_MS = 500L // ODMain's contract: no reply in 500 ms means it is absent
+        const val BADGE_MS = 1000L // ODMain's contract: a count at most once a second
     }
 }

@@ -76,7 +76,7 @@ class MatrixPlugin(
     private val licences = inflate(R.layout.licences)
     private val licencesText: TextView = licences.findViewById(R.id.licences_text)
 
-    private val notifier = Notifier(context)
+    private val notifier: Notifier = Notifier(context) { odMain.unread(it) }
     private val link =
         MatrixLink(context, log, ::show, ::showSecurity, ::showRooms) { online ->
             offline.visibility =
@@ -122,7 +122,8 @@ class MatrixPlugin(
     private val fromMap = MapMessage(context, ::serverName, { signedIn }, ::messageContact)
     private val contacts = MatrixContacts(context, ::serverName, ::messageContact)
     private val shareItem: MapShare = MapShare(context, { signedIn }, { rooms.rooms }, { odMain.answering() }, link::shareCot)
-    private val odMain: OdMainLink = OdMainLink(BuildConfig.PLUGIN_VERSION) { call, reply -> shareItem.handoff(call.uid, reply) }
+    private val odMain: OdMainLink =
+        OdMainLink(BuildConfig.PLUGIN_VERSION, context.packageName, ::showPane) { call, reply -> shareItem.handoff(call.uid, reply) }
     private val geoChatSlot = GeoChatSlot(context.packageName)
     private var signedIn = false
     private var state = UNKNOWN

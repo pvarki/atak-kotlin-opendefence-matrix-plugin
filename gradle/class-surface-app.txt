@@ -211,6 +211,7 @@ android/os/Parcelable.writeToParcel
 android/os/RemoteException
 android/os/SystemClock
 android/os/SystemClock.elapsedRealtime
+android/os/SystemClock.uptimeMillis
 android/text/Editable
 android/text/Editable.length
 android/text/InputFilter
