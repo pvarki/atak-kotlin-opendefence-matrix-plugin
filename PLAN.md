@@ -931,6 +931,15 @@ handsets only (template rule).
   - **ODMain absent** (no reply within 500 ms): the radial button stays as it is today.
   - **Validated in `:core`** (`OdMain`, with tests): tokens, PING replies and hand-offs. Only the listed extras are
     read, with `getStringExtra`, and tokens are never logged.
+- **S20.** `feat/thumb-bar`: Chat on ODMain's thumb bar (owner, 2026-10-21, through ODMain's agent: a bottom bar of
+  icons with text under them, Friendly, Observations, Inbox, Chat). ODMain's contract section "The thumb bar"
+  (`4c19225`), additive to version 1, with the same transport and trust as S19.
+  - **The button:** while signed in, ODMatrix offers "Chat" (fi "Keskustelu") with its own toolbar item's identifier
+    as the icon: ODMain draws the picture ATAK already holds, and takes no image or resource from ODMatrix. Offered on
+    each DISCOVER and after each reply to its PING, at once; withdrawn at sign-out and stop. The toolbar item stays.
+  - **The badge:** the unread count the toolbar icon shows, at most 99, sent after each offer when it is not 0 and on
+    each change, at most once a second. A count is all that leaves ODMatrix: no room, sender or text.
+  - **A tap** with ODMatrix's own provider and key opens the chat list in the pane. It carries nothing of the map.
 - **S10.** `chore/release` 1.0.0, after S11, S12 and S13: U3, TPP, the update server (P1), and the third-party notices,
   generated from matrix-rust-sdk's `Cargo.lock` at the pinned version (Apache-2.0 §4). The notices are done (§3).
 - **Then 1.x and 2.x**, one slice per feature (§2 R5).
