@@ -933,7 +933,11 @@ handsets only (template rule).
     read, with `getStringExtra`, and tokens are never logged.
 - **S20.** `feat/thumb-bar`: Chat on ODMain's thumb bar (owner, 2026-10-21, through ODMain's agent: a bottom bar of
   icons with text under them, Friendly, Observations, Inbox, Chat). ODMain's contract section "The thumb bar"
-  (`4c19225`), additive to version 1, with the same transport and trust as S19.
+  (`4c19225`), additive to version 1, with the same transport and trust as S19. **Done on the emulator** (2026-10-22;
+  `d3c2f88`, `b4dd782`; with ODMain `146cebb`): Chat showed on the bar with ODMatrix's toolbar picture and the unread
+  count; a message from Element X in the test room took the badge from 1 to 2, and reading it in ODMatrix back to 1;
+  a tap opened the pane; a stopped ODMatrix took Chat off the bar, and loading it again brought it back. Sign-out
+  runs the same withdrawal and was not tried, so as not to make ODMXEMU1 a new Matrix device.
   - **The button:** while signed in, ODMatrix offers "Chat" (fi "Keskustelu") with its own toolbar item's identifier
     as the icon: ODMain draws the picture ATAK already holds, and takes no image or resource from ODMatrix. Offered on
     each DISCOVER and after each reply to its PING, at once; withdrawn at sign-out and stop. The toolbar item stays.
