@@ -81,6 +81,47 @@ class OdMainTest {
     }
 
     @Test
+    fun offersChatOnTheThumbBar() {
+        val offer = OdMain.barOffer(nonce, key, "1.0.0+261015", "fi.opendefence.atak.matrix")
+        assertEquals("chat", offer["topic"])
+        assertEquals("Chat", offer["label"])
+        assertEquals("fi.opendefence.atak.matrix", offer["icon"])
+        assertEquals(nonce, offer["nonce"])
+        assertEquals(key, offer["key"])
+        assertTrue(offer.size <= 16 && offer.values.all { it.length <= 64 })
+        assertTrue(listOf("label", "label_fi").all { offer.getValue(it).length <= 12 })
+        assertEquals(
+            mapOf("v" to "1", "provider" to "fi.opendefence.atak.matrix", "topic" to "chat", "nonce" to nonce),
+            OdMain.barWithdraw(nonce),
+        )
+    }
+
+    @Test
+    fun countsUnreadUpTo99() {
+        assertEquals("0", OdMain.badge(nonce, 0)["count"])
+        assertEquals("7", OdMain.badge(nonce, 7)["count"])
+        assertEquals("99", OdMain.badge(nonce, 1234)["count"])
+        assertEquals("0", OdMain.badge(nonce, -1)["count"])
+        assertEquals(setOf("v", "provider", "topic", "count", "nonce"), OdMain.badge(nonce, 1).keys)
+    }
+
+    @Test
+    fun opensChatsOnlyForItsOwnTap() {
+        val tap = mapOf("v" to "1", "provider" to "fi.opendefence.atak.matrix", "topic" to "chat", "key" to key, "call" to call)
+        assertTrue(OdMain.tap(key, tap::get))
+        for ((name, value) in listOf(
+            "key" to nonce,
+            "provider" to "fi.opendefence.atak.main",
+            "topic" to "element",
+            "v" to "2",
+            "call" to "c",
+        )) {
+            assertFalse(OdMain.tap(key, (tap + (name to value)).let { it::get }), "$name=$value")
+        }
+        for (name in tap.keys) assertFalse(OdMain.tap(key, (tap - name).let { it::get }), "without $name")
+    }
+
+    @Test
     fun actsOnAHandOffWithItsOwnProviderAndKey() {
         val taken = assertNotNull(OdMain.handoff(key, handoff::get))
         assertEquals(call, taken.call)
