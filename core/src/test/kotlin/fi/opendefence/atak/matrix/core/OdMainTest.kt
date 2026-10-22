@@ -68,6 +68,7 @@ class OdMainTest {
     @Test
     fun offersARowInSendToForAnyItem() {
         val offer = OdMain.offer(nonce, key, "1.0.0+261015")
+        assertEquals("Chat…", offer["label"])
         assertEquals("hunf", offer["ids"])
         assertEquals("send", offer["where"])
         assertEquals("1", offer["any"])

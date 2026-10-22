@@ -28,12 +28,13 @@ object OdMain {
     private const val BAR = "chat"
     private const val MAX_COUNT = 99 // the most ODMain's badge shows
 
-    // A destination row in ODMain's Send to…, for every item that menu offers: points, drawings and routes.
+    // A destination row in ODMain's Send to…, for every item that menu offers: points, drawings and routes. Its tap
+    // goes on to the room picker (owner, 2026-10-22: "Send to Chat... (proceeds to select matrix destination)").
     private val offered =
         mapOf(
             "topic" to TOPIC,
-            "label" to "To Element",
-            "label_fi" to "Elementiin",
+            "label" to "Chat…",
+            "label_fi" to "Keskustelu…",
             "app" to "ODMatrix",
             "symbol" to "10031000000000000000", // a friendly land unit frame, no type: ODMain requires one
             "ids" to "hunf",
