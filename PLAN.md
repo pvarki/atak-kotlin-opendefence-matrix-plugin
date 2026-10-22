@@ -921,7 +921,8 @@ handsets only (template rule).
     `nonce` only from the reply to its latest PING. A DISCOVER is only a cue to PING again. While ODMain answers,
     ODMatrix adds no radial button of its own to an item Send to… lists: a uid ODMain can carry, and a point, drawing,
     range and bearing line or route. Every other item it shares keeps the button.
-  - **The offer, while signed in:** topic `element`, "To Element" (fi "Elementiin"), `where=send` (a row in ODMain's
+  - **The offer, while signed in:** topic `element`, "Chat…" (fi "Keskustelu…"; "To Element" until the owner's
+    rename, 2026-10-22, `4c80196`; ODMain shows "Chat… · ODMatrix"), `where=send` (a row in ODMain's
     Send to…), `any=1` (points, drawings and routes), and a new `key` at each start. Sign-out and stop WITHDRAW it.
   - **A hand-off** with ODMatrix's own provider and key: ODMatrix finds the live item by uid and re-checks its own
     rule (never the user's own marker, a TAK contact or a track). It replies `refused` when the rule fails, or else
