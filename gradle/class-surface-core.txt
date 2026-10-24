@@ -10,6 +10,7 @@ java/io/OutputStream
 java/lang/Appendable
 java/lang/Appendable.append
 java/lang/Boolean
+java/lang/Boolean.booleanValue
 java/lang/Boolean.hashCode
 java/lang/Boolean.valueOf
 java/lang/Byte
@@ -91,6 +92,9 @@ java/nio/charset/CharsetDecoder.decode
 java/security/MessageDigest
 java/security/MessageDigest.digest
 java/security/MessageDigest.getInstance
+java/text/Collator
+java/text/Collator.getInstance
+java/text/Collator.setStrength
 java/util/ArrayList
 java/util/ArrayList.<init>
 java/util/ArrayList.add
@@ -103,6 +107,7 @@ java/util/Collection.add
 java/util/Collection.contains
 java/util/Collection.isEmpty
 java/util/Comparator
+java/util/Comparator.compare
 java/util/HashMap
 java/util/HashMap.<init>
 java/util/HashSet
@@ -125,6 +130,7 @@ java/util/List.size
 java/util/List.subList
 java/util/Locale
 java/util/Locale.ROOT
+java/util/Locale.getDefault
 java/util/Map
 java/util/Map$Entry
 java/util/Map$Entry.getKey
@@ -248,6 +254,8 @@ kotlin/ranges/IntRange.getLast
 kotlin/ranges/RangesKt
 kotlin/ranges/RangesKt.coerceAtLeast
 kotlin/ranges/RangesKt.coerceIn
+kotlin/ranges/RangesKt.downTo
+kotlin/ranges/RangesKt.until
 kotlin/sequences/Sequence
 kotlin/sequences/Sequence.iterator
 kotlin/sequences/SequencesKt
