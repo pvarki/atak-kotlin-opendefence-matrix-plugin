@@ -945,6 +945,17 @@ handsets only (template rule).
   - **The badge:** the unread count the toolbar icon shows, at most 99, sent after each offer when it is not 0 and on
     each change, at most once a second. A count is all that leaves ODMatrix: no room, sender or text.
   - **A tap** with ODMatrix's own provider and key opens the chat list in the pane. It carries nothing of the map.
+- **S21.** `feat/chats-header`: more room for the rooms (owner, 2026-10-25).
+  - **The header:** the full-width New message bar at the bottom goes. The header gets a Chat button, which opens
+    New message as before (a new room, or a direct chat with someone), and beside it a Call button: pick a person,
+    and their direct chat opens and offers Voice or Video, as its own Call button does. Without Element Call on the
+    deployment (P14), the call screen says so and closes, as today.
+  - **The order:** chats by name, alphabetically, as the user's language sorts them, by default. The Channels search
+    offers the order, A–Z or Recent (the server's order, by latest activity), remembered on this device. The rooms
+    the space offers to join stay by name.
+  - **Unread out of view:** while a chat with unread messages or an invite is scrolled out of view, a pill at the top
+    or bottom edge of the list says so; a tap scrolls to the nearest one.
+  - **In `:core`** (`ChatOrder`, with tests): the order by name and where the nearest unread chat out of view lies.
 - **S10.** `chore/release` 1.0.0, after S11, S12 and S13: U3, TPP, the update server (P1), and the third-party notices,
   generated from matrix-rust-sdk's `Cargo.lock` at the pinned version (Apache-2.0 §4). The notices are done (§3).
 - **Then 1.x and 2.x**, one slice per feature (§2 R5).
