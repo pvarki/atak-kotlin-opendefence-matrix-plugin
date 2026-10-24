@@ -945,7 +945,11 @@ handsets only (template rule).
   - **The badge:** the unread count the toolbar icon shows, at most 99, sent after each offer when it is not 0 and on
     each change, at most once a second. A count is all that leaves ODMatrix: no room, sender or text.
   - **A tap** with ODMatrix's own provider and key opens the chat list in the pane. It carries nothing of the map.
-- **S21.** `feat/chats-header`: more room for the rooms (owner, 2026-10-25).
+- **S21.** `feat/chats-header`: more room for the rooms (owner, 2026-10-25). **Done on the emulator** (2026-10-25;
+  `a7487d1`, `dcde9cf`): in portrait and landscape, the header's Chat and Call opened New message and Call someone;
+  Call someone's pick opened the direct chat with Voice or Video (cancelled); the chats sorted by name; Recent on the
+  Channels search reordered them and was remembered; in landscape the pill pointed to the unread chat below, and its
+  tap scrolled there, after which the pill pointed up.
   - **The header:** the full-width New message bar at the bottom goes. The header gets a Chat button, which opens
     New message as before (a new room, or a direct chat with someone), and beside it a Call button: pick a person,
     and their direct chat opens and offers Voice or Video, as its own Call button does. Without Element Call on the
