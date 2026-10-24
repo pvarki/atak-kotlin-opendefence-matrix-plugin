@@ -8,12 +8,14 @@ import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.widget.TextView
 import com.atak.plugins.impl.PluginLayoutInflater
+import fi.opendefence.atak.matrix.core.ChatOrder
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import java.text.DateFormat
 
 /**
- * The chat list's rows (docs/ux.md, Chats): avatar, name, time, the latest message and the unread count. Below them,
- * under a heading, the rooms the user's space offers to join.
+ * The chat list's rows (docs/ux.md, Chats): avatar, name, time, the latest message and the unread count, by name or,
+ * as the user chooses, as the server orders them by recent activity (PLAN.md S21). Below them, under a heading, the
+ * rooms the user's space offers to join, by name.
  */
 internal class RoomAdapter(
     private val context: Context,
@@ -25,6 +27,13 @@ internal class RoomAdapter(
         }
 
     var joinable: List<RoomSummary> = emptyList()
+        set(value) {
+            field = value
+            rebuild()
+        }
+
+    /** By name, the default; else by recent activity, as the server orders them. */
+    var byName: Boolean = true
         set(value) {
             field = value
             rebuild()
@@ -43,12 +52,17 @@ internal class RoomAdapter(
     /** Whether any room shows: none may match the filter. */
     val shown: Boolean get() = rows.isNotEmpty()
 
+    /** Each row's: whether it holds something the user has not seen, unread messages or an invite. */
+    val unread: List<Boolean> get() = rows.map { it != null && !it.joinable && (it.unread > 0 || it.invite) }
+
     private fun rebuild() {
-        val mine = rooms.filter(::matches)
-        val offered = joinable.filter(::matches)
+        val mine = rooms.filter(::matches).let { if (byName) ChatOrder.byName(it, name = ::nameOf) else it }
+        val offered = ChatOrder.byName(joinable.filter(::matches), name = ::nameOf)
         rows = if (offered.isEmpty()) mine else mine + null + offered
         notifyDataSetChanged()
     }
+
+    private fun nameOf(room: RoomSummary) = room.name.orEmpty()
 
     private fun matches(room: RoomSummary) = filter.isEmpty() || room.name.orEmpty().contains(filter, ignoreCase = true)
 

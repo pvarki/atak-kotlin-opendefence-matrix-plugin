@@ -330,9 +330,11 @@ internal class RoomScreen(
         )
     }
 
-    // A direct message offers voice or video; a room's call starts or joins with Element Call's own lobby (docs/ux.md
-    // UX-10).
-    private fun call(id: String) {
+    /**
+     * The Call button, and Call in the chat list's header once the direct chat is open (PLAN.md S21): a direct message
+     * offers voice or video; a room's call starts or joins with Element Call's own lobby (docs/ux.md UX-10).
+     */
+    fun call(id: String) {
         if (!direct) return link.openCall(id, true)
         Dialogs.choose(
             context,

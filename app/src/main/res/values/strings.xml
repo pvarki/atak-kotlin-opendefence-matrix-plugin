@@ -62,6 +62,12 @@
     <string name="settings_title">Settings</string>
     <string name="licences_title">Open-source licences</string>
     <string name="new_message">New message</string>
+    <string name="call_someone">Call someone</string>
+    <string name="order_label">Order</string>
+    <string name="order_name">A–Z</string>
+    <string name="order_recent">Recent</string>
+    <string name="unseen_above">↑ New messages</string>
+    <string name="unseen_below">↓ New messages</string>
     <string name="people_hint">Name or callsign</string>
     <string name="people_empty">Type a name or callsign to find someone.</string>
     <string name="people_none">No one by that name.</string>

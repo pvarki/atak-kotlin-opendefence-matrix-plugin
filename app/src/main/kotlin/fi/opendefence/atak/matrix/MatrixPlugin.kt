@@ -111,7 +111,7 @@ class MatrixPlugin(
     private val search: ChatSearch = ChatSearch(context, chats, link, rooms, roomList, empty, ::openRoom, ::messagePerson)
     private val newRoom: NewRoomScreen = NewRoomScreen(context, link, { showScreen(people.view) }, ::openRoom)
     private val people: PeopleScreen =
-        PeopleScreen(context, link, { showScreen(chats) }, ::openRoom) { space ->
+        PeopleScreen(context, link, { showScreen(chats) }, ::openRoom, { room.call(it) }) { space ->
             newRoom.show(space)
             showScreen(newRoom.view)
         }
@@ -171,10 +171,15 @@ class MatrixPlugin(
             showScreen(settings)
             link.callAlerts(::showCallAlerts)
         }
-        onClick(chats.findViewById(R.id.new_message)) {
+        onClick(chats.findViewById(R.id.new_chat)) {
             people.reset()
             showScreen(people.view)
         }
+        onClick(chats.findViewById(R.id.new_call)) {
+            people.reset(calling = true)
+            showScreen(people.view)
+        }
+        UnseenPills(roomList, chats.findViewById(R.id.unseen_above), chats.findViewById(R.id.unseen_below), rooms)
         onClick(settings.findViewById(R.id.back)) { showScreen(chats) }
         onClick(settings.findViewById(R.id.security_open)) { link.openSecurity() }
         onClick(callsAllow) { allowCalls() }

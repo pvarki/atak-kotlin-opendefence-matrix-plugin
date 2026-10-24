@@ -17,13 +17,15 @@ import fi.opendefence.atak.matrix.ipc.RoomSummary
 /**
  * New message (docs/ux.md, Chats): find someone in the server's directory by name or callsign and open the direct
  * chat with them. People appear by the name MAS gives them (UX-1). Above them, New room in the deployment's space
- * (PLAN.md S11). The same search picks someone to invite to a room.
+ * (PLAN.md S11). As Call (S21), the direct chat opens and offers its call. The same search picks someone to invite to
+ * a room.
  */
 internal class PeopleScreen(
     private val context: Context,
     private val link: MatrixLink,
     private val toChats: () -> Unit,
     private val open: (RoomSummary) -> Unit,
+    private val call: (roomId: String) -> Unit,
     newRoom: (space: String) -> Unit,
 ) {
     val view: View = PluginLayoutInflater.inflate(context, R.layout.people, null)
@@ -34,6 +36,7 @@ internal class PeopleScreen(
     private var space = ""
     private val title: TextView = view.findViewById(R.id.people_title)
     private var back = toChats
+    private var calling = false
 
     // Set while picking someone to invite: a tap gives them here, not their direct chat.
     private var pick: ((Person) -> Unit)? = null
@@ -101,14 +104,17 @@ internal class PeopleScreen(
         )
     }
 
-    fun reset() {
-        title.setText(R.string.new_message)
+    /** New message, or with [calling], Call: someone to call, and no New room. */
+    fun reset(calling: Boolean = false) {
+        title.setText(if (calling) R.string.call_someone else R.string.new_message)
+        this.calling = calling
         pick = null
         back = toChats
         search.setText("")
         show(emptyList(), R.string.people_empty)
+        if (calling) newRoomRow.visibility = View.GONE
         link.roomSpace { name ->
-            if (pick != null) return@roomSpace
+            if (pick != null || this.calling) return@roomSpace
             space = name
             newRoomLabel.text = context.getString(R.string.new_room_in, name)
             newRoomRow.visibility = if (name.isEmpty()) View.GONE else View.VISIBLE
@@ -140,6 +146,7 @@ internal class PeopleScreen(
                     direct = true
                 },
             )
+            if (calling) call(roomId)
         }
     }
 

@@ -36,6 +36,24 @@
             android:textColor="@color/text"
             android:textSize="14sp" />
 
+        <!-- New message and Call (PLAN.md S21), in place of the full-width bar the list had at its foot. -->
+        <ImageButton
+            android:id="@+id/new_chat"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="4dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/new_message"
+            android:src="@drawable/ic_chat" />
+
+        <ImageButton
+            android:id="@+id/new_call"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/call_someone"
+            android:src="@drawable/ic_call" />
+
         <ImageButton
             android:id="@+id/settings"
             android:layout_width="48dp"
@@ -127,6 +145,47 @@
                 android:text="@string/search_people"
                 android:textSize="14sp" />
         </LinearLayout>
+
+        <!-- Searching channels: the chat list's order, A–Z or Recent (PLAN.md S21), lined up with the scopes. -->
+        <LinearLayout
+            android:id="@+id/order_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="0dp"
+            android:paddingEnd="44dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/order_label"
+                android:textColor="@color/muted"
+                android:textSize="14sp" />
+            <TextView
+                android:id="@+id/order_name"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/order_name"
+                android:textSize="14sp" />
+            <TextView
+                android:id="@+id/order_recent"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/order_recent"
+                android:textSize="14sp" />
+        </LinearLayout>
     </LinearLayout>
 
     <View
@@ -181,31 +240,38 @@
             android:textColor="@color/on_warn" />
     </LinearLayout>
 
-    <ListView
-        android:id="@+id/rooms"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:divider="@null" />
+        android:layout_weight="1">
 
-    <TextView
-        android:id="@+id/empty"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:padding="18dp"
-        android:text="@string/chats_empty"
-        android:textColor="@color/muted"
-        android:textSize="15sp"
-        android:visibility="gone" />
+        <ListView
+            android:id="@+id/rooms"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:divider="@null" />
 
-    <Button
-        android:id="@+id/new_message"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="12dp"
-        android:backgroundTint="@color/accent"
-        android:minHeight="48dp"
-        android:text="@string/new_message"
-        android:textColor="@color/on_accent" />
+        <TextView
+            android:id="@+id/empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="18dp"
+            android:text="@string/chats_empty"
+            android:textColor="@color/muted"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <!-- Unread chats scrolled out of view, above or below (PLAN.md S21): a tap scrolls to the nearest. -->
+        <TextView
+            android:id="@+id/unseen_above"
+            style="@style/UnseenPill"
+            android:layout_gravity="top|center_horizontal"
+            android:text="@string/unseen_above" />
+
+        <TextView
+            android:id="@+id/unseen_below"
+            style="@style/UnseenPill"
+            android:layout_gravity="bottom|center_horizontal"
+            android:text="@string/unseen_below" />
+    </FrameLayout>
 </LinearLayout>

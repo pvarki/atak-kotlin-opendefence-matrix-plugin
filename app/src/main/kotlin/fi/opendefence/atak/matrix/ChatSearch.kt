@@ -19,8 +19,9 @@ import fi.opendefence.atak.matrix.ipc.SearchHit
 
 /**
  * Search from the chat list (docs/ux.md, Chats). A button in the header names what it searches, Channels at first;
- * tapped, it opens a field with the three scopes. Channels filters the user's rooms and the ones they may join, People
- * asks the server's directory, and Contents asks the index the Matrix process keeps of the messages it decrypted.
+ * tapped, it opens a field with the three scopes. Channels filters the user's rooms and the ones they may join, and
+ * offers the chat list's order, A–Z or Recent, kept on this device (PLAN.md S21). People asks the server's directory,
+ * and Contents asks the index the Matrix process keeps of the messages it decrypted.
  */
 internal class ChatSearch(
     private val context: Context,
@@ -47,7 +48,13 @@ internal class ChatSearch(
     private val bar: View = chats.findViewById(R.id.search_bar)
     private val open: TextView = chats.findViewById(R.id.search_open)
     private val field: EditText = chats.findViewById(R.id.search_text)
-    private val newMessage: View = chats.findViewById(R.id.new_message)
+    private val orderRow: View = chats.findViewById(R.id.order_row)
+    private val orders =
+        mapOf(
+            true to chats.findViewById<TextView>(R.id.order_name),
+            false to chats.findViewById<TextView>(R.id.order_recent),
+        )
+    private val prefs by lazy { Prefs.get() }
     private val chips =
         mapOf(
             Scope.CHANNELS to chats.findViewById<TextView>(R.id.scope_channels),
@@ -74,6 +81,8 @@ internal class ChatSearch(
         onClick(open) { start() }
         onClick(chats.findViewById(R.id.search_close)) { stop() }
         chips.forEach { (to, chip) -> onClick(chip) { pick(to) } }
+        rooms.byName = prefs.getString(KEY_ORDER, null) != RECENT
+        orders.forEach { (byName, chip) -> onClick(chip) { order(byName) } }
         field.addTextChangedListener(
             object : TextWatcher {
                 override fun beforeTextChanged(
@@ -122,7 +131,6 @@ internal class ChatSearch(
         list.adapter = rooms
         bar.visibility = View.GONE
         header.visibility = View.VISIBLE
-        newMessage.visibility = View.VISIBLE
         empty.setText(R.string.chats_empty)
         showCount(rooms.shown)
         context.getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(field.windowToken, 0)
@@ -131,7 +139,6 @@ internal class ChatSearch(
     private fun start() {
         active = true
         header.visibility = View.GONE
-        newMessage.visibility = View.GONE
         bar.visibility = View.VISIBLE
         pick(scope)
         field.requestFocus()
@@ -150,17 +157,29 @@ internal class ChatSearch(
         search()
     }
 
-    // The header button and the field say what is searched; the chosen scope's chip is filled.
+    private fun order(byName: Boolean) {
+        rooms.byName = byName
+        prefs.edit().putString(KEY_ORDER, if (byName) NAME else RECENT).apply()
+        label()
+    }
+
+    // The header button and the field say what is searched; the chosen scope's chip, and order's, are filled.
     private fun label() {
         open.text = context.getString(scope.label)
         open.contentDescription = context.getString(R.string.search_open, context.getString(scope.label))
         field.setHint(scope.hint)
-        chips.forEach { (of, chip) ->
-            val chosen = of == scope
-            chip.setBackgroundResource(if (chosen) R.drawable.scope_chosen else R.drawable.scope_chip)
-            chip.setTextColor(context.getColor(if (chosen) R.color.on_accent else R.color.text))
-            chip.isSelected = chosen
-        }
+        chips.forEach { (of, chip) -> fill(chip, of == scope) }
+        orders.forEach { (byName, chip) -> fill(chip, byName == rooms.byName) }
+        orderRow.visibility = if (scope == Scope.CHANNELS) View.VISIBLE else View.GONE
+    }
+
+    private fun fill(
+        chip: TextView,
+        chosen: Boolean,
+    ) {
+        chip.setBackgroundResource(if (chosen) R.drawable.scope_chosen else R.drawable.scope_chip)
+        chip.setTextColor(context.getColor(if (chosen) R.color.on_accent else R.color.text))
+        chip.isSelected = chosen
     }
 
     private fun search() {
@@ -259,5 +278,8 @@ internal class ChatSearch(
 
     private companion object {
         const val PAUSE_MS = 300L
+        const val KEY_ORDER = "chat_order"
+        const val NAME = "name"
+        const val RECENT = "recent"
     }
 }

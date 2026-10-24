@@ -16,4 +16,19 @@
         <item name="android:paddingEnd">18dp</item>
         <item name="android:textSize">15sp</item>
     </style>
+
+    <!-- The pill over the chat list's edge that leads to unread chats out of view (PLAN.md S21). -->
+    <style name="UnseenPill">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:layout_margin">6dp</item>
+        <item name="android:background">@drawable/unseen_pill</item>
+        <item name="android:elevation">4dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:textColor">@color/on_accent</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:visibility">gone</item>
+    </style>
 </resources>
