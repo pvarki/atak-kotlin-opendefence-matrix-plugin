@@ -5,14 +5,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ContentTest {
-    private val names = mapOf("@hawk:example.org" to "HAWK whole-quail")
+    private val names = mapOf("@hawk:example.org" to "HAWK alpha")
 
     private fun readable(body: String) = runBlocking { readable(body) { names[it] } }
 
     @Test
     fun showsAMentionByName() =
         assertEquals(
-            "@HAWK whole-quail are you at OP North?",
+            "@HAWK alpha are you at OP North?",
             readable("[@hawk:example.org](https://matrix.to/#/@hawk:example.org) are you at OP North?"),
         )
 

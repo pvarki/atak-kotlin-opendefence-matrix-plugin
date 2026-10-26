@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class AutoSignInTest {
-    private val server = "whole-quail.example"
+    private val server = "alpha.example"
 
     @Test
     fun startsOnceForANewDeployment() {

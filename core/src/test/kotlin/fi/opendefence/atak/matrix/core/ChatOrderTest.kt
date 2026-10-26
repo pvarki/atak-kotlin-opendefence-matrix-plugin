@@ -14,8 +14,8 @@ class ChatOrderTest {
     @Test
     fun sortsByNameWhateverTheCase() =
         assertEquals(
-            listOf("97-Offtopic", "98-General", "Alpha", "ben3", "Ben4", "S11 Patrol Bravo"),
-            sorted(Locale.ENGLISH, "S11 Patrol Bravo", "Ben4", "97-Offtopic", "ben3", "Alpha", "98-General"),
+            listOf("97-Offtopic", "98-General", "Alpha", "charlie3", "Charlie4", "Patrol Bravo"),
+            sorted(Locale.ENGLISH, "Patrol Bravo", "Charlie4", "97-Offtopic", "charlie3", "Alpha", "98-General"),
         )
 
     @Test

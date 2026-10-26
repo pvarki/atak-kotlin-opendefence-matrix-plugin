@@ -9,7 +9,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ClientSessionsTest {
-    private val server = "whole-quail.example"
+    private val server = "alpha.example"
     private val device = "ODMXDEVICE"
 
     private fun answer(

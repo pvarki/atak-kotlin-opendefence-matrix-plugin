@@ -7,7 +7,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class RoomsTest {
-    private val server = "whole-quail.example"
+    private val server = "alpha.example"
 
     private val bot = "@matrixrmapi-bot:$server"
 

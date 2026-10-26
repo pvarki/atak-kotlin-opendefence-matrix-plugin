@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class MatrixIdTest {
-    private val server = "whole-quail.solution.dev.pvarki.fi"
+    private val server = "alpha.deployment.example"
 
     @Test
     fun lowercasesTheCallsign() = assertEquals("@hawk:$server", MatrixId.ofCallsign("HAWK", server))

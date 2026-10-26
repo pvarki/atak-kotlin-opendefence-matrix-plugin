@@ -7,14 +7,14 @@ import kotlin.test.assertFailsWith
 class SessionRecordTest {
     private val full =
         SessionRecord(
-            serverName = "whole-quail.solution.dev.pvarki.fi",
+            serverName = "alpha.deployment.example",
             extraCa = "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n",
             storeDir = "store-1",
             accessToken = "mat_a=b:c#d!e\\f",
             refreshToken = "mar_x",
-            userId = "@odmxemu1:whole-quail.solution.dev.pvarki.fi",
+            userId = "@eagle:alpha.deployment.example",
             deviceId = "wPPh3SWJws",
-            homeserverUrl = "https://synapse.whole-quail.solution.dev.pvarki.fi/",
+            homeserverUrl = "https://synapse.alpha.deployment.example/",
             oauthData = """{"client_id":"01K","issuer":"https://mas.example/"}""",
             slidingSync = "NATIVE",
         )

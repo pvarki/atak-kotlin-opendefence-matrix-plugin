@@ -7,7 +7,7 @@ import kotlin.test.assertNull
 class ServerNameTest {
     @Test
     fun takHostGivesItsDomain() =
-        assertEquals("whole-quail.solution.dev.pvarki.fi", ServerName.fromConnectString("tak.whole-quail.solution.dev.pvarki.fi:8089:ssl"))
+        assertEquals("alpha.deployment.example", ServerName.fromConnectString("tak.alpha.deployment.example:8089:ssl"))
 
     @Test
     fun caseAndSpacesAreNormalised() = assertEquals("example.fi", ServerName.fromConnectString(" TAK.Example.FI:8089:ssl"))

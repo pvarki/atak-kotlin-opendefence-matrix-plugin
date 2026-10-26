@@ -10,8 +10,8 @@ import kotlin.test.assertTrue
 
 class CotRulesTest {
     private val nothing = OnMap(ownMarker = false, contact = false, exists = false, placedBy = null)
-    private val hawk = "@hawk:whole-quail.example"
-    private val server = "whole-quail.example"
+    private val hawk = "@hawk:alpha.example"
+    private val server = "alpha.example"
 
     private fun incoming(
         type: String = "a-h-G",
