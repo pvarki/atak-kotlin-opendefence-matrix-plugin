@@ -9,7 +9,7 @@ file. Keep this file small.
 
 - Setup: a JDK 17 to 24, and `local.properties` with `sdk.dir`, `sdk.path` and the four `takDebugKey*` settings
   (README). Settings come from any Gradle property source or `local.properties`, never a committed
-  `gradle.properties` (the build refuses one). A checkout that builds both ATAK lines names each SDK as
+  `gradle.properties` (the commit hook refuses one; TPP's build host writes its own there). A checkout that builds both ATAK lines names each SDK as
   `sdk.path.5.6` and `sdk.path.5.8`, and sets no `sdk.path`.
 - Test without the SDK: `./gradlew -PsdkFree=true check` (coverage floor: `:core` 75% instructions and branches,
   fail-closed).
