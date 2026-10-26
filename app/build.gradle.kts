@@ -28,10 +28,17 @@ buildscript {
                 java.util
                     .Properties()
                     .apply { file.reader().use(::load) }
-                    .stringPropertyNames()
+                    .let { p -> p.stringPropertyNames().map { it to p.getProperty(it) } }
             }
-    check(committed.none { it.startsWith("takrepo.") || it == "sdk.path" || it.startsWith("sdk.path.") || it == "takdev.plugin" }) {
-        "takrepo.*, sdk.path, sdk.path.<line> and takdev.plugin must not be in a committed gradle.properties"
+    // Gradle also turns systemProp.org.gradle.project.<key> and -Dorg.gradle.project.<key> (in org.gradle.jvmargs) into
+    // project properties.
+    check(
+        committed.none { (key, value) ->
+            key.startsWith("takrepo.") || key == "sdk.path" || key.startsWith("sdk.path.") || key == "takdev.plugin" ||
+                "org.gradle.project." in key || "org.gradle.project." in value
+        },
+    ) {
+        "takrepo.*, sdk.path, sdk.path.<line>, takdev.plugin and org.gradle.project.* must not be in a committed gradle.properties"
     }
     // takdev would otherwise add the Maven local repository, whose artifacts nobody can verify.
     // It reads both keys, from any property source.
