@@ -29,7 +29,7 @@ interface IMatrixService {
 
     void signOut();
 
-    // Zero-touch sign-in (; docs/security/zero-touch-sign-in.md). The device this process asks
+    // Zero-touch sign-in (docs/security/zero-touch-sign-in.md). The device this process asks
     // matrixrmapi's client-session route for: made once, kept until sign-out.
     String clientDevice();
     // That route's session in use, for its renewal and revocation; "" when signed in otherwise, or not at all.

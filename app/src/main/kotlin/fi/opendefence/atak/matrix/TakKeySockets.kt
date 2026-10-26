@@ -7,8 +7,8 @@ import java.net.Socket
 import javax.net.ssl.SSLSocketFactory
 
 /**
- * TLS with the user's TAK client certificate, for zero-touch sign-in's one HTTPS call (;
- * docs/security/zero-touch-sign-in.md). The only class in ATAK's process the deny scan lets reach ATAK's
+ * TLS with the user's TAK client certificate, for zero-touch sign-in's one HTTPS call
+ * (docs/security/zero-touch-sign-in.md). The only class in ATAK's process the deny scan lets reach ATAK's
  * key-carrying socket factory (gradle/class-scan-exceptions-app.txt). It never sees the key or its password: ATAK's
  * factory, for the connected TAK [server], holds them. Not shared from ATAK's cache, strict hostname checks, ATAK's
  * CAs and its public ones, never the Android system store.

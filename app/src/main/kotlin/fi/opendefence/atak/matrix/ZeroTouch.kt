@@ -11,7 +11,7 @@ import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
 /**
- * Zero-touch sign-in (; docs/security/zero-touch-sign-in.md): matrixrmapi's client-session route, asked
+ * Zero-touch sign-in (docs/security/zero-touch-sign-in.md): matrixrmapi's client-session route, asked
  * with the user's TAK client certificate through [TakKeySockets]. Its answer is checked ([ClientSessions.check])
  * before it goes anywhere. Blocking: call it off the UI thread. Logs status codes only, never the answer.
  */

@@ -327,7 +327,7 @@ internal object Matrix {
     fun serverName(): String? = record?.serverName
 
     /**
-     * Adopts a session matrixrmapi issued (; docs/security/zero-touch-sign-in.md): the first sign-in of
+     * Adopts a session matrixrmapi issued (docs/security/zero-touch-sign-in.md): the first sign-in of
      * this device, or the renewal of the session in use. Checked again here: ATAK's side checked it too. False when
      * it is not a session for this device, or it did not start.
      */
