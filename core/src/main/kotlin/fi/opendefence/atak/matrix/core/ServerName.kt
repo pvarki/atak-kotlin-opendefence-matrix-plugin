@@ -3,7 +3,8 @@ package fi.opendefence.atak.matrix.core
 /**
  * The Matrix server name of an OpenDefence deployment, from ATAK's TAK server connect string (`host:port:proto`).
  * The platform serves TAK at `tak.<domain>` and Matrix discovery at `https://<domain>/.well-known/matrix/client`, so
- * the server name is the host without its `tak.` label (PLAN.md §5). Anything else yields null, never a guess.
+ * the server name is the host without its `tak.` label (docs/architecture.md). Anything else yields null, never a
+ * guess.
  */
 object ServerName {
     private val label = Regex("[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?")

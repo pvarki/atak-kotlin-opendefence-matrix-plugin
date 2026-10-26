@@ -1,8 +1,8 @@
 package fi.opendefence.atak.matrix.core
 
 /**
- * Polls (PLAN.md S15, MSC3381): what a poll shows, and what a tap on an answer sends. Votes arrive untrusted: only a
- * listed answer counts, and each person's choices count once, up to the poll's limit.
+ * Polls (docs/features.md, Polls; MSC3381): what a poll shows, and what a tap on an answer sends. Votes arrive
+ * untrusted: only a listed answer counts, and each person's choices count once, up to the poll's limit.
  */
 object Polls {
     const val MAX_TEXT = 340

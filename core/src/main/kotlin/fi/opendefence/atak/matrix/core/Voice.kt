@@ -1,6 +1,9 @@
 package fi.opendefence.atak.matrix.core
 
-/** The arithmetic of voice messages (PLAN.md S7): the waveform Element X draws, and lengths as a clock shows them. */
+/**
+ * The arithmetic of voice messages (docs/features.md, Voice messages): the waveform Element X draws, and lengths as a
+ * clock shows them.
+ */
 object Voice {
     /** Below this a press was a tap, not a message: it is dropped and the user told how to record. */
     const val MIN_MS = 700L

@@ -1,8 +1,9 @@
 package fi.opendefence.atak.matrix.core
 
 /**
- * Rooms of the deployment's space (PLAN.md S11): the space a new room goes into, its power levels, and what one member
- * may do to another. The server enforces the levels; these decide only what the pane offers.
+ * Rooms of the deployment's space (docs/features.md, Room management): the space a new room goes into, its power
+ * levels, and what one member may do to another. The server enforces the levels; these decide only what the pane
+ * offers.
  */
 object Rooms {
     const val MEMBER = 0
@@ -43,7 +44,8 @@ object Rooms {
 
     /**
      * The deployment's space among the user's spaces, given each one's creators: the one the platform's bot made on
-     * the user's server. No user can make a room whose creator is the bot, so a lookalike name or alias cannot stand in.
+     * the user's server. No user can make a room whose creator is the bot, so a lookalike name or alias cannot stand
+     * in.
      */
     fun deploymentSpace(
         creators: Map<String, List<String>>,
@@ -51,8 +53,8 @@ object Rooms {
     ): String? = creators.entries.firstOrNull { (_, made) -> "@$BOT:$server" in made }?.key
 
     /**
-     * A new room's users and their levels: its creator, as admin, and nobody else (owner, 2026-10-16, after the
-     * crown-jewel check). Copying the space's admins left a demoted admin with power nobody could take back.
+     * A new room's users and their levels: its creator, as admin, and nobody else (docs/decisions.md B14). Copying the
+     * space's admins would leave a demoted admin with power nobody could take back.
      */
     fun users(creator: String): Map<String, Int> = mapOf(creator to ADMIN)
 
@@ -80,6 +82,9 @@ object Rooms {
     /** A room name as typed, trimmed; null when empty, too long, or holding control characters. */
     fun name(text: String): String? = text.trim().takeIf { it.isNotEmpty() && it.length <= MAX_NAME && it.none(Char::isISOControl) }
 
-    /** A topic as typed, trimmed; empty clears it. Null when too long, or holding control characters other than new lines. */
+    /**
+     * A topic as typed, trimmed; empty clears it. Null when too long, or holding control characters other than new
+     * lines.
+     */
     fun topic(text: String): String? = text.trim().takeIf { it.length <= MAX_TOPIC && it.none { c -> c.isISOControl() && c != '\n' } }
 }

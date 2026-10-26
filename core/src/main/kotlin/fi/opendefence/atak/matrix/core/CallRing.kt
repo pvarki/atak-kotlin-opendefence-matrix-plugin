@@ -1,9 +1,9 @@
 package fi.opendefence.atak.matrix.core
 
 /**
- * When an incoming call rings (PLAN.md S13, docs/ux.md UX-10): a direct message's call notice from the other person,
- * for a call still going that this user is not in, has not declined, and that was announced less than [RING_MS] ago.
- * A group call only notifies, and a ring never answers itself.
+ * When an incoming call rings (docs/features.md, Calls, docs/ux.md UX-10): a direct message's call notice from the
+ * other person, for a call still going that this user is not in, has not declined, and that was announced less than
+ * [RING_MS] ago. A group call only notifies, and a ring never answers itself.
  */
 object CallRing {
     /** How long a ring lasts: Element Call gives up calling about then. */

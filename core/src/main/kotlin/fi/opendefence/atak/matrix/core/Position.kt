@@ -6,7 +6,9 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Where a message was sent from (PLAN.md R6): degrees, and the fix's accuracy in metres. */
+/**
+ * Where a message was sent from (docs/features.md, Location on messages): degrees, and the fix's accuracy in metres.
+ */
 data class Position(
     val lat: Double,
     val lon: Double,

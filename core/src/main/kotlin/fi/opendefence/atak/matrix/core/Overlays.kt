@@ -8,9 +8,10 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
- * Received KML, KMZ and GPX files that may become ATAK overlays (PLAN.md S17, B19). Runs in the Matrix process, before
- * ATAK sees a byte: nothing in them may make ATAK fetch anything, declare entities, or carry other kinds of files. A
- * KMZ is repacked from the entries checked, so ATAK reads exactly what passed.
+ * Received KML, KMZ and GPX files that may become ATAK overlays (docs/features.md, Map overlays; docs/decisions.md
+ * B19). Runs in the Matrix process, before ATAK sees a byte: nothing in them may make ATAK fetch anything, declare
+ * entities, or carry other kinds of files. A KMZ is repacked from the entries checked, so ATAK reads exactly what
+ * passed.
  */
 object Overlays {
     const val MAX_BYTES = 10 * 1024 * 1024

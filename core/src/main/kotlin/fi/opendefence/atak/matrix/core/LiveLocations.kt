@@ -3,9 +3,10 @@ package fi.opendefence.atak.matrix.core
 import java.security.MessageDigest
 
 /**
- * Element X users' live locations on ATAK's map (PLAN.md S14), held to R7's rules for what comes in: a person on our
- * homeserver who is neither the user nor a TAK contact, sharing now, from a fix at most [FRESH_MS] old, at a valid
- * position. One marker per person, at their newest fix, under a UID that cannot name a TAK contact or the user.
+ * Element X users' live locations on ATAK's map (docs/features.md, Live locations), held to the rules for map items for
+ * what comes in: a person on our homeserver who is neither the user nor a TAK contact, sharing now, from a fix at most
+ * [FRESH_MS] old, at a valid position. One marker per person, at their newest fix, under a UID that cannot name a TAK
+ * contact or the user.
  */
 object LiveLocations {
     const val FRESH_MS = 10 * 60_000L

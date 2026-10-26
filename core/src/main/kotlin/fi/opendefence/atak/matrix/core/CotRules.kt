@@ -1,9 +1,10 @@
 package fi.opendefence.atak.matrix.core
 
 /**
- * What CoT may cross Matrix (PLAN.md R7, B7). Out: map items a user chooses to share, never tracks. In: the same kinds
- * only, from senders on our homeserver, never touching the user's own marker, a TAK contact, or an item another
- * source placed. Inbound CoT goes to ATAK's internal dispatcher only; these rules decide whether it gets there.
+ * What CoT may cross Matrix (docs/features.md, Map items; docs/decisions.md B7). Out: map items a user chooses to
+ * share, never tracks. In: the same kinds only, from senders on our homeserver, never touching the user's own marker, a
+ * TAK contact, or an item another source placed. Inbound CoT goes to ATAK's internal dispatcher only; these rules
+ * decide whether it gets there.
  */
 object CotRules {
     /** The largest CoT a message carries. */
@@ -16,8 +17,8 @@ object CotRules {
     private val exactly = setOf("b-m-r")
 
     // What a shared item's <detail> keeps: how it looks, what it is, and where its points are. Everything that makes
-    // ATAK act on its own (a contact's endpoint, a team, images, video, files, emergencies, chat, web links) goes, as do
-    // the sender's remarks, which come back once under the attribution.
+    // ATAK act on its own (a contact's endpoint, a team, images, video, files, emergencies, chat, web links) goes, as
+    // do the sender's remarks, which come back once under the attribution.
     private val details =
         setOf(
             "contact",

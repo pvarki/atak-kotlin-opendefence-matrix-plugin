@@ -2,7 +2,10 @@ package fi.opendefence.atak.matrix.core
 
 import kotlin.math.roundToInt
 
-/** The arithmetic and naming behind images and files (PLAN.md §5, S6), kept here so the media code stays thin. */
+/**
+ * The arithmetic and naming behind images and files (docs/features.md, Images and files; docs/architecture.md), kept
+ * here so the media code stays thin.
+ */
 object Attachments {
     /** The long side of a photo sent as is; "Send original" keeps up to [ORIGINAL_EDGE]. */
     const val SENT_EDGE = 1600
