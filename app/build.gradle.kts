@@ -165,8 +165,7 @@ if (devKit) {
 apply(plugin = "atak-takdev-plugin")
 // takdev 3.6.0 (the ATAK 5.8 line) runs installRequiredNdk before every build: on CI, for a build file that names an
 // ndkVersion (AGP always reports a default), it starts the Android SDK's sdkmanager, which downloads outside dependency
-// verification. ODMatrix's native libraries come prebuilt and need no NDK, and the build never downloads SDK packages
-// (gradle.properties).
+// verification. ODMatrix's native libraries come prebuilt and need no NDK.
 tasks.matching { it.name == "installRequiredNdk" }.configureEach { enabled = false }
 
 repositories {
