@@ -83,7 +83,8 @@ this repository: its source archive goes to TAK.gov.
   share: no reflection, no version checks, no code on `atak-5.8` alone. Where 5.8 deprecates such an API, the
   deprecation is suppressed on the narrowest scope, naming 5.8's replacement (`TakKeySockets`).
 - A new line adds an entry to the line table in `app/build.gradle.kts`: its SDK release, the sha256 of that SDK's
-  `main.jar` and `atak-gradle-takdev.jar`, and takdev's version. The lines share the catalog's `kotlinStdlib`, the
+  `main.jar` and `atak-gradle-takdev.jar`, and takdev's version; and its `com.atakmap` trust lines in
+  `gradle/verification-metadata.xml`. The lines share the catalog's `kotlinStdlib`, the
   ATAK-ships list in the root `build.gradle.kts`, the first part of `proguard-rules.pro`, `minSdk` and the surface
   locks: check each against the new SDK's `docs/dependencies.txt` and `proguard-release-keep.txt`. Shared library
   versions follow the oldest line: `kotlinStdlib` and every compileOnly version are no newer than any line ships
@@ -103,9 +104,10 @@ this repository: its source archive goes to TAK.gov.
 - takdev 3.6.0 (the 5.8 line) adds `installRequiredNdk`, which starts the Android SDK's sdkmanager on CI; the build
   turns it off. ODMatrix's native libraries come prebuilt and need no NDK.
 - TPP builds in devkit mode (`-Ptakrepo.force`, `.url`, `.user`, `.password`): takdev and the SDK
-  (`com.atakmap.app.civ.common:api` and `:javadoc`, `com.atakmap.app.civ.odk:coreRules`) come from
-  artifacts.tak.gov, pinned to the line's takdev version and SDK release in the line table, and from that repo only.
-  Dependency verification has no hashes for them yet, so a TPP build fails until they are recorded.
+  (`com.atakmap.app.civ.common:api` and `:javadoc`, `com.atakmap.app.civ.odk:coreRules`, `:mapping` and `:apk`)
+  come from artifacts.tak.gov, pinned to the line's takdev version and SDK release in the line table, and from that
+  repo only. Nobody here can hash them, so `gradle/verification-metadata.xml` trusts exactly those pins for each
+  line (README, Release); the `gradle-verification-strict` hook accepts no other trust.
 - Both ATAK lines check against one rules file and one set of surface locks, and a line needs a reviewed sweep of its
   main.jar into the rules before its first tag. The ATAK rules are swept against main.jar 5.6.0.18, plus 5.8's second
   key-carrying factory; 5.8 adds other equivalents they do not name, such as `com/atakmap/comms/authflow/`. A name

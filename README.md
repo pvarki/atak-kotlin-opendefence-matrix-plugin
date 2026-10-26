@@ -83,8 +83,13 @@ ODMatrix ships one APK per ATAK line (major.minor), from one source tree. TPP bu
 5.6 is the main line because Google Play ships it. `atak-5.8` differs from `main` in `atakVersion=5.8.0` alone and
 never gets a change of its own: every change lands on `main` first. A maintainer with admin rights creates
 `atak-5.8` once, from `main`, with the commit that sets `atakVersion=5.8.0`. A line's first release tag waits for a
-reviewed sweep of its main.jar into the deny rules (AGENTS.md, Gotchas), so `atak-5.8` gets no tag until 5.8's is
-reviewed.
+reviewed sweep of its main.jar into the deny rules (AGENTS.md, Gotchas).
+
+TPP fetches takdev and the SDK from artifacts.tak.gov, which only US government personnel can reach, so nobody here
+can record their hashes. `gradle/verification-metadata.xml` trusts exactly those coordinates at each line's pinned
+versions instead, and the build takes `com.atakmap` from the TAK repo only (owner decision 2026-10-26). Everything
+else stays hash-verified. A new SDK release or takdev moves its trust lines with it; the `gradle-verification-strict`
+hook accepts no other trust.
 
 1. Check that no heading in `gradle/class-scan-*.txt` says "security review pending": each one blocks the release
    until it names who reviewed it and when.
