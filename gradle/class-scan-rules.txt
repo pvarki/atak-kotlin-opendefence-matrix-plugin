@@ -108,6 +108,7 @@ method gov/tak/platform/engine/net/CertificateManager addCertificate
 class com/atakmap/net/CertificateEnrollmentClient
 method com/atakmap/comms/app/TLSUtils createSSLContext
 method com/atakmap/comms/app/TLSUtils createSSLSocketFactory
+method com/atakmap/comms/app/TLSUtils createSSLSocketFactory2
 
 ## ATAK network clients that present the user's TAK client key to any host the caller names (main.jar 5.6.0.18)
 # The socket factory falls back to the default client certificate for any server, and the 2-argument getSockFactory
@@ -115,6 +116,9 @@ method com/atakmap/comms/app/TLSUtils createSSLSocketFactory
 # updates, video, raster map sources) are not named here: review covers them.
 class com/atakmap/net/CertificateManager$ExtendedSSLSocketFactory
 method com/atakmap/net/CertificateManager getSockFactory
+# ATAK 5.8 adds a second key-carrying factory beside the first, not a subtype of it, and a second getter.
+class com/atakmap/net/CertificateManager$ExtendedSSLSocketFactory2
+method com/atakmap/net/CertificateManager getSockFactory2
 package com/atakmap/comms/http/
 class gov/tak/api/engine/net/IHttpClientBuilder
 class gov/tak/api/engine/net/IHttpClient
