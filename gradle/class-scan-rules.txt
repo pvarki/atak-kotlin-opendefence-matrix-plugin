@@ -164,7 +164,7 @@ class com/atakmap/android/maps/ImportFileActivity
 package com/atakmap/android/importfiles/task/
 package com/atakmap/android/missionpackage/
 
-## ATAK importers' resolvers, doing the sorts' jobs above (main.jar 5.6.0.18 and 5.8.0.7); security review pending
+## ATAK importers' resolvers, doing the sorts' jobs above (main.jar 5.6.0.18 and 5.8.0.7); security review: benjamsf, 2026-10-26
 # They extend gov/tak/api/importfiles/ImportResolver, not the sorts, so the class rules above do not reach them. In 5.8
 # the sorts are gone and only these remain.
 class com/atakmap/android/importfiles/sort/ImportPrefResolver
@@ -176,7 +176,7 @@ class gov/tak/api/importfiles/ImportMissionPackageResolver
 class com/atakmap/android/importfiles/sort/ImportKMZPackageResolver
 class com/atakmap/android/importfiles/sort/ImportSupportInfoResolver
 
-## ATAK 5.8's second key-carrying factory and its getters (main.jar 5.8.0.7); security review pending
+## ATAK 5.8's second key-carrying factory and its getters (main.jar 5.8.0.7); security review: benjamsf, 2026-10-26
 # Beside the factory above, not a subtype of it, so its rules do not reach these. Absent in 5.6, where they match
 # nothing.
 class com/atakmap/net/CertificateManager$ExtendedSSLSocketFactory2
