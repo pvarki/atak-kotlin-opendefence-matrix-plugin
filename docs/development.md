@@ -8,8 +8,9 @@ for running and testing ODMatrix on a device.
 - **A test deployment** of the OpenDefence platform, which the device is enrolled in through the Deploy App, with
   "Auto import package" run, so that ATAK is connected to `tak.<domain>`. ODMatrix finds its Matrix server from that
   connection.
-- **Developer ATAK** (ATAK-CIV from the SDK), because debug builds are signed with the SDK's development key, which
-  only developer ATAK accepts. Never put a debug build on an operational device.
+- **Developer ATAK** of the line you built (`atak.apk` in that SDK's folder), because debug builds are signed with the
+  SDK's development key, which only developer ATAK accepts, and a plugin loads only in the ATAK line it was built for.
+  Never put a debug build on an operational device.
 - **A second test account**, signed in to Element X, to send from the other side: messages, calls, polls, live
   locations, files. Element X can run on the same emulator or handset.
 

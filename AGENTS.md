@@ -1,6 +1,7 @@
 # OpenDefence Matrix plugin (ODMatrix)
 
-ODMatrix is an ATAK 5.6 plugin: Matrix chat beside the map, on the same Matrix account the user has in Element X.
+ODMatrix is an ATAK plugin: Matrix chat beside the map, on the same Matrix account the user has in Element X. One
+APK per ATAK line: 5.6 on `main`, 5.8 on `atak-5.8`.
 The design is in `docs/` (README lists it); `docs/decisions.md` binds, and a change to a decision is a change to that
 file. Keep this file small.
 
@@ -9,10 +10,14 @@ The pvarki agent standard block is added here when the pvarki agent harness reac
 ## Commands
 
 - Setup: a JDK 17 to 24, and `local.properties` with `sdk.dir`, `sdk.path` and the four `takDebugKey*` settings
-  (README). Settings come from `-P` or `local.properties` only, never the committed `gradle.properties`.
+  (README). Settings come from `-P` or `local.properties` only, never the committed `gradle.properties`. A checkout
+  that builds both ATAK lines names each SDK as `sdk.path.5.6` and `sdk.path.5.8`, and sets no `sdk.path`.
 - Test without the SDK: `./gradlew -PsdkFree=true check` (coverage floor: `:core` 75% instructions and branches,
   fail-closed).
-- Full local gate: `./gradlew check :app:assembleCivDebug :app:assembleCivRelease`.
+- Full local gate: `./gradlew check :app:assembleCivDebug :app:assembleCivRelease` builds the line `atakVersion` in
+  `gradle.properties` names. The other line from the same checkout: add `-PatakVersion=5.8.0` (or `5.6.0`), and
+  `-Psdk.path=<that SDK>` unless `local.properties` names it as `sdk.path.<major.minor>`. Run both lines' gates
+  before a PR, on JDK 17 as TPP builds.
 - Deny scan (J1), also part of `check`: `./gradlew scanClasses` (`:core` alone with `-PsdkFree=true`). Rules in
   `gradle/class-scan-rules.txt`, findings in `<module>/build/reports/class-scan/`. `scanProbes`, also part of
   `check`, guards the scanner itself: scanProbes keeps the probe set refused; scanClasses refuses it anywhere it ships.
@@ -25,11 +30,13 @@ The pvarki agent standard block is added here when the pvarki agent harness reac
   `prek install --hook-type pre-commit --hook-type commit-msg`.
 - Dependency change: empty `<components>` in `gradle/verification-metadata.xml` (Gradle never prunes, and the
   build refuses a missing file). From an empty `GRADLE_USER_HOME`, run
-  `./gradlew --write-verification-metadata sha256 --rerun-tasks -PsdkFree=true check`, then the full gate the
-  same way. Add the other OS's `aapt2-<version>-{linux,osx}.jar` sha256 by hand, after checking its sha1 against
+  `./gradlew --write-verification-metadata sha256 --rerun-tasks -PsdkFree=true check`, then each line's full gate
+  the same way. Add the other OS's `aapt2-<version>-{linux,osx}.jar` sha256 by hand, after checking its sha1 against
   Google Maven's. Review the diff.
-- TPP zip: CI attaches `OpenDefenceMatrix-<version>.zip` to each release (`ROOT` in `push_to_main.yml`; README,
-  Release).
+- TPP zip: CI attaches one per line to the `v<version>` release, under the root folder `OpenDefenceMatrix/` that
+  names the signed APK: `OpenDefenceMatrix-<version>.zip` from the tag it makes on `main` (`push_to_main.yml`), and
+  `OpenDefenceMatrix-<version>-atak5.8.zip` from the `v<version>-atak5.8` tag a maintainer pushes on `atak-5.8`
+  (`push_atak58_tag.yml`). TPP builds the line the tag's `gradle.properties` names (README, Release).
 
 - Agent sandbox: add `--gradle-user-home .gradle-home --no-daemon` to Gradle runs.
 
@@ -63,23 +70,47 @@ this repository: its source archive goes to TAK.gov.
   CallerGate on every binder call, `TrustAnchors`, and Files/Attach, which leave nothing decrypted in shared storage.
 - JP (platform), matrixrmapi's MAS admin credential: it mints any user's session. Chokepoint: matrixrmapi's mesh policy
   and edge-identity check; the client-session route (docs/platform.md, P3) only behind both.
-- J2 release and signing (TPP signs; `git archive` of a reviewed tag), J3 the supply chain (wrapper sha256, strict
-  verification, exact versions, fences), J4 SDK licence material (`no-binaries`, `ci-sealed`): as the template.
+- J2 release and signing (TPP signs; `git archive` of a tag on reviewed `main` or `atak-5.8`), J3 the supply chain
+  (wrapper sha256, strict verification, the sha256 pins of each ATAK line's takdev and main.jar, exact versions,
+  fences), J4 SDK licence material (`no-binaries`, `ci-sealed`): as the template.
 
 ## Gotchas
 
 - The ATAK SDK may not be redistributed: never in git, CI caches, artifacts or zips.
-- One build per ATAK major.minor. `atakVersion`, the catalog's `kotlinStdlib`, the ATAK-ships list in the root
-  `build.gradle.kts` and takdev's version and sha256 pin in `app/build.gradle.kts` move together, from the new
-  SDK's `docs/dependencies.txt` and its `atak-gradle-takdev.jar`. Re-check the first part of
-  `proguard-rules.pro`, `minSdk` and the README support table against the new SDK.
+- One build per ATAK line (major.minor), from one source tree. `main` builds 5.6, the line Google Play ships, and
+  `atak-5.8` is `main` with `atakVersion=5.8.0` and nothing else: every change lands on `main`, and `atak-5.8` takes
+  it by merging `main` (README, Release). Code compiles and behaves on both lines through the API both main.jars
+  share: no reflection, no version checks, no code on `atak-5.8` alone. Where 5.8 deprecates such an API, the
+  deprecation is suppressed on the narrowest scope, naming 5.8's replacement (`TakKeySockets`).
+- A new line adds an entry to the line table in `app/build.gradle.kts`: its SDK release, the sha256 of that SDK's
+  `main.jar` and `atak-gradle-takdev.jar`, and takdev's version. The lines share the catalog's `kotlinStdlib`, the
+  ATAK-ships list in the root `build.gradle.kts`, the first part of `proguard-rules.pro`, `minSdk` and the surface
+  locks: check each against the new SDK's `docs/dependencies.txt` and `proguard-release-keep.txt`. Shared library
+  versions follow the oldest line: `kotlinStdlib` and every compileOnly version are no newer than any line ships
+  (5.6 ships kotlin-stdlib 2.2.0, 5.8 ships 2.2.21). Add the line to the README support table, and sweep its main.jar
+  into the deny rules before its first tag.
+- takdev reads `sdk.path` from `local.properties` before `-P` or anything the build sets, and takes `main.jar` from an
+  ATAK source tree or the SDK two folders up before any `sdk.path`. So the build resolves one SDK folder and takes
+  takdev from it. It refuses `takdev.plugin`, and a `local.properties` `sdk.path` or a checkout layout that would give
+  takdev another SDK. Both SDKs ship the same development key.
 - Code in ATAK's process never bundles a library ATAK ships; declare it compileOnly. `:matrix` is the one
   exception: `pluginProcessShips` in the root build lists the exact coordinates it bundles, and
   `atakProvidedPackages` the packages ATAK loads parent-first, where reachability stops. Both are reviewed
   decisions (docs/decisions.md, B12); a change needs review. Every other runtime dependency of `:matrix` is a
   decision of its own (docs/decisions.md, B6).
-- takdev 3.5.3 blocks Gradle 9 and AGP 9, and the configuration cache. Gradle stays on 8.14.x patches, which run
-  on JDK 17 to 24 only: JDK 25 fails with a bare version number.
+- takdev 3.5.3 (the 5.6 line) blocks Gradle 9 and AGP 9, and the configuration cache. Gradle stays on 8.14.x
+  patches, which run on JDK 17 to 24 only: JDK 25 fails with a bare version number.
+- takdev 3.6.0 (the 5.8 line) adds `installRequiredNdk`, which starts the Android SDK's sdkmanager on CI; the build
+  turns it off. ODMatrix's native libraries come prebuilt and need no NDK.
+- TPP builds in devkit mode (`-Ptakrepo.force`, `.url`, `.user`, `.password`): takdev and the SDK
+  (`com.atakmap.app.civ.common:api` and `:javadoc`, `com.atakmap.app.civ.odk:coreRules`) come from
+  artifacts.tak.gov, pinned to the line's takdev version and SDK release in the line table, and from that repo only.
+  Dependency verification has no hashes for them yet, so a TPP build fails until they are recorded.
+- Both ATAK lines check against one rules file and one set of surface locks, and a line needs a reviewed sweep of its
+  main.jar into the rules before its first tag. The ATAK rules are swept against main.jar 5.6.0.18, plus 5.8's second
+  key-carrying factory; 5.8 adds other equivalents they do not name, such as `com/atakmap/comms/authflow/`. A name
+  that only 5.8 has fails the 5.6 gate and release build, and a lock line that only a 5.8 build writes shows in
+  review.
 - Gradle never verifies `files()`, `fileTree()` or `apply(from)`; the fences refuse them, apart from takdev's
   hash-checked jar.
 - Use `object :`, never SAM lambdas, in ATAK callbacks. Never add `proguard-android-optimize.txt`.
@@ -110,17 +141,17 @@ this repository: its source archive goes to TAK.gov.
 - JUnit 4, kotlin-test and hand-written fakes; no mocking framework.
 - Every dependency needs the maintainers' approval (docs/decisions.md, B6).
 - Sources are Kotlin and build scripts `.kts` only.
-- The deny scan is J1's hard stop over the entry points `gradle/class-scan-rules.txt` enumerates in the JDK,
-  Android, Kotlin and ATAK: reflection, class loading, process execution, custom trust, process-wide JVM hooks,
-  web content and the ATAK credential, certificate, key and token stores it names. It reads `:core`'s classes, and
-  in every `:app` variant the dexed classes reachable from `plugin.xml`'s `impl` classes, the only ones ATAK's
-  process instantiates (docs/decisions.md, B12). A missing root fails the scan; the rest of the APK runs in the plugin's own
-  process. `scanReach` proves the pruning on `:core`'s reach probes. It also refuses invokedynamic, which the root
-  compiler flags keep Kotlin from emitting. A class rule also matches subtypes, and a method or field rule also matches a reference
-  through a subtype, resolved from the scanned classes, the compile classpath and the build's JDK (the SDK-free
-  `:core` scan has no android.jar; `:app` rescans `:core` with it). ATAK's `main.jar` itself is not scanned, so
-  an ATAK API the rules do not name passes: review covers the rest. A rule change needs security review.
-  `kotlin-forbidden-apis` is advisory early feedback on the usual spellings in source.
+- The deny scan is J1's hard stop over the entry points `gradle/class-scan-rules.txt` enumerates in the JDK, Android,
+  Kotlin and ATAK: reflection, class loading, process execution, custom trust, process-wide JVM hooks, web content and
+  the ATAK credential, certificate, key and token stores it names. It reads `:core`'s classes, and in every `:app`
+  variant the dexed classes reachable from `plugin.xml`'s `impl` classes, the only ones ATAK's process instantiates
+  (docs/decisions.md, B12). A missing root fails the scan; the rest of the APK runs in the plugin's own process.
+  `scanReach` proves the pruning on `:core`'s reach probes. It also refuses invokedynamic, which the root compiler flags
+  keep Kotlin from emitting. A class rule also matches subtypes, and a method or field rule also matches a reference
+  through a subtype, resolved from the scanned classes, the compile classpath and the build's JDK (the SDK-free `:core`
+  scan has no android.jar; `:app` rescans `:core` with it). ATAK's `main.jar` itself is not scanned, so an ATAK API the
+  rules do not name passes: review covers the rest. A rule change needs security review. `kotlin-forbidden-apis` is
+  advisory early feedback on the usual spellings in source.
 - The surface lock is J1's reviewed guard: `gradle/class-surface-core.txt` (`:core`, checked by the SDK-free job)
   and `gradle/class-surface-app.txt` (`:app` civRelease) list every external class, field and method the
   classes reference, without descriptors. `check` fails on an added or a stale line and prints both. Known

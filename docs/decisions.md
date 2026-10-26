@@ -70,9 +70,11 @@ is not decided yet.
 
 Calls are made in ODMatrix itself, not handed off to Element X. The engine is B17.
 
-## B11. One ATAK baseline
+## B11. Two ATAK lines, from one source tree
 
-ODMatrix is built for ATAK 5.6. Each further ATAK baseline means another build and another TPP submission.
+ODMatrix is built for ATAK 5.6, the line Google Play ships, on `main`, and for ATAK 5.8 on `atak-5.8`, which differs
+only in `atakVersion`. Code uses only the API both lines share. Each line is its own build and TPP submission (README,
+Release).
 
 ## B12. How the plugin's process gets its own rules
 
