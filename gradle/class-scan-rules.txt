@@ -143,6 +143,16 @@ class com/atakmap/android/importfiles/sort/ImportINFZSort
 class com/atakmap/android/importfiles/sort/ImportMissionPackageSort
 class com/atakmap/android/importfiles/sort/ImportKMZPackageSort
 class com/atakmap/android/importfiles/sort/ImportSupportInfoSort
+# The resolvers that replace the sorts above extend gov/tak/api/importfiles/ImportResolver, not the sorts, so the class
+# rules above do not reach them: each is named here.
+class com/atakmap/android/importfiles/sort/ImportPrefResolver
+class com/atakmap/android/importfiles/sort/ImportJSONPrefResolver
+class com/atakmap/android/importfiles/sort/ImportCertResolver
+class com/atakmap/android/importfiles/sort/ImportAPKResolver
+class com/atakmap/android/importfiles/sort/ImportINFZResolver
+class gov/tak/api/importfiles/ImportMissionPackageResolver
+class com/atakmap/android/importfiles/sort/ImportKMZPackageResolver
+class com/atakmap/android/importfiles/sort/ImportSupportInfoResolver
 class com/atakmap/android/maps/ImportFileActivity
 package com/atakmap/android/importfiles/task/
 package com/atakmap/android/missionpackage/
