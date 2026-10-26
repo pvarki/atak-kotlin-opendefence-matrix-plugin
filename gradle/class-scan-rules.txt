@@ -129,6 +129,7 @@ class com/atakmap/android/network/TakServerHttpsProtocolHandler
 method com/atakmap/io/UriFactory open
 # TAK Server device profiles: settings, certificates and data packages applied to this device. 5.8 adds the "2"
 # variants, not subtypes of the first.
+class com/atakmap/net/DeviceProfileClient
 class com/atakmap/net/DeviceProfileOperation
 class com/atakmap/net/DeviceProfileRequest
 class com/atakmap/net/DeviceProfileClient2
