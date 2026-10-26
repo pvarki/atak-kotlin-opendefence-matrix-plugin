@@ -195,6 +195,8 @@ android {
         ndk { abiFilters += "arm64-v8a" } // the Matrix SDK's native library, for 64-bit ARM only (docs/decisions.md B6)
     }
     buildFeatures { buildConfig = true }
+    // Code that only one ATAK line needs: src/atak<major.minor>/kotlin, built only when atakVersion names that line.
+    sourceSets["main"].kotlin.srcDir("src/atak${atakVersion.substringBeforeLast('.')}/kotlin")
     flavorDimensions += "application"
     productFlavors {
         create("civ") {

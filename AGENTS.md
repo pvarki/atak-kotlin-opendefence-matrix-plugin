@@ -74,11 +74,12 @@ this repository: its source archive goes to TAK.gov.
 ## Gotchas
 
 - The ATAK SDK may not be redistributed: never in git, CI caches, artifacts or zips.
-- One build per ATAK line (major.minor), from one source tree. `main` builds 5.6, the line Google Play ships, and
-  `atak-5.8` is `main` with `atakVersion=5.8.0` and nothing else: every change lands on `main`, and `atak-5.8` takes
-  it by merging `main` (README, Release). Code compiles and behaves on both lines through the API both main.jars
-  share: no reflection, no version checks, no code on `atak-5.8` alone. Where 5.8 deprecates such an API, the
-  deprecation is suppressed on the narrowest scope, naming 5.8's replacement (`TakKeySockets`).
+- One build per ATAK line (major.minor), every line from `main`: `atakVersion` in `gradle.properties` picks the line
+  (5.6.0, the line Google Play ships), and CI bakes each line's TPP zip from the same tag (README, Release). Code uses
+  the API both main.jars share: no reflection, no version checks. Where 5.8 deprecates such an API, the deprecation is
+  suppressed on the narrowest scope, naming 5.8's replacement (`TakKeySockets`). Code that only one line needs goes in
+  `app/src/atak<major.minor>/kotlin`, which only that line compiles; run the full gate per line. The surface lock is
+  one file per module, so line-only code that reaches other APIs needs per-line locks first.
 - A new line adds an entry to the line table in `app/build.gradle.kts`: its SDK release, the sha256 of that SDK's
   `main.jar` and `atak-gradle-takdev.jar`, and takdev's version; and its `com.atakmap` trust lines in
   `gradle/verification-metadata.xml`. The lines share the catalog's `kotlinStdlib`, the
