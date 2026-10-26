@@ -1,7 +1,7 @@
 # OpenDefence Matrix plugin (ODMatrix)
 
 ODMatrix is an ATAK plugin: Matrix chat beside the map, on the same Matrix account the user has in Element X. One
-APK per ATAK line: 5.6 on `main`, 5.8 on `atak-5.8`.
+APK per ATAK line (5.6 and 5.8), every line from `main`.
 The design is in `docs/` (README lists it); `docs/decisions.md` binds, and a change to a decision is a change to that
 file. Keep this file small.
 
@@ -31,10 +31,9 @@ file. Keep this file small.
   `./gradlew --write-verification-metadata sha256 --rerun-tasks -PsdkFree=true check`, then each line's full gate
   the same way. Add the other OS's `aapt2-<version>-{linux,osx}.jar` sha256 by hand, after checking its sha1 against
   Google Maven's. Review the diff.
-- TPP zip: CI attaches one per line to the `v<version>` release, under the root folder `OpenDefenceMatrix/` that
-  names the signed APK: `OpenDefenceMatrix-<version>.zip` from the tag it makes on `main` (`push_to_main.yml`), and
-  `OpenDefenceMatrix-<version>-atak5.8.zip` from the `v<version>-atak5.8` tag a maintainer pushes on `atak-5.8`
-  (`push_atak58_tag.yml`). TPP builds the line the tag's `gradle.properties` names (README, Release).
+- TPP zips: CI attaches `OpenDefenceMatrix-<version>-atak<line>.zip` for each line in `LINES` (`push_to_main.yml`) to
+  the `v<version>` release, under the root folder `OpenDefenceMatrix/` that names the signed APK. TPP builds the line
+  the zip's `gradle.properties` names (README, Release).
 
 - Agent sandbox: add `--gradle-user-home .gradle-home --no-daemon` to Gradle runs.
 
@@ -67,9 +66,9 @@ this repository: its source archive goes to TAK.gov.
   CallerGate on every binder call, `TrustAnchors`, and Files/Attach, which leave nothing decrypted in shared storage.
 - JP (platform), matrixrmapi's MAS admin credential: it mints any user's session. Chokepoint: matrixrmapi's mesh policy
   and edge-identity check; the client-session route (docs/platform.md, P3) only behind both.
-- J2 release and signing (TPP signs; `git archive` of a tag on reviewed `main` or `atak-5.8`), J3 the supply chain
-  (wrapper sha256, strict verification, the sha256 pins of each ATAK line's takdev and main.jar, exact versions,
-  fences), J4 SDK licence material (`no-binaries`, `ci-sealed`).
+- J2 release and signing (TPP signs; `git archive` of a tag on reviewed `main`, with only `atakVersion` set per line),
+  J3 the supply chain (wrapper sha256, strict verification, the sha256 pins of each ATAK line's takdev and main.jar,
+  exact versions, fences), J4 SDK licence material (`no-binaries`, `ci-sealed`).
 
 ## Gotchas
 
@@ -86,8 +85,8 @@ this repository: its source archive goes to TAK.gov.
   ATAK-ships list in the root `build.gradle.kts`, the first part of `proguard-rules.pro`, `minSdk` and the surface
   locks: check each against the new SDK's `docs/dependencies.txt` and `proguard-release-keep.txt`. Shared library
   versions follow the oldest line: `kotlinStdlib` and every compileOnly version are no newer than any line ships
-  (5.6 ships kotlin-stdlib 2.2.0, 5.8 ships 2.2.21). Add the line to the README support table, and sweep its main.jar
-  into the deny rules before its first tag.
+  (5.6 ships kotlin-stdlib 2.2.0, 5.8 ships 2.2.21). Add the line to the README support and line tables, and sweep
+  its main.jar into the deny rules before adding it to `LINES` in `push_to_main.yml`.
 - takdev reads `sdk.path` from `local.properties` before `-P` or anything the build sets, and takes `main.jar` from an
   ATAK source tree or the SDK two folders up before any `sdk.path`. So the build resolves one SDK folder and takes
   takdev from it. It refuses `takdev.plugin`, and a `local.properties` `sdk.path` or a checkout layout that would give

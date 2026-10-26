@@ -72,9 +72,12 @@ Calls are made in ODMatrix itself, not handed off to Element X. The engine is B1
 
 ## B11. Two ATAK lines, from one source tree
 
-ODMatrix is built for ATAK 5.6, the line Google Play ships, on `main`, and for ATAK 5.8 on `atak-5.8`, which differs
-only in `atakVersion`. Code uses only the API both lines share. Each line is its own build and TPP submission (README,
-Release).
+ODMatrix is built for ATAK 5.6, the line Google Play ships, and for ATAK 5.8, every line from `main`: `atakVersion`
+picks the line. Code uses the API both lines share; code that only one line needs goes in
+`app/src/atak<major.minor>/kotlin`. Each line is its own build and TPP submission, made from the same release tag
+(README, Release).
+
+**Not chosen:** a branch per line, which needs a merge and a tag per line for every release.
 
 ## B12. How the plugin's process gets its own rules
 

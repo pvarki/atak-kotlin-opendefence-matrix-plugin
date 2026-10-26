@@ -39,7 +39,7 @@ Element X on a second account. Nothing is released yet. Calls wait for a deploym
 | Map items | Who shared an item is kept in memory only, so after ATAK restarts only a new item can come in from Matrix                    |
 | Map items | Send to… from a drawing's centre marker, which ATAK shows as a separate item; today the drawing's outline must be tapped     |
 | Element X | An "Open in Element X" action for what ODMatrix does not do                                                                  |
-| ATAK      | The 5.8 line's first tag on `atak-5.8` (README, Release); ATAK 5.7 is not built                                              |
+| ATAK      | The 5.8 line's first TPP submission (README, Release); ATAK 5.7 is not built                                                 |
 | ATAK      | When ATAK 5.6 is dropped, move `TakKeySockets` to 5.8's `getSockFactory2`, its scan exception with it                        |
 
 ## Risks

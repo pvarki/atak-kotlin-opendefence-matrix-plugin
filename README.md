@@ -33,8 +33,8 @@ ATAK already has. It uses the ATAK SDK's current plugin pattern (`IPlugin`, `IHo
 - A JDK 17 to 24: Gradle 8.14 does not run on JDK 25. Android Studio's bundled JDK 21 works; CI and TPP use JDK 17.
 - The Android SDK with `platforms;android-36` and `build-tools;35.0.0` (AGP 8.13's default). The build never
   downloads SDK packages.
-- The ATAK CIV SDK from TAK.gov for each ATAK line you build: 5.6.0.18 for 5.6 (`main`) and 5.8.0.7 for 5.8
-  (`atak-5.8`; [Release](#release)). It may not be redistributed, so it is never in this repo.
+- The ATAK CIV SDK from TAK.gov for each ATAK line you build: 5.6.0.18 for 5.6 and 5.8.0.7 for 5.8
+  ([Release](#release)). It may not be redistributed, so it is never in this repo.
 - prek and bump-my-version, per user (`uv tool install prek`, `uv tool install bump-my-version`), and for the
   release checks the SDK's `cmdline-tools;latest` (apkanalyzer).
 - `local.properties` (gitignored), with the SDK's own development key for debug builds:
@@ -72,18 +72,17 @@ Element X is a feature target only ([docs/licensing.md](docs/licensing.md)). The
 
 ## Release
 
-ODMatrix ships one APK per ATAK line (major.minor), from one source tree. TPP builds the line that `atakVersion` in
-`gradle.properties` names.
+ODMatrix ships one APK per ATAK line (major.minor), every line from `main`. TPP builds the line that `atakVersion` in
+`gradle.properties` names, so CI makes one source zip per line from the same release tag, with only `atakVersion`
+changed.
 
-| Line | Branch     | `atakVersion` | Release tag          |
-| ---- | ---------- | ------------- | -------------------- |
-| 5.6  | `main`     | `5.6.0`       | `v<version>`         |
-| 5.8  | `atak-5.8` | `5.8.0`       | `v<version>-atak5.8` |
+| Line | `atakVersion` | TPP zip                                   |
+| ---- | ------------- | ----------------------------------------- |
+| 5.6  | `5.6.0`       | `OpenDefenceMatrix-<version>-atak5.6.zip` |
+| 5.8  | `5.8.0`       | `OpenDefenceMatrix-<version>-atak5.8.zip` |
 
-5.6 is the main line because Google Play ships it. `atak-5.8` differs from `main` in `atakVersion=5.8.0` alone and
-never gets a change of its own: every change lands on `main` first. A maintainer with admin rights creates
-`atak-5.8` once, from `main`, with the commit that sets `atakVersion=5.8.0`. A line's first release tag waits for a
-reviewed sweep of its main.jar into the deny rules (AGENTS.md, Gotchas); 5.6's and 5.8's are done.
+`main` names 5.6, because Google Play ships it. A line joins `LINES` in `push_to_main.yml` only with its pins in the
+line table and a reviewed sweep of its main.jar into the deny rules (AGENTS.md, Gotchas); 5.6's and 5.8's are done.
 
 TPP fetches takdev and the SDK from artifacts.tak.gov, which is not publicly downloadable, so their hashes cannot be
 recorded in advance. `gradle/verification-metadata.xml` trusts exactly those coordinates at each line's pinned
@@ -93,18 +92,14 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
 1. Check that no heading in `gradle/class-scan-*.txt` says "security review pending": each one blocks the release
    until it names who reviewed it and when.
 2. Merge to `main`, with the version bumped ([Versioning](#versioning)). CI tags `v<version>`, writes the release
-   notes and attaches `OpenDefenceMatrix-<version>.zip`, the 5.6 TPP submission: `git archive` of the tag under one
-   root folder, `OpenDefenceMatrix/`, plus `POINT_OF_CONTACT.txt` (contact@opendefence.fi). If the run warns that
-   the version was already released, stop: the tag was not made by CI.
-3. Open a pull request from `main` into `atak-5.8` and merge it with a merge commit. Run
-   `git fetch origin atak-5.8 --tags` and check that `git diff v<version> origin/atak-5.8` shows only the
-   `atakVersion` line, then tag `origin/atak-5.8` as `v<version>-atak5.8` and push the tag. CI attaches
-   `OpenDefenceMatrix-<version>-atak5.8.zip`, the 5.8 TPP submission made the same way, to the `v<version>` release.
-   It refuses a tag that is not on `atak-5.8`, or whose `gradle.properties` names another version or ATAK line.
-4. The named TAK.gov account holder downloads each zip from the `v<version>` release and submits it to the
+   notes and attaches one TPP submission per line, `OpenDefenceMatrix-<version>-atak<line>.zip`: `git archive` of the
+   tag under one root folder, `OpenDefenceMatrix/`, with `atakVersion` set to the line, plus `POINT_OF_CONTACT.txt`
+   (contact@opendefence.fi). If the run warns that the version was already released, stop: the tag was not made by
+   CI.
+3. The named TAK.gov account holder downloads each zip from the `v<version>` release and submits it to the
    Third-Party Pipeline, which builds it in devkit mode (AGENTS.md, Gotchas) and signs it. TPP names the APK after
    the root folder.
-5. Optional, before submitting: on JDK 17, unpack a copy of each, add `local.properties` with that line's SDK as
+4. Optional, before submitting: on JDK 17, unpack a copy of each, add `local.properties` with that line's SDK as
    `sdk.path`, and build `./gradlew assembleCivRelease`. Check the APK: the exported components and permissions the
    manifest surface check allows (`apkanalyzer manifest print`), and only `lib/arm64-v8a`. A `kotlin` package is
    expected: `:matrix` bundles the stdlib for its own process, and ATAK's loader keeps its own copy in ATAK's process
@@ -132,6 +127,4 @@ to a newer ATAK always upgrades. Both lines carry the same version.
   and merge commits in the repo settings), no force-push, deletion or bypass, and these required checks:
   `general-check / Run Pre-Commit Checks using Prek`, `general-check / Validate .bumpversion.toml` and
   `sdk-free`.
-- `atak-5.8`: as `main`, but without linear history and with merge commits as the only allowed merge method,
-  because it takes `main` by merging. The repo settings allow merge commits for it.
 - `refs/tags/v*`: block updates and deletions, with no bypass. Creation stays open, so the release job can tag.
