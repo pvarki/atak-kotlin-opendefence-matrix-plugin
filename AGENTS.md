@@ -101,11 +101,15 @@ this repository: its source archive goes to TAK.gov.
   patches, which run on JDK 17 to 24 only: JDK 25 fails with a bare version number.
 - takdev 3.6.0 (the 5.8 line) adds `installRequiredNdk`, which starts the Android SDK's sdkmanager on CI; the build
   turns it off. ODMatrix's native libraries come prebuilt and need no NDK.
-- TPP builds in devkit mode (`-Ptakrepo.force`, `.url`, `.user`, `.password`): takdev and the SDK
-  (`com.atakmap.app.civ.common:api` and `:javadoc`, `com.atakmap.app.civ.odk:coreRules`, `:mapping` and `:apk`)
-  come from artifacts.tak.gov, pinned to the line's takdev version and SDK release in the line table, and from that
-  repo only. Their hashes cannot be recorded in advance, so `gradle/verification-metadata.xml` trusts exactly those
-  pins for each line (README, Release); the `gradle-verification-strict` hook accepts no other trust.
+- TPP builds in devkit mode (`takrepo.force`, `.url`, `.user`, `.password`; its log does not show how it sets them):
+  takdev and the SDK (`com.atakmap.app.civ.common:api` and `:javadoc`, `com.atakmap.app.civ.odk:coreRules`,
+  `:mapping` and `:apk`) come from artifacts.tak.gov, pinned to the line's takdev version and SDK release in the line
+  table, and from that repo only. Their hashes cannot be recorded in advance, so `gradle/verification-metadata.xml`
+  trusts exactly those pins for each line (README, Release); the `gradle-verification-strict` hook accepts no other
+  trust. An init script routes every repository through TAK's mirror first, which serves the Gradle Plugin Portal's
+  copies: `also-trust` holds their exact sha256 where the bytes differ from Central's or Google's.
+- TPP runs Fortify over the zip's sources. The deny scanner's probes, deliberately unsafe code that never ships,
+  stay out of the zip through `.gitattributes`.
 - Both ATAK lines check against one rules file and one set of surface locks, and a line needs a reviewed sweep of its
   main.jar into the rules before its first tag. The ATAK rules are swept against main.jar 5.6.0.18 and 5.8.0.7 (both
   reviewed 2026-10-26). A name that only 5.8 has fails the 5.6 gate and release build, and a lock line that only a
