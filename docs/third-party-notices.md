@@ -1,7 +1,7 @@
 # Third-party notices
 
 `app/src/main/assets/third-party-notices.txt` ships in the APK and opens from Settings (Open-source licences). It
-meets Apache-2.0 §4 and the notice terms of the bundled components (PLAN.md §3). Regenerate it at every SDK bump.
+meets Apache-2.0 §4 and the notice terms of the bundled components ([licensing.md](licensing.md)). Regenerate it at every SDK bump.
 
 ## What it covers
 
