@@ -63,16 +63,18 @@ Element X is a feature target only ([docs/licensing.md](docs/licensing.md)). The
 
 ## Release
 
-1. Merge to `main`. CI tags `v<version>` and writes the release notes. If the run warns that the version was
-   already released, stop: the tag was not made by CI.
-2. Archive the tag, never the working tree, and only a tag on reviewed `main`:
-   `git fetch origin main --tags && git merge-base --is-ancestor v<version> origin/main && git archive --format=zip --prefix=<repo>/ -o <scratch>/<repo>-<version>.zip v<version>`
-3. Unpack it, add `local.properties`, and build `./gradlew assembleCivRelease`. Check the APK: the exported
-   components and permissions the manifest surface check allows (`apkanalyzer manifest print`), and only
-   `lib/arm64-v8a`. A `kotlin` package is expected: `:matrix` bundles the stdlib for its own process, and ATAK's
-   loader keeps its own copy in ATAK's process (`apkanalyzer dex packages --defined-only`).
-4. Add the point-of-contact address to the zip only. The named TAK.gov account holder submits it to the
-   Third-Party Pipeline, which builds and signs the release.
+1. Merge to `main`. CI tags `v<version>`, writes the release notes and attaches `OpenDefenceMatrix-<version>.zip`,
+   the TPP submission: `git archive` of the tag under one root folder, plus `POINT_OF_CONTACT.txt`
+   (contact@opendefence.fi). If the run warns that the version was already released, stop: the tag was not made by
+   CI.
+2. The named TAK.gov account holder downloads that zip from the release and submits it to the Third-Party Pipeline,
+   which builds and signs it. TPP names the APK after the root folder (`ROOT` in
+   `.github/workflows/push_to_main.yml`).
+3. Optional, before submitting: on JDK 17, unpack a copy, add `local.properties` and build
+   `./gradlew assembleCivRelease`. Check the APK: the exported components and permissions the manifest surface check
+   allows (`apkanalyzer manifest print`), and only `lib/arm64-v8a`. A `kotlin` package is expected: `:matrix` bundles
+   the stdlib for its own process, and ATAK's loader keeps its own copy in ATAK's process
+   (`apkanalyzer dex packages --defined-only`).
 
 Debug builds carry the SDK development key and load only in developer ATAK. Never put one on an operational
 device.
