@@ -1,8 +1,11 @@
 # ODMatrix's reviewed exceptions to gradle/class-scan-rules.txt in :matrix, the plugin's own processes. Each is a
-# security relaxation, written up in docs/security/calls.md: why, what guards it, what it costs, and how to take it
-# back. CODEOWNERS owns this file; a change needs security review.
+# security relaxation, written up where its heading says: why, what guards it, what it costs, and how to take it back.
+# CODEOWNERS owns this file; a change needs security review.
 
 ## Calls (docs/features.md, Calls; docs/decisions.md B17): Element Call from the deployment's call.<domain>, in a web view in the call screen's own process, :call; never in ATAK's process or the SDK's
 allow fi/opendefence/atak/matrix/service/CallActivity package android/webkit/
 allow fi/opendefence/atak/matrix/service/CallActivity$Page package android/webkit/
 allow fi/opendefence/atak/matrix/service/CallActivity$Chrome package android/webkit/
+
+## The Matrix session's seal (docs/security.md, JM; docs/architecture.md, Storage): SealedFile keeps its AES key in Android Keystore, in the Matrix process only; security review: benjamsf, 2026-10-26
+allow fi/opendefence/atak/matrix/service/SealedFile$Companion class java/security/KeyStore
