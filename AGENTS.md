@@ -101,9 +101,10 @@ this repository: its source archive goes to TAK.gov.
   patches, which run on JDK 17 to 24 only: JDK 25 fails with a bare version number.
 - takdev 3.6.0 (the 5.8 line) adds `installRequiredNdk`, which starts the Android SDK's sdkmanager on CI; the build
   turns it off. ODMatrix's native libraries come prebuilt and need no NDK.
-- TPP builds in devkit mode (`takrepo.force`, `.url`, `.user`, `.password`; its log does not show how it sets them):
-  takdev and the SDK (`com.atakmap.app.civ.common:api` and `:javadoc`, `com.atakmap.app.civ.odk:coreRules`,
-  `:mapping` and `:apk`) come from artifacts.tak.gov, and from that repo only: takdev at the line table's version, the
+- TPP builds in devkit mode (`takrepo.force`, `.url`, `.user`, `.password` and `.snapshot`, written into
+  gradle.properties): takdev and the SDK (`com.atakmap.app.civ.common:api` and `:javadoc`, and `:coreRules`,
+  `:mapping` and `:apk` from `com.atakmap.app.civ.release` in TPP's production builds, `.sdk` for debug, `.odk`
+  otherwise) come from artifacts.tak.gov, and from that repo only: takdev at the line table's version, the
   SDK at the newest patch release of `atakVersion` there, as in the SDK's samples (that repo has not had the local
   SDK's exact release). Their hashes cannot be recorded in advance, so `gradle/verification-metadata.xml` trusts
   takdev's version and the line's SDK patch releases (README, Release); the `gradle-verification-strict` hook accepts
