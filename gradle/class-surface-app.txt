@@ -611,6 +611,7 @@ com/atakmap/android/navigation/models/LoadoutItemModel.getUID
 com/atakmap/android/navigation/models/LoadoutItemModel.setButton
 com/atakmap/android/navigation/models/NavButtonModel
 com/atakmap/android/navigation/models/NavButtonModel.getBadgeCount
+com/atakmap/android/navigation/models/NavButtonModel.getImage
 com/atakmap/android/navigation/models/NavButtonModel.getReference
 com/atakmap/android/navigation/models/NavButtonModel.setBadgeCount
 com/atakmap/android/navigation/views/loadout/LoadoutManager

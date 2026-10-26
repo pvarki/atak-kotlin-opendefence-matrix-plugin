@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import com.atakmap.android.ipc.AtakBroadcast
+import com.atakmap.android.navigation.NavButtonManager
 import fi.opendefence.atak.matrix.core.OdMain
 
 /**
@@ -41,6 +42,13 @@ internal class OdMainLink(
             override fun run() = badge()
         }
 
+    // ODMain refuses a bar button whose toolbar picture ATAK does not hold yet, as when this plugin loads into a running
+    // ATAK: the button is offered once the picture is there, and again whenever ATAK's toolbar changes.
+    private val toolbar =
+        object : NavButtonManager.OnModelListChangedListener {
+            override fun onModelListChanged() = offer()
+        }
+
     private val receiver =
         object : BroadcastReceiver() {
             override fun onReceive(
@@ -67,12 +75,14 @@ internal class OdMainLink(
         filter.addAction(OdMain.HANDOFF)
         filter.addAction(OdMain.BAR_TAP)
         AtakBroadcast.getInstance().registerReceiver(receiver, filter)
+        NavButtonManager.getInstance()?.addModelListChangedListener(toolbar)
         ask()
     }
 
     fun stop() {
         signedIn(false)
         AtakBroadcast.getInstance().unregisterReceiver(receiver)
+        NavButtonManager.getInstance()?.removeModelListChangedListener(toolbar)
         main.removeCallbacks(absent)
         main.removeCallbacks(later)
         nonce = null
@@ -126,6 +136,7 @@ internal class OdMainLink(
         val held = nonce ?: return
         if (!signedIn) return
         send(OdMain.OFFER, OdMain.offer(held, key, version))
+        if (NavButtonManager.getInstance()?.getModelByReference(icon)?.image == null) return
         send(OdMain.BAR_OFFER, OdMain.barOffer(held, key, version, icon))
         if (unread != 0) badge()
     }
