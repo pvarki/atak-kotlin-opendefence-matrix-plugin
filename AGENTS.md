@@ -1,10 +1,10 @@
 # OpenDefence Matrix plugin (ODMatrix)
 
 ODMatrix is an ATAK 5.6 plugin: Matrix chat beside the map, on the same Matrix account the user has in Element X.
-`PLAN.md` is the plan of record; its decisions bind. Keep this file small.
+The design is in `docs/` (README lists it); `docs/decisions.md` binds, and a change to a decision is a change to that
+file. Keep this file small.
 
-TODO(owner): the pvarki agent standard block arrives with harness 1.0.0 (template plan, D8). Nothing is copied
-from the unreleased harness branch.
+The pvarki agent standard block is added here when the pvarki agent harness reaches 1.0.0.
 
 ## Commands
 
@@ -47,7 +47,7 @@ from the unreleased harness branch.
 - Contracts: the SDK's current pattern, `IPlugin` with `IHostUIService`, `Pane` and `ToolbarItem`. Never
   `AbstractPlugin`, `DropDownMapComponent` or `DropDownReceiver`: the SDK keeps them for migration only.
 - Do not copy: the ATAK SDK samples (SDK licence section 6), the GPL-3.0 atak-civ examples, or XVoice build files.
-- Element X is a feature target, never a source (AGPL-3.0; PLAN.md §3). Watch the app; read its source only to
+- Element X is a feature target, never a source (AGPL-3.0; docs/licensing.md). Watch the app; read its source only to
   learn which SDK call backs a feature, then write ours from the SDK's docs with that file closed. Never copy,
   translate or paraphrase its code, strings, icons, Compound or Element Call. Never put Element X source in an
   agent's context while it writes code. matrix-rust-sdk and its Kotlin bindings are Apache-2.0 and fine to use.
@@ -55,17 +55,17 @@ from the unreleased harness branch.
 
 ## Crown jewels
 
-Checked with `pvarki-crown-jewels` on 2026-10-16; the owner confirms. The report names unpatched platform paths, so it
-stays out of this repo.
+The assets and attack paths are in docs/security.md. Never put details of unpatched weaknesses in other systems into
+this repository: its source archive goes to TAK.gov.
 
 - J1, ATAK's process (TAK key, positions, map): plugin code runs there. Chokepoints: the deny scan and surface locks,
   whose one exception (`gradle/class-scan-exceptions-app.txt`: `TakKeySockets`, zero-touch sign-in) is written up in
-  docs/security/zero-touch-sign-in.md; CODEOWNERS owns all three at harness adoption. And CotImport, which lets only
-  allowed types and details through.
+  docs/security/zero-touch-sign-in.md; CODEOWNERS owns all three once the harness is adopted. And CotImport, which lets
+  only allowed types and details through.
 - JM, the Matrix session and E2EE keys, Keystore-sealed in the `:matrix` data dir. Chokepoints: the process split,
   CallerGate on every binder call, `TrustAnchors`, and Files/Attach, which leave nothing decrypted in shared storage.
 - JP (platform), matrixrmapi's MAS admin credential: it mints any user's session. Chokepoint: matrixrmapi's mesh policy
-  and Traefik-identity check; S12's P3 only behind both.
+  and edge-identity check; the client-session route (docs/platform.md, P3) only behind both.
 - J2 release and signing (TPP signs; `git archive` of a reviewed tag), J3 the supply chain (wrapper sha256, strict
   verification, exact versions, fences), J4 SDK licence material (`no-binaries`, `ci-sealed`): as the template.
 
@@ -78,8 +78,9 @@ stays out of this repo.
   `proguard-rules.pro`, `minSdk` and the README support table against the new SDK.
 - Code in ATAK's process never bundles a library ATAK ships; declare it compileOnly. `:matrix` is the one
   exception: `pluginProcessShips` in the root build lists the exact coordinates it bundles, and
-  `atakProvidedPackages` the packages ATAK loads parent-first, where reachability stops. Both are owner-approved
-  (PLAN.md B12); a change needs review. Every other runtime dependency of `:matrix` is a B6-style owner decision.
+  `atakProvidedPackages` the packages ATAK loads parent-first, where reachability stops. Both are reviewed
+  decisions (docs/decisions.md, B12); a change needs review. Every other runtime dependency of `:matrix` is a
+  decision of its own (docs/decisions.md, B6).
 - takdev 3.5.3 blocks Gradle 9 and AGP 9, and the configuration cache. Gradle stays on 8.14.x patches, which run
   on JDK 17 to 24 only: JDK 25 fails with a bare version number.
 - Gradle never verifies `files()`, `fileTree()` or `apply(from)`; the fences refuse them, apart from takdev's
@@ -94,9 +95,7 @@ stays out of this repo.
   against the plugin's minSdk.
 - Never set `takrepo.requireMavenLocal` or `requireMavenLocal`; the build refuses both.
 - Debug (SDK-key) builds go on test handsets only. A signer change needs an uninstall.
-- Emulators: developer ATAK crashes with "No config chosen" until an empty `/sdcard/atak/opengl.broken` exists; grant
-  storage with `adb shell appops set --uid com.atakmap.app.civ MANAGE_EXTERNAL_STORAGE allow`. Ask before using a
-  shared test handset: other sessions test on it.
+- Emulators and test handsets: see docs/development.md. Agree before using a shared test handset.
 - Dispatch the PR workflow from a branch: on `main` it fails `no-commit-to-branch`.
 - A Dependabot PR needs a version-bump commit before it can merge.
 - Logging is settled: logcat through JUL (`PluginLog` in `:core`), with the AUDIT level for security events.
@@ -112,13 +111,13 @@ stays out of this repo.
 - ktlint's official style through `.editorconfig`. Android Lint and `allWarningsAsErrors` are gates, with no
   baselines.
 - JUnit 4, kotlin-test and hand-written fakes; no mocking framework.
-- The owner approves every dependency.
+- Every dependency needs the maintainers' approval (docs/decisions.md, B6).
 - Sources are Kotlin and build scripts `.kts` only.
 - The deny scan is J1's hard stop over the entry points `gradle/class-scan-rules.txt` enumerates in the JDK,
   Android, Kotlin and ATAK: reflection, class loading, process execution, custom trust, process-wide JVM hooks,
   web content and the ATAK credential, certificate, key and token stores it names. It reads `:core`'s classes, and
   in every `:app` variant the dexed classes reachable from `plugin.xml`'s `impl` classes, the only ones ATAK's
-  process instantiates (PLAN.md B12). A missing root fails the scan; the rest of the APK runs in the plugin's own
+  process instantiates (docs/decisions.md, B12). A missing root fails the scan; the rest of the APK runs in the plugin's own
   process. `scanReach` proves the pruning on `:core`'s reach probes. It also refuses invokedynamic, which the root
   compiler flags keep Kotlin from emitting. A class rule also matches subtypes, and a method or field rule also matches a reference
   through a subtype, resolved from the scanned classes, the compile classpath and the build's JDK (the SDK-free

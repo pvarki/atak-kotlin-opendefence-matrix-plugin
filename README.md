@@ -1,13 +1,32 @@
 # OpenDefence Matrix plugin (ODMatrix)
 
-An ATAK 5.6 plugin that puts Matrix chat beside the map, on the same account the user has in Element X: rooms,
-direct messages, voice messages, images and files, with location on messages and map items shared through rooms.
-[PLAN.md](PLAN.md) is the plan of record. It uses the SDK's current plugin pattern (`IPlugin`, `IHostUIService`,
-`Pane`, `ToolbarItem`).
+An ATAK 5.6 plugin that puts Matrix chat beside the map, on the same Matrix account the user has in Element X:
+rooms, direct messages, threads, voice messages, photos, files and video, polls, voice and video calls, location on
+messages, map items shared through rooms, and Element X users' live locations on the map. It is built for the
+OpenDefence platform, which runs TAK Server and a Matrix stack side by side, and signs in from the TAK connection ATAK
+already has. It uses the ATAK SDK's current plugin pattern (`IPlugin`, `IHostUIService`, `Pane`, `ToolbarItem`).
+
+## Documentation
+
+| Document                                     | What                                                           |
+| -------------------------------------------- | -------------------------------------------------------------- |
+| [docs/features.md](docs/features.md)         | What it does, feature by feature                               |
+| [docs/ux.md](docs/ux.md)                     | UX principles and screen rules                                 |
+| [docs/architecture.md](docs/architecture.md) | Processes, modules, the binder, what runs where                |
+| [docs/security.md](docs/security.md)         | Assets, attack paths and guards; write-ups in `docs/security/` |
+| [docs/decisions.md](docs/decisions.md)       | Design decisions B1 to B19                                     |
+| [docs/platform.md](docs/platform.md)         | Changes ODMatrix needs elsewhere in the stack, P1 to P14       |
+| [docs/licensing.md](docs/licensing.md)       | Licence, third-party code, and the Element X rule              |
+| [docs/development.md](docs/development.md)   | Running and testing on a device                                |
+| [docs/roadmap.md](docs/roadmap.md)           | Status and open work                                           |
+| [AGENTS.md](AGENTS.md)                       | Commands, boundaries and rules for contributors and agents     |
+
+## Modules
 
 - `:core` is plain Kotlin with no SDK, so public CI can build, test and measure it.
 - `:app` is the ATAK edge. It needs the ATAK SDK, which may not be redistributed.
-- Every module compiles at ATAK's Kotlin level (2.2) and bundles nothing ATAK ships.
+- `:matrix` runs the Matrix SDK in the plugin's own process ([docs/architecture.md](docs/architecture.md)).
+- Every module compiles at ATAK's Kotlin level (2.2). Code in ATAK's process bundles nothing ATAK ships.
 
 ## Prerequisites
 
@@ -28,18 +47,19 @@ direct messages, voice messages, images and files, with location on messages and
   takDebugKeyPassword=<the same place>
   ```
 
-  Do not copy the SDK guide's `local.properties`. Its `takrepo.*` settings switch takdev to devkit mode, which
-  fails dependency verification until its hashes are recorded (template plan, D7), and its `takdev.plugin` must
+  Do not copy the SDK guide's `local.properties`. Its `takrepo.*` settings switch takdev to devkit mode, whose
+  dependencies are not in this repository's verification metadata, so the build fails; and its `takdev.plugin` must
   name the jar, not a folder.
 
 ## Commands
 
 See [AGENTS.md](AGENTS.md#commands).
 
-## Third-party code
+## Licence and third-party code
 
-ODMatrix builds on the Apache-2.0 matrix-rust-sdk. No Element X, Compound or Element Call code or assets are used:
-Element X is a feature target only ([PLAN.md](PLAN.md) §3).
+Apache-2.0. ODMatrix builds on the Apache-2.0 matrix-rust-sdk. No Element X, Compound or Element Call code or assets
+are used: Element X is a feature target only ([docs/licensing.md](docs/licensing.md)). The APK ships the third-party
+notices ([docs/third-party-notices.md](docs/third-party-notices.md)).
 
 ## Release
 
@@ -63,7 +83,7 @@ device.
 | ----------- | ------ | -------- | --- |
 | 5.6.0 (CIV) | 28     | Not yet  | –   |
 
-Origin: template chore/bootstrap (c11c459), unreleased.
+Made from the OpenDefence ATAK plugin template (`atak-kotlin-opendefence-plugin-template`). Unreleased.
 
 ## Versioning
 
@@ -87,9 +107,9 @@ always upgrades.
 | build-logic, convention plugins                      | Four or more modules                                                 |
 | detekt, Spotless, Kover, JUnit 5, MockK, Robolectric | Not in the template; a plugin adds one only with a proof it can fail |
 | androidx.test, Espresso in ATAK                      | Android logic that unit tests cannot reach                           |
-| Compose, more styles or widgets                      | The first custom widget, or an owner decision on Compose             |
+| Compose, more styles or widgets                      | The first custom widget, or a decision for Compose                   |
 | Native code, mil or gov flavors, App Bundle files    | The first native library, a mil or gov order, AAB distribution       |
 | A plugin CI job with the SDK                         | The SDK-in-CI decision; a skipped job is a check that cannot fail    |
 | CI cache, SBOM, PGP verification                     | CI time hurts, or TPP or a customer asks                             |
-| CODEOWNERS                                           | Harness adoption, with real names; then require code-owner review    |
+| CODEOWNERS                                           | The pvarki agent harness's adoption; then require code-owner review  |
 | A styles repository                                  | Two shipped plugins share real UI code beyond one theme              |
