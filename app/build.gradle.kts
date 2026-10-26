@@ -22,6 +22,31 @@ buildscript {
     check(listOf("takrepo.requireMavenLocal", "requireMavenLocal").all { prop(it) == null && project.findProperty(it) == null }) {
         "takrepo.requireMavenLocal and requireMavenLocal must not be set"
     }
+    // One build per ATAK line (major.minor), chosen by atakVersion. Each line builds against one SDK release: devkit
+    // mode fetches it by version, and a local SDK must have its main.jar. Its takdev is pinned by version for devkit
+    // mode and by sha256 for the SDK's jar, because takdev runs inside the build with full access.
+    val atakVersion = project.providers.gradleProperty("atakVersion").get()
+    val line = atakVersion.split('.').take(2).joinToString(".")
+    val (sdkVersion, mainJarSha256, takdevVersion, takdevSha256) =
+        mapOf(
+            // line to (SDK release, its main.jar's sha256, its takdev version, its atak-gradle-takdev.jar's sha256)
+            "5.6" to
+                listOf(
+                    "5.6.0.18",
+                    "36645a2d67f010ca05a141972bb9a947be8572a520287200dd9d195151013796", // pragma: allowlist secret
+                    "3.5.3",
+                    "50b05fd4fe7600042ab6e63a05bf688c955a300beb682bfeca973ec93cad0436", // pragma: allowlist secret
+                ),
+            "5.8" to
+                listOf(
+                    "5.8.0.7",
+                    "5c7fbf78897b3cc184734fa7e5000c9adf0238e3e34a646009878b6982d1b27f", // pragma: allowlist secret
+                    "3.6.0",
+                    "ab445f52ad491db2304723c4e9905f806867d7e27daba73ca392bfde27a256ba", // pragma: allowlist secret
+                ),
+        )[line] ?: error("atakVersion $atakVersion: ATAK $line has no entry in the line table in app/build.gradle.kts")
+    check(sdkVersion.startsWith("$atakVersion.")) { "atakVersion $atakVersion is not that of ATAK $line's SDK, $sdkVersion" }
+    project.extensions.extraProperties["atakSdkVersion"] = sdkVersion
     val takrepo = prop("takrepo.url") // devkit mode: set only where the TAK repo is reachable
     repositories {
         if (takrepo != null) {
@@ -42,22 +67,41 @@ buildscript {
     }
     dependencies {
         if (takrepo != null) {
-            classpath("com.atakmap.gradle:atak-gradle-takdev:3.5.3") // exact pin, never a dynamic version
+            classpath("com.atakmap.gradle:atak-gradle-takdev:$takdevVersion") // exact pin, never a dynamic version
         } else {
-            // Local mode: takdev.plugin, else sdk.path, else the SDK samples layout (two folders below the SDK).
-            val jar =
-                prop("takdev.plugin")?.let(::File)
-                    ?: prop("sdk.path")?.let { File(it, "atak-gradle-takdev.jar") }
-                    ?: rootDir.resolve("../../atak-gradle-takdev.jar").takeIf { it.isFile }
-                    ?: error("Set sdk.path in local.properties, or build with -PsdkFree=true")
-            val sha256 =
-                java.security.MessageDigest
-                    .getInstance("SHA-256")
-                    .digest(jar.readBytes())
-                    .joinToString("") { "%02x".format(it) }
-            // This jar runs inside the build with full access: accept only takdev 3.5.3.
-            val takdev353 = "50b05fd4fe7600042ab6e63a05bf688c955a300beb682bfeca973ec93cad0436" // pragma: allowlist secret
-            check(sha256 == takdev353) { "$jar is not takdev 3.5.3" }
+            fun sha256(file: File): String? {
+                if (!file.isFile) return null
+                val digest = java.security.MessageDigest.getInstance("SHA-256")
+                java.security.DigestInputStream(file.inputStream(), digest).use { it.transferTo(java.io.OutputStream.nullOutputStream()) }
+                return digest.digest().joinToString("") { "%02x".format(it) }
+            }
+            // Local mode: one SDK folder, the line's, gives both takdev and main.jar. -Psdk.path, else sdk.path.<line>
+            // (a checkout that builds both lines), else sdk.path, else the SDK samples layout (two folders up).
+            val named =
+                project.gradle.startParameter.projectProperties["sdk.path"]
+                    ?: local.getProperty("sdk.path.$line")
+                    ?: local.getProperty("sdk.path")
+            val samples = rootDir.resolve("../..").canonicalFile
+            val sdk =
+                named?.let { File(it).canonicalFile }
+                    ?: samples.takeIf { it.resolve("main.jar").isFile }
+                    ?: error("Set sdk.path.$line or sdk.path in local.properties, or build with -PsdkFree=true")
+            // takdev reads local.properties' sdk.path before any other setting, and takes main.jar from an ATAK source
+            // tree or the samples layout before any sdk.path: refuse each one that is not this SDK.
+            check(local.getProperty("sdk.path")?.let { File(it).canonicalFile } in listOf(null, sdk)) {
+                "local.properties' sdk.path, which takdev reads first, is not $sdk: name each line's SDK as sdk.path.<major.minor>"
+            }
+            check(!samples.resolve("ATAK/app/build/libs/main.jar").exists()) {
+                "takdev would compile against $samples/ATAK/app/build/libs/main.jar: build outside an ATAK source tree"
+            }
+            check(samples == sdk || !samples.resolve("main.jar").exists()) {
+                "takdev would compile against $samples/main.jar, not $sdk's: build ATAK $line from a checkout outside that SDK"
+            }
+            check(prop("takdev.plugin") == null) { "takdev.plugin is not read: the build takes takdev from the line's SDK" }
+            check(sha256(sdk.resolve("main.jar")) == mainJarSha256) { "$sdk is not the ATAK $sdkVersion SDK: its main.jar differs" }
+            project.extensions.extraProperties["sdk.path"] = sdk.path
+            val jar = sdk.resolve("atak-gradle-takdev.jar")
+            check(sha256(jar) == takdevSha256) { "$jar is not takdev $takdevVersion, which the ATAK $sdkVersion SDK ships" }
             classpath(files(jar))
         }
     }
@@ -86,7 +130,14 @@ extra["isDevKitEnabled"] =
 extra["takrepoUrl"] = prop("takrepo.url").orEmpty()
 extra["takrepoUser"] = prop("takrepo.user").orEmpty()
 extra["takrepoPassword"] = prop("takrepo.password").orEmpty()
+// Devkit mode: the line's SDK release, which takdev would otherwise resolve to the newest for atakVersion.
+extra["takrepo.devkit.version"] = extra["atakSdkVersion"]
 apply(plugin = "atak-takdev-plugin")
+// takdev 3.6.0 (the ATAK 5.8 line) runs installRequiredNdk before every build: on CI, for a build file that names an
+// ndkVersion (AGP always reports a default), it starts the Android SDK's sdkmanager, which downloads outside dependency
+// verification. ODMatrix's native libraries come prebuilt and need no NDK, and the build never downloads SDK packages
+// (gradle.properties).
+tasks.matching { it.name == "installRequiredNdk" }.configureEach { enabled = false }
 
 repositories {
     // takdev adds a project repository, which hides the settings repositories here.
