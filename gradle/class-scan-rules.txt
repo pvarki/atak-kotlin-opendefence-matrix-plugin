@@ -81,6 +81,9 @@ method java/lang/Thread setDefaultUncaughtExceptionHandler
 ## ATAK credential, certificate, key and token stores (main.jar 5.6.0.18)
 # ATAK 5.8's AtakPreferences.get decrypts "encrypted::" keys through it.
 class java/security/KeyStore
+# AtakPreferences.get(String, String) itself decrypts any "encrypted::" key (e.g. encrypted::mpio_https_cert) on 5.8,
+# and its signature is the same on both lines, so no rule here can tell: review checks plugin code reads no
+# "encrypted::" key.
 class com/atakmap/net/AtakAuthenticationDatabase
 class com/atakmap/net/AtakAuthenticationDatabaseAdapter
 class com/atakmap/net/AtakAuthenticationDatabaseIFace
