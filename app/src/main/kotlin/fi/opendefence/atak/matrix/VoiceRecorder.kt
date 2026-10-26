@@ -10,9 +10,9 @@ import fi.opendefence.atak.matrix.core.Voice
 import java.io.File
 
 /**
- * Records a voice message while the button is held (docs/ux.md, UX-4; PLAN.md §5). It runs in ATAK's process with
- * ATAK's microphone permission, so there is no new prompt, and Android shows its microphone indicator meanwhile
- * (PLAN.md §6, attack 6). The take stays in ATAK's private cache until it is sent or dropped.
+ * Records a voice message while the button is held (docs/ux.md, UX-4; docs/architecture.md). It runs in ATAK's process
+ * with ATAK's microphone permission, so there is no new prompt, and Android shows its microphone indicator meanwhile
+ * (docs/security.md, attack 6). The take stays in ATAK's private cache until it is sent or dropped.
  */
 internal class VoiceRecorder(
     private val tick: (elapsedMs: Long) -> Unit,

@@ -276,7 +276,8 @@ class MatrixPlugin(
         }
     }
 
-    // Zero-touch sign-in first (PLAN.md S12): the TAK certificate, through matrixrmapi; the browser when it cannot.
+    // Zero-touch sign-in first (docs/security/zero-touch-sign-in.md): the TAK certificate, through matrixrmapi; the
+    // browser when it cannot.
     private fun autoSignIn() {
         val server = serverName() ?: return act()
         action.isEnabled = false
@@ -291,7 +292,7 @@ class MatrixPlugin(
             if (session.isEmpty() || server == null) link.signOut() else zeroTouch.revoke(server, session) { link.signOut() }
         }
 
-    // The deployment's Matrix server, from the TAK server ATAK is connected to (PLAN.md §5).
+    // The deployment's Matrix server, from the TAK server ATAK is connected to (docs/architecture.md).
     private fun serverName(): String? =
         TAKServerListener
             .getInstance()
@@ -336,7 +337,7 @@ class MatrixPlugin(
         if (state == MatrixLink.SIGNED_OUT) trigger.check()
     }
 
-    // One line and one button when E2EE needs the user, nothing otherwise (PLAN.md §4: no nagging).
+    // One line and one button when E2EE needs the user, nothing otherwise (docs/ux.md, principle 8).
     private fun showSecurity(
         verification: Int,
         recovery: Int,
@@ -353,7 +354,8 @@ class MatrixPlugin(
         showAttention()
     }
 
-    // Calls ring only where the plugin may notify (PLAN.md S13). Settings always says so; Chats offers it once.
+    // Calls ring only where the plugin may notify (docs/features.md, Calls). Settings always says so; Chats offers it
+    // once.
     private fun showCallAlerts(missing: Int) {
         callAlerts = missing
         callsSummary.setText(
@@ -497,7 +499,7 @@ class MatrixPlugin(
 
     private fun showPane() {
         val host = ui ?: return
-        // Upright, the chat takes most of the screen and leaves a strip of map (owner, 2026-10-15); on its side, ATAK
+        // Upright, the chat takes most of the screen and leaves a strip of map (docs/ux.md, UX-2); on its side, ATAK
         // puts it beside the map at half the width.
         val shown =
             pane ?: PaneBuilder(root)
@@ -525,7 +527,7 @@ class MatrixPlugin(
         host.showPane(shown, null)
     }
 
-    // A video takes the pane to full height, as a photo does (PLAN.md S16).
+    // A video takes the pane to full height, as a photo does (docs/features.md, Video).
     private fun viewVideo(item: MessageItem) {
         val host = ui ?: return
         video.show(item, room.name)

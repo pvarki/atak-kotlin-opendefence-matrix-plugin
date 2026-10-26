@@ -29,8 +29,8 @@ import fi.opendefence.atak.matrix.ipc.SearchHit
 import java.util.concurrent.Executors
 
 /**
- * ATAK's side of the Matrix process (PLAN.md §5): binds it, makes every call off the UI thread, and reports its state on
- * the UI thread. It never touches the SDK; only the AIDL crosses.
+ * ATAK's side of the Matrix process (docs/architecture.md): binds it, makes every call off the UI thread, and reports
+ * its state on the UI thread. It never touches the SDK; only the AIDL crosses.
  */
 internal class MatrixLink(
     private val context: Context,
@@ -48,7 +48,7 @@ internal class MatrixLink(
 
     @Volatile private var service: IMatrixService? = null
 
-    /** Live location shares in the user's rooms (PLAN.md S14), on the UI thread. */
+    /** Live location shares in the user's rooms (docs/features.md, Live locations), on the UI thread. */
     var onLiveLocations: (List<LiveShare>) -> Unit = {}
 
     /** Zero-touch sign-in's session is due for renewal (IMatrixListener.onRenewSession); on the UI thread. */
@@ -145,7 +145,7 @@ internal class MatrixLink(
         serverName: String,
         open: (String) -> Unit,
     ) = call {
-        val url = connected().beginSignIn(serverName, null) // the deployment CA arrives with P7 (PLAN.md B13)
+        val url = connected().beginSignIn(serverName, null) // the deployment CA arrives with P7 (docs/decisions.md B13)
         if (url.isNotEmpty()) {
             main.post(
                 object : Runnable {
@@ -380,7 +380,7 @@ internal class MatrixLink(
         key: String,
     ) = call { connected().react(itemId, key) }
 
-    /** The user's choices for a poll in the open room (PLAN.md S15), replacing any earlier. */
+    /** The user's choices for a poll in the open room (docs/features.md, Polls), replacing any earlier. */
     fun vote(
         itemId: String,
         answerIds: List<String>,
@@ -394,7 +394,10 @@ internal class MatrixLink(
 
     fun endPoll(itemId: String) = call { connected().endPoll(itemId) }
 
-    /** A file message checked as an overlay in the Matrix process (PLAN.md S17); [then] gets it on the UI thread. */
+    /**
+     * A file message checked as an overlay in the Matrix process (docs/features.md, Map overlays); [then] gets it on
+     * the UI thread.
+     */
     fun overlay(
         itemId: String,
         then: (OverlayFile) -> Unit,
@@ -412,7 +415,9 @@ internal class MatrixLink(
         },
     )
 
-    /** An image message's picture, decoded and scaled in the Matrix process; [then] gets it on the UI thread, or null. */
+    /**
+     * An image message's picture, decoded and scaled in the Matrix process; [then] gets it on the UI thread, or null.
+     */
     fun image(
         itemId: String,
         maxPx: Int,
@@ -500,7 +505,9 @@ internal class MatrixLink(
             )
         }
 
-    /** What keeps calls from ringing on this phone (IMatrixService.callAlerts), on the UI thread; nothing while unbound. */
+    /**
+     * What keeps calls from ringing on this phone (IMatrixService.callAlerts), on the UI thread; nothing while unbound.
+     */
     fun callAlerts(then: (Int) -> Unit) =
         calls.execute(
             object : Runnable {
@@ -522,7 +529,10 @@ internal class MatrixLink(
             )
         }
 
-    /** Opens the call screen for the room (PLAN.md S13), with the camera when [video]; ATAK, in front, sends it. */
+    /**
+     * Opens the call screen for the room (docs/features.md, Calls), with the camera when [video]; ATAK, in front, sends
+     * it.
+     */
     fun openCall(
         roomId: String,
         video: Boolean,

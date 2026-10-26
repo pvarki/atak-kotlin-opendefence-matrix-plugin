@@ -13,10 +13,10 @@ import fi.opendefence.atak.matrix.core.MatrixId
 import gov.tak.api.widgets.IMapMenuButtonWidget
 
 /**
- * "Message" on a TAK contact's radial menu (docs/ux.md, From the map): opens the direct chat with that person in the
- * pane. One callsign is the identity everywhere, so the callsign names their Matrix account ([MatrixId]). ATAK calls
- * [updateMenu] just before it lays out and shows any radial menu; this adds the button to other users' menus only,
- * while signed in.
+ * "Message" on a TAK contact's radial menu (docs/features.md, Messaging from the map): opens the direct chat with that
+ * person in the pane. One callsign is the identity everywhere, so the callsign names their Matrix account ([MatrixId]).
+ * ATAK calls [updateMenu] just before it lays out and shows any radial menu; this adds the button to other users' menus
+ * only, while signed in.
  */
 internal class MapMessage(
     context: Context,

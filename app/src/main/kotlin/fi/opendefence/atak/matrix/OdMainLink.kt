@@ -10,10 +10,10 @@ import com.atakmap.android.ipc.AtakBroadcast
 import fi.opendefence.atak.matrix.core.OdMain
 
 /**
- * Send to Matrix behind ODMain's Send to… (PLAN.md S19): while ODMain answers, ODMatrix offers "Chat…" there and
- * adds no radial button of its own. And Chat on ODMain's thumb bar (S20), drawn from the toolbar item [icon] names,
- * with the unread count; a tap on it does as the toolbar item does. [OdMain] checks every message; this only moves them
- * over ATAK's bus, reading each extra with getStringExtra. Main thread only.
+ * Send to Matrix behind ODMain's Send to… (docs/features.md, ODMain): while ODMain answers, ODMatrix offers "Chat…"
+ * there and adds no radial button of its own. And Chat on ODMain's thumb bar, drawn from the toolbar item [icon]
+ * names, with the unread count; a tap on it does as the toolbar item does. [OdMain] checks every message; this only
+ * moves them over ATAK's bus, reading each extra with getStringExtra. Main thread only.
  */
 internal class OdMainLink(
     private val version: String,

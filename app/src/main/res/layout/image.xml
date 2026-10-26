@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A photo at full height (docs/ux.md, Image): who sent it, where and when, reply, pinch to zoom, and its caption. -->
+<!-- A photo at full height (docs/features.md, Images and files): who sent it, where and when, reply, pinch to zoom, and
+     its caption. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"

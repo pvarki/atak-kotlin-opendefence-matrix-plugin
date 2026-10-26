@@ -24,9 +24,9 @@ import fi.opendefence.atak.matrix.ipc.RoomSummary
 import java.util.Date
 
 /**
- * A room's rows (docs/ux.md, Room): day dividers, and messages with their quote, photo, reactions, time and state.
- * [fetch] gets a photo's thumbnail from the Matrix process; tapping a photo or a file calls [onImage] or [onFile], and
- * a voice message plays through [player].
+ * A room's rows (docs/features.md, Rooms and messages): day dividers, and messages with their quote, photo, reactions,
+ * time and state. [fetch] gets a photo's thumbnail from the Matrix process; tapping a photo or a file calls [onImage]
+ * or [onFile], and a voice message plays through [player].
  */
 internal class MessageAdapter(
     private val context: Context,
@@ -250,7 +250,8 @@ internal class MessageAdapter(
         return row
     }
 
-    // Play or pause, how far it has played, and its length, or where it is while it plays. One still sending cannot play.
+    // Play or pause, how far it has played, and its length, or where it is while it plays. One still sending cannot
+    // play.
     private fun voice(
         row: View,
         item: MessageItem,

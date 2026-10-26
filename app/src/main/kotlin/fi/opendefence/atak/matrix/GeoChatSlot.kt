@@ -4,7 +4,7 @@ import com.atakmap.android.navigation.NavButtonManager
 import com.atakmap.android.navigation.views.loadout.LoadoutManager
 
 /**
- * The plugin's button takes GeoChat's place in ATAK's toolbar while the plugin runs (owner, 2026-10-15), in every
+ * The plugin's button takes GeoChat's place in ATAK's toolbar while the plugin runs, in every
  * toolbar loadout that has GeoChat. Only in memory: the saved loadouts keep GeoChat, so it is back when the plugin
  * stops or is removed. A loadout the user saves meanwhile keeps the swap, as their own choice.
  */

@@ -8,8 +8,8 @@ import android.widget.Toast
 import fi.opendefence.atak.matrix.ipc.MessageItem
 
 /**
- * Plays one voice message at a time (PLAN.md §5): the Matrix process decrypts it and hands over a descriptor, and
- * Android's sandboxed media service parses it, not ATAK. [changed] redraws the rows while it plays.
+ * Plays one voice message at a time (docs/architecture.md): the Matrix process decrypts it and hands over a descriptor,
+ * and Android's sandboxed media service parses it, not ATAK. [changed] redraws the rows while it plays.
  */
 internal class VoicePlayer(
     private val context: Context,

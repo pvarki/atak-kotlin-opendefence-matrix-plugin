@@ -20,9 +20,10 @@ import java.io.FileInputStream
 import java.util.EnumSet
 
 /**
- * A received KML, KMZ or GPX file onto ATAK's map as an overlay (PLAN.md S17, B19). The Matrix process checks it and
- * hands over only what passed; the user confirms; then ATAK's own overlay importer for that one kind reads it, never
- * ATAK's generic importer, which also takes settings, certificates and apps. Nothing is sent on to TAK Server.
+ * A received KML, KMZ or GPX file onto ATAK's map as an overlay (docs/features.md, Map overlays; docs/decisions.md
+ * B19). The Matrix process checks it and hands over only what passed; the user confirms; then ATAK's own overlay
+ * importer for that one kind reads it, never ATAK's generic importer, which also takes settings, certificates and apps.
+ * Nothing is sent on to TAK Server.
  */
 internal object OverlayImport {
     private const val FOLDER = "odmatrix-overlays"
@@ -92,7 +93,8 @@ internal object OverlayImport {
                 else -> return
             }
         val flags = EnumSet.of(ImportResolver.SortFlags.IMPORT_COPY, ImportResolver.SortFlags.ZOOM_TO_FILE)
-        // ATAK's own receiver loads what the resolver files, wired as ATAK wires its own resolvers; for this import only.
+        // ATAK's own receiver loads what the resolver files, wired as ATAK wires its own resolvers; for this import
+        // only.
         val callbacks = ImportResolverCallbackRegistry.getInstance()
         Thread {
             ImportExportMapComponent.getInstance().initImportResolver(resolver)

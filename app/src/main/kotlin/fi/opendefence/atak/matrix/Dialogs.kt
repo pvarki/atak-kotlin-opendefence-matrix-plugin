@@ -62,8 +62,8 @@ internal object Dialogs {
     }
 
     /**
-     * A new poll (PLAN.md S15): a question, an answer a line, and whether results show before the end. [then] gets
-     * them as typed; the caller checks them.
+     * A new poll (docs/features.md, Polls): a question, an answer a line, and whether results show before the end.
+     * [then] gets them as typed; the caller checks them.
      */
     fun poll(
         context: Context,

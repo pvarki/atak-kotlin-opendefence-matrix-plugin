@@ -7,9 +7,10 @@ import fi.opendefence.atak.matrix.core.Overlays
 import fi.opendefence.atak.matrix.ipc.MessageItem
 
 /**
- * A received file, opened on tap (PLAN.md §4, 6): the Matrix process decrypts it into its own private storage and
- * offers it to the apps that open its type, never to ATAK itself, whose importer can take data packages and settings
- * (PLAN.md R5). No decrypted copy lands in shared storage (crown jewels, PD).
+ * A received file, opened on tap (docs/ux.md, principle 6): the Matrix process decrypts it into its own private storage
+ * and offers it to the apps that open its type, never to ATAK itself, whose importer can take data packages and
+ * settings; map files reach ATAK only as checked overlays (docs/features.md, Map overlays). No decrypted copy lands in
+ * shared storage.
  */
 internal object Files {
     fun open(
@@ -22,7 +23,7 @@ internal object Files {
             toast(context, context.getString(R.string.file_fetching, name))
             link.viewFile(item.id) { toast(context, context.getString(R.string.file_failed, name)) }
         }
-        // A KML, KMZ or GPX file is offered as an overlay on this map first (PLAN.md S17).
+        // A KML, KMZ or GPX file is offered as an overlay on this map first (docs/features.md, Map overlays).
         if (Overlays.kindOf(name) != null) OverlayImport.offer(context, link, item, view) else view()
     }
 

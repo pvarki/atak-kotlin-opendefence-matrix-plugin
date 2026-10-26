@@ -13,8 +13,9 @@ import fi.opendefence.atak.matrix.core.Polls
 import fi.opendefence.atak.matrix.ipc.MessageItem
 
 /**
- * A poll in its message bubble (PLAN.md S15, docs/ux.md UX-11): the question, each answer with its share of the votes
- * as a bar behind it and its count, the user's choice marked, and the total. [Polls] counts; a tap on an answer votes.
+ * A poll in its message bubble (docs/features.md, Polls, docs/ux.md UX-11): the question, each answer with its share of
+ * the votes as a bar behind it and its count, the user's choice marked, and the total. [Polls] counts; a tap on an
+ * answer votes.
  */
 internal object PollView {
     private const val LEVELS = 10_000

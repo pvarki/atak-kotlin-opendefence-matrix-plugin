@@ -12,10 +12,10 @@ import com.atakmap.android.util.IconUtilities
 import fi.opendefence.atak.matrix.core.MatrixId
 
 /**
- * Matrix as the way to reach a TAK contact (owner, 2026-10-15). While signed in, every other TAK user whose callsign
- * names a Matrix account ([MatrixId]) gets a Matrix connector ranked above GeoChat's, so tapping them in ATAK's
- * contacts opens their direct chat in the pane. A default the user picked for a contact in ATAK still wins, and a
- * contact with no Matrix account goes to GeoChat as before.
+ * Matrix as the way to reach a TAK contact (docs/features.md, Messaging from the map). While signed in, every other TAK
+ * user whose callsign names a Matrix account ([MatrixId]) gets a Matrix connector ranked above GeoChat's, so tapping
+ * them in ATAK's contacts opens their direct chat in the pane. A default the user picked for a contact in ATAK still
+ * wins, and a contact with no Matrix account goes to GeoChat as before.
  */
 internal class MatrixContacts(
     context: Context,

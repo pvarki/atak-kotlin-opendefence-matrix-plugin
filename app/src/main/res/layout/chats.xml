@@ -21,7 +21,7 @@
             android:textColor="@color/text"
             android:textSize="18sp" />
 
-        <!-- Search (docs/ux.md, Chats): what it searches, as a button. ChatSearch opens the field. -->
+        <!-- Search (docs/features.md, Search): what it searches, as a button. ChatSearch opens the field. -->
         <TextView
             android:id="@+id/search_open"
             android:layout_width="wrap_content"
@@ -36,7 +36,8 @@
             android:textColor="@color/text"
             android:textSize="14sp" />
 
-        <!-- New message and Call (PLAN.md S21), in place of the full-width bar the list had at its foot. -->
+        <!-- New message and Call (docs/features.md, Chat list), in place of the full-width bar the list had at its
+             foot. -->
         <ImageButton
             android:id="@+id/new_chat"
             android:layout_width="48dp"
@@ -146,7 +147,8 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <!-- Searching channels: the chat list's order, A–Z or Recent (PLAN.md S21), lined up with the scopes. -->
+        <!-- Searching channels: the chat list's order, A–Z or Recent (docs/features.md, Chat list), lined up with the
+             scopes. -->
         <LinearLayout
             android:id="@+id/order_row"
             android:layout_width="match_parent"
@@ -210,7 +212,7 @@
         android:textSize="14sp"
         android:visibility="gone" />
 
-    <!-- One thing that needs the user, or nothing (PLAN.md §4). -->
+    <!-- One thing that needs the user, or nothing (docs/ux.md). -->
     <LinearLayout
         android:id="@+id/attention"
         android:layout_width="match_parent"
@@ -261,7 +263,8 @@
             android:textSize="15sp"
             android:visibility="gone" />
 
-        <!-- Unread chats scrolled out of view, above or below (PLAN.md S21): a tap scrolls to the nearest. -->
+        <!-- Unread chats scrolled out of view, above or below (docs/features.md, Chat list): a tap scrolls to the
+             nearest. -->
         <TextView
             android:id="@+id/unseen_above"
             style="@style/UnseenPill"

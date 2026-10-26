@@ -21,9 +21,9 @@ import fi.opendefence.atak.matrix.ipc.MessageItem
 import java.util.Date
 
 /**
- * A received video at full height (PLAN.md S16, docs/ux.md UX-12), laid out as a photo is. The Matrix process decrypts
- * it and hands over a descriptor; Android's sandboxed media processes parse and decode it, and this process only shows
- * the frames. A tap plays or pauses; it stops when the screen closes or the pane goes away.
+ * A received video at full height (docs/features.md, Video, docs/ux.md UX-12), laid out as a photo is. The Matrix
+ * process decrypts it and hands over a descriptor; Android's sandboxed media processes parse and decode it, and this
+ * process only shows the frames. A tap plays or pauses; it stops when the screen closes or the pane goes away.
  */
 internal class VideoScreen(
     private val context: Context,

@@ -15,10 +15,10 @@ import fi.opendefence.atak.matrix.ipc.Person
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 
 /**
- * New message (docs/ux.md, Chats): find someone in the server's directory by name or callsign and open the direct
- * chat with them. People appear by the name MAS gives them (UX-1). Above them, New room in the deployment's space
- * (PLAN.md S11). As Call (S21), the direct chat opens and offers its call. The same search picks someone to invite to
- * a room.
+ * New message (docs/features.md, Rooms and messages): find someone in the server's directory by name or callsign and
+ * open the direct chat with them. People appear by the name MAS gives them (UX-1). Above them, New room in the
+ * deployment's space (docs/features.md, Room management). As Call (docs/features.md, Chat list), the direct chat opens
+ * and offers its call. The same search picks someone to invite to a room.
  */
 internal class PeopleScreen(
     private val context: Context,

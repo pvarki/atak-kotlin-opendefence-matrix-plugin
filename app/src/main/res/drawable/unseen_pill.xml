@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The pill that leads to unread chats out of view (PLAN.md S21). -->
+<!-- The pill that leads to unread chats out of view (docs/features.md, Chat list). -->
 <!-- Drawn 36 dp high inside the 44 dp it takes, which stays the size of a gloved tap. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:insetTop="4dp"

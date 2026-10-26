@@ -16,9 +16,10 @@ import fi.opendefence.atak.matrix.core.MatrixId
 import fi.opendefence.atak.matrix.ipc.LiveShare
 
 /**
- * Element X users' live locations as markers on ATAK's map (PLAN.md S14). [LiveLocations] decides which. Each goes to
- * ATAK's internal dispatcher only, never on to TAK Server, carries no contact endpoint (so ATAK offers no GeoChat), and
- * leaves the map when its share ends, goes stale, or the user signs out. All of it runs on the UI thread.
+ * Element X users' live locations as markers on ATAK's map (docs/features.md, Live locations). [LiveLocations] decides
+ * which. Each goes to ATAK's internal dispatcher only, never on to TAK Server, carries no contact endpoint (so ATAK
+ * offers no GeoChat), and leaves the map when its share ends, goes stale, or the user signs out. All of it runs on the
+ * UI thread.
  */
 internal class LiveMarkers(
     private val context: Context,

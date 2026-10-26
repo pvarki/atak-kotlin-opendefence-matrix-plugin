@@ -14,9 +14,9 @@ import com.atakmap.coremap.filesystem.FileSystemUtils
 import java.io.File
 
 /**
- * The camera and the photo and file pickers (docs/ux.md, Attach; PLAN.md S1 Q11). They run from ATAK's own activity
- * through AndroidX's result registry, which ATAK's activity has, so they use ATAK's permissions and ask nothing new
- * (PLAN.md §4, 9). ATAK's process only opens what was picked: the Matrix process reads it.
+ * The camera and the photo and file pickers (docs/ux.md, UX-14; docs/features.md, Images and files). They run from
+ * ATAK's own activity through AndroidX's result registry, which ATAK's activity has, so they use ATAK's permissions and
+ * ask nothing new (docs/ux.md, principle 9). ATAK's process only opens what was picked: the Matrix process reads it.
  */
 internal class Attach(
     private val context: Context,
@@ -24,7 +24,7 @@ internal class Attach(
 ) {
     /**
      * What the user picked: a URI ATAK may read, and what to call it. [shot] is a camera photo or recording to delete
-     * once sent. A video is remuxed in the Matrix process without its metadata (PLAN.md S18).
+     * once sent. A video is remuxed in the Matrix process without its metadata (docs/features.md, Video).
      */
     class Picked(
         val uri: Uri,
@@ -112,7 +112,7 @@ internal class Attach(
         shot = null
     }
 
-    // Photos and videos (PLAN.md S18).
+    // Photos and videos (docs/features.md, Video).
     fun gallery() =
         photo?.launch(PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageAndVideo).build())
 
@@ -127,7 +127,8 @@ internal class Attach(
         camera?.launch(FileProviderHelper.fromFile(atak, target))
     }
 
-    // The camera app records into ATAK's folder the same way; the recording is deleted once sent (PLAN.md S18).
+    // The camera app records into ATAK's folder the same way; the recording is deleted once sent (docs/features.md,
+    // Video).
     fun video() {
         val atak = MapView.getMapView()?.context ?: return
         val folder = FileSystemUtils.getItem(FOLDER).apply { mkdirs() }
@@ -137,7 +138,8 @@ internal class Attach(
     }
 
     // Camera photos wait in shared storage, where the camera app can write them: hidden from the media index, and swept
-    // here, since ATAK can die before one is sent or dropped (crown jewels, PD). Earlier builds left opened files there.
+    // here, since ATAK can die before one is sent or dropped. Earlier builds left opened files
+    // there.
     private fun sweep() {
         runCatching {
             val folder = FileSystemUtils.getItem(FOLDER).apply { mkdirs() }

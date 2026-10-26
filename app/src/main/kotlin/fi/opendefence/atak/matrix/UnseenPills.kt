@@ -7,8 +7,8 @@ import android.widget.ListView
 import fi.opendefence.atak.matrix.core.ChatOrder
 
 /**
- * Unread chats out of view (PLAN.md S21): while one is scrolled off the chat list, a pill at that edge says so, and a
- * tap scrolls to the nearest. Only over the chats themselves, never over search results.
+ * Unread chats out of view (docs/features.md, Chat list): while one is scrolled off the chat list, a pill at that edge
+ * says so, and a tap scrolls to the nearest. Only over the chats themselves, never over search results.
  */
 internal class UnseenPills(
     private val list: ListView,

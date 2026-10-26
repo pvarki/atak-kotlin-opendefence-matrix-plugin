@@ -9,7 +9,7 @@ import android.widget.ListView
 import kotlin.math.abs
 
 /**
- * The room's messages, with swipe-to-reply (PLAN.md §4, 4: familiar): a message dragged to the right follows the
+ * The room's messages, with swipe-to-reply (docs/ux.md, principle 4): a message dragged to the right follows the
  * finger, and let go past [REPLY_DP] it becomes the message being answered. Scrolling, taps and long presses stay the
  * list's own; a swipe starts only when the finger moves mostly sideways.
  */

@@ -17,8 +17,9 @@ import fi.opendefence.atak.matrix.ipc.MessageItem
 import java.util.Date
 
 /**
- * A photo at full height (docs/ux.md, Image; UX-2). The picture arrives decoded from the Matrix process, at most
- * [MAX_EDGE] on its long side (PLAN.md §5). Pinch to zoom, drag to look around, double tap to fit.
+ * A photo at full height (docs/features.md, Images and files; docs/ux.md, UX-2). The picture arrives decoded from the
+ * Matrix process, at most [MAX_EDGE] on its long side (docs/architecture.md). Pinch to zoom, drag to look around,
+ * double tap to fit.
  */
 internal class ImageScreen(
     private val context: Context,

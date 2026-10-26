@@ -11,7 +11,10 @@ import com.atakmap.coremap.maps.coords.GeoPoint
 import fi.opendefence.atak.matrix.core.Position
 import fi.opendefence.atak.matrix.ipc.Origin
 
-/** ATAK's side of positions on messages (PLAN.md R6): the user's own, in their coordinate format, and showing one. */
+/**
+ * ATAK's side of positions on messages (docs/features.md, Location on messages): the user's own, in their coordinate
+ * format, and showing one.
+ */
 internal object MapPosition {
     private const val HIDDEN = "dispatchLocationHidden"
     private const val GROUP = "OpenDefence Matrix"

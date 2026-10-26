@@ -15,8 +15,9 @@ import fi.opendefence.atak.matrix.ipc.Person
 import fi.opendefence.atak.matrix.ipc.RoomDetails
 
 /**
- * A room's info (PLAN.md S11): its name, topic and space, its members and their roles, and what the user may do there,
- * as its power levels allow. The server enforces the levels; this offers only what it would accept.
+ * A room's info (docs/features.md, Room management): its name, topic and space, its members and their roles, and what
+ * the user may do there, as its power levels allow. The server enforces the levels; this offers only what it would
+ * accept.
  */
 internal class RoomInfoScreen(
     private val context: Context,

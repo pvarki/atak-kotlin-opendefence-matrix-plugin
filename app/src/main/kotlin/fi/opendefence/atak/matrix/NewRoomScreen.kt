@@ -12,8 +12,8 @@ import fi.opendefence.atak.matrix.core.Rooms
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 
 /**
- * New room (PLAN.md S11): a name and an optional topic, and the room is made in the deployment's space, encrypted and
- * open to everyone there. It opens once made.
+ * New room (docs/features.md, Room management): a name and an optional topic, and the room is made in the deployment's
+ * space, encrypted and open to everyone there. It opens once made.
  */
 internal class NewRoomScreen(
     private val context: Context,

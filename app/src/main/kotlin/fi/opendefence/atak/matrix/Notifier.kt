@@ -12,7 +12,7 @@ import fi.opendefence.atak.matrix.ipc.RoomSummary
  */
 internal class Notifier(
     private val context: Context,
-    private val counted: (Int) -> Unit, // the count for ODMain's thumb bar too (PLAN.md S20)
+    private val counted: (Int) -> Unit, // the count for ODMain's thumb bar too (docs/features.md, ODMain)
 ) {
     enum class Mode { ALL, DIRECT_AND_MENTIONS, NOTHING }
 
@@ -31,7 +31,10 @@ internal class Notifier(
         get() = Mode.entries.firstOrNull { it.name == prefs.getString(KEY_MODE, null) } ?: Mode.DIRECT_AND_MENTIONS
         set(value) = prefs.edit().putString(KEY_MODE, value.name).apply()
 
-    /** Takes each new chat list: notifies what is new since the last one, except in [reading], and keeps the toolbar count. */
+    /**
+     * Takes each new chat list: notifies what is new since the last one, except in [reading], and keeps the toolbar
+     * count.
+     */
     fun update(
         rooms: List<RoomSummary>,
         reading: String?,

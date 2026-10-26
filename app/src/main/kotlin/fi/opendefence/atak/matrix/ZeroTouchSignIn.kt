@@ -9,7 +9,7 @@ import fi.opendefence.atak.matrix.core.ServerName
 import java.util.concurrent.Executors
 
 /**
- * Zero-touch sign-in's steps in ATAK's process (PLAN.md S12; docs/security/zero-touch-sign-in.md): ask matrixrmapi
+ * Zero-touch sign-in's steps in ATAK's process (; docs/security/zero-touch-sign-in.md): ask matrixrmapi
  * with the TAK certificate of the connected server ([ZeroTouch]), hand the session to the Matrix process, renew it
  * when asked, revoke it at sign-out. Network work runs on its own thread; results come back on the UI thread.
  */

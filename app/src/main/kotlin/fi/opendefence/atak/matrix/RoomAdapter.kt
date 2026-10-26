@@ -13,9 +13,9 @@ import fi.opendefence.atak.matrix.ipc.RoomSummary
 import java.text.DateFormat
 
 /**
- * The chat list's rows (docs/ux.md, Chats): avatar, name, time, the latest message and the unread count, by name or,
- * as the user chooses, as the server orders them by recent activity (PLAN.md S21). Below them, under a heading, the
- * rooms the user's space offers to join, by name.
+ * The chat list's rows (docs/features.md, Chat list): avatar, name, time, the latest message and the unread count, by
+ * name or, as the user chooses, as the server orders them by recent activity (docs/features.md, Chat list). Below them,
+ * under a heading, the rooms the user's space offers to join, by name.
  */
 internal class RoomAdapter(
     private val context: Context,
@@ -39,7 +39,7 @@ internal class RoomAdapter(
             rebuild()
         }
 
-    /** Only rooms whose name has this in it: searching channels (docs/ux.md, Chats search). */
+    /** Only rooms whose name has this in it: searching channels (docs/features.md, Search). */
     var filter: String = ""
         set(value) {
             field = value

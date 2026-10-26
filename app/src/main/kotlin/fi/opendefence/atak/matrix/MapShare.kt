@@ -20,10 +20,11 @@ import fi.opendefence.atak.matrix.ipc.RoomSummary
 import gov.tak.api.widgets.IMapMenuButtonWidget
 
 /**
- * "Send to Matrix" on a map item's radial menu (PLAN.md R7; docs/ux.md: a map item offers "Send to…"): the user picks
- * a room, and the item goes there as a pin with its CoT. Only points, routes and drawings, as [CotRules.kind] allows:
- * never the user's own marker, a TAK contact, or a track. While ODMain answers, the same picker opens from ODMain's
- * Send to… instead (PLAN.md S19), and this adds no button of its own to an item that Send to… lists.
+ * "Send to Matrix" on a map item's radial menu (docs/features.md, Map items; docs/ux.md, principle 3):
+ * the user picks a room, and the item goes there as a pin with its CoT. Only points, routes and drawings, as
+ * [CotRules.kind] allows: never the user's own marker, a TAK contact, or a track. While ODMain answers, the same picker
+ * opens from ODMain's Send to… instead (docs/features.md, ODMain), and this adds no button of its own to an item that
+ * Send to… lists.
  */
 internal class MapShare(
     private val context: Context,

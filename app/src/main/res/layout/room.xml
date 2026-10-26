@@ -96,7 +96,8 @@
         tools:ignore="UselessParent">
 
         <!-- A tapped message: a card over the room in place of the composer, with quick reactions and what can be
-             done with the message, one action a row (docs/ux.md, Message actions). The room dims every other one. -->
+             done with the message, one action a row (docs/features.md, Rooms and messages). The room dims every
+             other one. -->
         <LinearLayout
             android:id="@+id/actions"
             android:layout_width="match_parent"
@@ -275,7 +276,7 @@
             android:src="@drawable/ic_close" />
     </LinearLayout>
 
-    <!-- Attach: the camera, a photo or a file, in place of the composer (docs/ux.md, Attach). -->
+    <!-- Attach: the camera, a photo or a file, in place of the composer (docs/ux.md, UX-14). -->
     <LinearLayout
         android:id="@+id/attach"
         android:layout_width="match_parent"

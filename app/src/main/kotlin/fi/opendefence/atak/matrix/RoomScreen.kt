@@ -33,9 +33,9 @@ import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 
 /**
- * The open room (docs/ux.md, Room, Attach and Message actions): its messages, the composer, and what a tap offers. A
- * reply, an edit, or a picked photo or file shows above the composer until it is sent or cancelled; the composer's
- * text goes with a photo or a file as its caption.
+ * The open room (docs/features.md, Rooms and messages; docs/ux.md, UX-14): its messages, the composer, and what a tap
+ * offers. A reply, an edit, or a picked photo or file shows above the composer until it is sent or cancelled; the
+ * composer's text goes with a photo or a file as its caption.
  */
 internal class RoomScreen(
     private val context: Context,
@@ -157,7 +157,7 @@ internal class RoomScreen(
             showContext()
         }
         onClick(view.findViewById(R.id.back)) { if (threadRoot != null) leaveThread() else back() }
-        // The room's info, from its name or the button beside it (PLAN.md S11).
+        // The room's info, from its name or the button beside it (docs/features.md, Room management).
         onClick(title) { roomId?.let(onInfo) }
         onClick(view.findViewById(R.id.room_info)) { roomId?.let(onInfo) }
         onClick(view.findViewById(R.id.room_call)) { roomId?.let(::call) }
@@ -167,7 +167,7 @@ internal class RoomScreen(
         sendButton.background = null
         composer.addView(sendButton, LinearLayout.LayoutParams(size, size))
         onClick(sendButton) { send(false) }
-        // Hold Send: a photo at its original size, still re-encoded without its metadata (docs/ux.md, Attach).
+        // Hold Send: a photo at its original size, still re-encoded without its metadata (docs/ux.md, UX-14).
         sendButton.setOnLongClickListener(
             object : View.OnLongClickListener {
                 override fun onLongClick(v: View): Boolean {
@@ -331,8 +331,9 @@ internal class RoomScreen(
     }
 
     /**
-     * The Call button, and Call in the chat list's header once the direct chat is open (PLAN.md S21): a direct message
-     * offers voice or video; a room's call starts or joins with Element Call's own lobby (docs/ux.md UX-10).
+     * The Call button, and Call in the chat list's header once the direct chat is open (docs/features.md, Chat list): a
+     * direct message offers voice or video; a room's call starts or joins with Element Call's own lobby (docs/ux.md
+     * UX-10).
      */
     fun call(id: String) {
         if (!direct) return link.openCall(id, true)
@@ -373,7 +374,7 @@ internal class RoomScreen(
         listen(opened)
     }
 
-    // A thread of the room, in the same pane: its first message, then its replies (PLAN.md S7b).
+    // A thread of the room, in the same pane: its first message, then its replies (docs/features.md, Threads).
     private fun openThread(root: MessageItem) {
         val id = roomId ?: return
         if (!root.id.startsWith("$")) return
@@ -441,7 +442,7 @@ internal class RoomScreen(
         )
     }
 
-    // An attachment the Matrix process did not send says so here (PLAN.md S18).
+    // An attachment the Matrix process did not send says so here (docs/features.md, Video).
     private fun notSent(
         name: String,
         why: Int,

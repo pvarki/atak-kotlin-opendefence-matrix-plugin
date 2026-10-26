@@ -18,10 +18,10 @@ import fi.opendefence.atak.matrix.ipc.RoomSummary
 import fi.opendefence.atak.matrix.ipc.SearchHit
 
 /**
- * Search from the chat list (docs/ux.md, Chats). A button in the header names what it searches, Channels at first;
- * tapped, it opens a field with the three scopes. Channels filters the user's rooms and the ones they may join, and
- * offers the chat list's order, A–Z or Recent, kept on this device (PLAN.md S21). People asks the server's directory,
- * and Contents asks the index the Matrix process keeps of the messages it decrypted.
+ * Search from the chat list (docs/features.md, Search). A button in the header names what it searches, Channels at
+ * first; tapped, it opens a field with the three scopes. Channels filters the user's rooms and the ones they may join,
+ * and offers the chat list's order, A–Z or Recent, kept on this device (docs/features.md, Chat list). People asks the
+ * server's directory, and Contents asks the index the Matrix process keeps of the messages it decrypted.
  */
 internal class ChatSearch(
     private val context: Context,

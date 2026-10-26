@@ -16,9 +16,9 @@ import fi.opendefence.atak.matrix.core.CotRules.Refusal
 import fi.opendefence.atak.matrix.ipc.MessageItem
 
 /**
- * "On map" for a map item someone shared to a room (PLAN.md R7). ATAK's own CoT parser reads it, [CotRules] decides,
- * and only then does it go to ATAK's internal dispatcher: onto this map, never on to TAK Server. The item says who
- * shared it, and ODMatrix remembers the sender so only they can move it later.
+ * "On map" for a map item someone shared to a room (docs/features.md, Map items). ATAK's own CoT parser reads it,
+ * [CotRules] decides, and only then does it go to ATAK's internal dispatcher: onto this map, never on to TAK Server.
+ * The item says who shared it, and ODMatrix remembers the sender so only they can move it later.
  */
 internal object CotImport {
     private const val SENDER = "fi.opendefence.matrix.sender"

@@ -112,7 +112,8 @@ fun versionCodeOf(
 android {
     namespace = "fi.opendefence.atak.matrix"
     compileSdk = 36
-    // ATAK's key-carrying socket factory extends Apache's, which ATAK loads at runtime; TakKeySockets compiles against it.
+    // ATAK's key-carrying socket factory extends Apache's, which ATAK loads at runtime; TakKeySockets compiles against
+    // it.
     useLibrary("org.apache.http.legacy")
     defaultConfig {
         minSdk = 28 // the Matrix process's CallerGate needs Android 9
@@ -120,8 +121,9 @@ android {
         // From gradle.properties: TPP builds have no .git, so never takdev's git-based versions.
         versionName = pluginVersion
         versionCode = versionCodeOf(pluginVersion, atakVersion)
-        buildConfigField("String", "PLUGIN_VERSION", "\"$pluginVersion\"") // the version ODMain shows (PLAN.md S19)
-        ndk { abiFilters += "arm64-v8a" } // the Matrix SDK's native library, for 64-bit ARM only (PLAN.md B6)
+        // The version ODMain shows (docs/features.md, ODMain).
+        buildConfigField("String", "PLUGIN_VERSION", "\"$pluginVersion\"")
+        ndk { abiFilters += "arm64-v8a" } // the Matrix SDK's native library, for 64-bit ARM only (docs/decisions.md B6)
     }
     buildFeatures { buildConfig = true }
     flavorDimensions += "application"
@@ -199,7 +201,8 @@ androidComponents.onVariants { variant ->
                         it.getAttributeNS(ns, "exported") !in setOf("", "false")
                     }
                 val permissions = names("uses-permission", "uses-permission-sdk-23")
-                // ATAK's plugin stub, and the Matrix process's binder and OAuth redirect (PLAN.md §5); nothing else.
+                // ATAK's plugin stub, and the Matrix process's binder and OAuth redirect (docs/architecture.md);
+                // nothing else.
                 val allowed =
                     setOf(
                         "com.atakmap.app.component",
@@ -207,9 +210,9 @@ androidComponents.onVariants { variant ->
                         "fi.opendefence.atak.matrix.service.LoginActivity",
                     )
                 check(exported == allowed) { "Exported components: $exported" }
-                // The Matrix process's network; then calls (PLAN.md S13): the microphone and camera, audio routing, the
-                // call notifications and the ring's full screen, and the foreground service that keeps a call going
-                // behind the map.
+                // The Matrix process's network; then calls (docs/features.md, Calls): the microphone and camera, audio
+                // routing, the call notifications and the ring's full screen, and the foreground service that keeps a
+                // call going behind the map.
                 val requested =
                     setOf("INTERNET", "RECORD_AUDIO", "CAMERA", "MODIFY_AUDIO_SETTINGS", "POST_NOTIFICATIONS") +
                         setOf("USE_FULL_SCREEN_INTENT", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MICROPHONE") +
