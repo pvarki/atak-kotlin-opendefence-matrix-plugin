@@ -83,7 +83,7 @@ ODMatrix ships one APK per ATAK line (major.minor), from one source tree. TPP bu
 5.6 is the main line because Google Play ships it. `atak-5.8` differs from `main` in `atakVersion=5.8.0` alone and
 never gets a change of its own: every change lands on `main` first. A maintainer with admin rights creates
 `atak-5.8` once, from `main`, with the commit that sets `atakVersion=5.8.0`. A line's first release tag waits for a
-reviewed sweep of its main.jar into the deny rules (AGENTS.md, Gotchas).
+reviewed sweep of its main.jar into the deny rules (AGENTS.md, Gotchas); 5.6's and 5.8's are done.
 
 TPP fetches takdev and the SDK from artifacts.tak.gov, which only US government personnel can reach, so nobody here
 can record their hashes. `gradle/verification-metadata.xml` trusts exactly those coordinates at each line's pinned

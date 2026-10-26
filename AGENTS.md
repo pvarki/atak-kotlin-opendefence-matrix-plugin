@@ -109,10 +109,9 @@ this repository: its source archive goes to TAK.gov.
   repo only. Nobody here can hash them, so `gradle/verification-metadata.xml` trusts exactly those pins for each
   line (README, Release); the `gradle-verification-strict` hook accepts no other trust.
 - Both ATAK lines check against one rules file and one set of surface locks, and a line needs a reviewed sweep of its
-  main.jar into the rules before its first tag. The ATAK rules are swept against main.jar 5.6.0.18, plus 5.8's second
-  key-carrying factory; 5.8 adds other equivalents they do not name, such as `com/atakmap/comms/authflow/`. A name
-  that only 5.8 has fails the 5.6 gate and release build, and a lock line that only a 5.8 build writes shows in
-  review.
+  main.jar into the rules before its first tag. The ATAK rules are swept against main.jar 5.6.0.18 and 5.8.0.7 (both
+  reviewed 2026-10-26). A name that only 5.8 has fails the 5.6 gate and release build, and a lock line that only a
+  5.8 build writes shows in review.
 - Gradle never verifies `files()`, `fileTree()` or `apply(from)`; the fences refuse them, apart from takdev's
   hash-checked jar.
 - Use `object :`, never SAM lambdas, in ATAK callbacks. Never add `proguard-android-optimize.txt`.
