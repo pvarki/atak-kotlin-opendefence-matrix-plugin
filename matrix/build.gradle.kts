@@ -38,8 +38,9 @@ android {
     }
     buildTypes {
         // The ATAK signers CallerGate admits, as SHA-256. Debug: the SDK's development key, which signs developer ATAK
-        // and is public, so debug builds belong on test handsets only. Release: none until the production ATAK
-        // signer is known, so a release build refuses every caller (fails closed).
+        // and is public, so debug builds belong on test handsets only. Release: the production ATAK-CIV key
+        // ("O=ATAK Development Group"), read from the Google Play build 5.6.0.12 with `apksigner verify --print-certs`.
+        // An ATAK signed by any other key is refused (fails closed).
         debug {
             buildConfigField(
                 "String",
@@ -52,7 +53,11 @@ android {
             buildConfigField("String", "ELEMENT_CALL_URL", "\"$devElementCall\"")
         }
         release {
-            buildConfigField("String", "ATAK_SIGNERS", "\"\"")
+            buildConfigField(
+                "String",
+                "ATAK_SIGNERS",
+                "\"94:CF:4B:AC:08:AC:FD:8A:90:DD:FC:E8:8F:57:72:21:5A:E0:63:98:33:D5:DD:8B:FE:3F:D6:81:9C:89:61:DA\"",
+            )
             buildConfigField("String", "ELEMENT_CALL_URL", "\"\"")
         }
     }

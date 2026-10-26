@@ -10,9 +10,9 @@ Element X on a second account. Nothing is released yet. Calls wait for a deploym
 
 ## Before the first release
 
-1. **Pin the production ATAK signers.** Release builds admit no ATAK until the SHA-256 of the production ATAK
-   signing certificate (Play Store and TAK.gov builds) is set as `ATAK_SIGNERS` in `matrix/build.gradle.kts`.
-   Without it, a release build loads but cannot reach the Matrix process.
+1. **Check the TAK.gov ATAK-CIV's signer.** Release builds admit only ATAK signed by the production key of the Google
+   Play build (`ATAK_SIGNERS` in `matrix/build.gradle.kts`). If the TAK.gov download is signed by another key, add its
+   SHA-256 there; otherwise a release build loads in that ATAK but cannot reach the Matrix process.
 2. **TAK.gov Third-Party Pipeline.** Submit the source archive of a tag (README, Release). Still to learn from the
    first submission: whether TPP accepts a plugin that ships a prebuilt native library (the Matrix SDK), whether its
    build hosts can fetch the dependencies under strict verification, and which build mode it uses.
