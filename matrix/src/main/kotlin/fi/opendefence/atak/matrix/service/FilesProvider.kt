@@ -16,7 +16,7 @@ import java.io.FileNotFoundException
 import java.net.URLConnection
 
 /**
- * Files the user opens, served from this process's private storage to the app that shows them (crown jewels, PD): a
+ * Files the user opens, served from this process's private storage to the app that shows them: a
  * decrypted file never lands in shared storage. Not exported; the plugin grants one file at a time, read only, through
  * the PendingIntent [viewer] makes. Media sweeps the files at start and at sign-out.
  */
@@ -98,7 +98,7 @@ class FilesProvider : ContentProvider() {
             mime: String,
         ): PendingIntent {
             val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            // ATAK's importer can take data packages and settings; it comes in 1.x behind a confirmation (PLAN.md R5).
+            // ATAK's importer can take data packages and settings; map files reach it only as checked overlays.
             val atak =
                 context.packageManager
                     .queryIntentActivities(view, 0)

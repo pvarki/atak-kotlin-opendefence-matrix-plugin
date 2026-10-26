@@ -14,8 +14,8 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
 /**
- * Live location shares in the rooms the user is in (PLAN.md S14), through the SDK's per-room observer. ATAK's side
- * gets them all, at most every [EVERY_MS], and decides what reaches the map.
+ * Live location shares in the rooms the user is in (docs/features.md, Live locations), through the SDK's per-room
+ * observer. ATAK's side gets them all, at most every [EVERY_MS], and decides what reaches the map.
  */
 internal object LiveShares {
     private const val EVERY_MS = 5_000L

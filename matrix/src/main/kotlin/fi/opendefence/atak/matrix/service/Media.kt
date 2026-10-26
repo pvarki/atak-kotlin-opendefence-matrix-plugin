@@ -14,15 +14,16 @@ import java.nio.ByteBuffer
 import java.util.UUID
 
 /**
- * Images and files (PLAN.md §5, S6). Untrusted bytes are parsed only in this process: received images go to ATAK as
- * raw pixels, and a photo going out is decoded, scaled and re-encoded here, which drops its metadata, GPS included
- * (PLAN.md §6, attack 2). A position goes out only through R6.
+ * Images and files (docs/features.md, Images and files; docs/architecture.md). Untrusted bytes are parsed only in this
+ * process: received images go to ATAK as raw pixels, and a photo going out is decoded, scaled and re-encoded here,
+ * which drops its metadata, GPS included (docs/security.md, attack 2). A position goes out only under the location
+ * rules.
  */
 internal object Media {
     // Larger downloads are not decoded for display; the file view still opens them.
     const val MAX_IMAGE_BYTES = 30L * 1024 * 1024
 
-    // What is copied in to send, at most; the server's own limit applies too (PLAN.md S18).
+    // What is copied in to send, at most; the server's own limit applies too (docs/features.md, Video).
     const val MAX_SEND_BYTES = 100L * 1024 * 1024
     private const val SENT_QUALITY = 80
     private const val ORIGINAL_QUALITY = 92

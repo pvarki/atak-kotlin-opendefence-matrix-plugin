@@ -1,7 +1,7 @@
 package fi.opendefence.atak.matrix.ipc;
 
-// One live location share in a room the user is in (PLAN.md S14), as the SDK reports it. Untrusted: ATAK's side holds
-// it to LiveLocations' rules before anything goes on the map.
+// One live location share in a room the user is in (docs/features.md, Live locations), as the SDK reports it.
+// Untrusted: ATAK's side holds it to LiveLocations' rules before anything goes on the map.
 parcelable LiveShare {
     String userId;
     String name;

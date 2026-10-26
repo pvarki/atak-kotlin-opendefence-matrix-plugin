@@ -1,7 +1,7 @@
 package fi.opendefence.atak.matrix.ipc;
 
-// A received KML, KMZ or GPX file, checked in the Matrix process (PLAN.md S17, B19). Only checked bytes cross: for a
-// KMZ, repacked from the entries that passed.
+// A received KML, KMZ or GPX file, checked in the Matrix process (docs/features.md, Map overlays; docs/decisions.md
+// B19). Only checked bytes cross: for a KMZ, repacked from the entries that passed.
 parcelable OverlayFile {
     const int PASSED = 0;
     const int NOT_AN_OVERLAY = 1;

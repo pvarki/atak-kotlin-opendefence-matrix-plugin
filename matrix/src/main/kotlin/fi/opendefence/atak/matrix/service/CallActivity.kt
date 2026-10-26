@@ -33,11 +33,11 @@ import android.window.OnBackInvokedDispatcher
 import org.json.JSONObject
 
 /**
- * The call screen (PLAN.md S13, B17): Element Call, from the deployment's `call.<domain>`, in a web view of its own
- * process, `:call`. It is not exported; ATAK opens it through the PendingIntent MatrixService hands out. The page talks
- * to the Matrix process's widget driver through CallService, in widget API messages only: it never holds the Matrix
- * token. This class and its Page and Chrome are the only ones allowed android.webkit
- * (gradle/class-scan-exceptions-matrix.txt).
+ * The call screen (docs/features.md, Calls; docs/decisions.md B17): Element Call, from the deployment's
+ * `call.<domain>`, in a web view of its own process, `:call`. It is not exported; ATAK opens it through the
+ * PendingIntent MatrixService hands out. The page talks to the Matrix process's widget driver through CallService, in
+ * widget API messages only: it never holds the Matrix token. This class and its Page and Chrome are the only ones
+ * allowed android.webkit (gradle/class-scan-exceptions-matrix.txt).
  */
 class CallActivity : Activity() {
     private lateinit var web: WebView
@@ -48,7 +48,7 @@ class CallActivity : Activity() {
     private var asking = false
     private var widgetId: String? = null
 
-    // Element Call is a script: the reviewed relaxation of PLAN.md B17 (docs/security/calls.md).
+    // Element Call is a script: the reviewed relaxation of docs/decisions.md B17 (docs/security/calls.md).
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -226,7 +226,8 @@ call.src=${JSONObject.quote(url)};
             runCatching { service?.ready(widget) }
         }
 
-        // Element Call's page itself did not load: this deployment does not serve it (P14), or cannot be reached.
+        // Element Call's page itself did not load: this deployment does not serve it (docs/platform.md, P14), or cannot
+        // be reached.
         override fun onReceivedError(
             view: WebView,
             request: WebResourceRequest,

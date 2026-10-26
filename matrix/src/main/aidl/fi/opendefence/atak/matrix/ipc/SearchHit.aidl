@@ -1,6 +1,6 @@
 package fi.opendefence.atak.matrix.ipc;
 
-// A message whose contents match a search (docs/ux.md, Chats search): where it is, who sent it, and what it says.
+// A message whose contents match a search (docs/features.md, Search): where it is, who sent it, and what it says.
 // Kinds are RoomSummary's.
 parcelable SearchHit {
     String roomId;

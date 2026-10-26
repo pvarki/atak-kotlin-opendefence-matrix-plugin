@@ -1,6 +1,7 @@
 package fi.opendefence.atak.matrix.ipc;
 
-// Where the user is as they send (PLAN.md R6): ATAK's self position, and its text in the user's coordinate format.
+// Where the user is as they send (docs/features.md, Location on messages): ATAK's self position, and its text in the
+// user's coordinate format.
 parcelable Origin {
     double lat;
     double lon;

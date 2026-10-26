@@ -9,8 +9,8 @@ import org.matrix.rustcomponents.sdk.RoomType
 import org.matrix.rustcomponents.sdk.SpaceRoom
 
 /**
- * The deployment's space and the rooms it offers that the user has not joined (PLAN.md S11). Only rooms anyone, or any
- * member of the space, may join: the rest need an invite. Other spaces stay in Element X.
+ * The deployment's space and the rooms it offers that the user has not joined (docs/features.md, Room management). Only
+ * rooms anyone, or any member of the space, may join: the rest need an invite. Other spaces stay in Element X.
  */
 internal object Spaces {
     // A Matrix room id: '!' then an opaque id and the server name.

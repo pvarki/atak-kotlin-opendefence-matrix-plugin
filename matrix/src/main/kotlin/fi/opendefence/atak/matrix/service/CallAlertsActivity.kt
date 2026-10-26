@@ -13,9 +13,9 @@ import android.provider.Settings
 import fi.opendefence.atak.matrix.ipc.IMatrixService
 
 /**
- * Lets calls ring on this phone (PLAN.md S13): asks for the plugin's notifications, and on Android 14 and later opens
- * the setting for its full-screen ring. It shows nothing of its own, is not exported, and opens only through the
- * PendingIntent MatrixService hands ATAK's side when the user taps Allow.
+ * Lets calls ring on this phone (docs/features.md, Calls): asks for the plugin's notifications, and on Android 14 and
+ * later opens the setting for its full-screen ring. It shows nothing of its own, is not exported, and opens only
+ * through the PendingIntent MatrixService hands ATAK's side when the user taps Allow.
  */
 class CallAlertsActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {

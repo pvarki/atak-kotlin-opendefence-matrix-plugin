@@ -22,10 +22,10 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
- * Rings for an incoming direct-message call (PLAN.md S13, docs/ux.md UX-10), for as long as CallRing says: a call
- * notification with Answer and Decline, and on a locked phone the ring screen. Answer opens the call screen; Decline
- * tells the caller and stops. Nothing here joins a call: only the user's Answer does. It holds the application's
- * context, which lives as long as this process, and nothing shorter-lived.
+ * Rings for an incoming direct-message call (docs/features.md, Calls, docs/ux.md UX-10), for as long as CallRing says:
+ * a call notification with Answer and Decline, and on a locked phone the ring screen. Answer opens the call screen;
+ * Decline tells the caller and stops. Nothing here joins a call: only the user's Answer does. It holds the
+ * application's context, which lives as long as this process, and nothing shorter-lived.
  */
 @SuppressLint("StaticFieldLeak")
 internal object Ringer {

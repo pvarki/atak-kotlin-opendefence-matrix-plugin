@@ -14,9 +14,10 @@ import org.matrix.rustcomponents.sdk.VerificationState
 import org.matrix.rustcomponents.sdk.VerificationStateListener
 
 /**
- * This device's end-to-end encryption (PLAN.md R4, B4): its verification, the account's recovery, and emoji
- * verification with the user's other devices. Secrets stay in this process: ATAK learns only the states, and
- * SecurityActivity, here, does everything that shows or takes a recovery key (JM).
+ * This device's end-to-end encryption (docs/features.md, Encryption and verification; docs/decisions.md B4): its
+ * verification, the account's recovery, and emoji verification with the user's other devices. Secrets stay in this
+ * process: ATAK learns only the states, and SecurityActivity, here, does everything that shows or takes a recovery key
+ * (JM).
  */
 internal object Security {
     enum class Stage { IDLE, REQUESTED, INCOMING, STARTING, COMPARING, DONE, CANCELLED, FAILED }
@@ -129,8 +130,8 @@ internal object Security {
                 Matrix.background { controller().acknowledgeVerificationRequest(details.senderProfile.userId, details.flowId) }
             }
 
-            // The request is ready. Only the side that asked starts the emoji exchange; the side that accepted waits for
-            // it, so the two never race to start one each.
+            // The request is ready. Only the side that asked starts the emoji exchange; the side that accepted waits
+            // for it, so the two never race to start one each.
             override fun didAcceptVerificationRequest() {
                 val asked = flow.stage == Stage.REQUESTED
                 setFlow(Stage.STARTING)

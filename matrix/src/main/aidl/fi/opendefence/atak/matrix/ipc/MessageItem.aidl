@@ -1,10 +1,11 @@
 package fi.opendefence.atak.matrix.ipc;
 
-// One row of a room's timeline (PLAN.md §8 S5): a message, a call notice, or a day divider. Kinds are RoomSummary's.
+// One row of a room's timeline (docs/features.md, Rooms and messages): a message, a call notice, or a day divider.
+// Kinds are RoomSummary's.
 parcelable MessageItem {
     const int DAY = 100;
 
-    // A call notice's body (kind RoomSummary.CALL, PLAN.md S13): how the call went.
+    // A call notice's body (kind RoomSummary.CALL, docs/features.md, Calls): how the call went.
     const String CALL_VOICE = "voice";
     const String CALL_VIDEO = "video";
     const String CALL_DECLINED = "declined";
@@ -37,7 +38,7 @@ parcelable MessageItem {
     boolean[] reactionMine;
     // How many others have read up to here.
     int readBy;
-    // Where the sender was (PLAN.md R6), when the message says and it is a valid position.
+    // Where the sender was (docs/features.md, Location on messages), when the message says and it is a valid position.
     boolean located;
     double lat;
     double lon;
@@ -50,12 +51,13 @@ parcelable MessageItem {
     long duration;
     // How many replies the thread this message starts has; 0 when it starts none.
     int threadReplies;
-    // A shared map item's CoT (PLAN.md R7), as the sender's message carries it, at most 16 KiB; "" for none. Untrusted:
-    // ATAK's side parses it with ATAK's own CoT parser and checks it before anything goes on the map.
+    // A shared map item's CoT (docs/features.md, Map items), as the sender's message carries it, at most 16 KiB; "" for
+    // none. Untrusted: ATAK's side parses it with ATAK's own CoT parser and checks it before anything goes on the map.
     String cot;
-    // A poll (kind RoomSummary.POLL, PLAN.md S15): body is its question. Its answers' ids and texts, in order; for each
-    // person who voted, their id in pollVoters and their choices in pollChoices, as answer ids joined by ' '; how many
-    // choices each may make; whether results show before it ends; whether it has ended. Untrusted, counted in :core.
+    // A poll (kind RoomSummary.POLL, docs/features.md, Polls): body is its question. Its answers' ids and texts, in
+    // order; for each person who voted, their id in pollVoters and their choices in pollChoices, as answer ids joined
+    // by ' '; how many choices each may make; whether results show before it ends; whether it has ended. Untrusted,
+    // counted in :core.
     String[] pollAnswerIds;
     String[] pollAnswers;
     String[] pollVoters;

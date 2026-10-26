@@ -4,7 +4,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-/** The ring's Decline (PLAN.md S13). Not exported: only the ring notification's PendingIntent reaches it. */
+/**
+ * The ring's Decline (docs/features.md, Calls). Not exported: only the ring notification's PendingIntent reaches it.
+ */
 class RingReceiver : BroadcastReceiver() {
     override fun onReceive(
         context: Context,

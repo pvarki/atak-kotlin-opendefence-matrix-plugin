@@ -11,9 +11,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /**
- * The ring on a locked or sleeping phone (PLAN.md S13, docs/ux.md UX-10): who calls, Answer and Decline. It runs in
- * the Matrix process, is not exported, and opens only from the ring notification. It never answers by itself, and it
- * closes when the ring stops.
+ * The ring on a locked or sleeping phone (docs/features.md, Calls, docs/ux.md UX-10): who calls, Answer and Decline. It
+ * runs in the Matrix process, is not exported, and opens only from the ring notification. It never answers by itself,
+ * and it closes when the ring stops.
  */
 class RingActivity : Activity() {
     private var roomId = ""

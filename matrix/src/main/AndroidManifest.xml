@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Calls (PLAN.md S13): the call screen asks for them at the first call. -->
+    <!-- Calls (docs/features.md, Calls): the call screen asks for them at the first call. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
@@ -23,7 +23,8 @@
     </queries>
 
     <application>
-        <!-- The call screen's web view (PLAN.md S13): no Safe Browsing lookups to Google, no usage metrics. -->
+        <!-- The call screen's web view (docs/features.md, Calls): no Safe Browsing lookups to Google, no usage metrics.
+             -->
         <meta-data
             android:name="android.webkit.WebView.EnableSafeBrowsing"
             android:value="false" />
@@ -33,7 +34,7 @@
 
         <!-- The plugin's own process: the SDK's JNA and native code never load in ATAK. No permission can guard it: ATAK
              and the plugin have different signers, and ATAK requests no permission of ours. CallerGate checks the
-             caller's UID and ATAK's signer on every transaction instead (PLAN.md §6, attack 3). -->
+             caller's UID and ATAK's signer on every transaction instead (docs/security.md, attack 3). -->
         <service
             android:name="fi.opendefence.atak.matrix.service.MatrixService"
             android:exported="true"
@@ -57,16 +58,16 @@
         </activity>
 
         <!-- Shows or takes the recovery key, and runs emoji verification. Not exported: ATAK opens it only through
-             the PendingIntent MatrixService hands out (PLAN.md B4). -->
+             the PendingIntent MatrixService hands out (docs/decisions.md B4). -->
         <activity
             android:name="fi.opendefence.atak.matrix.service.SecurityActivity"
             android:exported="false"
             android:process=":matrix"
             android:theme="@android:style/Theme.DeviceDefault" />
 
-        <!-- Calls (PLAN.md S13). The call screen runs Element Call in a web view, in a process of its own, and talks to
-             the Matrix process through CallService. Neither is exported: ATAK opens the screen through the
-             PendingIntent MatrixService hands out, and only the plugin's own UID binds the service. -->
+        <!-- Calls (docs/features.md, Calls). The call screen runs Element Call in a web view, in a process of its own,
+             and talks to the Matrix process through CallService. Neither is exported: ATAK opens the screen through
+             the PendingIntent MatrixService hands out, and only the plugin's own UID binds the service. -->
         <service
             android:name="fi.opendefence.atak.matrix.service.CallService"
             android:exported="false"
@@ -90,8 +91,8 @@
             android:foregroundServiceType="microphone|camera"
             android:process=":call" />
 
-        <!-- Asks for what lets calls ring here (PLAN.md S13). Not exported: ATAK opens it through MatrixService's
-             PendingIntent when the user taps Allow. -->
+        <!-- Asks for what lets calls ring here (docs/features.md, Calls). Not exported: ATAK opens it through
+             MatrixService's PendingIntent when the user taps Allow. -->
         <activity
             android:name="fi.opendefence.atak.matrix.service.CallAlertsActivity"
             android:excludeFromRecents="true"
@@ -99,8 +100,8 @@
             android:process=":matrix"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
-        <!-- An incoming call's ring (PLAN.md S13): the screen a locked phone shows, and Decline. Neither is exported:
-             only the ring notification's PendingIntents reach them. -->
+        <!-- An incoming call's ring (docs/features.md, Calls): the screen a locked phone shows, and Decline. Neither
+             is exported: only the ring notification's PendingIntents reach them. -->
         <activity
             android:name="fi.opendefence.atak.matrix.service.RingActivity"
             android:excludeFromRecents="true"

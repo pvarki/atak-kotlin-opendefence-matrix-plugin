@@ -18,9 +18,9 @@ import java.nio.ByteBuffer
 import java.time.Duration
 
 /**
- * A video the user sends (PLAN.md S18), remuxed: its video track and at most one audio track copied, sample by sample,
- * into a new container that carries none of the original's metadata, where it was recorded included. Nothing is
- * re-encoded. A video that cannot be remuxed is refused, never sent as it is.
+ * A video the user sends (docs/features.md, Video), remuxed: its video track and at most one audio track copied, sample
+ * by sample, into a new container that carries none of the original's metadata, where it was recorded included. Nothing
+ * is re-encoded. A video that cannot be remuxed is refused, never sent as it is.
  */
 internal object VideoRemux {
     private const val MIN_BUFFER = 8 * 1024 * 1024

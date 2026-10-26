@@ -64,8 +64,8 @@ import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 
 /**
- * The room open in ATAK's pane (PLAN.md §8 S5): its timeline as [MessageItem] rows, who is typing, and what the
- * user sends. One room at a time, all on one thread.
+ * The room open in ATAK's pane (docs/features.md, Rooms and messages): its timeline as [MessageItem] rows, who is
+ * typing, and what the user sends. One room at a time, all on one thread.
  */
 internal object OpenRoom {
     private const val PAGE: UShort = 30u
@@ -92,7 +92,7 @@ internal object OpenRoom {
     private const val MAX_VOICE_MS = 15 * 60_000L
     private const val MAX_WAVEFORM = 200
 
-    // The largest picture that crosses the binder (PLAN.md §5).
+    // The largest picture that crosses the binder (docs/architecture.md).
     private const val MAX_EDGE = 1280
 
     private val work = Executors.newSingleThreadExecutor { Thread(it, "odmatrix-room") }
@@ -112,7 +112,10 @@ internal object OpenRoom {
     // Per room, where and when the last Element X location line went: the rule in Position.lineDue.
     private val lastLines = HashMap<String, Pair<Position, Long>>()
 
-    /** Opens a room, or one of its threads when [threadRoot] names the thread's first message (PLAN.md S7b). */
+    /**
+     * Opens a room, or one of its threads when [threadRoot] names the thread's first message (docs/features.md,
+     * Threads).
+     */
     fun open(
         roomId: String,
         to: ITimelineListener,
@@ -154,7 +157,8 @@ internal object OpenRoom {
         tell { onPositionRule(positionAllowed) }
     }
 
-    // PLAN.md R6: a position goes only into an encrypted room whose members are all on our server.
+    // docs/features.md, Location on messages: a position goes only into an encrypted room whose members are all on our
+    // server.
     private suspend fun mayCarryPosition(of: Room): Boolean {
         if (!of.isEncrypted()) return false
         val ours = me.substringAfter(':')
@@ -223,8 +227,9 @@ internal object OpenRoom {
             .put("m.in_reply_to", answers ?: JSONObject().put("event_id", latest))
     }
 
-    // The position a message carries (PLAN.md R6), and its text with the line Element X users see, only when the
-    // sender has moved or it has been a while. A photo's caption can be that line alone; a voice message has no text.
+    // The position a message carries (docs/features.md, Location on messages), and its text with the line Element X
+    // users see, only when the sender has moved or it has been a while. A photo's caption can be that line alone; a
+    // voice message has no text.
     private fun located(
         text: String,
         from: Origin?,
@@ -249,8 +254,8 @@ internal object OpenRoom {
     }
 
     /**
-     * Sends a photo or a file (PLAN.md S6). The copy, decoding and re-encoding run on their own thread, so the room
-     * keeps updating; the SDK queues the upload, and the scratch copy goes once it has.
+     * Sends a photo or a file (docs/features.md, Images and files). The copy, decoding and re-encoding run on their own
+     * thread, so the room keeps updating; the SDK queues the upload, and the scratch copy goes once it has.
      */
     fun sendMedia(
         data: ParcelFileDescriptor,
@@ -306,8 +311,9 @@ internal object OpenRoom {
     }
 
     /**
-     * Sends a voice message ATAK recorded (PLAN.md S7): Ogg/Opus, or AAC where Android has no Opus encoder, with its
-     * length and loudness for the waveform Element X draws. It carries the sender's position like any message.
+     * Sends a voice message ATAK recorded (docs/features.md, Voice messages): Ogg/Opus, or AAC where Android has no
+     * Opus encoder, with its length and loudness for the waveform Element X draws. It carries the sender's position
+     * like any message.
      */
     fun sendVoice(
         data: ParcelFileDescriptor,
@@ -347,8 +353,9 @@ internal object OpenRoom {
     }
 
     /**
-     * Shares a map item ATAK made into CoT (PLAN.md R7) to any of the user's rooms, open or not: an `m.location` pin
-     * for Element X, with the CoT beside it for ODMatrix. Tracks never come here; ATAK's side offers only map items.
+     * Shares a map item ATAK made into CoT (docs/features.md, Map items) to any of the user's rooms, open or not: an
+     * `m.location` pin for Element X, with the CoT beside it for ODMatrix. Tracks never come here; ATAK's side offers
+     * only map items.
      */
     fun shareCot(
         roomId: String,
@@ -370,7 +377,10 @@ internal object OpenRoom {
         into.sendWithExtraContent(messageEventContentNew(MessageType.Location(pin)), JSONObject().put(COT, cotXml).toString())
     }
 
-    /** An image message's picture as raw pixels of at most [maxPx] (PLAN.md §5); its thumbnail when [maxPx] is small. */
+    /**
+     * An image message's picture as raw pixels of at most [maxPx] (docs/architecture.md); its thumbnail when [maxPx] is
+     * small.
+     */
     fun image(
         itemId: String,
         maxPx: Int,
@@ -399,7 +409,8 @@ internal object OpenRoom {
 
     /**
      * An image's, a video's or a file's content, decrypted into this process's cache and handed over read only.
-     * ponytail: a video is fetched whole before it plays; the server's upload limit bounds it, add streaming if it drags
+     * ponytail: a video is fetched whole before it plays; the server's upload limit bounds it, add streaming if it
+     * drags
      */
     fun file(itemId: String): ParcelFileDescriptor? {
         val attached = answer("read a file") { attachedOf(eventOf(itemId)?.content ?: return@answer null) } ?: return null
@@ -425,8 +436,8 @@ internal object OpenRoom {
     }
 
     /**
-     * A KML, KMZ or GPX file message, checked by [Overlays] before ATAK sees a byte (PLAN.md S17, B19). Only the checked
-     * bytes are handed over, read only.
+     * A KML, KMZ or GPX file message, checked by [Overlays] before ATAK sees a byte (docs/features.md, Map overlays;
+     * docs/decisions.md B19). Only the checked bytes are handed over, read only.
      */
     fun overlay(itemId: String): OverlayFile {
         val result =
@@ -511,8 +522,8 @@ internal object OpenRoom {
     ) = background("edit") {
         val open = timeline ?: return@background
         val markdown = checkText(text)
-        // The location line Element X users saw stays (PLAN.md R6). ponytail: a message the server has not echoed yet
-        // has no event to read it from, so its edit goes without the line.
+        // The location line Element X users saw stays (docs/features.md, Location on messages). ponytail: a message the
+        // server has not echoed yet has no event to read it from, so its edit goes without the line.
         val original =
             if (itemId.startsWith("$")) runCatching { sentBodyOf(open.getEventTimelineItemByEventId(itemId).content) }.getOrNull() else null
         open.edit(
@@ -725,7 +736,8 @@ internal object OpenRoom {
         }
     }
 
-    // Element Call's notice of a call (PLAN.md S13): who started it, and whether it was voice, video, or declined.
+    // Element Call's notice of a call (docs/features.md, Calls): who started it, and whether it was voice, video, or
+    // declined.
     private fun call(
         event: EventTimelineItem,
         notice: TimelineItemContent.RtcNotification,
@@ -811,7 +823,8 @@ internal object OpenRoom {
         when (state) {
             is EventSendState.NotSentYet -> MessageItem.SENDING
 
-            // Recoverable: the network went; it goes again when the connection is back. Unrecoverable: the server refused.
+            // Recoverable: the network went; it goes again when the connection is back. Unrecoverable: the server
+            // refused.
             is EventSendState.SendingFailed -> if (state.isRecoverable) MessageItem.SENDING else MessageItem.FAILED
 
             else -> MessageItem.SENT
@@ -837,8 +850,8 @@ internal object OpenRoom {
         }
     }
 
-    // The sender's position, if their message carries a valid one (PLAN.md R6). An edit's JSON does not repeat it,
-    // so an edited message is read from its original.
+    // The sender's position, if their message carries a valid one (docs/features.md, Location on messages). An edit's
+    // JSON does not repeat it, so an edited message is read from its original.
     private fun locationOf(event: EventTimelineItem): Position? {
         val json = event.lazyProvider.latestJson() ?: return null
         return parseLocation(json) ?: event.lazyProvider
@@ -853,7 +866,7 @@ internal object OpenRoom {
         return (message.msgType as? MessageType.Location)?.content?.geoUri?.let(Position::parse)
     }
 
-    // The CoT a shared map item carries; "" for none, or for more than R7 allows.
+    // The CoT a shared map item carries; "" for none, or for more than the map-item rules allow.
     private fun cotOf(event: EventTimelineItem): String =
         runCatching {
             val json = event.lazyProvider.latestJson() ?: return ""

@@ -34,8 +34,8 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
 /**
- * The Matrix process's one client (PLAN.md §5): browser sign-in through MAS, the sealed session, restore, sync and
- * sign-out. All of it runs on one thread, in order. Listeners get every state change.
+ * The Matrix process's one client (docs/architecture.md): browser sign-in through MAS, the sealed session, restore,
+ * sync and sign-out. All of it runs on one thread, in order. Listeners get every state change.
  */
 internal object Matrix {
     const val SIGNED_OUT = 0
@@ -161,7 +161,7 @@ internal object Matrix {
             }
         }
 
-    /** The security states for ATAK: never a key, only what the pane shows (PLAN.md B4). */
+    /** The security states for ATAK: never a key, only what the pane shows (docs/decisions.md B4). */
     fun publishSecurity() {
         val waiting = Security.flow.stage == Security.Stage.INCOMING
         broadcast { onSecurity(verificationCode(), recoveryCode(), waiting) }
@@ -198,7 +198,8 @@ internal object Matrix {
                     runBlocking {
                         try {
                             require(hostname.matches(serverName)) { "not a server name" }
-                            // Signed in already, as after a restore that finished meanwhile: say so again, nothing failed.
+                            // Signed in already, as after a restore that finished meanwhile: say so again, nothing
+                            // failed.
                             client?.let {
                                 publish(SIGNED_IN, it.userId())
                                 return@runBlocking ""
@@ -302,7 +303,10 @@ internal object Matrix {
         sync = null
     }
 
-    /** The device zero-touch sign-in asks for (PLAN.md S12): made once and kept, so a renewal keeps its keys. */
+    /**
+     * The device zero-touch sign-in asks for (docs/security/zero-touch-sign-in.md): made once and kept, so a renewal
+     * keeps its keys.
+     */
     fun clientDevice(): String = work.submit(Callable { device() }).get()
 
     private fun device(): String {
@@ -319,11 +323,11 @@ internal object Matrix {
     /** matrixrmapi's session in use, for renewal and sign-out; "" when signed in otherwise, or not at all. */
     fun clientSession(): String = record?.clientSession.orEmpty()
 
-    /** The signed-in deployment's server name, or null: where its call page lives (PLAN.md S13). */
+    /** The signed-in deployment's server name, or null: where its call page lives (docs/features.md, Calls). */
     fun serverName(): String? = record?.serverName
 
     /**
-     * Adopts a session matrixrmapi issued (PLAN.md S12; docs/security/zero-touch-sign-in.md): the first sign-in of
+     * Adopts a session matrixrmapi issued (; docs/security/zero-touch-sign-in.md): the first sign-in of
      * this device, or the renewal of the session in use. Checked again here: ATAK's side checked it too. False when
      * it is not a session for this device, or it did not start.
      */
@@ -422,14 +426,15 @@ internal object Matrix {
         return ClientBuilder()
             .serverNameOrHomeserverUrl(server)
             .sqliteStore(SqliteStoreBuilder(data.path, cache.path).key(storeKey(keyFile)))
-            // Message search (docs/ux.md, Chats search): the decrypted text is indexed here, encrypted at rest.
+            // Message search (docs/features.md, Search): the decrypted text is indexed here, encrypted at rest.
             .withSearchIndexStore(File(data, "search").path, Search.password(storeKey(keyFile)))
             .slidingSyncVersionBuilder(if (restoring) SlidingSyncVersionBuilder.NATIVE else SlidingSyncVersionBuilder.DISCOVER_NATIVE)
-            .disableBuiltInRootCertificates() // PLAN.md B13: only TrustAnchors
+            .disableBuiltInRootCertificates() // docs/decisions.md B13: only TrustAnchors
             .addRootCertificates(TrustAnchors.der(extraCa))
             .setSessionDelegate(sessions)
             .userAgent(USER_AGENT)
-            .autoEnableCrossSigning(true) // a user's first device sets up their identity at sign-in (PLAN.md R4)
+            // A user's first device sets up their identity at sign-in (docs/features.md, Encryption and verification).
+            .autoEnableCrossSigning(true)
             .build()
     }
 

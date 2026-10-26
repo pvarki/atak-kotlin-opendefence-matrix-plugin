@@ -20,8 +20,9 @@ import org.matrix.rustcomponents.sdk.TimelineItemContent
 import java.util.concurrent.Executors
 
 /**
- * The chat list (PLAN.md §8 S5): the SDK's joined and invited rooms, most recent first, as [RoomSummary] rows. The
- * SDK sends changes; this keeps the rows in step and hands ATAK the whole list after each batch.
+ * The chat list (docs/features.md, Rooms and messages): the SDK's joined and invited rooms, most recent first, as
+ * [RoomSummary] rows. The SDK sends changes; this keeps the rows in step and hands ATAK the whole list after each
+ * batch.
  */
 internal object Rooms {
     // ponytail: one page of the 200 most recent rooms; add paging when a deployment has more

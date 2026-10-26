@@ -24,8 +24,9 @@ import org.matrix.rustcomponents.sdk.UserPowerLevelUpdate
 import uniffi.ruma_events.StateEventType
 
 /**
- * Making and running rooms in the deployment's space (PLAN.md S11). The server enforces every power level; what
- * [details] reports only decides what the pane offers. Ids and text from ATAK are checked before they reach the SDK.
+ * Making and running rooms in the deployment's space (docs/features.md, Room management). The server enforces every
+ * power level; what [details] reports only decides what the pane offers. Ids and text from ATAK are checked before they
+ * reach the SDK.
  */
 internal object RoomAdmin {
     private const val TAG = "OdMatrixRooms"
@@ -182,7 +183,8 @@ internal object RoomAdmin {
         )
     }
 
-    // The space new rooms go into: the deployment's, when the user may add rooms to it (PLAN.md S11).
+    // The space new rooms go into: the deployment's, when the user may add rooms to it (docs/features.md, Room
+    // management).
     private suspend fun deploymentSpace(client: Client): SpaceRoom? =
         Spaces.deployment(client)?.takeIf { space -> client.spaceService().editableSpaces().any { it.roomId == space.roomId } }
 

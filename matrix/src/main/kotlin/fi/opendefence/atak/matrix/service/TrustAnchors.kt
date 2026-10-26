@@ -6,8 +6,9 @@ import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 
 /**
- * The only roots the Matrix process trusts for TLS (PLAN.md B13): ISRG Root X1 and X2, which ship in the APK, plus a
- * deployment CA that the data package may deliver (P7). Everything else, the system store included, is refused.
+ * The only roots the Matrix process trusts for TLS (docs/decisions.md B13): ISRG Root X1 and X2, which ship in the APK,
+ * plus a deployment CA that the data package may deliver (docs/platform.md, P7). Everything else, the system store
+ * included, is refused.
  */
 object TrustAnchors {
     // SHA-256 96:BC:EC:06:...:BD:DF:08:C6 and 69:72:9B:8E:...:3C:CB:14:70; check with openssl when they change.

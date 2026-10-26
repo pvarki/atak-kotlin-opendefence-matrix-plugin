@@ -13,9 +13,10 @@ import android.os.Build
 import android.os.IBinder
 
 /**
- * Keeps a call going while its screen is not in front (PLAN.md S13). Android freezes a process in the background, and
- * gives the microphone and camera only to one in front or with a foreground service of that type. Its notification
- * brings the call back, or hangs up. It runs in the call screen's process, from the call's start to its end.
+ * Keeps a call going while its screen is not in front (docs/features.md, Calls). Android freezes a process in the
+ * background, and gives the microphone and camera only to one in front or with a foreground service of that type. Its
+ * notification brings the call back, or hangs up. It runs in the call screen's process, from the call's start to its
+ * end.
  */
 class CallForeground : Service() {
     override fun onStartCommand(

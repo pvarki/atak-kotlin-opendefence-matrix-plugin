@@ -1,7 +1,7 @@
 package fi.opendefence.atak.matrix.ipc;
 
-// One row of the chat list (PLAN.md §8 S5). The latest message's text crosses only for kind TEXT, FILE (its name) and
-// POLL (its question).
+// One row of the chat list (docs/features.md, Rooms and messages). The latest message's text crosses only for kind
+// TEXT, FILE (its name) and POLL (its question).
 parcelable RoomSummary {
     const int NONE = 0;
     const int TEXT = 1;
@@ -16,7 +16,7 @@ parcelable RoomSummary {
     const int OTHER = 10;
     const int CALL = 11;
     const int POLL = 12;
-    // A live location share (PLAN.md S14): body is "live" while it goes on, "" once it has ended.
+    // A live location share (docs/features.md, Live locations): body is "live" while it goes on, "" once it has ended.
     const int LIVE = 13;
 
     String id;
@@ -35,7 +35,8 @@ parcelable RoomSummary {
     boolean joinable;
     String space;
     int members;
-    // The room's call (PLAN.md S13): whether one is going, how many are in it, and whether they agree on video.
+    // The room's call (docs/features.md, Calls): whether one is going, how many are in it, and whether they agree on
+    // video.
     boolean call;
     int inCall;
     boolean videoCall;

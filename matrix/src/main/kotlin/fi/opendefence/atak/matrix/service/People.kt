@@ -5,7 +5,7 @@ import org.matrix.rustcomponents.sdk.CreateRoomParameters
 import org.matrix.rustcomponents.sdk.RoomPreset
 import org.matrix.rustcomponents.sdk.RoomVisibility
 
-/** Finding someone and the direct chat with them (docs/ux.md, Chats: New message). */
+/** Finding someone and the direct chat with them (docs/features.md, Rooms and messages). */
 internal object People {
     private const val LIMIT = 20uL
     private const val MAX_TERM = 100

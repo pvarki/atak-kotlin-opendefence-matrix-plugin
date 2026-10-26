@@ -10,12 +10,12 @@ oneway interface ITimelineListener {
     // The display names of who is typing now; empty when no one is.
     void onTyping(in String[] names);
 
-    // Whether this room may carry the user's position (PLAN.md R6): it is encrypted and every member is on our
-    // server. IMatrixService.send drops the position where it may not.
+    // Whether this room may carry the user's position (docs/features.md, Location on messages): it is encrypted and
+    // every member is on our server. IMatrixService.send drops the position where it may not.
     void onPositionRule(boolean allowed);
 
-    // An attachment was not sent (PLAN.md S18): it is larger than this process or the server takes, it is a video that
-    // cannot be remuxed without its metadata, or the upload failed. name is the attachment's own name.
+    // An attachment was not sent (docs/features.md, Video): it is larger than this process or the server takes, it is a
+    // video that cannot be remuxed without its metadata, or the upload failed. name is the attachment's own name.
     const int NOT_SENT_TOO_LARGE = 1;
     const int NOT_SENT_VIDEO = 2;
     const int NOT_SENT_FAILED = 3;

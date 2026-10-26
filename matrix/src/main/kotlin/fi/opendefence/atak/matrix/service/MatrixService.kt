@@ -20,7 +20,7 @@ import fi.opendefence.atak.matrix.ipc.RoomDetails
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import fi.opendefence.atak.matrix.ipc.SearchHit
 
-/** The Matrix process's binder (PLAN.md §5). Every transaction passes CallerGate first. */
+/** The Matrix process's binder (docs/architecture.md). Every transaction passes CallerGate first. */
 class MatrixService : Service() {
     private lateinit var gate: CallerGate
 

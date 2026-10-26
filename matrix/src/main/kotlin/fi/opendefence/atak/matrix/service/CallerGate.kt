@@ -7,7 +7,7 @@ import android.util.Log
 internal const val TAG = "OdMatrix"
 
 /**
- * Lets only ATAK onto the Matrix process's binder (PLAN.md §6, attack 3): the calling UID must belong to exactly
+ * Lets only ATAK onto the Matrix process's binder (docs/security.md, attack 3): the calling UID must belong to exactly
  * ATAK's package, signed by a pinned certificate. Checked on every transaction; a passing UID is remembered.
  */
 internal class CallerGate(

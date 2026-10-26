@@ -8,8 +8,8 @@ import android.os.Parcel
 import android.os.Process
 
 /**
- * The call screen's binder into the Matrix process (PLAN.md S13). The manifest does not export it; every transaction
- * checks again that the caller is the plugin's own UID.
+ * The call screen's binder into the Matrix process (docs/features.md, Calls). The manifest does not export it; every
+ * transaction checks again that the caller is the plugin's own UID.
  */
 class CallService : Service() {
     override fun onCreate() {

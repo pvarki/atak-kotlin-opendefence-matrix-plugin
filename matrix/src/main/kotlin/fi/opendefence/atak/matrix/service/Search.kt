@@ -11,9 +11,10 @@ import org.matrix.rustcomponents.sdk.SearchServiceResultsUpdate
 import org.matrix.rustcomponents.sdk.TaskHandle
 
 /**
- * Searching message contents (docs/ux.md, Chats search). The server cannot read encrypted rooms, so the SDK indexes
+ * Searching message contents (docs/features.md, Search). The server cannot read encrypted rooms, so the SDK indexes
  * the messages this device decrypts, in a store encrypted with the session's store key. ponytail: what this device
- * has seen since the index began; the SDK's backfill would page every room's history and cost data (PLAN.md §4, 6).
+ * has seen since the index began; the SDK's backfill would page every room's history and cost data (docs/ux.md,
+ * principle 6).
  */
 internal object Search {
     private const val MAX_QUERY = 200

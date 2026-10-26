@@ -21,9 +21,9 @@ import org.matrix.rustcomponents.sdk.RecoveryState
 import org.matrix.rustcomponents.sdk.VerificationState
 
 /**
- * Everything that shows or takes a recovery key, and emoji verification (PLAN.md B4, JM). It runs in the Matrix
- * process, is not exported, and ATAK opens it only through the PendingIntent MatrixService hands out. FLAG_SECURE keeps
- * it out of screenshots and the recent-apps preview.
+ * Everything that shows or takes a recovery key, and emoji verification (docs/decisions.md B4; docs/security.md, JM).
+ * It runs in the Matrix process, is not exported, and ATAK opens it only through the PendingIntent MatrixService hands
+ * out. FLAG_SECURE keeps it out of screenshots and the recent-apps preview.
  */
 class SecurityActivity : Activity() {
     private var shownKey: String? = null
@@ -181,7 +181,7 @@ class SecurityActivity : Activity() {
         }
     }
 
-    // One column of large text and full-width buttons: one hand, gloves (PLAN.md §4).
+    // One column of large text and full-width buttons: one hand, gloves (docs/ux.md).
     private inner class Page {
         private val column = LinearLayout(this@SecurityActivity).apply { orientation = LinearLayout.VERTICAL }
         val scroll = ScrollView(this@SecurityActivity).apply { addView(column) }

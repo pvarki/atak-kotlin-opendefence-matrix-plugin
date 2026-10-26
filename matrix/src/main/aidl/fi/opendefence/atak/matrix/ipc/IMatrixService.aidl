@@ -13,7 +13,7 @@ import fi.opendefence.atak.matrix.ipc.RoomDetails;
 import fi.opendefence.atak.matrix.ipc.RoomSummary;
 import fi.opendefence.atak.matrix.ipc.SearchHit;
 
-// ATAK's side of the Matrix process (PLAN.md §5). CallerGate admits only ATAK to every call.
+// ATAK's side of the Matrix process (docs/architecture.md). CallerGate admits only ATAK to every call.
 interface IMatrixService {
     // Bumped on every incompatible change; ATAK's side refuses a service it does not know.
     int apiVersion();
@@ -24,12 +24,12 @@ interface IMatrixService {
     void detach(IMatrixListener listener);
 
     // Starts a browser sign-in for the server name; returns the URL to open, or "" after publishing FAILED.
-    // extraCaPem is the deployment CA from the data package (PLAN.md B13), or null.
+    // extraCaPem is the deployment CA from the data package (docs/decisions.md B13), or null.
     String beginSignIn(String serverName, String extraCaPem);
 
     void signOut();
 
-    // Zero-touch sign-in (PLAN.md S12; docs/security/zero-touch-sign-in.md). The device this process asks
+    // Zero-touch sign-in (; docs/security/zero-touch-sign-in.md). The device this process asks
     // matrixrmapi's client-session route for: made once, kept until sign-out.
     String clientDevice();
     // That route's session in use, for its renewal and revocation; "" when signed in otherwise, or not at all.
@@ -52,8 +52,8 @@ interface IMatrixService {
     // it has decrypted, since the server cannot search encrypted rooms. Empty when none, or failed.
     List<SearchHit> searchMessages(String query);
 
-    // Shares a map item to a room (PLAN.md R7): a location Element X shows as a pin, carrying the item's CoT for
-    // ODMatrix. name labels the pin; geoUri is the item's position.
+    // Shares a map item to a room (docs/features.md, Map items): a location Element X shows as a pin, carrying the
+    // item's CoT for ODMatrix. name labels the pin; geoUri is the item's position.
     void shareCot(String roomId, String cotXml, String name, String geoUri);
 
     // Rooms of the user's spaces that they may join and have not (RoomSummary.joinable); empty when none or offline.
@@ -61,7 +61,8 @@ interface IMatrixService {
     // Joins one of those rooms; false when it failed.
     boolean joinRoom(String roomId);
 
-    // Rooms of the deployment's space (PLAN.md S11). The space new rooms go into: its name, or "" when there is none.
+    // Rooms of the deployment's space (docs/features.md, Room management). The space new rooms go into: its name, or ""
+    // when there is none.
     String roomSpace();
     // Makes a room in that space: encrypted, open to the space's members, and its child. The room id, or "" on failure.
     String createRoom(String name, String topic);
@@ -100,7 +101,7 @@ interface IMatrixService {
     MessageInfo messageInfo(String itemId);
     void react(String itemId, String key);
 
-    // Images and files (PLAN.md §5): untrusted bytes are parsed only in this process.
+    // Images and files (docs/architecture.md): untrusted bytes are parsed only in this process.
     // An image message in the open room, scaled to at most maxPx on its long side: raw pixels, so no image codec runs
     // in ATAK. A small maxPx takes the message's thumbnail when it has one. Null when it is not an image, or failed.
     Bitmap image(String itemId, int maxPx);
@@ -110,36 +111,38 @@ interface IMatrixService {
     // gets a read grant for it alone. ATAK, in front, sends the PendingIntent. Null on failure.
     PendingIntent viewFile(String itemId);
     // Sends data to the open room: a photo, decoded and re-encoded here without its metadata (scaled down unless
-    // original); a video, remuxed here without its metadata (PLAN.md S18); or a file. caption and replyTo may be null;
-    // replyTo and from are as in send. What is not sent says so through ITimelineListener.onNotSent.
+    // original); a video, remuxed here without its metadata (docs/features.md, Video); or a file. caption and replyTo
+    // may be null; replyTo and from are as in send. What is not sent says so through ITimelineListener.onNotSent.
     const int SEND_FILE = 0;
     const int SEND_IMAGE = 1;
     const int SEND_VIDEO = 2;
     void sendMedia(in ParcelFileDescriptor data, String name, String mime, int kind, boolean original,
         String caption, String replyTo, in Origin from);
-    // Sends a voice message ATAK recorded (PLAN.md S7): its length, and loudness samples from 0 to 1 for the waveform
-    // Element X draws. replyTo and from are as in send.
+    // Sends a voice message ATAK recorded (docs/features.md, Voice messages): its length, and loudness samples from 0
+    // to 1 for the waveform Element X draws. replyTo and from are as in send.
     void sendVoice(in ParcelFileDescriptor data, String mime, long durationMs, in float[] waveform, String replyTo,
         in Origin from);
 
-    // Opens the call screen for the room (PLAN.md S13): a new call, or the room's call when it has one. video asks for
-    // the camera too. ATAK, in front, sends the PendingIntent.
+    // Opens the call screen for the room (docs/features.md, Calls): a new call, or the room's call when it has one.
+    // video asks for the camera too. ATAK, in front, sends the PendingIntent.
     PendingIntent callScreen(String roomId, boolean video);
 
-    // What keeps calls from ringing on this phone (PLAN.md S13), as flags; 0 when they ring. NO_RING: the plugin may not
-    // notify, so a call shows nowhere. NO_LOCK_SCREEN: Android 14 and later withhold the full-screen ring.
+    // What keeps calls from ringing on this phone (docs/features.md, Calls), as flags; 0 when they ring. NO_RING: the
+    // plugin may not notify, so a call shows nowhere. NO_LOCK_SCREEN: Android 14 and later withhold the full-screen
+    // ring.
     const int CALL_ALERTS_NO_RING = 1;
     const int CALL_ALERTS_NO_LOCK_SCREEN = 2;
     int callAlerts();
     // Asks for what callAlerts says is missing. ATAK, in front, sends the PendingIntent.
     PendingIntent callAlertsScreen();
 
-    // Polls in the open room (PLAN.md S15): the user's choices for a poll, replacing any earlier; a new poll of one
-    // choice each; ending one the user made.
+    // Polls in the open room (docs/features.md, Polls): the user's choices for a poll, replacing any earlier; a new
+    // poll of one choice each; ending one the user made.
     void vote(String itemId, in String[] answerIds);
     void createPoll(String question, in String[] answers, boolean disclosed);
     void endPoll(String itemId);
 
-    // A file message that may become an ATAK overlay (PLAN.md S17): fetched, checked, and handed over only if it passed.
+    // A file message that may become an ATAK overlay (docs/features.md, Map overlays): fetched, checked, and handed
+    // over only if it passed.
     OverlayFile overlay(String itemId);
 }

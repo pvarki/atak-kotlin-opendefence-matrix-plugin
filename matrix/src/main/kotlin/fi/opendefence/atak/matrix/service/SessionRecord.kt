@@ -18,7 +18,8 @@ internal data class SessionRecord(
     val homeserverUrl: String,
     val oauthData: String?,
     val slidingSync: String,
-    // Zero-touch sign-in (PLAN.md S12): matrixrmapi's session, and when to ask for its renewal (ms since the epoch).
+    // Zero-touch sign-in (docs/security/zero-touch-sign-in.md): matrixrmapi's session, and when to ask for its renewal
+    // (ms since the epoch).
     val clientSession: String? = null,
     val renewAt: Long? = null,
 ) {

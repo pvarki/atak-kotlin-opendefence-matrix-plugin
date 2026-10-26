@@ -26,9 +26,9 @@ import java.util.Locale
 import java.util.UUID
 
 /**
- * Element Call for one room at a time (PLAN.md S13, B17). The page runs in the call screen's own process; here the
- * SDK's widget driver answers it with this client, and grants it only what Element Call needs, in that room, for this
- * device. The token never leaves this process: the page sees widget API messages only.
+ * Element Call for one room at a time (docs/features.md, Calls; docs/decisions.md B17). The page runs in the call
+ * screen's own process; here the SDK's widget driver answers it with this client, and grants it only what Element Call
+ * needs, in that room, for this device. The token never leaves this process: the page sees widget API messages only.
  */
 internal object CallWidgets {
     private const val CLIENT_ID = "fi.opendefence.atak.matrix"
@@ -42,7 +42,9 @@ internal object CallWidgets {
 
     private var call: Call? = null
 
-    /** The page to load for a call in [roomId], or "" when it cannot start. One call at a time: a new one ends the last. */
+    /**
+     * The page to load for a call in [roomId], or "" when it cannot start. One call at a time: a new one ends the last.
+     */
     @Synchronized
     fun open(
         roomId: String,
@@ -133,7 +135,10 @@ internal object CallWidgets {
         }
     }
 
-    /** Where Element Call is served: the deployment's own `call.<domain>` (P14); a debug build may name another. */
+    /**
+     * Where Element Call is served: the deployment's own `call.<domain>` (docs/platform.md, P14); a debug build may
+     * name another.
+     */
     fun elementCall(): String? = BuildConfig.ELEMENT_CALL_URL.ifEmpty { Matrix.serverName()?.let { "https://call.$it" } }
 
     /** The call screen's own page, which hosts Element Call: a name that never resolves, so nothing else serves it. */

@@ -11,8 +11,8 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * A small secret on disk, sealed with AES-GCM under a key that never leaves Android Keystore (JM, PLAN.md §6). The
- * Matrix session's tokens and the store's key live here, in the plugin's no-backup directory.
+ * A small secret on disk, sealed with AES-GCM under a key that never leaves Android Keystore (JM, docs/security.md).
+ * The Matrix session's tokens and the store's key live here, in the plugin's no-backup directory.
  */
 internal class SealedFile(
     private val file: File,
