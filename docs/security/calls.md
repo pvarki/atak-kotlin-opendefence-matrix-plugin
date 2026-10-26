@@ -1,10 +1,12 @@
 # Calls: security write-up
 
-PLAN.md S13; decision B17 (the engine and its relaxations). Written 2026-10-16.
+How calls work in ODMatrix, what they add to the handset, and what guards them. The choice of engine is
+[decision B17](../decisions.md#b17-the-call-engine-element-call-served-by-the-platform); the feature is described in
+[features.md](../features.md#calls).
 
-**Status:** built and committed locally on ODMatrix `main`; nothing is pushed or deployed. Tested on the emulator
-against whole-quail, with Element Call 0.26.1 served from the developer's machine, because no deployment serves it
-yet (P14). It waits for the owner's security review of this write-up, and for P14.
+**Status:** built. Calls need a deployment that serves Element Call ([platform.md](../platform.md), P14); until then
+the call screen says calls are not available and closes. Tested with Element Call 0.26.1 served from a developer
+machine ([development.md](../development.md)). This write-up awaits security review.
 
 ## What it does
 
@@ -28,20 +30,15 @@ yet (P14). It waits for the owner's security review of this write-up, and for P1
 
 ## Where the code is
 
-ODMatrix `main`, all local:
-
-| Commit    | What                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------- |
-| `79616a0` | `CallWidgets`, `CallService`: the widget driver and its capability grant, with tests      |
-| `2575ed4` | `CallActivity`: the call screen, its page and relay; the scan exception                   |
-| `1517d48` | `CallForeground`: the foreground service, picture-in-picture, Hang up                     |
-| `22d4936` | The Call button and the call screen's PendingIntent (API 21)                              |
-| `cfafbf6` | `CallRing` in `:core`: when a call rings, with tests                                      |
-| `68bfc7d` | The call mark in Chats and the Join bar (API 22)                                          |
-| `4922d59` | `Ringer`, `RingActivity`, `RingReceiver`: the ring, Answer and Decline                    |
-| `880203a` | Without Element Call on the deployment, the call screen says so and closes                |
-| `46f8b10` | Call notices in the room's timeline                                                       |
-| `c71cb16` | `CallAlertsActivity`: notifications and the full-screen ring, offered before a first call |
+| Code                                                 | What                                                                        |
+| ---------------------------------------------------- | --------------------------------------------------------------------------- |
+| `CallWidgets`, `CallService` (`:matrix`)             | The widget driver and its capability grant, with tests                      |
+| `CallActivity` (`:matrix`, process `:call`)          | The call screen, its page and relay; the one scan exception for web content |
+| `CallForeground` (`:matrix`, process `:call`)        | The foreground service, picture-in-picture, Hang up                         |
+| `CallRing` (`:core`)                                 | When a call rings, with tests                                               |
+| `Ringer`, `RingActivity`, `RingReceiver` (`:matrix`) | The ring, Answer and Decline                                                |
+| `CallAlertsActivity` (`:matrix`)                     | Notifications and the full-screen ring, offered before a first call         |
+| `RoomScreen`, `MatrixPlugin` (`:app`)                | The Call buttons, the Join bar and the call mark in the chat list           |
 
 ## The relaxations
 
@@ -73,13 +70,14 @@ Each is something ODMatrix could not do before.
 
 5. **On the lock screen.** The ring screen shows the caller's name, with Answer and Decline. A call answered there
    shows over the lock screen, as a phone call does. Nothing else of ODMatrix is reachable without unlocking.
-6. **The platform serves Element Call at `call.<domain>` (P14).** This is a new web surface. It serves static files
+6. **The platform serves Element Call at `call.<domain>` ([platform.md](../platform.md), P14).** This is a new web
+   surface. It serves static files
    only: unmodified Element Call, pinned by digest.
 7. **Debug builds only:**
    - cleartext to `localhost`;
    - an Element Call address from `local.properties`, which the build refuses unless it is `http://localhost:<port>`.
 
-   This is for testing before P14 runs on a deployment. Release builds know only `https://call.<domain>`.
+   This is for testing before a deployment serves Element Call. Release builds know only `https://call.<domain>`.
 
 ## What Element Call can do
 
@@ -139,7 +137,7 @@ checks that a page asking for more gets only that list.
 
 ## Tested, and not yet
 
-**Done (emulator, against whole-quail, with Element X on the same emulator as ODMXEMU2):**
+**Done** on an emulator against a test deployment, with Element X signed in to a second test account:
 
 - A direct-message video call from ODMatrix. Element X saw it and joined.
 - A voice call from Element X, joined from ODMatrix's Join bar.
@@ -154,9 +152,10 @@ checks that a page asking for more gets only that list.
 
 **Not yet:**
 
-- An Earpiece/Speaker switch: on the A35 (Q19) WebView played calls on the loudspeaker with no way to change it.
+- An Earpiece/Speaker switch: on a handset, WebView plays calls on the loudspeaker, and Element Call offers no output
+  choice because WebView has no `setSinkId`. A switch would use `AudioManager.setCommunicationDevice` in `:call`.
   Bluetooth is untested.
-- A call with three or more people needs a third test account or a second device.
+- A call with three or more people.
 - Element Call served by a deployment (P14).
 - A deployment not on Let's Encrypt.
 - **Android 14 and later** may withhold full-screen intents from this plugin. Without the user's grant (Special app
@@ -167,14 +166,13 @@ checks that a page asking for more gets only that list.
 
 ## Preconditions before production
 
-1. P14 deployed, with its security headers. Built locally (platform `feat/element-call`). Its CSP allows Element
-   Call's two inline scripts by hash and `'wasm-unsafe-eval'`, connects only to the deployment's Matrix and LiveKit
-   hosts, and admits only the call screen's page as a frame ancestor. The same headers were tried against ODMatrix on
-   the emulator: without the hashes Element Call falls back to its guest page; with them a room call ran with no
-   refusal. Each Element Call bump needs the hashes recomputed.
-2. The owner's review of this write-up (B17).
-3. Q19 on a handset.
-4. An Element Call bump in the platform, in step with ODMatrix's SDK, at each security release of either.
+1. P14 deployed, with its security headers ([platform.md](../platform.md)). Its CSP allows Element Call's two inline
+   scripts by hash and `'wasm-unsafe-eval'`, connects only to the deployment's Matrix and LiveKit hosts, and admits
+   only the call screen's page as a frame ancestor. The same headers were tried against ODMatrix: without the hashes
+   Element Call falls back to its guest page; with them a room call runs with no refusal. Each Element Call update
+   needs the hashes recomputed.
+2. A security review of this write-up.
+3. An Element Call update in the platform, in step with ODMatrix's SDK, at each security release of either.
 
 ## How to take it back
 
