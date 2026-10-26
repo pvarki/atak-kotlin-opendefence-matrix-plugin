@@ -16,7 +16,7 @@ Element X on a second account. Nothing is released yet. Calls wait for a deploym
 2. **TAK.gov Third-Party Pipeline.** Submit the source archive of a tag (README, Release). Still to learn from the
    first submission: whether TPP accepts a plugin that ships a prebuilt native library (the Matrix SDK), whether its
    build hosts can fetch the dependencies under strict verification, and which build mode it uses.
-3. **A LICENSE file** at the repository root (Apache-2.0).
+3. **ODMatrix's own licence**, and a LICENSE file with it.
 4. **Security reviews** of [security/calls.md](security/calls.md) and
    [security/zero-touch-sign-in.md](security/zero-touch-sign-in.md).
 5. **The update server** (P1): ship the signed APK there, and check whether `shouldLoad-<package>` in

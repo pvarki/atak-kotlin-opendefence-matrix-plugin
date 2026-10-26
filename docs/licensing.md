@@ -1,7 +1,7 @@
 # Licensing
 
-ODMatrix is Apache-2.0 and contains no AGPL code ([decisions.md](decisions.md), B9). Apache-2.0 has no copyleft:
-running inside ATAK needs no exception, and nothing spreads to ATAK, other plugins or the platform.
+What ODMatrix is built from, the licences of that code that it honours, and the rule that keeps AGPL code out
+([decisions.md](decisions.md), B9). ODMatrix's own licence is not decided yet.
 
 ## What it is built from
 
@@ -39,10 +39,3 @@ Copyright covers code and assets, not ideas.
 The APK ships the third-party notices, and Settings shows them (Open-source licences). How they are made, and when to
 regenerate them: [third-party-notices.md](third-party-notices.md). Every SDK update re-checks those notices and the
 SDK's own licence.
-
-## Why not AGPL-3.0
-
-ATAK-CIV and its SDK are under the TAK Software License Agreement, not a GPL-compatible licence. An AGPL ODMatrix would
-need an extra permission under AGPL §7 to run linked with ATAK, its own licence text, and DCO sign-off on
-contributions. Apache-2.0 needs none of that, and lets ODMatrix share code with the other OpenDefence plugins in both
-directions.

@@ -16,7 +16,7 @@ already has. It uses the ATAK SDK's current plugin pattern (`IPlugin`, `IHostUIS
 | [docs/security.md](docs/security.md)         | Assets, attack paths and guards; write-ups in `docs/security/` |
 | [docs/decisions.md](docs/decisions.md)       | Design decisions B1 to B19                                     |
 | [docs/platform.md](docs/platform.md)         | Changes ODMatrix needs elsewhere in the stack, P1 to P14       |
-| [docs/licensing.md](docs/licensing.md)       | Licence, third-party code, and the Element X rule              |
+| [docs/licensing.md](docs/licensing.md)       | Third-party code, its notices, and the Element X rule          |
 | [docs/development.md](docs/development.md)   | Running and testing on a device                                |
 | [docs/roadmap.md](docs/roadmap.md)           | Status and open work                                           |
 | [AGENTS.md](AGENTS.md)                       | Commands, boundaries and rules for contributors and agents     |
@@ -55,11 +55,11 @@ already has. It uses the ATAK SDK's current plugin pattern (`IPlugin`, `IHostUIS
 
 See [AGENTS.md](AGENTS.md#commands).
 
-## Licence and third-party code
+## Third-party code
 
-Apache-2.0. ODMatrix builds on the Apache-2.0 matrix-rust-sdk. No Element X, Compound or Element Call code or assets
-are used: Element X is a feature target only ([docs/licensing.md](docs/licensing.md)). The APK ships the third-party
-notices ([docs/third-party-notices.md](docs/third-party-notices.md)).
+ODMatrix builds on the Apache-2.0 matrix-rust-sdk. No Element X, Compound or Element Call code or assets are used:
+Element X is a feature target only ([docs/licensing.md](docs/licensing.md)). The APK ships the third-party notices
+([docs/third-party-notices.md](docs/third-party-notices.md)).
 
 ## Release
 

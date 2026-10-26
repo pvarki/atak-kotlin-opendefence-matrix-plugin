@@ -60,12 +60,11 @@ Federation is off on the platform today; this rule keeps holding if it is turned
 ODMatrix's own event content uses the `fi.opendefence.*` namespace (`fi.opendefence.location`,
 `fi.opendefence.cot`). Element X ignores keys it does not know.
 
-## B9. Licence
+## B9. No AGPL code
 
-Apache-2.0, with no AGPL code. Element X is a feature target only ([licensing.md](licensing.md)).
-
-**Not chosen:** AGPL-3.0, which would need an extra permission to run linked with ATAK (ATAK is under the TAK
-Software License Agreement, not a GPL-compatible licence) and DCO sign-off on contributions.
+ODMatrix contains no AGPL code: Element X, Compound and Element Call are AGPL-3.0, so Element X is a feature target
+only, and Element Call is served by the platform, never bundled ([licensing.md](licensing.md)). ODMatrix's own licence
+is not decided yet.
 
 ## B10. Calls in ODMatrix
 
