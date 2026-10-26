@@ -40,6 +40,7 @@ Element X on a second account. Nothing is released yet. Calls wait for a deploym
 | Map items | Send to… from a drawing's centre marker, which ATAK shows as a separate item; today the drawing's outline must be tapped     |
 | Element X | An "Open in Element X" action for what ODMatrix does not do                                                                  |
 | ATAK      | Builds for ATAK 5.7 and 5.8, each a separate build and TPP submission ([decisions.md](decisions.md), B11)                    |
+| ATAK      | When ATAK 5.6 is dropped, move `TakKeySockets` to 5.8's `getSockFactory2`, its scan exception with it                        |
 
 ## Risks
 
