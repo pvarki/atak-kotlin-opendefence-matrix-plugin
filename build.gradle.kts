@@ -46,9 +46,9 @@ val atakShips =
         ).joinToString("|"),
     )
 
-// The one exception (PLAN.md B12): what :matrix bundles for the plugin's own process, by exact coordinates. ATAK's
-// parent-first class loader keeps ATAK's own copies in ATAK's process, and the deny scan refuses ATAK's side reaching
-// these. Owner-approved; a change needs review.
+// The one exception (docs/decisions.md B12): what :matrix bundles for the plugin's own process, by exact coordinates.
+// ATAK's parent-first class loader keeps ATAK's own copies in ATAK's process, and the deny scan refuses ATAK's side
+// reaching these. A reviewed decision; a change needs review.
 val pluginProcessShips =
     setOf(
         "org.jetbrains.kotlin:kotlin-stdlib",
@@ -62,8 +62,9 @@ val pluginProcessShips =
     )
 
 // ATAK's process loads these packages from ATAK's own copies: its plugin class loader asks ATAK's first, so the copies
-// :matrix bundles never run there (S1: kotlin.Unit came from ATAK's loader). Reachability stops at them, as at main.jar;
-// a reference into them is still judged by the rules. Only what pluginProcessShips bundles and atakShips names.
+// :matrix bundles never run there (on a device, kotlin.Unit came from ATAK's loader). Reachability stops at them, as at
+// main.jar; a reference into them is still judged by the rules. Only what pluginProcessShips bundles and atakShips
+// names.
 val atakProvidedPackages = listOf("kotlin/", "kotlinx/coroutines/", "org/jetbrains/annotations/", "org/intellij/lang/annotations/")
 
 subprojects {
@@ -429,7 +430,7 @@ abstract class ScanClasses : DefaultTask() {
     abstract val exceptions: ConfigurableFileCollection
 
     // The classes ATAK's process instantiates (plugin.xml's impl attributes). When set, the scan judges every class
-    // reachable from them and only those: the rest of the APK runs in the plugin's own process (PLAN.md B12).
+    // reachable from them and only those: the rest of the APK runs in the plugin's own process (docs/decisions.md B12).
     @get:Input
     abstract val roots: ListProperty<String>
 
@@ -437,7 +438,8 @@ abstract class ScanClasses : DefaultTask() {
     @get:Input
     abstract val external: ListProperty<String>
 
-    // scanReach: the exact set of classes the scan must refuse, so pruning that drops a reachable class fails the build.
+    // scanReach: the exact set of classes the scan must refuse, so pruning that drops a reachable class fails the
+    // build.
     @get:Input
     abstract val expectRefused: SetProperty<String>
 
@@ -659,7 +661,8 @@ subprojects {
                 }
             tasks.named("check") { dependsOn(probes) }
         }
-        // Reachability (PLAN.md B12): from ReachRoot the scan must refuse ReachLeaf, and never judge Unreached.
+        // Reachability (docs/decisions.md B12): from ReachRoot the scan must refuse ReachLeaf, and never judge
+        // Unreached.
         extensions.getByType<SourceSetContainer>().matching { it.name == "reach" }.configureEach {
             val reach =
                 tasks.register<ScanClasses>("scanReach") {
@@ -673,7 +676,7 @@ subprojects {
         }
     }
     // :matrix runs in the plugin's own process. Its own classes pass the deny scan and have a surface lock; its
-    // dependencies are the allow-list (pluginProcessShips) and are not scanned (PLAN.md B12).
+    // dependencies are the allow-list (pluginProcessShips) and are not scanned (docs/decisions.md B12).
     pluginManager.withPlugin("com.android.library") {
         val all =
             tasks.register("scanClasses") {
@@ -703,7 +706,7 @@ subprojects {
     }
     pluginManager.withPlugin("com.android.application") {
         // ATAK's process instantiates only plugin.xml's impl classes; Android runs the manifest's components in the
-        // plugin's own process. So the scan judges what those classes reach (PLAN.md B12).
+        // plugin's own process. So the scan judges what those classes reach (docs/decisions.md B12).
         val pluginXml = file("src/main/assets/plugin.xml")
         val roots =
             Regex("impl=\"([^\"]+)\"")

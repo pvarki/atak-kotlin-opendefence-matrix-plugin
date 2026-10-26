@@ -2,6 +2,6 @@
 # security relaxation, written up in docs/security/zero-touch-sign-in.md: why, what guards it, what it costs, and how to
 # take it back. CODEOWNERS owns this file; a change needs security review.
 
-## Zero-touch sign-in (PLAN.md S12, B15): one HTTPS call to matrixrmapi with the user's TAK client key, through ATAK's own socket factory, never the key itself
+## Zero-touch sign-in (docs/decisions.md B15; docs/security/zero-touch-sign-in.md): one HTTPS call to matrixrmapi with the user's TAK client key, through ATAK's own socket factory, never the key itself
 allow fi/opendefence/atak/matrix/TakKeySockets method com/atakmap/net/CertificateManager getSockFactory
 allow fi/opendefence/atak/matrix/TakKeySockets class com/atakmap/net/CertificateManager$ExtendedSSLSocketFactory
