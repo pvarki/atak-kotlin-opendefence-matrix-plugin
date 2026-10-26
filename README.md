@@ -85,8 +85,9 @@ changed.
 line table and a reviewed sweep of its main.jar into the deny rules (AGENTS.md, Gotchas); 5.6's and 5.8's are done.
 
 TPP fetches takdev and the SDK from artifacts.tak.gov, which is not publicly downloadable, so their hashes cannot be
-recorded in advance. `gradle/verification-metadata.xml` trusts exactly those coordinates at each line's pinned
-versions instead, and the build takes `com.atakmap` from the TAK repo only. Everything else stays hash-verified. A
+recorded in advance. `gradle/verification-metadata.xml` trusts exactly those coordinates instead, takdev at its pinned
+version and the SDK at the line's patch releases (`5.6.0.<n>`, as takdev picks the newest there), and the build takes
+`com.atakmap` from the TAK repo only. Everything else stays hash-verified. A
 new SDK release or takdev moves its trust lines with it; the `gradle-verification-strict` hook accepts no other trust.
 
 1. Check that no heading in `gradle/class-scan-*.txt` says "security review pending": each one blocks the release

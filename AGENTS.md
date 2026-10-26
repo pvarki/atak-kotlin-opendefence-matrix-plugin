@@ -9,8 +9,8 @@ file. Keep this file small.
 
 - Setup: a JDK 17 to 24, and `local.properties` with `sdk.dir`, `sdk.path` and the four `takDebugKey*` settings
   (README). Settings come from any Gradle property source or `local.properties`, never a committed
-  `gradle.properties` (the commit hook refuses one; TPP's build host writes its own there). A checkout that builds both ATAK lines names each SDK as
-  `sdk.path.5.6` and `sdk.path.5.8`, and sets no `sdk.path`.
+  `gradle.properties` (the commit hook refuses one; TPP's build host writes its own there). A checkout that builds
+  both ATAK lines names each SDK as `sdk.path.5.6` and `sdk.path.5.8`, and sets no `sdk.path`.
 - Test without the SDK: `./gradlew -PsdkFree=true check` (coverage floor: `:core` 75% instructions and branches,
   fail-closed).
 - Full local gate: `./gradlew check :app:assembleCivDebug :app:assembleCivRelease` builds the line `atakVersion` in
@@ -103,11 +103,12 @@ this repository: its source archive goes to TAK.gov.
   turns it off. ODMatrix's native libraries come prebuilt and need no NDK.
 - TPP builds in devkit mode (`takrepo.force`, `.url`, `.user`, `.password`; its log does not show how it sets them):
   takdev and the SDK (`com.atakmap.app.civ.common:api` and `:javadoc`, `com.atakmap.app.civ.odk:coreRules`,
-  `:mapping` and `:apk`) come from artifacts.tak.gov, pinned to the line's takdev version and SDK release in the line
-  table, and from that repo only. Their hashes cannot be recorded in advance, so `gradle/verification-metadata.xml`
-  trusts exactly those pins for each line (README, Release); the `gradle-verification-strict` hook accepts no other
-  trust. An init script routes every repository through TAK's mirror first, which serves the Gradle Plugin Portal's
-  copies: `also-trust` holds their exact sha256 where the bytes differ from Central's or Google's.
+  `:mapping` and `:apk`) come from artifacts.tak.gov, and from that repo only: takdev at the line table's version, the
+  SDK at the newest patch release of `atakVersion` there, as in the SDK's samples (that repo has not had the local
+  SDK's exact release). Their hashes cannot be recorded in advance, so `gradle/verification-metadata.xml` trusts
+  takdev's version and the line's SDK patch releases (README, Release); the `gradle-verification-strict` hook accepts
+  no other trust. An init script routes every repository through TAK's mirror first, which serves the Gradle Plugin
+  Portal's copies: `also-trust` holds their exact sha256 where the bytes differ from Central's or Google's.
 - TPP runs Fortify over the zip's sources. The deny scanner's probes, deliberately unsafe code that never ships,
   stay out of the zip through `.gitattributes`.
 - Both ATAK lines check against one rules file and one set of surface locks, and a line needs a reviewed sweep of its
