@@ -5,8 +5,6 @@ APK per ATAK line: 5.6 on `main`, 5.8 on `atak-5.8`.
 The design is in `docs/` (README lists it); `docs/decisions.md` binds, and a change to a decision is a change to that
 file. Keep this file small.
 
-The pvarki agent standard block is added here when the pvarki agent harness reaches 1.0.0.
-
 ## Commands
 
 - Setup: a JDK 17 to 24, and `local.properties` with `sdk.dir`, `sdk.path` and the four `takDebugKey*` settings
@@ -64,15 +62,14 @@ this repository: its source archive goes to TAK.gov.
 
 - J1, ATAK's process (TAK key, positions, map): plugin code runs there. Chokepoints: the deny scan and surface locks,
   whose one exception (`gradle/class-scan-exceptions-app.txt`: `TakKeySockets`, zero-touch sign-in) is written up in
-  docs/security/zero-touch-sign-in.md; CODEOWNERS owns all three once the harness is adopted. And CotImport, which lets
-  only allowed types and details through.
+  docs/security/zero-touch-sign-in.md. And CotImport, which lets only allowed types and details through.
 - JM, the Matrix session and E2EE keys, Keystore-sealed in the `:matrix` data dir. Chokepoints: the process split,
   CallerGate on every binder call, `TrustAnchors`, and Files/Attach, which leave nothing decrypted in shared storage.
 - JP (platform), matrixrmapi's MAS admin credential: it mints any user's session. Chokepoint: matrixrmapi's mesh policy
   and edge-identity check; the client-session route (docs/platform.md, P3) only behind both.
 - J2 release and signing (TPP signs; `git archive` of a tag on reviewed `main` or `atak-5.8`), J3 the supply chain
   (wrapper sha256, strict verification, the sha256 pins of each ATAK line's takdev and main.jar, exact versions,
-  fences), J4 SDK licence material (`no-binaries`, `ci-sealed`): as the template.
+  fences), J4 SDK licence material (`no-binaries`, `ci-sealed`).
 
 ## Gotchas
 
@@ -106,8 +103,8 @@ this repository: its source archive goes to TAK.gov.
 - TPP builds in devkit mode (`-Ptakrepo.force`, `.url`, `.user`, `.password`): takdev and the SDK
   (`com.atakmap.app.civ.common:api` and `:javadoc`, `com.atakmap.app.civ.odk:coreRules`, `:mapping` and `:apk`)
   come from artifacts.tak.gov, pinned to the line's takdev version and SDK release in the line table, and from that
-  repo only. Nobody here can hash them, so `gradle/verification-metadata.xml` trusts exactly those pins for each
-  line (README, Release); the `gradle-verification-strict` hook accepts no other trust.
+  repo only. Their hashes cannot be recorded in advance, so `gradle/verification-metadata.xml` trusts exactly those
+  pins for each line (README, Release); the `gradle-verification-strict` hook accepts no other trust.
 - Both ATAK lines check against one rules file and one set of surface locks, and a line needs a reviewed sweep of its
   main.jar into the rules before its first tag. The ATAK rules are swept against main.jar 5.6.0.18 and 5.8.0.7 (both
   reviewed 2026-10-26). A name that only 5.8 has fails the 5.6 gate and release build, and a lock line that only a
@@ -118,8 +115,7 @@ this repository: its source archive goes to TAK.gov.
 - Never use `android.R.style.Theme_Holo` in code: it is deprecated and fails the build. Use `R.style.PluginTheme`.
 - The plugin description is one line. Versions come from `gradle.properties`, never takdev's git-based ones,
   because TPP builds have no `.git`.
-- takdev's lint runs in release builds only, and its repackage check never fires for this layout: only the
-  rename check in the template's README catches a template name left behind.
+- takdev's lint runs in release builds only.
 - `:core` is bounded to the JDK 17 API, but no lint checks Android's API level there: review `:core` changes
   against the plugin's minSdk.
 - Never set `takrepo.requireMavenLocal` or `requireMavenLocal`; the build refuses both.
