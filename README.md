@@ -93,9 +93,9 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
    until it names who reviewed it and when.
 2. Merge to `main`, with the version bumped ([Versioning](#versioning)). CI tags `v<version>`, writes the release
    notes and attaches one TPP submission per line, `OpenDefenceMatrix-<version>-atak<line>.zip`: `git archive` of the
-   tag under one root folder, `OpenDefenceMatrix/`, with `atakVersion` set to the line, plus `POINT_OF_CONTACT.txt`
-   (contact@opendefence.fi). If the run warns that the version was already released, stop: the tag was not made by
-   CI.
+   tag under one root folder, `OpenDefenceMatrix/`, with `atakVersion` set to the line, without the deny scanner's
+   probes (`.gitattributes`), plus `POINT_OF_CONTACT.txt` (contact@opendefence.fi). If the run warns that the
+   version was already released, stop: the tag was not made by CI.
 3. The named TAK.gov account holder downloads each zip from the `v<version>` release and submits it to the
    Third-Party Pipeline, which builds it in devkit mode (AGENTS.md, Gotchas) and signs it. TPP names the APK after
    the root folder.
