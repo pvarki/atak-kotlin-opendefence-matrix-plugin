@@ -1,0 +1,133 @@
+# Decisions
+
+The design decisions that shape ODMatrix, numbered B1 to B19; code comments cite them by number. Each says what was
+decided, why, and what was not chosen. A change to any of them is a change to this file, reviewed like code.
+
+## B1. Matrix runs on the device, in the plugin's own process
+
+ODMatrix is a full Matrix client on the handset, not a bridge on the server. matrix-rust-sdk is UniFFI over JNA with a
+native library, so it needs reflection and native loading, which the deny scan refuses in ATAK's process, and rightly:
+the SDK parses untrusted remote input, and would sit next to the TAK key and positions. So the SDK runs in the plugin
+APK's own process behind a signer-checked binder ([architecture.md](architecture.md)).
+
+**Not chosen:** a server-side bridge, which would hold every user's messages and keys on the server and break
+end-to-end encryption.
+
+## B2. Scope
+
+Everyday tactical chat beside the map, on the same account as Element X: rooms, direct messages, text, reactions,
+threads, voice messages, images, files, end-to-end encryption, calls, and making and running rooms in the deployment's
+space. Later releases added polls, video, live locations and map overlays ([features.md](features.md)).
+
+**Stays in Element X:** spaces themselves, rooms outside the deployment's space, and account, device and security
+settings beyond ODMatrix's own.
+
+## B3. Sign-in
+
+The browser sign-in through MAS and Keycloak (one or two taps) first, then zero-touch sign-in with the TAK certificate
+where the platform supports it ([security/zero-touch-sign-in.md](security/zero-touch-sign-in.md)). The browser stays as
+the fallback.
+
+**Not chosen:** handing the TAK key to the Matrix process, which would move the key out of ATAK's process; or a Matrix
+token in the data package, whose link can be replayed.
+
+## B4. One verification per new device
+
+A user's first device sets up cross-signing by itself and shows the recovery key once. A later device needs one
+verification: the recovery key, or an emoji comparison with another device.
+
+**Not chosen:** the server holding users' recovery keys to skip verification, which defeats end-to-end encryption.
+
+## B5. Location on messages is on by default
+
+Location goes with every message in every room where the location rules allow it, direct messages included, and the
+user switches it per room ([features.md](features.md), Location on messages).
+
+## B6. Dependencies
+
+`org.matrix.rustcomponents:sdk-android`, JNA, kotlinx-coroutines-core and `org.jetbrains:annotations`, with
+kotlin-stdlib bundled in `:matrix` only. Exact versions, with dependency verification. Native code for `arm64-v8a`
+only, which ATAK handsets use; armv7 devices are left out to keep the APK small (the SDK is about 26 MB per ABI). No
+Jetpack Compose. Every new runtime dependency is a decision of its own.
+
+## B7. Map items and live locations only from the deployment's homeserver
+
+CoT and live locations are taken only from senders on the deployment's own homeserver, with a type allow-list.
+Federation is off on the platform today; this rule keeps holding if it is turned on.
+
+## B8. Event namespace
+
+ODMatrix's own event content uses the `fi.opendefence.*` namespace (`fi.opendefence.location`,
+`fi.opendefence.cot`). Element X ignores keys it does not know.
+
+## B9. Licence
+
+Apache-2.0, with no AGPL code. Element X is a feature target only ([licensing.md](licensing.md)).
+
+**Not chosen:** AGPL-3.0, which would need an extra permission to run linked with ATAK (ATAK is under the TAK
+Software License Agreement, not a GPL-compatible licence) and DCO sign-off on contributions.
+
+## B10. Calls in ODMatrix
+
+Calls are made in ODMatrix itself, not handed off to Element X. The engine is B17.
+
+## B11. One ATAK baseline
+
+ODMatrix is built for ATAK 5.6. Each further ATAK baseline means another build and another TPP submission.
+
+## B12. How the plugin's process gets its own rules
+
+One APK. The deny scan covers every class reachable from ATAK's entry point (`plugin.xml`) and stays a hard stop
+there. `:matrix`, which runs in the plugin's own process, gets its own allow-list, and the guard that keeps libraries
+ATAK ships out of the APK exempts only the exact coordinates `:matrix` bundles. Changes to either need review.
+
+## B13. TLS trust for Matrix traffic
+
+The Matrix process pins the ISRG roots, which ship in the APK, and never uses the Android system store. A deployment
+not on Let's Encrypt would deliver its CA as a preference in the data package ([platform.md](platform.md), P7); ATAK's
+side reads that public preference and hands it to the Matrix process without touching ATAK's trust store. Reading the
+preference is not built yet.
+
+**Why:** the SDK's default verifier needs native platform glue that is not published on Maven Central, and pinning is
+stricter anyway.
+
+## B14. Who has power in a room a user makes
+
+The creator alone. Copying the space's admins into each new room would leave a demoted admin with power in those rooms
+that nobody could take back.
+
+## B15. One class in ATAK's process may use ATAK's key-carrying socket factory
+
+`TakKeySockets` makes the zero-touch sign-in's HTTPS call to `matrix.<domain>` of a connected TAK server through
+ATAK's own socket factory, so the plugin never holds the key or its password. It is the only exception to the deny
+scan in ATAK's process, listed in `gradle/class-scan-exceptions-app.txt`
+([security/zero-touch-sign-in.md](security/zero-touch-sign-in.md)).
+
+**Not chosen:** making the browser sign-in tap-free with a device-owner MDM, which only some fleets have.
+
+## B16. The platform's client-session route
+
+matrixrmapi mints a MAS session for the verified certificate's callsign: the Matrix client API on one device, for 7
+days, renewable and revocable, never Synapse admin ([platform.md](platform.md), P3).
+
+## B17. The call engine: Element Call, served by the platform
+
+The same call app Element X uses, so calls work with Element X users from the start. The platform serves it unmodified
+([platform.md](platform.md), P14); ODMatrix shows it in its own `:call` process, with one scan exception for its web
+view, and the Matrix process answers it through the SDK's widget driver ([security/calls.md](security/calls.md)).
+
+**Not chosen:** a native LiveKit client, which means new dependencies and ODMatrix's own MatrixRTC and key exchange to
+keep in step with Element Call; or handing calls to Element X.
+
+## B18. No androidx.webkit
+
+The call screen hosts Element Call in an iframe of its own page, which needs only the framework's WebView APIs, so
+androidx.webkit is not a dependency.
+
+## B19. Received map files: overlays only
+
+KML, KMZ and GPX, checked in the Matrix process, confirmed per file, and imported through ATAK's own overlay importers
+([features.md](features.md), Map overlays).
+
+**Not chosen:** data packages unpacked and filtered, because ATAK's importer would also take settings, certificates
+and apps from them; or nothing at all on the map.
