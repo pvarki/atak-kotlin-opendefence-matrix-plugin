@@ -85,11 +85,10 @@ never gets a change of its own: every change lands on `main` first. A maintainer
 `atak-5.8` once, from `main`, with the commit that sets `atakVersion=5.8.0`. A line's first release tag waits for a
 reviewed sweep of its main.jar into the deny rules (AGENTS.md, Gotchas); 5.6's and 5.8's are done.
 
-TPP fetches takdev and the SDK from artifacts.tak.gov, which only US government personnel can reach, so nobody here
-can record their hashes. `gradle/verification-metadata.xml` trusts exactly those coordinates at each line's pinned
-versions instead, and the build takes `com.atakmap` from the TAK repo only (owner decision 2026-10-26). Everything
-else stays hash-verified. A new SDK release or takdev moves its trust lines with it; the `gradle-verification-strict`
-hook accepts no other trust.
+TPP fetches takdev and the SDK from artifacts.tak.gov, which is not publicly downloadable, so their hashes cannot be
+recorded in advance. `gradle/verification-metadata.xml` trusts exactly those coordinates at each line's pinned
+versions instead, and the build takes `com.atakmap` from the TAK repo only. Everything else stays hash-verified. A
+new SDK release or takdev moves its trust lines with it; the `gradle-verification-strict` hook accepts no other trust.
 
 1. Check that no heading in `gradle/class-scan-*.txt` says "security review pending": each one blocks the release
    until it names who reviewed it and when.
@@ -121,35 +120,18 @@ device.
 | 5.6.0 (CIV) | 28     | Not yet  | –   |
 | 5.8.0 (CIV) | 28     | Not yet  | –   |
 
-Made from the OpenDefence ATAK plugin template (`atak-kotlin-opendefence-plugin-template`).
-
 ## Versioning
 
 `X.Y.Z+YYMMDD` in `.bumpversion.toml`, written into `gradle.properties` by `bump-my-version`. The Android
 versionCode puts the ATAK baseline first (ATAK 5.6 with 1.2.3 gives `506010203`, ATAK 5.8 `508010203`), so moving
 to a newer ATAK always upgrades. Both lines carry the same version.
 
-## Rulesets (set by hand; templates do not copy them)
+## Rulesets (set by hand in the repository settings)
 
 - `main`: a PR with one approval and last-push approval, linear history, rebase merging only (turn off squash
   and merge commits in the repo settings), no force-push, deletion or bypass, and these required checks:
   `general-check / Run Pre-Commit Checks using Prek`, `general-check / Validate .bumpversion.toml` and
-  `sdk-free`. Require code-owner review once CODEOWNERS exists.
+  `sdk-free`.
 - `atak-5.8`: as `main`, but without linear history and with merge commits as the only allowed merge method,
   because it takes `main` by merging. The repo settings allow merge commits for it.
 - `refs/tags/v*`: block updates and deletions, with no bypass. Creation stays open, so the release job can tag.
-
-## Cut on purpose, and when to add it
-
-| Cut                                                  | Add when                                                             |
-| ---------------------------------------------------- | -------------------------------------------------------------------- |
-| `gradlew.bat`                                        | Never: CRLF conflicts with `forbid-crlf`; Windows works through WSL2 |
-| build-logic, convention plugins                      | Four or more modules                                                 |
-| detekt, Spotless, Kover, JUnit 5, MockK, Robolectric | Not in the template; a plugin adds one only with a proof it can fail |
-| androidx.test, Espresso in ATAK                      | Android logic that unit tests cannot reach                           |
-| Compose, more styles or widgets                      | The first custom widget, or a decision for Compose                   |
-| Native code, mil or gov flavors, App Bundle files    | The first native library, a mil or gov order, AAB distribution       |
-| A plugin CI job with the SDK                         | The SDK-in-CI decision; a skipped job is a check that cannot fail    |
-| CI cache, SBOM, PGP verification                     | CI time hurts, or TPP or a customer asks                             |
-| CODEOWNERS                                           | The pvarki agent harness's adoption; then require code-owner review  |
-| A styles repository                                  | Two shipped plugins share real UI code beyond one theme              |
