@@ -1,6 +1,6 @@
 # ODMatrix's reviewed exceptions to gradle/class-scan-rules.txt in :matrix, the plugin's own processes. Each is a
 # security relaxation, written up where its heading says: why, what guards it, what it costs, and how to take it back.
-# CODEOWNERS owns this file; a change needs security review.
+# A change needs security review.
 
 ## Calls (docs/features.md, Calls; docs/decisions.md B17): Element Call from the deployment's call.<domain>, in a web view in the call screen's own process, :call; never in ATAK's process or the SDK's
 allow fi/opendefence/atak/matrix/service/CallActivity package android/webkit/
