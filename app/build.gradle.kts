@@ -5,7 +5,8 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 buildscript {
     // This block compiles on its own, without the imports or the script's other declarations.
-    // Settings come from -P or the gitignored local.properties only, never the committed gradle.properties.
+    // Settings come from any Gradle property source, as the SDK's own template reads them (TPP's log does not show how
+    // it sets takrepo.*), else the gitignored local.properties; never from a committed gradle.properties.
     val local =
         java.util.Properties().apply {
             rootDir
@@ -16,10 +17,25 @@ buildscript {
         }
     project.extensions.extraProperties["localProperties"] = local
 
-    fun prop(key: String): String? = project.gradle.startParameter.projectProperties[key] ?: local.getProperty(key)
+    fun prop(key: String): String? = project.findProperty(key)?.toString() ?: local.getProperty(key)
+    // A committed setting would reach every build, TPP's included, and takrepo.url picks where the trusted com.atakmap
+    // artifacts come from.
+    val committed =
+        listOf(rootDir, projectDir)
+            .map { it.resolve("gradle.properties") }
+            .filter { it.isFile }
+            .flatMap { file ->
+                java.util
+                    .Properties()
+                    .apply { file.reader().use(::load) }
+                    .stringPropertyNames()
+            }
+    check(committed.none { it.startsWith("takrepo.") || it == "sdk.path" || it.startsWith("sdk.path.") || it == "takdev.plugin" }) {
+        "takrepo.*, sdk.path, sdk.path.<line> and takdev.plugin must not be in a committed gradle.properties"
+    }
     // takdev would otherwise add the Maven local repository, whose artifacts nobody can verify.
     // It reads both keys, from any property source.
-    check(listOf("takrepo.requireMavenLocal", "requireMavenLocal").all { prop(it) == null && project.findProperty(it) == null }) {
+    check(listOf("takrepo.requireMavenLocal", "requireMavenLocal").all { prop(it) == null }) {
         "takrepo.requireMavenLocal and requireMavenLocal must not be set"
     }
     // One build per ATAK line (major.minor), chosen by atakVersion. Each line builds against one SDK release: devkit
@@ -75,10 +91,11 @@ buildscript {
                 java.security.DigestInputStream(file.inputStream(), digest).use { it.transferTo(java.io.OutputStream.nullOutputStream()) }
                 return digest.digest().joinToString("") { "%02x".format(it) }
             }
-            // Local mode: one SDK folder, the line's, gives both takdev and main.jar. -Psdk.path, else sdk.path.<line>
-            // (a checkout that builds both lines), else sdk.path, else the SDK samples layout (two folders up).
+            // Local mode: one SDK folder, the line's, gives both takdev and main.jar. A Gradle property sdk.path, else
+            // sdk.path.<line> (a checkout that builds both lines), else sdk.path, else the SDK samples layout (two
+            // folders up).
             val named =
-                project.gradle.startParameter.projectProperties["sdk.path"]
+                project.findProperty("sdk.path")?.toString()
                     ?: local.getProperty("sdk.path.$line")
                     ?: local.getProperty("sdk.path")
             val samples = rootDir.resolve("../..").canonicalFile
@@ -115,7 +132,7 @@ plugins {
 // Read once, in the buildscript block above.
 val local = extra["localProperties"] as Properties
 
-fun prop(key: String): String? = gradle.startParameter.projectProperties[key] ?: local.getProperty(key)
+fun prop(key: String): String? = findProperty(key)?.toString() ?: local.getProperty(key)
 
 val atakVersion = providers.gradleProperty("atakVersion").get()
 val pluginVersion = providers.gradleProperty("pluginVersion").get()
