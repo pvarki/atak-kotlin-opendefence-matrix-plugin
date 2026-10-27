@@ -24,6 +24,9 @@ class TrustAnchorsTest {
     }
 
     @Test
+    fun bundledRootsAreFoundByAbsolutePath() = assert(TrustAnchors.bundled.all { it.startsWith("/fi/opendefence/atak/matrix/service/") })
+
+    @Test
     fun aDeploymentCaIsAdded() = assertEquals(3, TrustAnchors.der(bundled("isrg-root-x1.pem")).size)
 
     @Test

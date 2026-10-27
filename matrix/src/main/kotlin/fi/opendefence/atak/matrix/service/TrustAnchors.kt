@@ -12,7 +12,8 @@ import java.security.cert.X509Certificate
  */
 object TrustAnchors {
     // SHA-256 96:BC:EC:06:...:BD:DF:08:C6 and 69:72:9B:8E:...:3C:CB:14:70; check with openssl when they change.
-    private val bundled = listOf("isrg-root-x1.pem", "isrg-root-x2.pem")
+    // Absolute paths: release builds move this class to another package, and a relative lookup would follow it.
+    internal val bundled = listOf("isrg-root-x1.pem", "isrg-root-x2.pem").map { "/fi/opendefence/atak/matrix/service/$it" }
 
     // A deployment delivers one CA, maybe with an intermediate; more is a mistake or an attack.
     const val MAX_EXTRA = 2
