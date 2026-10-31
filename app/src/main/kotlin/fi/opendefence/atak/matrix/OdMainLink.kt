@@ -55,15 +55,28 @@ internal class OdMainLink(
                 c: Context,
                 intent: Intent,
             ) {
-                when (intent.action) {
-                    OdMain.PING_RESULT -> replied(intent)
+                try {
+                    when (intent.action) {
+                        OdMain.PING_RESULT -> {
+                            replied(intent)
+                        }
 
-                    // Anyone can send one: only a cue, never a nonce.
-                    OdMain.DISCOVER -> if (nonce != null && intent.getStringExtra("nonce") == nonce) offer() else ask()
+                        // Anyone can send one: only a cue, never a nonce.
+                        OdMain.DISCOVER -> {
+                            if (nonce != null && intent.getStringExtra("nonce") == nonce) offer() else ask()
+                        }
 
-                    OdMain.HANDOFF -> OdMain.handoff(key, intent::getStringExtra)?.let { call -> handoff(call) { answer(call, it) } }
+                        OdMain.HANDOFF -> {
+                            OdMain.handoff(key, intent::getStringExtra)?.let { call -> handoff(call) { answer(call, it) } }
+                        }
 
-                    OdMain.BAR_TAP -> if (OdMain.tap(key, intent::getStringExtra)) tapped()
+                        OdMain.BAR_TAP -> {
+                            if (OdMain.tap(key, intent::getStringExtra)) tapped()
+                        }
+                    }
+                } catch (_: RuntimeException) {
+                    // An extra that cannot be read is dropped, as ODMain's ApiBridge drops one: nothing may throw on ATAK's
+                    // main thread.
                 }
             }
         }

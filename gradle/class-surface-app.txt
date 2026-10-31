@@ -860,6 +860,7 @@ java/lang/Object.clone
 java/lang/Object.hashCode
 java/lang/Object.toString
 java/lang/Runnable
+java/lang/RuntimeException
 java/lang/String
 java/lang/String.<init>
 java/lang/String.equals

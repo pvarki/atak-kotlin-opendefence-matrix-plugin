@@ -152,8 +152,13 @@ class MatrixPlugin(
                 c: Context,
                 intent: Intent,
             ) {
+                val id =
+                    try {
+                        intent.getStringExtra(Notifier.EXTRA_ROOM)
+                    } catch (_: RuntimeException) {
+                        null
+                    }
                 showPane()
-                val id = intent.getStringExtra(Notifier.EXTRA_ROOM)
                 rooms.rooms.firstOrNull { it.id == id }?.let(::openRoom)
             }
         }
