@@ -18,6 +18,9 @@ object Overlays {
     const val MAX_UNPACKED = 20 * 1024 * 1024
     const val MAX_ENTRIES = 100
 
+    // Java's regex engine recurses per repetition, so the prolog is read only from the first 1024 characters.
+    private const val PROLOG_MAX = 1024
+
     enum class Kind { KML, KMZ, GPX }
 
     enum class Refusal { NOT_AN_OVERLAY, TOO_LARGE, DECLARATIONS, FETCHES, BAD_ENTRY, NO_KML }
@@ -78,7 +81,7 @@ object Overlays {
         val body =
             text.substring(
                 prolog
-                    .find(text)
+                    .find(text.take(PROLOG_MAX))
                     ?.range
                     ?.last
                     ?.plus(1) ?: 0,
