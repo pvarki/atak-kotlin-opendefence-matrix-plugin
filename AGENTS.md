@@ -139,6 +139,9 @@ this repository: its source archive goes to TAK.gov.
 - Commit subjects of 50 characters or fewer are checked in review; the commit-msg hook checks the type only.
 - Read a bus message's extras inside a `try`: an extra that cannot be unparcelled makes `getStringExtra` throw on
   ATAK's main thread, which kills ATAK.
+- Java's regex engine recurses once per repetition of a group, and the `StackOverflowError` it throws on a long input
+  is no `RuntimeException`: cap the length of anything from outside before matching it against a pattern that repeats
+  a group.
 
 ## Interim Kotlin rules (until the best-practices Kotlin guide lands)
 
