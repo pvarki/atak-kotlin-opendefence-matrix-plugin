@@ -137,6 +137,8 @@ this repository: its source archive goes to TAK.gov.
   still runs its own actions by tag and `validate-bumpversion@main`, and its `release-notes` runs
   `docker/login-action` by tag. Those two are fixed upstream, not here.
 - Commit subjects of 50 characters or fewer are checked in review; the commit-msg hook checks the type only.
+- Read a bus message's extras inside a `try`: an extra that cannot be unparcelled makes `getStringExtra` throw on
+  ATAK's main thread, which kills ATAK.
 
 ## Interim Kotlin rules (until the best-practices Kotlin guide lands)
 
