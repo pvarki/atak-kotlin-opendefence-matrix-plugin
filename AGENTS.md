@@ -41,6 +41,11 @@ file. Keep this file small.
   stays a pre-release until `signed_build.yml` has checked each line's TPP-signed APK (README, Release).
 - Vulnerabilities: `vulnerabilities.yml`, daily. A finding in `app/gradle.lockfile` fails it; accept one only in
   `osv-scanner.toml`, with `ignoreUntil` and a reason (README, Vulnerabilities).
+- TPP preflight: pull requests from this repository's own branches (not forks, not Dependabot) replay TPP's build on a
+  GitHub-hosted runner (`tpp_preflight.yml`; README, TPP preflight). The job reads each line's SDK from the private
+  package `ghcr.io/pvarki/atak-civ-sdk`, so anyone who can push a branch here can read the SDK: write access is only
+  for people who may hold it. The repository needs read access to the package (Manage Actions access) and access to
+  the action's repository (python-atak-tpp-preflight, `docs/ci.md`).
 
 - Agent sandbox: add `--gradle-user-home .gradle-home --no-daemon` to Gradle runs.
 
@@ -77,7 +82,8 @@ this repository: its source archive goes to TAK.gov.
   release stays a pre-release until `signed_build.yml` has checked every line's APK against TPP's pinned certificate,
   the package, the version and the line), J3 the supply chain (wrapper sha256, strict verification, the sha256 pins of
   each ATAK line's takdev and main.jar, osv-scanner by sha256, the APK's dependency lock, exact versions, fences), J4
-  SDK licence material (`no-binaries`, `ci-sealed`).
+  SDK licence material (`no-binaries`, `ci-sealed`, and the SDKs only in the private package
+  `ghcr.io/pvarki/atak-civ-sdk`, read by the preflight job: README, TPP preflight).
 
 ## Gotchas
 
