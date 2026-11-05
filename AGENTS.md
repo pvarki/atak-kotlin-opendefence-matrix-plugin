@@ -38,6 +38,8 @@ file. Keep this file small.
 - TPP zips: CI attaches `OpenDefenceMatrix-<version>-atak<line>.zip` for each line in `LINES` (`push_to_main.yml`) to
   the `v<version>` release, under the root folder `OpenDefenceMatrix/` that names the signed APK. TPP builds the line
   the zip's `gradle.properties` names (README, Release).
+- Vulnerabilities: `vulnerabilities.yml`, daily. A finding in `app/gradle.lockfile` fails it; accept one only in
+  `osv-scanner.toml`, with `ignoreUntil` and a reason (README, Vulnerabilities).
 
 - Agent sandbox: add `--gradle-user-home .gradle-home --no-daemon` to Gradle runs.
 
@@ -72,7 +74,8 @@ this repository: its source archive goes to TAK.gov.
   and edge-identity check; the client-session route (docs/platform.md, P3) only behind both.
 - J2 release and signing (TPP signs; `git archive` of a tag on reviewed `main`, with only `atakVersion` set per line),
   J3 the supply chain (wrapper sha256, strict verification, the sha256 pins of each ATAK line's takdev and main.jar,
-  exact versions, fences), J4 SDK licence material (`no-binaries`, `ci-sealed`).
+  osv-scanner by sha256, the APK's dependency lock, exact versions, fences), J4 SDK licence material (`no-binaries`,
+  `ci-sealed`).
 
 ## Gotchas
 

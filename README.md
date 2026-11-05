@@ -109,6 +109,22 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
 Debug builds carry the SDK development key and load only in developer ATAK. Never put one on an operational
 device.
 
+## Vulnerabilities
+
+`.github/workflows/vulnerabilities.yml` runs daily, on pull requests that change dependencies, and by hand. It checks
+two lists against OSV's database, which it downloads whole, so no package name leaves the run:
+
+- What the APK ships, `app/gradle.lockfile`. A known vulnerability fails the run, and GitHub mails whoever last
+  changed the workflow's schedule. Update the library, or accept the advisory in `osv-scanner.toml` with an end date
+  and a reason; either way it is a pull request, so a release.
+- What the build runs, `gradle/verification-metadata.xml`. AGP, lint and the compilers bring their own libraries, none
+  of them in the APK. Their findings are listed in the run's summary and never fail it.
+
+The lockfile lists the JVM libraries only. The Rust crates compiled into `sdk-android`'s native library
+(`libmatrix_sdk_ffi.so`, listed in [docs/third-party-notices.md](docs/third-party-notices.md)) are not in it, so OSV's
+Maven data cannot see a vulnerability in one of them. Watch matrix-rust-sdk's security advisories (the
+`matrix-org/matrix-rust-sdk` repository on GitHub), and move to the `sdk-android` release that fixes one.
+
 ## Support
 
 | ATAK        | minSdk | Verified | By  |
