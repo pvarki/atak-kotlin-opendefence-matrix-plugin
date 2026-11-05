@@ -73,10 +73,11 @@ this repository: its source archive goes to TAK.gov.
   CallerGate on every binder call, `TrustAnchors`, and Files/Attach, which leave nothing decrypted in shared storage.
 - JP (platform), matrixrmapi's MAS admin credential: it mints any user's session. Chokepoint: matrixrmapi's mesh policy
   and edge-identity check; the client-session route (docs/platform.md, P3) only behind both.
-- J2 release and signing (TPP signs; `git archive` of a tag on reviewed `main`, with only `atakVersion` set per line),
-  J3 the supply chain (wrapper sha256, strict verification, the sha256 pins of each ATAK line's takdev and main.jar,
-  osv-scanner by sha256, the APK's dependency lock, exact versions, fences), J4 SDK licence material (`no-binaries`,
-  `ci-sealed`).
+- J2 release and signing (TPP signs; `git archive` of a tag on reviewed `main`, with only `atakVersion` set per line; a
+  release stays a pre-release until `signed_build.yml` has checked every line's APK against TPP's pinned certificate,
+  the package, the version and the line), J3 the supply chain (wrapper sha256, strict verification, the sha256 pins of
+  each ATAK line's takdev and main.jar, osv-scanner by sha256, the APK's dependency lock, exact versions, fences), J4
+  SDK licence material (`no-binaries`, `ci-sealed`).
 
 ## Gotchas
 

@@ -101,8 +101,26 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
    version was already released, stop: the tag was not made by CI.
 3. The named TAK.gov account holder downloads each zip from the `v<version>` release and submits it to the
    Third-Party Pipeline, which builds it in devkit mode (AGENTS.md, Gotchas) and signs it. TPP names the APK after
-   the root folder.
-4. Optional, before submitting: on JDK 17, unpack a copy of each, add `local.properties` with that line's SDK as
+   the root folder. It returns `app-civ-release-unsigned.apk`, signed despite its name (signer
+   `CN=TAK Product Center ATAK Untrusted Plugin Release, OU=Product Center, O=TAK`, certificate SHA-256
+   `f24a38057275fcecf67be975ab803d12f75dc23581bef69cba9eb03a15bb8c17`), with `app-civ-release.aab` and
+   `civRelease-app-mapping.txt`.
+4. Attach each line's APK to the same release as `OpenDefenceMatrix-<version>-atak<line>.apk`, then run the Signed
+   build workflow for the tag. `tpp-upload` (python-atak-tpp-preflight) does both from TPP's downloads, naming each
+   APK from its manifest. By hand:
+
+   ```sh
+   gh release upload v<version> OpenDefenceMatrix-<version>-atak5.6.apk OpenDefenceMatrix-<version>-atak5.8.apk
+   gh workflow run signed_build.yml -f tag=v<version>
+   ```
+
+   It checks each APK against the tag: TPP's certificate as its only signer, the package, the version and the ATAK
+   line, and no debug build. It removes an APK that fails. Once every line's APK has passed, it attaches `SHA256SUMS`
+   and makes the release a full release, the latest one unless a newer version is already out. Until then the release
+   stays a pre-release, and a run that ends short of publishing makes a full release a pre-release again. Testers take
+   the APKs from the latest release.
+
+5. Optional, before submitting: on JDK 17, unpack a copy of each, add `local.properties` with that line's SDK as
    `sdk.path`, and build `./gradlew assembleCivRelease`. Check the APK: the exported components and permissions the
    manifest surface check allows (`apkanalyzer manifest print`), and only `lib/arm64-v8a`. A `kotlin` package is
    expected: `:matrix` bundles the stdlib for its own process, and ATAK's loader keeps its own copy in ATAK's process
