@@ -36,8 +36,9 @@ file. Keep this file small.
   OS's `aapt2-<version>-{linux,osx}.jar` sha256 by hand, after checking its sha1 against Google Maven's. Review the
   diff, and `app/gradle.lockfile`: it is what the APK ships, and the vulnerability scan reads it.
 - TPP zips: CI attaches `OpenDefenceMatrix-<version>-atak<line>.zip` for each line in `LINES` (`push_to_main.yml`) to
-  the `v<version>` release, under the root folder `OpenDefenceMatrix/` that names the signed APK. TPP builds the line
-  the zip's `gradle.properties` names (README, Release).
+  the `v<version>` release, under the root folder `OpenDefenceMatrix/` that names the signed APK, plus
+  `OpenDefenceMatrix-<version>-sbom.cdx.json`. TPP builds the line the zip's `gradle.properties` names. The release
+  stays a pre-release until `signed_build.yml` has checked each line's TPP-signed APK (README, Release).
 - Vulnerabilities: `vulnerabilities.yml`, daily. A finding in `app/gradle.lockfile` fails it; accept one only in
   `osv-scanner.toml`, with `ignoreUntil` and a reason (README, Vulnerabilities).
 
