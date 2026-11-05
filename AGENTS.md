@@ -30,8 +30,11 @@ file. Keep this file small.
 - Dependency change: empty `<components>` in `gradle/verification-metadata.xml` (Gradle never prunes, and the
   build refuses a missing file). From an empty `GRADLE_USER_HOME`, run
   `./gradlew --write-verification-metadata sha256 --rerun-tasks -PsdkFree=true check`, then each line's full gate
-  the same way. Add the other OS's `aapt2-<version>-{linux,osx}.jar` sha256 by hand, after checking its sha1 against
-  Google Maven's. Review the diff.
+  the same way, the 5.6 line's with `--write-locks` added: the APK's lock refuses a library it does not list, so the
+  lock is written in that run, or the run stops there with the metadata half written (`--write-locks` also writes a
+  root `settings-gradle.lockfile`, which git ignores). The 5.8 line's gate then has to pass on that lock. Add the other
+  OS's `aapt2-<version>-{linux,osx}.jar` sha256 by hand, after checking its sha1 against Google Maven's. Review the
+  diff, and `app/gradle.lockfile`: it is what the APK ships, and the vulnerability scan reads it.
 - TPP zips: CI attaches `OpenDefenceMatrix-<version>-atak<line>.zip` for each line in `LINES` (`push_to_main.yml`) to
   the `v<version>` release, under the root folder `OpenDefenceMatrix/` that names the signed APK. TPP builds the line
   the zip's `gradle.properties` names (README, Release).
