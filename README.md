@@ -114,11 +114,9 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
    gh workflow run signed_build.yml -f tag=v<version>
    ```
 
-   It checks each APK against the tag: TPP's certificate as its only signer, the package, the version and the ATAK
-   line, and no debug build. It removes an APK that fails. Once every line's APK has passed, it attaches `SHA256SUMS`
-   and makes the release a full release, the latest one unless a newer version is already out. Until then the release
-   stays a pre-release, and a run that ends short of publishing makes a full release a pre-release again. Testers take
-   the APKs from the latest release.
+   It checks each APK against the tag and removes one that fails. Once every line's APK has passed, it
+   publishes the release (python-atak-tpp-preflight's `docs/ci.md`, Signed build). Testers take the APKs from
+   the latest release.
 
 5. Optional, before submitting: on JDK 17, unpack a copy of each, add `local.properties` with that line's SDK as
    `sdk.path`, and build `./gradlew assembleCivRelease`. Check the APK: the exported components and permissions the
@@ -131,14 +129,10 @@ device.
 
 ## Vulnerabilities
 
-`.github/workflows/vulnerabilities.yml` runs daily, on pull requests that change dependencies, and by hand. It checks
-two lists against OSV's database, which it downloads whole, so no package name leaves the run:
-
-- What the APK ships, `app/gradle.lockfile`. A known vulnerability fails the run, and GitHub mails whoever last
-  changed the workflow's schedule. Update the library, or accept the advisory in `osv-scanner.toml` with an end date
-  and a reason; either way it is a pull request, so a release.
-- What the build runs, `gradle/verification-metadata.xml`. AGP, lint and the compilers bring their own libraries, none
-  of them in the APK. Their findings are listed in the run's summary and never fail it.
+`vulnerabilities.yml` runs python-atak-tpp-preflight's shared scan daily, on pull requests that change dependencies, and
+by hand (that repository's `docs/ci.md`). A known vulnerability in what the APK ships, `app/gradle.lockfile`, fails the
+run. Update the library, or accept the advisory in `osv-scanner.toml` with an end date and a reason; either way it is a
+pull request, so a release.
 
 The lockfile lists the JVM libraries only. The Rust crates compiled into `sdk-android`'s native library
 (`libmatrix_sdk_ffi.so`, listed in [docs/third-party-notices.md](docs/third-party-notices.md)) are not in it, so OSV's
@@ -147,20 +141,12 @@ Maven data cannot see a vulnerability in one of them. Watch matrix-rust-sdk's se
 
 ## TPP preflight
 
-Each pull request from a branch of this repository replays TPP's build of every ATAK line (`tpp_preflight.yml`) on a
-GitHub-hosted runner (`ubuntu-24.04`), with the python-atak-tpp-preflight action. The job reads each line's ATAK SDK
-from the private package `ghcr.io/pvarki/atak-civ-sdk` with its own `GITHUB_TOKEN` (`packages: read`), and the action
-checks every file against the hashes it keeps. The SDK is in that package only, never in git, caches, artifacts or zips.
-
-So everyone who can push a branch here can read the SDK through this job, and the pull request's build code runs
-beside it: write access is only for people who may hold the ATAK SDK. Dependabot's pull requests are skipped, whoever
-pushes to them: run the workflow by hand on that branch, after reading the change. A fork's pull request would run its
-own copy of the workflow, so "Run workflows from fork pull requests" stays off (Settings, Actions, General); to replay
-one, push its head to a branch here after reading it. The check is not required.
-
-The repository needs read access to the package (the package's Manage Actions access), and the action's repository must
-be accessible from here. The package, the hashes and a new SDK release are in python-atak-tpp-preflight's `docs/ci.md`.
-If a build runs out of memory on the standard runner (2 vCPU, 8 GB), `runs-on` moves to a 4-core larger runner.
+Each pull request from a branch of this repository replays TPP's build of every ATAK line (`tpp_preflight.yml`), with
+python-atak-tpp-preflight's action (that repository's `docs/ci.md`). The job reads the ATAK SDK from a private package,
+so everyone who can push a branch here can read the SDK: write access is only for people who may hold it. Dependabot's
+pull requests are skipped: run the workflow by hand on that branch, after reading the change. A fork's pull request
+would run its own copy of the workflow, so "Run workflows from fork pull requests" stays off (Settings, Actions,
+General). The check is not required.
 
 ## Support
 
