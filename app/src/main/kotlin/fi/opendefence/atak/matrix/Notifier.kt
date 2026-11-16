@@ -2,6 +2,7 @@ package fi.opendefence.atak.matrix
 
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import com.atakmap.android.navigation.NavButtonManager
 import com.atakmap.android.util.NotificationUtil
 import fi.opendefence.atak.matrix.ipc.RoomSummary
@@ -27,9 +28,9 @@ internal class Notifier(
             override fun onModelListChanged() = badge()
         }
 
-    var mode: Mode
-        get() = Mode.entries.firstOrNull { it.name == prefs.getString(KEY_MODE, null) } ?: Mode.DIRECT_AND_MENTIONS
-        set(value) = prefs.edit().putString(KEY_MODE, value.name).apply()
+    // Set in ATAK's Settings (MatrixPreferences), read afresh for each chat list.
+    val mode: Mode
+        get() = modeOf(prefs)
 
     /**
      * Takes each new chat list: notifies what is new since the last one, except in [reading], and keeps the toolbar
@@ -129,6 +130,10 @@ internal class Notifier(
         /** ATAK sends this, within its own process, when the user taps a notification. */
         const val OPEN_ROOM = "fi.opendefence.atak.matrix.OPEN_ROOM"
         const val EXTRA_ROOM = "room"
-        private const val KEY_MODE = "notify"
+        const val KEY_MODE = "notify"
+
+        // Direct messages and mentions until the user picks, in ATAK's Settings.
+        fun modeOf(prefs: SharedPreferences): Mode =
+            Mode.entries.firstOrNull { it.name == prefs.getString(KEY_MODE, null) } ?: Mode.DIRECT_AND_MENTIONS
     }
 }

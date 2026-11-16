@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ATAK's Settings > Tool Preferences > OD Matrix. The two lists keep their values in ODMatrix's own file (Prefs);
+     MatrixPreferences fills their entries and writes each summary, as a dialog text set here as a resource shows as its
+     number in ATAK's dialog. The other rows open something and save nothing. -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory android:title="@string/prefs_chats">
+        <com.atakmap.android.gui.PanListPreference
+            android:key="notify"
+            android:title="@string/notify_title"
+            android:persistent="false" />
+        <Preference
+            android:summary="@string/notify_hint"
+            android:selectable="false"
+            android:persistent="false" />
+        <com.atakmap.android.gui.PanListPreference
+            android:key="chat_order"
+            android:title="@string/order_label"
+            android:persistent="false" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/prefs_account_section">
+        <Preference
+            android:key="odmatrix_account"
+            android:title="@string/prefs_account"
+            android:persistent="false" />
+        <Preference
+            android:key="odmatrix_security"
+            android:title="@string/security_title"
+            android:summary="@string/prefs_security_summary"
+            android:persistent="false" />
+        <Preference
+            android:key="odmatrix_calls"
+            android:title="@string/calls_title"
+            android:summary="@string/prefs_calls_summary"
+            android:persistent="false" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/prefs_about">
+        <Preference
+            android:key="odmatrix_user_manual"
+            android:title="@string/prefs_manual"
+            android:persistent="false" />
+        <Preference
+            android:key="odmatrix_licences"
+            android:title="@string/licences_title"
+            android:persistent="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

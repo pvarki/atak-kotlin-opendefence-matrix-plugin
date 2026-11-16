@@ -3,6 +3,7 @@ package fi.opendefence.atak.matrix
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.view.View
@@ -11,12 +12,12 @@ import android.widget.AdapterView
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ListView
-import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import com.atak.plugins.impl.PluginContextProvider
 import com.atak.plugins.impl.PluginLayoutInflater
 import com.atakmap.android.ipc.AtakBroadcast
+import com.atakmap.app.preferences.ToolsPreferenceFragment
 import com.atakmap.comms.TAKServerListener
 import fi.opendefence.atak.matrix.core.PluginLog
 import fi.opendefence.atak.matrix.core.ServerName
@@ -71,7 +72,6 @@ class MatrixPlugin(
     private var securityNeed: Pair<Int, Int>? = null
     private var callAlerts = 0
     private var callAlertsCheckedAt = 0L
-    private val notify: RadioGroup = settings.findViewById(R.id.notify)
 
     private val licences = inflate(R.layout.licences)
     private val licencesText: TextView = licences.findViewById(R.id.licences_text)
@@ -163,6 +163,34 @@ class MatrixPlugin(
             }
         }
 
+    // What the rows of ATAK's Settings page (MatrixPreferences) do. Held here: the page holds it only weakly.
+    private val preferenceActions =
+        object : MatrixPreferences.Actions {
+            override fun userId() = this@MatrixPlugin.userId
+
+            override fun openPane() = showPane()
+
+            override fun openSecurity() = link.openSecurity()
+
+            override fun allowCalls() = this@MatrixPlugin.allowCalls()
+
+            override fun openLicences() {
+                showPane()
+                showLicences()
+            }
+        }
+
+    // The chat list follows an order picked in ATAK's Settings. Held here: SharedPreferences keeps listeners weakly.
+    private val prefsChanged =
+        object : SharedPreferences.OnSharedPreferenceChangeListener {
+            override fun onSharedPreferenceChanged(
+                prefs: SharedPreferences,
+                key: String?,
+            ) {
+                if (key == ChatSearch.KEY_ORDER) search.orderChanged()
+            }
+        }
+
     init {
         link.onLiveLocations = live::update
         roomList.adapter = rooms
@@ -192,28 +220,6 @@ class MatrixPlugin(
         link.onRenew = { server, device, session -> zeroTouch.renew(server, device, session) }
         onClick(settings.findViewById(R.id.licences_open)) { showLicences() }
         onClick(licences.findViewById(R.id.licences_back)) { showScreen(settings) }
-        notify.check(
-            when (notifier.mode) {
-                Notifier.Mode.ALL -> R.id.notify_all
-                Notifier.Mode.DIRECT_AND_MENTIONS -> R.id.notify_dm
-                Notifier.Mode.NOTHING -> R.id.notify_off
-            },
-        )
-        notify.setOnCheckedChangeListener(
-            object : RadioGroup.OnCheckedChangeListener {
-                override fun onCheckedChanged(
-                    group: RadioGroup,
-                    checkedId: Int,
-                ) {
-                    notifier.mode =
-                        when (checkedId) {
-                            R.id.notify_all -> Notifier.Mode.ALL
-                            R.id.notify_off -> Notifier.Mode.NOTHING
-                            else -> Notifier.Mode.DIRECT_AND_MENTIONS
-                        }
-                }
-            },
-        )
         roomList.onItemClickListener =
             object : AdapterView.OnItemClickListener {
                 override fun onItemClick(
@@ -242,10 +248,23 @@ class MatrixPlugin(
         attach.start()
         link.bind()
         trigger.start()
+        Prefs.get().registerOnSharedPreferenceChangeListener(prefsChanged)
+        MatrixPreferences.remember(context, preferenceActions)
+        ToolsPreferenceFragment.register(
+            ToolsPreferenceFragment.ToolPreference(
+                context.getString(R.string.prefs_title),
+                context.getString(R.string.prefs_summary),
+                MatrixPreferences.KEY,
+                context.getDrawable(R.drawable.ic_plugin),
+                MatrixPreferences(),
+            ),
+        )
         log.info("started")
     }
 
     override fun onStop() {
+        ToolsPreferenceFragment.unregister(MatrixPreferences.KEY)
+        Prefs.get().unregisterOnSharedPreferenceChangeListener(prefsChanged)
         trigger.stop()
         fromMap.unregister()
         shareItem.unregister()

@@ -40,8 +40,8 @@ clients work together on one account and in one room. No Element X code is used 
 
 - The user's rooms and direct messages, with the latest message, the time, unread counts and mentions. Invites show
   as "Invites you"; opening one joins.
-- **Order:** by name, as the user's language sorts words, by default. The Channels search offers the order, A–Z or
-  Recent (the server's order, by latest activity), remembered on the device.
+- **Order:** by name, as the user's language sorts words, by default. The Channels search and ATAK's Settings offer the
+  order, A–Z or Recent (the server's order, by latest activity), remembered on the device.
 - **Unread out of view:** while a chat with unread messages or an invite is scrolled out of view, a "New messages"
   pill at that edge says so; a tap scrolls to the nearest one. A row counts as seen while its middle shows.
 - **More rooms:** rooms of the deployment's space that the user may join show below, by name, with Join.
@@ -93,8 +93,9 @@ From the chat list, a field with three scopes:
 
 ## Notifications
 
-- Through ATAK's own notifications. Settings offers all messages, direct messages and mentions (the default), or
-  nothing; the choice is per device, and Element X keeps its own.
+- Through ATAK's own notifications. ATAK's Settings › Tool Preferences › Specific Tool Preferences › OD Matrix
+  Preferences offers all messages, direct messages and mentions (the default), or nothing; the choice is per device,
+  and Element X keeps its own.
 - A notification names the chat and how much is new, never the message text, because ATAK shows notifications on a
   locked screen. A tap opens the chat. A notification clears when the chat is read anywhere, and the chat open in the
   pane stays quiet.

@@ -271,4 +271,18 @@
     <string name="typing_many">Several people are typing…</string>
     <string name="kind_file">File: %1$s</string>
     <string name="kind_elsewhere">Open Element X to see this message</string>
+
+    <!-- ATAK's Settings > Tool Preferences > OD Matrix (MatrixPreferences). -->
+    <string name="prefs_title">OD Matrix Preferences</string>
+    <string name="prefs_summary">Notifications, chat order, account and user manual</string>
+    <string name="prefs_chats">Chats</string>
+    <string name="prefs_account_section">Account</string>
+    <string name="prefs_account">Matrix account</string>
+    <string name="prefs_signed_out">Not signed in. Tap to open the chat.</string>
+    <string name="prefs_security_summary">Recovery key and verification of this device</string>
+    <string name="prefs_calls_summary">Let calls ring on this phone, also on the lock screen</string>
+    <string name="prefs_about">About</string>
+    <string name="prefs_manual">User manual</string>
+    <string name="prefs_manual_missing">Not in this build: release builds carry the manual.</string>
+    <string name="settings_more">Notifications and the order of chats are in ATAK\'s Settings › Tool Preferences › Specific Tool Preferences › OD Matrix Preferences.</string>
 </resources>
