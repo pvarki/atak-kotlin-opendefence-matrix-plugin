@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">OpenDefence Matrix</string>
+    <string name="app_name" translatable="false">OpenDefence Matrix</string>
     <!-- ATAK requires a single line. -->
     <string name="app_desc">Matrix chat beside the map, on your OpenDefence account.</string>
     <string name="signin_title">Chat on your OpenDefence account</string>
