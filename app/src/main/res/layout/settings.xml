@@ -53,56 +53,12 @@
                 android:textIsSelectable="true"
                 android:textSize="13sp" />
 
+            <!-- What ATAK notifies about and the chat list's order are in ATAK's Settings (MatrixPreferences). -->
             <TextView
-                android:id="@+id/notify_label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="22dp"
-                android:letterSpacing="0.08"
-                android:text="@string/notify_title"
-                android:textAllCaps="true"
-                android:textColor="@color/muted"
-                android:textSize="12sp" />
-
-            <RadioGroup
-                android:id="@+id/notify"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-                <RadioButton
-                    android:id="@+id/notify_all"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:buttonTint="@color/accent"
-                    android:minHeight="48dp"
-                    android:text="@string/notify_all"
-                    android:textColor="@color/text"
-                    android:textSize="15sp" />
-
-                <RadioButton
-                    android:id="@+id/notify_dm"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:buttonTint="@color/accent"
-                    android:minHeight="48dp"
-                    android:text="@string/notify_dm"
-                    android:textColor="@color/text"
-                    android:textSize="15sp" />
-
-                <RadioButton
-                    android:id="@+id/notify_off"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:buttonTint="@color/accent"
-                    android:minHeight="48dp"
-                    android:text="@string/notify_off"
-                    android:textColor="@color/text"
-                    android:textSize="15sp" />
-            </RadioGroup>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/notify_hint"
+                android:text="@string/settings_more"
                 android:textColor="@color/muted"
                 android:textSize="13sp" />
 

@@ -1,6 +1,7 @@
 package fi.opendefence.atak.matrix
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
 import android.text.Editable
@@ -81,7 +82,7 @@ internal class ChatSearch(
         onClick(open) { start() }
         onClick(chats.findViewById(R.id.search_close)) { stop() }
         chips.forEach { (to, chip) -> onClick(chip) { pick(to) } }
-        rooms.byName = prefs.getString(KEY_ORDER, null) != RECENT
+        rooms.byName = byName(prefs)
         orders.forEach { (byName, chip) -> onClick(chip) { order(byName) } }
         field.addTextChangedListener(
             object : TextWatcher {
@@ -155,6 +156,12 @@ internal class ChatSearch(
                 Scope.PEOPLE -> people
             }
         search()
+    }
+
+    /** The order as saved now: the search's chips, or ATAK's Settings (MatrixPreferences), may have changed it. */
+    fun orderChanged() {
+        rooms.byName = byName(prefs)
+        label()
     }
 
     private fun order(byName: Boolean) {
@@ -276,10 +283,13 @@ internal class ChatSearch(
         }
     }
 
-    private companion object {
-        const val PAUSE_MS = 300L
+    companion object {
+        private const val PAUSE_MS = 300L
         const val KEY_ORDER = "chat_order"
         const val NAME = "name"
         const val RECENT = "recent"
+
+        // By name until the user picks Recent.
+        fun byName(prefs: SharedPreferences): Boolean = prefs.getString(KEY_ORDER, null) != RECENT
     }
 }
