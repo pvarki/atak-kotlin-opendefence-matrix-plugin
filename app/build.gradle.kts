@@ -215,13 +215,14 @@ fun versionCodeOf(
 
 android {
     namespace = "fi.opendefence.atak.matrix"
-    compileSdk = 36
+    compileSdk = 36 // AGP 8.13 compiles against API 36.1 at most; API 37 needs AGP 9, which takdev blocks
     // ATAK's key-carrying socket factory extends Apache's, which ATAK loads at runtime; TakKeySockets compiles against
     // it.
     useLibrary("org.apache.http.legacy")
     defaultConfig {
         minSdk = 28 // the Matrix process's CallerGate needs Android 9
-        targetSdk = 36
+        // Plugin code runs in ATAK's process under ATAK's own target; this one governs only the Matrix process.
+        targetSdk = 37
         // From gradle.properties: TPP builds have no .git, so never takdev's git-based versions.
         versionName = pluginVersion
         versionCode = versionCodeOf(pluginVersion, atakVersion)
