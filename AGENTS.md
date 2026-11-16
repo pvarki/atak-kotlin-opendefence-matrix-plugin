@@ -128,7 +128,11 @@ this repository: its source archive goes to TAK.gov.
   no other trust. An init script routes every repository through TAK's mirror first, which serves the Gradle Plugin
   Portal's copies: `also-trust` holds their exact sha256 where the bytes differ from Central's or Google's.
 - TPP runs Fortify over the zip's sources. The deny scanner's probes, deliberately unsafe code that never ships,
-  stay out of the zip through `.gitattributes`.
+  stay out of the zip through `.gitattributes`. Fortify reports a string constant whose name says password (a
+  preference key's name too) as a hard-coded password, and a `//` comment in Kotlin that says secret
+  (`pragma: allowlist secret` included) as a password in a comment: name such constants for what they hold
+  (`CREDENTIAL`), and keep detect-secrets' exceptions for Kotlin sources in `.secrets.baseline`. `tpp-check` points
+  at both, and finds missing POM trust lines, without a build.
 - The SDK's manual template (`formatting.typ`, `titlepage.svg`, its fonts) may not be redistributed either:
   `no-binaries` refuses it, and `tpp-manual` adds it only to the zips it builds the PDF for.
 - Both ATAK lines check against one rules file and one set of surface locks, and a line needs a reviewed sweep of its
