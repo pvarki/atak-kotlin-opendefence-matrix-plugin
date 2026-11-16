@@ -35,6 +35,9 @@ file. Keep this file small.
   root `settings-gradle.lockfile`, which git ignores). The 5.8 line's gate then has to pass on that lock. Add the other
   OS's `aapt2-<version>-{linux,osx}.jar` sha256 by hand, after checking its sha1 against Google Maven's. Review the
   diff, and `app/gradle.lockfile`: it is what the APK ships, and the vulnerability scan reads it.
+- User manual: `docs/user_manual/usermanual.typ` and its `images/`, content only (`docs/user_manual/README.md`); update
+  it in the same PR as any change a user sees. CI's `manual-preview` job compiles it with `preview.typ`, an SDK-free
+  stand-in; `tpp-manual` (python-atak-tpp-preflight) builds the real PDF into the TPP zips (README, Release).
 - TPP zips: CI attaches `OpenDefenceMatrix-<version>-atak<line>.zip` for each line in `LINES` (`push_to_main.yml`) to
   the `v<version>` release, under the root folder `OpenDefenceMatrix/` that names the signed APK, plus
   `OpenDefenceMatrix-<version>-sbom.cdx.json`. TPP builds the line the zip's `gradle.properties` names. The release
@@ -126,6 +129,8 @@ this repository: its source archive goes to TAK.gov.
   Portal's copies: `also-trust` holds their exact sha256 where the bytes differ from Central's or Google's.
 - TPP runs Fortify over the zip's sources. The deny scanner's probes, deliberately unsafe code that never ships,
   stay out of the zip through `.gitattributes`.
+- The SDK's manual template (`formatting.typ`, `titlepage.svg`, its fonts) may not be redistributed either:
+  `no-binaries` refuses it, and `tpp-manual` adds it only to the zips it builds the PDF for.
 - Both ATAK lines check against one rules file and one set of surface locks, and a line needs a reviewed sweep of its
   main.jar into the rules before its first tag. The ATAK rules are swept against main.jar 5.6.0.18 and 5.8.0.7 (both
   reviewed 2026-10-26). A name that only 5.8 has fails the 5.6 gate and release build, and a lock line that only a
