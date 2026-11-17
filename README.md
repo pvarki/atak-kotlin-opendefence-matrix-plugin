@@ -95,12 +95,30 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
 2. Merge to `main`, with the version bumped ([Versioning](#versioning)). CI tags `v<version>`, writes the release
    notes and attaches one TPP submission per line, `OpenDefenceMatrix-<version>-atak<line>.zip`: `git archive` of the
    tag under one root folder, `OpenDefenceMatrix/`, with `atakVersion` set to the line, without the deny scanner's
-   probes (`.gitattributes`), plus `POINT_OF_CONTACT.txt` (contact@opendefence.fi). If the run warns that the
+   probes (`.gitattributes`), plus `POINT_OF_CONTACT.txt` (contact@opendefence.fi). It also attaches
+   `OpenDefenceMatrix-<version>-sbom.cdx.json`, a CycloneDX list of the libraries the APK ships
+   (`app/gradle.lockfile`), and marks the release a pre-release: it has no signed APK yet. If the run warns that the
    version was already released, stop: the tag was not made by CI.
 3. The named TAK.gov account holder downloads each zip from the `v<version>` release and submits it to the
    Third-Party Pipeline, which builds it in devkit mode (AGENTS.md, Gotchas) and signs it. TPP names the APK after
-   the root folder.
-4. Optional, before submitting: on JDK 17, unpack a copy of each, add `local.properties` with that line's SDK as
+   the root folder. It returns `app-civ-release-unsigned.apk`, signed despite its name (signer
+   `CN=TAK Product Center ATAK Untrusted Plugin Release, OU=Product Center, O=TAK`, certificate SHA-256
+   `f24a38057275fcecf67be975ab803d12f75dc23581bef69cba9eb03a15bb8c17`), with `app-civ-release.aab` and
+   `civRelease-app-mapping.txt`.
+4. Attach each line's APK to the same release as `OpenDefenceMatrix-<version>-atak<line>.apk`, then run the Signed
+   build workflow for the tag. `tpp-upload` (python-atak-tpp-preflight) does both from TPP's downloads, naming each
+   APK from its manifest. By hand:
+
+   ```sh
+   gh release upload v<version> OpenDefenceMatrix-<version>-atak5.6.apk OpenDefenceMatrix-<version>-atak5.8.apk
+   gh workflow run signed_build.yml -f tag=v<version>
+   ```
+
+   It checks each APK against the tag and removes one that fails. Once every line's APK has passed, it
+   publishes the release (python-atak-tpp-preflight's `docs/ci.md`, Signed build). Testers take the APKs from
+   the latest release.
+
+5. Optional, before submitting: on JDK 17, unpack a copy of each, add `local.properties` with that line's SDK as
    `sdk.path`, and build `./gradlew assembleCivRelease`. Check the APK: the exported components and permissions the
    manifest surface check allows (`apkanalyzer manifest print`), and only `lib/arm64-v8a`. A `kotlin` package is
    expected: `:matrix` bundles the stdlib for its own process, and ATAK's loader keeps its own copy in ATAK's process
@@ -108,6 +126,27 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
 
 Debug builds carry the SDK development key and load only in developer ATAK. Never put one on an operational
 device.
+
+## Vulnerabilities
+
+`vulnerabilities.yml` runs python-atak-tpp-preflight's shared scan daily, on pull requests that change dependencies, and
+by hand (that repository's `docs/ci.md`). A known vulnerability in what the APK ships, `app/gradle.lockfile`, fails the
+run. Update the library, or accept the advisory in `osv-scanner.toml` with an end date and a reason; either way it is a
+pull request, so a release.
+
+The lockfile lists the JVM libraries only. The Rust crates compiled into `sdk-android`'s native library
+(`libmatrix_sdk_ffi.so`, listed in [docs/third-party-notices.md](docs/third-party-notices.md)) are not in it, so OSV's
+Maven data cannot see a vulnerability in one of them. Watch matrix-rust-sdk's security advisories (the
+`matrix-org/matrix-rust-sdk` repository on GitHub), and move to the `sdk-android` release that fixes one.
+
+## TPP preflight
+
+Each pull request from a branch of this repository replays TPP's build of every ATAK line (`tpp_preflight.yml`), with
+python-atak-tpp-preflight's action (that repository's `docs/ci.md`). The job reads the ATAK SDK from a private package,
+so everyone who can push a branch here can read the SDK: write access is only for people who may hold it. Dependabot's
+pull requests are skipped: run the workflow by hand on that branch, after reading the change. A fork's pull request
+would run its own copy of the workflow, so "Run workflows from fork pull requests" stays off (Settings, Actions,
+General). The check is not required.
 
 ## Support
 

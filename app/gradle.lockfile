@@ -1,0 +1,14 @@
+# This is a Gradle generated file for dependency locking.
+# Manual edits can break the build and are not advised.
+# This file is expected to be part of source control.
+net.java.dev.jna:jna:5.18.1=civReleaseRuntimeClasspath
+org.jetbrains.kotlin:kotlin-stdlib-common:2.2.0=civReleaseRuntimeClasspath
+org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.20=civReleaseRuntimeClasspath
+org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.20=civReleaseRuntimeClasspath
+org.jetbrains.kotlin:kotlin-stdlib:2.2.0=civReleaseRuntimeClasspath
+org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.7.3=civReleaseRuntimeClasspath
+org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.7.3=civReleaseRuntimeClasspath
+org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3=civReleaseRuntimeClasspath
+org.jetbrains:annotations:23.0.0=civReleaseRuntimeClasspath
+org.matrix.rustcomponents:sdk-android:26.09.28=civReleaseRuntimeClasspath
+empty=

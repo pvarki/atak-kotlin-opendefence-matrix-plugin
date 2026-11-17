@@ -109,4 +109,18 @@ class OverlaysTest {
         val many = zip(*Array(Overlays.MAX_ENTRIES + 1) { "p$it.png" to "x" })
         assertEquals(Refusal.TOO_LARGE, Overlays.check("many.kmz", many).refusal)
     }
+
+    @Test
+    fun aLongPrologIsRefusedWithoutAnError() {
+        val body = "<kml><Placemark/></kml>"
+        assertEquals(Refusal.NOT_AN_OVERLAY, refusal("x.kml", "<??>".repeat(2000) + body))
+        assertEquals(Refusal.NOT_AN_OVERLAY, refusal("x.kml", "<!---->".repeat(25_000) + body))
+    }
+
+    @Test
+    fun aDeclarationAndCommentsBeforeTheRootStillPass() {
+        val checked = Overlays.check("x.kml", "<?xml version=\"1.0\"?>\n<!-- one -->\n<!-- two -->\n<kml><Placemark/></kml>".toByteArray())
+        assertNull(checked.refusal)
+        assertEquals(1, checked.items)
+    }
 }

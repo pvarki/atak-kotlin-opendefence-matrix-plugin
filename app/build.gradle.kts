@@ -334,3 +334,10 @@ dependencies {
     implementation(project(":matrix")) // runs in the plugin's own process; ATAK's side may reach only its AIDL
     compileOnly(libs.kotlin.stdlib) // ATAK provides it; takdev adds ATAK's main.jar compileOnly
 }
+
+// What the APK ships is locked: a new or changed library fails the build until app/gradle.lockfile is rewritten, so
+// it shows in review, and the vulnerability scan reads that file (README, Vulnerabilities).
+dependencyLocking { lockMode.set(LockMode.STRICT) }
+configurations.matching { it.name == "civReleaseRuntimeClasspath" }.configureEach {
+    resolutionStrategy.activateDependencyLocking()
+}

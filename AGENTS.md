@@ -30,11 +30,22 @@ file. Keep this file small.
 - Dependency change: empty `<components>` in `gradle/verification-metadata.xml` (Gradle never prunes, and the
   build refuses a missing file). From an empty `GRADLE_USER_HOME`, run
   `./gradlew --write-verification-metadata sha256 --rerun-tasks -PsdkFree=true check`, then each line's full gate
-  the same way. Add the other OS's `aapt2-<version>-{linux,osx}.jar` sha256 by hand, after checking its sha1 against
-  Google Maven's. Review the diff.
+  the same way, the 5.6 line's with `--write-locks` added: the APK's lock refuses a library it does not list, so the
+  lock is written in that run, or the run stops there with the metadata half written (`--write-locks` also writes a
+  root `settings-gradle.lockfile`, which git ignores). The 5.8 line's gate then has to pass on that lock. Add the other
+  OS's `aapt2-<version>-{linux,osx}.jar` sha256 by hand, after checking its sha1 against Google Maven's. Review the
+  diff, and `app/gradle.lockfile`: it is what the APK ships, and the vulnerability scan reads it.
 - TPP zips: CI attaches `OpenDefenceMatrix-<version>-atak<line>.zip` for each line in `LINES` (`push_to_main.yml`) to
-  the `v<version>` release, under the root folder `OpenDefenceMatrix/` that names the signed APK. TPP builds the line
-  the zip's `gradle.properties` names (README, Release).
+  the `v<version>` release, under the root folder `OpenDefenceMatrix/` that names the signed APK, plus
+  `OpenDefenceMatrix-<version>-sbom.cdx.json`. TPP builds the line the zip's `gradle.properties` names. The release
+  stays a pre-release until `signed_build.yml` has checked each line's TPP-signed APK (README, Release).
+- Vulnerabilities: `vulnerabilities.yml`, daily. A finding in `app/gradle.lockfile` fails it; accept one only in
+  `osv-scanner.toml`, with `ignoreUntil` and a reason (README, Vulnerabilities).
+- TPP preflight: pull requests from this repository's own branches (not forks, not Dependabot) replay TPP's build
+  (`tpp_preflight.yml`; README, TPP preflight). Anyone who can push a branch here can read the ATAK SDK through
+  it: write access is only for people who may hold it.
+- Shared CI: `signed_build.yml` and `vulnerabilities.yml` only call python-atak-tpp-preflight's reusable workflows,
+  pinned by full sha. Change what they do there (that repository's `docs/ci.md`).
 
 - Agent sandbox: add `--gradle-user-home .gradle-home --no-daemon` to Gradle runs.
 
@@ -67,9 +78,12 @@ this repository: its source archive goes to TAK.gov.
   CallerGate on every binder call, `TrustAnchors`, and Files/Attach, which leave nothing decrypted in shared storage.
 - JP (platform), matrixrmapi's MAS admin credential: it mints any user's session. Chokepoint: matrixrmapi's mesh policy
   and edge-identity check; the client-session route (docs/platform.md, P3) only behind both.
-- J2 release and signing (TPP signs; `git archive` of a tag on reviewed `main`, with only `atakVersion` set per line),
-  J3 the supply chain (wrapper sha256, strict verification, the sha256 pins of each ATAK line's takdev and main.jar,
-  exact versions, fences), J4 SDK licence material (`no-binaries`, `ci-sealed`).
+- J2 release and signing (TPP signs; `git archive` of a tag on reviewed `main`, with only `atakVersion` set per line; a
+  release stays a pre-release until `signed_build.yml` has checked every line's APK against TPP's pinned certificate,
+  the package, the version and the line), J3 the supply chain (wrapper sha256, strict verification, the sha256 pins of
+  each ATAK line's takdev and main.jar, osv-scanner by sha256, the APK's dependency lock, exact versions, fences), J4
+  SDK licence material (`no-binaries`, `ci-sealed`, and the SDKs only in the private package
+  `ghcr.io/pvarki/atak-civ-sdk`, read by the preflight job: README, TPP preflight).
 
 ## Gotchas
 
@@ -137,6 +151,11 @@ this repository: its source archive goes to TAK.gov.
   still runs its own actions by tag and `validate-bumpversion@main`, and its `release-notes` runs
   `docker/login-action` by tag. Those two are fixed upstream, not here.
 - Commit subjects of 50 characters or fewer are checked in review; the commit-msg hook checks the type only.
+- Read a bus message's extras inside a `try`: an extra that cannot be unparcelled makes `getStringExtra` throw on
+  ATAK's main thread, which kills ATAK.
+- Java's regex engine recurses once per repetition of a group, and the `StackOverflowError` it throws on a long input
+  is no `RuntimeException`: cap the length of anything from outside before matching it against a pattern that repeats
+  a group.
 
 ## Interim Kotlin rules (until the best-practices Kotlin guide lands)
 
