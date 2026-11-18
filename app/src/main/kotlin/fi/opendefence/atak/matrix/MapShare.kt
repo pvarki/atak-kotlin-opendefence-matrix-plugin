@@ -14,6 +14,7 @@ import com.atakmap.android.menu.MapMenuReceiver
 import com.atakmap.android.menu.MapMenuWidget
 import com.atakmap.android.util.IconUtilities
 import fi.opendefence.atak.matrix.Dialogs.dress
+import fi.opendefence.atak.matrix.core.ChatOrder
 import fi.opendefence.atak.matrix.core.CotRules
 import fi.opendefence.atak.matrix.core.OdMain
 import fi.opendefence.atak.matrix.core.Position
@@ -83,7 +84,10 @@ internal class MapShare(
         reply: (OdMain.State) -> Unit = {},
     ) {
         val atak = MapView.getMapView()?.context ?: return reply(OdMain.State.REFUSED)
-        val choices = rooms().filter { !it.joinable && !it.invite }
+        // By name, as the chat list sorts them by default: the server's order moves with every new message, so the same
+        // room would not stay in the same row between two opens.
+        val choices =
+            ChatOrder.byName(rooms().filter { !it.joinable && !it.invite }, PhoneLanguage.locale(context)) { it.name.orEmpty() }
         if (choices.isEmpty()) {
             Toast.makeText(context, R.string.share_no_rooms, Toast.LENGTH_LONG).show()
             return reply(OdMain.State.REFUSED)
