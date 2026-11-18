@@ -158,6 +158,13 @@ this repository: its source archive goes to TAK.gov.
   Never log keys, credentials, positions or message content.
 - What ATAK and TPP do unexpectedly at run time (preference dialogs, Clear Content, signers, class loading) is in
   [ATAK-NOTES.md](ATAK-NOTES.md); add to it what a plugin learns.
+- The UI follows the phone's language: English in `values/`, Finnish in `values-fi/`, and no language setting in
+  the plugin. ATAK keeps its own language at en-US, so every plugin string goes through the context `PhoneLanguage`
+  wraps; never take strings, layouts or pages from ATAK's plugin context or the map's. Format dates, units and
+  numbers with that context's locale (`resources.configuration.locales[0]`), not `Locale.getDefault()`, which is
+  ATAK's en-US. Every text a user sees comes from a resource, including those built in code: spoken or written cues,
+  names of modes and kinds, and text a server sends in a fixed language. A string missing from `values-fi/` shows
+  in English, so add both in the same change, and check that the longer Finnish text still fits.
 - Deliberate deviations from the pvarki standards: no Dockerfile (the ATAK SDK cannot go in an image; the
   SDK-free build is pinned by the wrapper and dependency verification); and config-ci-library's `general-check`
   still runs its own actions by tag and `validate-bumpversion@main`, and its `release-notes` runs
