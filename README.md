@@ -1,10 +1,11 @@
 # OpenDefence Matrix plugin (ODMatrix)
 
-An ATAK plugin, for ATAK 5.6 and 5.8, that puts Matrix chat beside the map, on the same Matrix account the user has in
-Element X: rooms, direct messages, threads, voice messages, photos, files and video, polls, voice and video calls,
-location on messages, map items shared through rooms, and Element X users' live locations on the map. It is built for
-the OpenDefence platform, which runs TAK Server and a Matrix stack side by side, and signs in from the TAK connection
-ATAK already has. It uses the ATAK SDK's current plugin pattern (`IPlugin`, `IHostUIService`, `Pane`, `ToolbarItem`).
+An ATAK plugin, for the three newest ATAK lines ([ATAK lines](#atak-lines)), that puts Matrix chat beside the map, on
+the same Matrix account the user has in Element X: rooms, direct messages, threads, voice messages, photos, files and
+video, polls, voice and video calls, location on messages, map items shared through rooms, and Element X users' live
+locations on the map. It is built for the OpenDefence platform, which runs TAK Server and a Matrix stack side by side,
+and signs in from the TAK connection ATAK already has. It uses the ATAK SDK's current plugin pattern (`IPlugin`,
+`IHostUIService`, `Pane`, `ToolbarItem`).
 
 ## Documentation
 
@@ -35,8 +36,8 @@ ATAK already has. It uses the ATAK SDK's current plugin pattern (`IPlugin`, `IHo
 - A JDK 17 to 24: Gradle 8.14 does not run on JDK 25. Android Studio's bundled JDK 21 works; CI and TPP use JDK 17.
 - The Android SDK with `platforms;android-36` and `build-tools;35.0.0` (AGP 8.13's default). AGP installs a missing
   one from Google, as on TPP's build hosts; only Maven dependencies are hash-verified.
-- The ATAK CIV SDK from TAK.gov for each ATAK line you build: 5.6.0.18 for 5.6 and 5.8.0.7 for 5.8 are
-  the reviewed releases ([Release](#release)). It may not be redistributed, so it is never in this repo.
+- The ATAK CIV SDK from TAK.gov for each ATAK line you build: `gradle/atak-lines.txt` names the reviewed release
+  ([ATAK lines](#atak-lines)). It may not be redistributed, so it is never in this repo.
 - prek and bump-my-version, per user (`uv tool install prek`, `uv tool install bump-my-version`), and for the
   release checks the SDK's `cmdline-tools;latest` (apkanalyzer).
 - `local.properties` (gitignored), with the SDK's own development key for debug builds:
@@ -50,15 +51,15 @@ ATAK already has. It uses the ATAK SDK's current plugin pattern (`IPlugin`, `IHo
   takDebugKeyPassword=<the same place>
   ```
 
-  To build both lines from one checkout, replace `sdk.path` with `sdk.path.5.6=<5.6 SDK folder>` and
-  `sdk.path.5.8=<5.8 SDK folder>`: takdev reads a plain `sdk.path` before anything else, so it would build every line
-  against that SDK, and the build refuses that. Both SDKs ship the same development key.
+  To build every line from one checkout, replace `sdk.path` with one `sdk.path.<line>=<that line's SDK folder>` per
+  line (`sdk.path.5.7=…`): takdev reads a plain `sdk.path` before anything else, so it would build every line against
+  that SDK, and the build refuses that. The SDKs ship the same development key.
 
-  A build uses one SDK folder for takdev and `main.jar`, and fails unless that folder holds an SDK of the line. The
-  line table in `app/build.gradle.kts` names the reviewed release: another patch release of the line builds with a
-  warning that names its hashes, so check that such an SDK is TAK.gov's. With no `sdk.path` set, a checkout in an
-  SDK's `samples/` folder uses that SDK. A checkout inside another SDK or an ATAK source tree fails, because takdev
-  would take that `main.jar`.
+  A build uses one SDK folder for takdev and `main.jar`, and fails unless that folder holds an SDK of the line.
+  `gradle/atak-lines.txt` names the reviewed release: another patch release of the line builds with a warning that
+  names its hashes, so check that such an SDK is TAK.gov's. With no `sdk.path` set, a checkout in an SDK's `samples/`
+  folder uses that SDK. A checkout inside another SDK or an ATAK source tree fails, because takdev would take that
+  `main.jar`.
 
   Do not copy the SDK guide's `local.properties`. Its `takrepo.*` settings switch takdev to devkit mode, whose
   dependencies are not in this repository's verification metadata, so the build fails; and the build refuses its
@@ -74,20 +75,45 @@ ODMatrix builds on the Apache-2.0 matrix-rust-sdk. No Element X, Compound or Ele
 Element X is a feature target only ([docs/licensing.md](docs/licensing.md)). The APK ships the third-party notices
 ([docs/third-party-notices.md](docs/third-party-notices.md)).
 
+## ATAK lines
+
+ODMatrix ships one APK per ATAK line (major.minor), every line from `main`: the three newest lines TAK.gov
+publishes. `gradle/atak-lines.txt` is the one list of them, oldest first, with each line's SDK release and the sha256
+of its `main.jar` and takdev jar. The build reads its pins from there, CI bakes one TPP zip per line in the tag's list
+(`push_to_main.yml`), and `checkAtakLines`, part of `check` and the sdk-free job, fails while a line lacks its trust
+lines or its sweep record, or a retired line leaves either behind. TPP builds the line that `atakVersion` in
+`gradle.properties` names, so each zip differs only by `atakVersion`. `main` names 5.8, the line a checkout builds
+by default. Code that only one line needs goes in `app/src/atak<major.minor>/kotlin` (AGENTS.md, Gotchas).
+
+When TAK.gov publishes a new line, add it and retire the oldest in one pull request, with a minor version bump.
+
+Add a line, with its SDK zip unpacked:
+
+1. A row in `gradle/atak-lines.txt`: the SDK release, `sha256sum <SDK>/main.jar`, the takdev version
+   (`takdevVersion` in `unzip -p <SDK>/atak-gradle-takdev.jar META-INF/MANIFEST.MF`; the samples name only `3.+`) and
+   `sha256sum <SDK>/atak-gradle-takdev.jar`.
+2. Its trust lines in `gradle/verification-metadata.xml`, copied from the newest line's block with the line's
+   numbers: `atak-connected-test` at the SDK release, the SDK's artifacts at the line's patch releases, and takdev
+   when the version is new. `checkAtakLines` names what is missing.
+3. Sweep its `main.jar` into `gradle/class-scan-rules.txt` (AGENTS.md, Gotchas), and record it in that file's header:
+   `# Swept: ATAK <line>, main.jar <SDK release>, security review pending.` Replace "security review pending" with
+   who reviewed it and when once someone has; until then the release is blocked (step 1 of [Release](#release)).
+4. `kotlinStdlib` and every compileOnly version stay at or below what the oldest line ships (its SDK's
+   `docs/dependencies.txt`).
+5. `sdk.path.<line>` in `local.properties`, then `./gradlew -PatakVersion=<line>.0 writeClassSurface` and review the
+   diff, and the full gate on every line.
+6. A row in the support table below, and the line in the manual's and the plugin's own texts where they name lines.
+
+Retire the oldest line:
+
+1. Its row in `gradle/atak-lines.txt`, its trust lines (`checkAtakLines` names them), its sweep record, and its row in
+   the support table.
+2. `app/src/atak<line>/kotlin`, if any, goes too, and `atakVersion` in `gradle.properties` moves if it names that
+   line.
+3. The deny rules and `kotlinStdlib` may follow the new oldest line; the surface lock may shrink
+   (`writeClassSurface`).
+
 ## Release
-
-ODMatrix ships one APK per ATAK line (major.minor), every line from `main`. TPP builds the line that `atakVersion` in
-`gradle.properties` names, so CI makes one source zip per line from the same release tag, with only `atakVersion`
-changed.
-
-| Line | `atakVersion` | TPP zip                                   |
-| ---- | ------------- | ----------------------------------------- |
-| 5.6  | `5.6.0`       | `OpenDefenceMatrix-<version>-atak5.6.zip` |
-| 5.8  | `5.8.0`       | `OpenDefenceMatrix-<version>-atak5.8.zip` |
-
-`main` names 5.8, the line a checkout builds by default. A line joins `LINES` in `push_to_main.yml` only with its pins
-in the line table and a reviewed sweep of its main.jar into the deny rules (AGENTS.md, Gotchas); 5.6's and 5.8's are
-done.
 
 TPP fetches takdev and the SDK from artifacts.tak.gov, which is not publicly downloadable, so their hashes cannot be
 recorded in advance. `gradle/verification-metadata.xml` trusts exactly those coordinates instead, takdev at its pinned
@@ -95,8 +121,8 @@ version and the SDK at the line's patch releases (`5.6.0.<n>`, as takdev picks t
 `com.atakmap` from the TAK repo only. Everything else stays hash-verified. A
 new SDK release or takdev moves its trust lines with it; the `gradle-verification-strict` hook accepts no other trust.
 
-1. Check that no heading in `gradle/class-scan-*.txt` says "security review pending": each one blocks the release
-   until it names who reviewed it and when.
+1. Check that nothing in `gradle/class-scan-*.txt` says "security review pending", neither a heading nor a line's
+   sweep record: each one blocks the release until it names who reviewed it and when.
 2. Merge to `main`, with the version bumped ([Versioning](#versioning)). CI tags `v<version>`, writes the release
    notes and attaches one TPP submission per line, `OpenDefenceMatrix-<version>-atak<line>.zip`: `git archive` of the
    tag under one root folder, `OpenDefenceMatrix/`, with `atakVersion` set to the line, without the deny scanner's
@@ -108,7 +134,7 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
    with `tpp-manual` from python-atak-tpp-preflight (0.4.0 or later), and submits it to the Third-Party Pipeline:
 
    ```sh
-   uv run tpp-manual --sdk <SDK folder> OpenDefenceMatrix-<version>-atak5.6.zip OpenDefenceMatrix-<version>-atak5.8.zip
+   uv run tpp-manual --sdk <SDK folder> OpenDefenceMatrix-<version>-atak*.zip
    ```
 
    It builds the PDF from each zip's own `docs/user_manual/` with the SDK's manual template, which may not be
@@ -131,7 +157,7 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
    `ATAK-Plugin-<Name>-<version>-<commit>-<line>-civ-release.apk` is refused, so keep that name everywhere. By hand:
 
    ```sh
-   gh release upload v<version> OpenDefenceMatrix-<version>-atak5.6.apk OpenDefenceMatrix-<version>-atak5.8.apk
+   gh release upload v<version> OpenDefenceMatrix-<version>-atak*.apk
    gh workflow run signed_build.yml -f tag=v<version>
    ```
 
