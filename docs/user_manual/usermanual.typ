@@ -165,7 +165,7 @@
 
       == Receive
 
-      Tap *Show on map* on the card. The item goes on your map only, never on to the TAK server, with "Shared by" and
+      Tap *On map* on the card. The item goes on your map only, never on to the TAK server, with "Shared by" and
       the sender at the head of its remarks. Only points, drawings and routes from people on your deployment's server
       come in, and nothing that would replace your own marker or a TAK contact.
     ],
