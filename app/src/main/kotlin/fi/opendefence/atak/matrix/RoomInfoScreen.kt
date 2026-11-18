@@ -44,6 +44,9 @@ internal class RoomInfoScreen(
     private var roomId = ""
     private var details: RoomDetails? = null
 
+    // A name the server took that the room's state may not show yet: sync brings it a moment later.
+    private var pendingName: String? = null
+
     init {
         list.addHeaderView(head, null, false)
         list.adapter = adapter
@@ -73,6 +76,7 @@ internal class RoomInfoScreen(
     ) {
         this.roomId = roomId
         details = null
+        pendingName = null
         name.text = title
         for (row in listOf(topic, space, rename, topicEdit, inviteRow, unlink, count)) row.visibility = View.GONE
         adapter.members = emptyList()
@@ -86,7 +90,9 @@ internal class RoomInfoScreen(
 
     private fun fill(found: RoomDetails) {
         details = found
-        name.text = found.name
+        if (pendingName == found.name) pendingName = null
+        val shown = pendingName ?: found.name
+        name.text = shown
         topic.text = found.topic
         topic.visibility = if (found.topic.isNullOrEmpty()) View.GONE else View.VISIBLE
         space.text = context.getString(R.string.info_in_space, found.space)
@@ -101,7 +107,7 @@ internal class RoomInfoScreen(
         count.text = context.getString(R.string.info_members, members.size)
         count.visibility = View.VISIBLE
         adapter.members = members
-        renamed(found.name)
+        renamed(shown)
     }
 
     // What the user may do to another member: message them, and, ranking above them, change their role or remove them.
@@ -156,7 +162,10 @@ internal class RoomInfoScreen(
         val room = details ?: return
         Dialogs.ask(context, text(R.string.info_rename), room.name, Rooms.MAX_NAME, false) { typed ->
             val title = Rooms.name(typed) ?: return@ask say(R.string.info_bad_name)
-            link.renameRoom(roomId, title, ::done)
+            link.renameRoom(roomId, title) { ok ->
+                if (ok) pendingName = title
+                done(ok)
+            }
         }
     }
 
