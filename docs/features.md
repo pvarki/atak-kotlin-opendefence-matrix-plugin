@@ -15,8 +15,8 @@ clients work together on one account and in one room. No Element X code is used 
 - **The browser sign-in:** OAuth 2.0 through MAS in the system browser (never an embedded browser, RFC 8252). MAS
   sends the browser to Keycloak, which takes the Deploy App certificate from Android's credential store. The redirect
   `fi.opendefence.atak.matrix:/callback` lands in `LoginActivity` in the Matrix process, which finishes sign-in,
-  starts sync and brings ATAK back. When ATAK connects and ODMatrix is signed out, the browser sign-in starts by
-  itself; "Sign in" stays as the way to retry.
+  starts sync and brings ATAK back. When ATAK connects and ODMatrix is signed out, it never opens the browser by
+  itself: the pane offers "Sign in", and a notification says so once; a tap opens the pane.
 - **Zero-touch sign-in** with the TAK certificate, where the platform supports it: see [Zero-touch
   sign-in](#zero-touch-sign-in).
 - **Restore:** the session is sealed in the Matrix process's private storage, and comes back without a sign-in when

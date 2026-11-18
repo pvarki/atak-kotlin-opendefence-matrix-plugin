@@ -300,13 +300,22 @@ class MatrixPlugin(
         }
     }
 
-    // Zero-touch sign-in first (docs/security/zero-touch-sign-in.md): the TAK certificate, through matrixrmapi; the
-    // browser when it cannot.
+    // Zero-touch sign-in first (docs/security/zero-touch-sign-in.md): the TAK certificate, through matrixrmapi; when it
+    // cannot, an offer to sign in in the browser.
     private fun autoSignIn() {
-        val server = serverName() ?: return act()
+        val server = serverName() ?: return offerSignIn()
         action.isEnabled = false
         status.setText(R.string.status_signing_in_auto)
-        zeroTouch.signIn(server) { act() }
+        zeroTouch.signIn(server) { offerSignIn() }
+    }
+
+    // The browser never opens by itself over the map (docs/features.md, Sign-in): the pane offers Sign in, and a
+    // notification says so; a tap on it opens the pane.
+    private fun offerSignIn() {
+        action.isEnabled = true
+        action.setText(R.string.action_sign_in)
+        status.setText(R.string.status_signed_out)
+        notifier.askSignIn()
     }
 
     // A zero-touch session is revoked at MAS first, best effort; any other session ends in the Matrix process.
@@ -338,6 +347,7 @@ class MatrixPlugin(
         odMain.signedIn(signedIn)
         if (signedIn) {
             trigger.signedIn(userId.substringAfter(':', ""))
+            notifier.clearSignIn()
             account.text = context.getString(R.string.settings_account, userId)
             if (!wasSignedIn) showScreen(chats)
             return

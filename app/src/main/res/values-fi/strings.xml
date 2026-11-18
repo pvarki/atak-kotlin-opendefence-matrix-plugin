@@ -117,6 +117,7 @@
     <string name="notify_dm">Yksityisviesteistä ja maininnoista</string>
     <string name="notify_off">Ei mistään</string>
     <string name="notify_mentioned">Sinut mainittiin</string>
+    <string name="notify_sign_in">Kirjaudu keskustelemaan kartan rinnalla. Avaa keskustelu napauttamalla.</string>
     <plurals name="notify_new">
         <item quantity="one">%1$d uusi viesti</item>
         <item quantity="other">%1$d uutta viestiä</item>
