@@ -70,11 +70,11 @@ is not decided yet.
 
 Calls are made in ODMatrix itself, not handed off to Element X. The engine is B17.
 
-## B11. Two ATAK lines, from one source tree
+## B11. Every ATAK line, from one source tree
 
-ODMatrix is built for ATAK 5.6, the line Google Play ships, and for ATAK 5.8, every line from `main`: `atakVersion`
-picks the line. Code uses the API both lines share; code that only one line needs goes in
-`app/src/atak<major.minor>/kotlin`. Each line is its own build and TPP submission, made from the same release tag
+ODMatrix is built for the ATAK lines in `gradle/atak-lines.txt`, 5.6 (the line Google Play ships), 5.7 and 5.8, every
+line from `main`: `atakVersion` picks the line. Code uses the API every line shares; code that only one line needs goes
+in `app/src/atak<major.minor>/kotlin`. Each line is its own build and TPP submission, made from the same release tag
 (README, Release).
 
 **Not chosen:** a branch per line, which needs a merge and a tag per line for every release.

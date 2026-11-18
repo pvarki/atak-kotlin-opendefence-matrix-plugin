@@ -200,6 +200,7 @@ General). The check is not required.
 | ATAK        | minSdk | Verified | By  |
 | ----------- | ------ | -------- | --- |
 | 5.6.0 (CIV) | 28     | Not yet  | –   |
+| 5.7.0 (CIV) | 28     | Not yet  | –   |
 | 5.8.0 (CIV) | 28     | Not yet  | –   |
 
 ## Versioning
