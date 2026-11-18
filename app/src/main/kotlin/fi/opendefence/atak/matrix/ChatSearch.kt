@@ -275,7 +275,7 @@ internal class ChatSearch(
                 background = avatar(context, room.id, round = room.direct)
             }
             row.findViewById<TextView>(R.id.name).text = room.name
-            row.findViewById<TextView>(R.id.time).text = shortTime(hit.time)
+            row.findViewById<TextView>(R.id.time).text = shortTime(hit.time, PhoneLanguage.locale(context))
             row.findViewById<TextView>(R.id.preview).text =
                 context.getString(R.string.preview_sender, hit.senderName, describe(context, hit.kind, hit.body.orEmpty()))
             row.findViewById<View>(R.id.badge).visibility = View.GONE

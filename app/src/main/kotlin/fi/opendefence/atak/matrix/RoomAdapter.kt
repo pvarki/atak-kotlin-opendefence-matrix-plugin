@@ -11,6 +11,8 @@ import com.atak.plugins.impl.PluginLayoutInflater
 import fi.opendefence.atak.matrix.core.ChatOrder
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import java.text.DateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * The chat list's rows (docs/features.md, Chat list): avatar, name, time, the latest message and the unread count, by
@@ -56,8 +58,8 @@ internal class RoomAdapter(
     val unread: List<Boolean> get() = rows.map { it != null && !it.joinable && (it.unread > 0 || it.invite) }
 
     private fun rebuild() {
-        val mine = rooms.filter(::matches).let { if (byName) ChatOrder.byName(it, name = ::nameOf) else it }
-        val offered = ChatOrder.byName(joinable.filter(::matches), name = ::nameOf)
+        val mine = rooms.filter(::matches).let { if (byName) ChatOrder.byName(it, PhoneLanguage.locale(context), ::nameOf) else it }
+        val offered = ChatOrder.byName(joinable.filter(::matches), PhoneLanguage.locale(context), ::nameOf)
         rows = if (offered.isEmpty()) mine else mine + null + offered
         notifyDataSetChanged()
     }
@@ -90,7 +92,7 @@ internal class RoomAdapter(
             background = avatar(context, room.id, round = room.direct)
         }
         row.findViewById<TextView>(R.id.name).text = room.name
-        row.findViewById<TextView>(R.id.time).text = shortTime(room.time)
+        row.findViewById<TextView>(R.id.time).text = shortTime(room.time, PhoneLanguage.locale(context))
         // A room with a call says so, in the accent colour (docs/ux.md UX-10).
         row.findViewById<TextView>(R.id.preview).apply {
             text =
@@ -141,9 +143,16 @@ internal class RoomAdapter(
 // Muted fills that keep white initials readable on the dark pane.
 private val AVATARS = longArrayOf(0xFF2C4D55, 0xFF3C4130, 0xFF3A2D4A, 0xFF4A3A2A, 0xFF2D3F5C, 0xFF4A2D36)
 
-/** A list row's time: today's messages show their time, older ones their date. */
-internal fun shortTime(ms: Long): CharSequence =
-    if (ms == 0L) "" else DateUtils.formatSameDayTime(ms, System.currentTimeMillis(), DateFormat.SHORT, DateFormat.SHORT)
+/** A list row's time in [locale]: today's messages show their time, older ones their date. */
+internal fun shortTime(
+    ms: Long,
+    locale: Locale,
+): CharSequence {
+    if (ms == 0L) return ""
+    val sameDay = DateUtils.isToday(ms)
+    val format = if (sameDay) DateFormat.getTimeInstance(DateFormat.SHORT, locale) else DateFormat.getDateInstance(DateFormat.SHORT, locale)
+    return format.format(Date(ms))
+}
 
 internal fun initials(name: String) = name.filter(Char::isLetterOrDigit).take(2).uppercase()
 

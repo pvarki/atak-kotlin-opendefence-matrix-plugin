@@ -19,6 +19,8 @@ android/app/AlertDialog.dismiss
 android/app/AlertDialog.getButton
 android/app/AlertDialog.getListView
 android/app/AlertDialog.getWindow
+android/app/LocaleManager
+android/app/LocaleManager.getSystemLocales
 android/app/PendingIntent
 android/app/PendingIntent$OnFinished
 android/app/PendingIntent.CREATOR
@@ -37,6 +39,7 @@ android/content/ContentResolver.openFileDescriptor
 android/content/ContentResolver.query
 android/content/Context
 android/content/Context.bindService
+android/content/Context.createConfigurationContext
 android/content/Context.getAssets
 android/content/Context.getCacheDir
 android/content/Context.getColor
@@ -47,9 +50,13 @@ android/content/Context.getResources
 android/content/Context.getSharedPreferences
 android/content/Context.getString
 android/content/Context.getSystemService
+android/content/Context.getTheme
 android/content/Context.setTheme
 android/content/Context.startActivity
 android/content/Context.unbindService
+android/content/ContextWrapper
+android/content/ContextWrapper.<init>
+android/content/ContextWrapper.getSystemService
 android/content/DialogInterface
 android/content/DialogInterface$OnClickListener
 android/content/DialogInterface$OnDismissListener
@@ -77,9 +84,20 @@ android/content/SharedPreferences.unregisterOnSharedPreferenceChangeListener
 android/content/res/AssetManager
 android/content/res/AssetManager.list
 android/content/res/AssetManager.open
+android/content/res/Configuration
+android/content/res/Configuration.<init>
+android/content/res/Configuration.getLocales
+android/content/res/Configuration.setLocales
 android/content/res/Resources
+android/content/res/Resources$Theme
+android/content/res/Resources$Theme.applyStyle
+android/content/res/Resources$Theme.setTo
+android/content/res/Resources.getAssets
+android/content/res/Resources.getConfiguration
 android/content/res/Resources.getDisplayMetrics
 android/content/res/Resources.getQuantityString
+android/content/res/Resources.getSystem
+android/content/res/Resources.newTheme
 android/database/Cursor
 android/database/Cursor.getString
 android/database/Cursor.moveToFirst
@@ -174,6 +192,8 @@ android/os/IBinder
 android/os/IBinder.queryLocalInterface
 android/os/IBinder.transact
 android/os/IInterface
+android/os/LocaleList
+android/os/LocaleList.get
 android/os/Looper
 android/os/Looper.getMainLooper
 android/os/Parcel
@@ -245,7 +265,7 @@ android/text/format/DateFormat
 android/text/format/DateFormat.getTimeFormat
 android/text/format/DateUtils
 android/text/format/DateUtils.formatDateTime
-android/text/format/DateUtils.formatSameDayTime
+android/text/format/DateUtils.isToday
 android/text/format/Formatter
 android/text/format/Formatter.formatShortFileSize
 android/util/DisplayMetrics
@@ -263,6 +283,8 @@ android/view/GestureDetector.onTouchEvent
 android/view/KeyEvent
 android/view/KeyEvent.getAction
 android/view/KeyEvent.getKeyCode
+android/view/LayoutInflater
+android/view/LayoutInflater.cloneInContext
 android/view/MotionEvent
 android/view/MotionEvent.getActionMasked
 android/view/MotionEvent.getRawX
@@ -944,6 +966,8 @@ java/text/Collator.getInstance
 java/text/Collator.setStrength
 java/text/DateFormat
 java/text/DateFormat.format
+java/text/DateFormat.getDateInstance
+java/text/DateFormat.getTimeInstance
 java/util/ArrayList
 java/util/ArrayList.<init>
 java/util/ArrayList.add
