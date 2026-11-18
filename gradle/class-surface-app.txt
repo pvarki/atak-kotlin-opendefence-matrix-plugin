@@ -410,6 +410,7 @@ android/widget/ImageButton.setAlpha
 android/widget/ImageButton.setBackgroundResource
 android/widget/ImageButton.setColorFilter
 android/widget/ImageButton.setContentDescription
+android/widget/ImageButton.setFocusable
 android/widget/ImageButton.setImageResource
 android/widget/ImageView
 android/widget/ImageView$ScaleType

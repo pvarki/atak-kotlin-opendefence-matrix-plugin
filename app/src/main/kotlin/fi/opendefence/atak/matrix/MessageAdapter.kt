@@ -263,6 +263,8 @@ internal class MessageAdapter(
             val sent = item.id.startsWith("$")
             alpha = if (sent) 1f else FAINT
             onTap(this, if (sent) ({ player.toggle(item) }) else null)
+            // Not focusable: a focusable button in a list row keeps the row's own tap, so a voice message had no card.
+            isFocusable = false
         }
         row.findViewById<ProgressBar>(R.id.voice_progress).progress = (player.progress(item.id) * PROGRESS_MAX).toInt()
         val at = player.position(item.id)
