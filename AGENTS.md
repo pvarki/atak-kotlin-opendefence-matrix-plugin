@@ -33,8 +33,8 @@ file. Keep this file small.
   the same way, the 5.6 line's with `--write-locks` added: the APK's lock refuses a library it does not list, so the
   lock is written in that run, or the run stops there with the metadata half written (`--write-locks` also writes a
   root `settings-gradle.lockfile`, which git ignores). The 5.8 line's gate then has to pass on that lock. Add the other
-  OS's `aapt2-<version>-{linux,osx}.jar` sha256 by hand, after checking its sha1 against Google Maven's. Review the
-  diff, and `app/gradle.lockfile`: it is what the APK ships, and the vulnerability scan reads it.
+  OSes' `aapt2-<version>-{linux,osx,windows}.jar` sha256 by hand, after checking its sha1 against Google Maven's. Review
+  the diff, and `app/gradle.lockfile`: it is what the APK ships, and the vulnerability scan reads it.
 - User manual: `docs/user_manual/usermanual.typ` and its `images/`, content only (`docs/user_manual/README.md`); update
   it in the same PR as any change a user sees. CI's `manual-preview` job compiles it with `preview.typ`, an SDK-free
   stand-in; `tpp-manual` (python-atak-tpp-preflight) builds the real PDF into the TPP zips (README, Release).
