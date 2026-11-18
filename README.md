@@ -123,14 +123,29 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
 
 1. Check that nothing in `gradle/class-scan-*.txt` says "security review pending", neither a heading nor a line's
    sweep record: each one blocks the release until it names who reviewed it and when.
-2. Merge to `main`, with the version bumped ([Versioning](#versioning)). CI tags `v<version>`, writes the release
+2. Before the release PR merges, run `tpp-sbom-trust` and then `tpp-check` (python-atak-tpp-preflight 0.6.0 or
+   later) on this checkout, in the preflight checkout:
+
+   ```sh
+   uv run tpp-sbom-trust <this checkout>
+   uv run tpp-check <this checkout>
+   ```
+
+   After the build, TPP runs a second Gradle build for the SBOM and the dependency-check report, which looks up the
+   CycloneDX launcher's classpath and every dependency's POM. `tpp-sbom-trust` adds the files that
+   `gradle/verification-metadata.xml` does not yet list, each with its sha256, for every line in
+   `gradle/atak-lines.txt`, and checks that the step then verifies (`ATAK <line>: TPP's SBOM step verifies`).
+   Without it TPP still builds and signs the APK, but its SBOM and dependency-check steps fail. Commit the metadata
+   change in the release PR; `tpp-check` must then find no missing trust lines.
+
+3. Merge to `main`, with the version bumped ([Versioning](#versioning)). CI tags `v<version>`, writes the release
    notes and attaches one TPP submission per line, `OpenDefenceMatrix-<version>-atak<line>.zip`: `git archive` of the
    tag under one root folder, `OpenDefenceMatrix/`, with `atakVersion` set to the line, without the deny scanner's
    probes (`.gitattributes`), plus `POINT_OF_CONTACT.txt` (contact@opendefence.fi). It also attaches
    `OpenDefenceMatrix-<version>-sbom.cdx.json`, a CycloneDX list of the libraries the APK ships
    (`app/gradle.lockfile`), and marks the release a pre-release: it has no signed APK yet. If the run warns that the
    version was already released, stop: the tag was not made by CI.
-3. The named TAK.gov account holder downloads each zip from the `v<version>` release, adds the user manual to it
+4. The named TAK.gov account holder downloads each zip from the `v<version>` release, adds the user manual to it
    with `tpp-manual` from python-atak-tpp-preflight (0.4.0 or later), and submits it to the Third-Party Pipeline:
 
    ```sh
@@ -150,7 +165,7 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
    `f24a38057275fcecf67be975ab803d12f75dc23581bef69cba9eb03a15bb8c17`), with `app-civ-release.aab` and
    `civRelease-app-mapping.txt`.
 
-4. `tpp-result` (0.5.0 or later) reads TPP's downloads: each line's build, the APK's signer, Fortify's findings and
+5. `tpp-result` (0.5.0 or later) reads TPP's downloads: each line's build, the APK's signer, Fortify's findings and
    dependency-check's CVEs. Attach each line's APK to the same release as `OpenDefenceMatrix-<version>-atak<line>.apk`,
    then run the Signed build workflow for the tag. `tpp-upload` (python-atak-tpp-preflight) does both from TPP's
    downloads, naming each APK from its manifest. The workflow accepts only that name: a TAK.gov-style name such as
@@ -165,7 +180,7 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
    publishes the release (python-atak-tpp-preflight's `docs/ci.md`, Signed build). Testers take the APKs from
    the latest release.
 
-5. Optional, before submitting: on JDK 17, unpack a copy of each, add `local.properties` with that line's SDK as
+6. Optional, before submitting: on JDK 17, unpack a copy of each, add `local.properties` with that line's SDK as
    `sdk.path`, and build `./gradlew assembleCivRelease`. Check the APK: the exported components and permissions the
    manifest surface check allows (`apkanalyzer manifest print`), and only `lib/arm64-v8a`. A `kotlin` package is
    expected: `:matrix` bundles the stdlib for its own process, and ATAK's loader keeps its own copy in ATAK's process
