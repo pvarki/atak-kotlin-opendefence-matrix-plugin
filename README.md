@@ -33,8 +33,8 @@ ATAK already has. It uses the ATAK SDK's current plugin pattern (`IPlugin`, `IHo
 - A JDK 17 to 24: Gradle 8.14 does not run on JDK 25. Android Studio's bundled JDK 21 works; CI and TPP use JDK 17.
 - The Android SDK with `platforms;android-36` and `build-tools;35.0.0` (AGP 8.13's default). AGP installs a missing
   one from Google, as on TPP's build hosts; only Maven dependencies are hash-verified.
-- The ATAK CIV SDK from TAK.gov for each ATAK line you build: 5.6.0.18 for 5.6 and 5.8.0.7 for 5.8
-  ([Release](#release)). It may not be redistributed, so it is never in this repo.
+- The ATAK CIV SDK from TAK.gov for each ATAK line you build: 5.6.0.18 for 5.6 and 5.8.0.7 for 5.8 are
+  the reviewed releases ([Release](#release)). It may not be redistributed, so it is never in this repo.
 - prek and bump-my-version, per user (`uv tool install prek`, `uv tool install bump-my-version`), and for the
   release checks the SDK's `cmdline-tools;latest` (apkanalyzer).
 - `local.properties` (gitignored), with the SDK's own development key for debug builds:
@@ -52,9 +52,11 @@ ATAK already has. It uses the ATAK SDK's current plugin pattern (`IPlugin`, `IHo
   `sdk.path.5.8=<5.8 SDK folder>`: takdev reads a plain `sdk.path` before anything else, so it would build every line
   against that SDK, and the build refuses that. Both SDKs ship the same development key.
 
-  A build uses one SDK folder for takdev and `main.jar`, and fails unless that folder holds the line's SDK release
-  (the line table in `app/build.gradle.kts`). With no `sdk.path` set, a checkout in an SDK's `samples/` folder uses
-  that SDK. A checkout inside another SDK or an ATAK source tree fails, because takdev would take that `main.jar`.
+  A build uses one SDK folder for takdev and `main.jar`, and fails unless that folder holds an SDK of the line. The
+  line table in `app/build.gradle.kts` names the reviewed release: another patch release of the line builds with a
+  warning that names its hashes, so check that such an SDK is TAK.gov's. With no `sdk.path` set, a checkout in an
+  SDK's `samples/` folder uses that SDK. A checkout inside another SDK or an ATAK source tree fails, because takdev
+  would take that `main.jar`.
 
   Do not copy the SDK guide's `local.properties`. Its `takrepo.*` settings switch takdev to devkit mode, whose
   dependencies are not in this repository's verification metadata, so the build fails; and the build refuses its
@@ -81,8 +83,9 @@ changed.
 | 5.6  | `5.6.0`       | `OpenDefenceMatrix-<version>-atak5.6.zip` |
 | 5.8  | `5.8.0`       | `OpenDefenceMatrix-<version>-atak5.8.zip` |
 
-`main` names 5.6, because Google Play ships it. A line joins `LINES` in `push_to_main.yml` only with its pins in the
-line table and a reviewed sweep of its main.jar into the deny rules (AGENTS.md, Gotchas); 5.6's and 5.8's are done.
+`main` names 5.8, the line a checkout builds by default. A line joins `LINES` in `push_to_main.yml` only with its pins
+in the line table and a reviewed sweep of its main.jar into the deny rules (AGENTS.md, Gotchas); 5.6's and 5.8's are
+done.
 
 TPP fetches takdev and the SDK from artifacts.tak.gov, which is not publicly downloadable, so their hashes cannot be
 recorded in advance. `gradle/verification-metadata.xml` trusts exactly those coordinates instead, takdev at its pinned

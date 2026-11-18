@@ -84,7 +84,8 @@ this repository: its source archive goes to TAK.gov.
 - J2 release and signing (TPP signs; `git archive` of a tag on reviewed `main`, with only `atakVersion` set per line; a
   release stays a pre-release until `signed_build.yml` has checked every line's APK against TPP's pinned certificate,
   the package, the version and the line), J3 the supply chain (wrapper sha256, strict verification, the sha256 pins of
-  each ATAK line's takdev and main.jar, osv-scanner by sha256, the APK's dependency lock, exact versions, fences), J4
+  each ATAK line's takdev and main.jar (another patch release of the line builds locally with a warning),
+  osv-scanner by sha256, the APK's dependency lock, exact versions, fences), J4
   SDK licence material (`no-binaries`, `ci-sealed`, and the SDKs only in the private package
   `ghcr.io/pvarki/atak-civ-sdk`, read by the preflight job: README, TPP preflight).
 
@@ -92,7 +93,7 @@ this repository: its source archive goes to TAK.gov.
 
 - The ATAK SDK may not be redistributed: never in git, CI caches, artifacts or zips.
 - One build per ATAK line (major.minor), every line from `main`: `atakVersion` in `gradle.properties` picks the line
-  (5.6.0, the line Google Play ships), and CI bakes each line's TPP zip from the same tag (README, Release). Code uses
+  (5.8.0, the default for a checkout), and CI bakes each line's TPP zip from the same tag (README, Release). Code uses
   the API both main.jars share: no reflection, no version checks. Where 5.8 deprecates such an API, the deprecation is
   suppressed on the narrowest scope, naming 5.8's replacement (`TakKeySockets`). Code that only one line needs goes in
   `app/src/atak<major.minor>/kotlin`, which only that line compiles; run the full gate per line. The surface lock is
