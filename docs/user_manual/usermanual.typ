@@ -89,7 +89,7 @@
 
       Pick what to search: *Channels* filters the list by name, *People* finds someone in the server's directory and
       opens your direct chat with them, and *Contents* finds words in messages this device has received. *Order* sorts
-      the list A–Z or by the most recent activity.
+      the list A–Z or by the most recent activity, and keeps that choice in the settings too.
     ],
     width: 34%,
     "images/s02-search.png",
@@ -110,7 +110,8 @@
 
       Tap a message for its card: a reaction, *Reply*, *Reply in thread*, *Show on map* and *Copy text*; scroll the
       card for *Edit* and *Delete* on your own messages (a second tap confirms) and *Message info*, which says who sent
-      it, when, and who has read it. Swipe a message right to reply to it.
+      it, when, and who has read it. An edited message says "edited"; a deleted one leaves "Message deleted". Swipe a
+      message right to reply to it. Tap a photo to see it full screen.
 
       The first message of a thread shows "N replies in thread"; tap it to open the thread in the pane.
     ],
@@ -134,12 +135,13 @@
       - Voice messages: with nothing typed, the send button is a microphone. Hold it to record, release to send, slide
         left to cancel.
       - Polls: a question, two to twenty answers, one per line, and whether results show before the poll ends. Tap an
-        answer to vote; tap another to change your vote. The poll's creator taps the poll, then *End poll*.
+        answer to vote; tap another to change your vote. The poll's creator taps the poll, then *End poll*, and confirms.
 
       == Map Overlays
 
       Tap a received KML, KMZ or GPX file, check what it is, then tap *Add to map*. It becomes an overlay on your map
-      only, and ATAK fetches nothing because of it. A refused file says why; *Open in another app* still works.
+      only, and ATAK fetches nothing because of it. A refused file says why. To remove the overlay, use ATAK's Overlay
+      Manager.
     ],
     width: 50%,
     row: true,
@@ -158,7 +160,7 @@
       == Send
 
       + Tap the item on the map.
-      + With OD Main, tap *Send to…* in the item's radial menu, then #box[*Chat…, ODMatrix*]. Without it, tap OD
+      + With OD Main, tap the share icon in the item's radial menu, then #box[*Chat…, ODMatrix*]. Without it, tap OD
         Matrix's button in the radial menu, a speech bubble with an arrow.
       + Pick the chat.
       The room gets a *Map item* card with the item's position; Element X users see a map pin. Your own marker, TAK
@@ -170,7 +172,7 @@
       the sender at the head of its remarks. Only points, drawings and routes from people on your deployment's server
       come in, and nothing that would replace your own marker or a TAK contact.
     ],
-    width: 60%,
+    width: 52%,
     row: true,
     "images/s07-radial.png",
     "images/s08-sendto.png",
@@ -209,7 +211,7 @@
 
       Tap the room's name or *i* in its header. What you see depends on your role: rename the room, change its topic,
       invite people, remove or ban a member, make a member a moderator or an admin, or leave. Admins can also remove
-      the room from the space. A second tap confirms removing, banning and leaving.
+      the room from the space. A second tap confirms removing and banning; leaving asks in a dialog.
 
       Matrix cannot delete a room: its admins remove it from the space and leave.
     ],
@@ -222,9 +224,9 @@
   = Calls
 
   Voice and video calls, one-to-one and in rooms, work with Element X users. They need Element Call on your
-  deployment; without it, the call screen says "Calls are not available on this deployment yet".
+  deployment; without it, a short message says "Calls are not available on this deployment yet".
   - Start: tap the phone icon in a room's header (*Voice call* or *Video call* in a direct chat), or *Call someone* in the
-    chat list. The first call asks for the camera and microphone.
+    chat list. The first call asks for the camera, the microphone and notifications.
   - Join: a room with a call in progress shows a *Join* bar.
   - Ringing: a call in a direct chat rings with *Answer* and *Decline*; calls in rooms only notify. On a locked device,
     the ring screen needs Android's full-screen notification permission: tap *Allow* under *Calls* in the chat's
