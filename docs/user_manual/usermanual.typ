@@ -89,7 +89,7 @@
 
       Pick what to search: *Channels* filters the list by name, *People* finds someone in the server's directory and
       opens your direct chat with them, and *Contents* finds words in messages this device has received. *Order* sorts
-      the list A–Z or by the most recent activity, and keeps that choice in the settings too.
+      the list A–Z or by the most recent activity, and the choice is also saved as *Order* in the settings.
     ],
     width: 34%,
     "images/s02-search.png",
@@ -140,8 +140,8 @@
       == Map Overlays
 
       Tap a received KML, KMZ or GPX file, check what it is, then tap *Add to map*. It becomes an overlay on your map
-      only, and ATAK fetches nothing because of it. A refused file says why. To remove the overlay, use ATAK's Overlay
-      Manager.
+      only, and ATAK fetches nothing because of it. A refused file says why. To remove the overlay, use ATAK's *Overlay
+      Manager*.
     ],
     width: 50%,
     row: true,
