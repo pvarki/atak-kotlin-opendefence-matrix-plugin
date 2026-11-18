@@ -41,24 +41,18 @@ buildscript {
     // mode and by sha256 for the SDK's jar, because takdev runs inside the build with full access.
     val atakVersion = project.providers.gradleProperty("atakVersion").get()
     val line = atakVersion.split('.').take(2).joinToString(".")
+    // The line table, gradle/atak-lines.txt: line, SDK release, its main.jar's sha256, its takdev version, and its
+    // atak-gradle-takdev.jar's sha256. checkAtakLines checks the file's form.
     val (sdkVersion, mainJarSha256, takdevVersion, takdevSha256) =
-        mapOf(
-            // line to (SDK release, its main.jar's sha256, its takdev version, its atak-gradle-takdev.jar's sha256)
-            "5.6" to
-                listOf(
-                    "5.6.0.18",
-                    "36645a2d67f010ca05a141972bb9a947be8572a520287200dd9d195151013796", // pragma: allowlist secret
-                    "3.5.3",
-                    "50b05fd4fe7600042ab6e63a05bf688c955a300beb682bfeca973ec93cad0436", // pragma: allowlist secret
-                ),
-            "5.8" to
-                listOf(
-                    "5.8.0.7",
-                    "5c7fbf78897b3cc184734fa7e5000c9adf0238e3e34a646009878b6982d1b27f", // pragma: allowlist secret
-                    "3.6.0",
-                    "ab445f52ad491db2304723c4e9905f806867d7e27daba73ca392bfde27a256ba", // pragma: allowlist secret
-                ),
-        )[line] ?: error("atakVersion $atakVersion: ATAK $line has no entry in the line table in app/build.gradle.kts")
+        rootDir
+            .resolve("gradle/atak-lines.txt")
+            .readLines()
+            .map { it.substringBefore('#').trim() }
+            .filter { it.isNotEmpty() }
+            .map { row -> row.split(' ', '\t').filter(String::isNotEmpty) }
+            .firstOrNull { it.first() == line }
+            ?.drop(1)
+            ?: error("atakVersion $atakVersion: ATAK $line is not in gradle/atak-lines.txt")
     check(sdkVersion.startsWith("$atakVersion.")) { "atakVersion $atakVersion is not that of ATAK $line's SDK, $sdkVersion" }
     project.extensions.extraProperties["atakSdkVersion"] = sdkVersion
     val takrepo = prop("takrepo.url") // devkit mode: set only where the TAK repo is reachable

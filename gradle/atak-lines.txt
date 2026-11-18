@@ -1,0 +1,8 @@
+# The ATAK lines (major.minor) this plugin ships, oldest first: one APK and one TPP zip per line, all from main.
+# app/build.gradle.kts builds against a line's SDK only when its main.jar and takdev jar match the sha256 here,
+# checkAtakLines checks that each line has its trust lines and a reviewed sweep, and push_to_main.yml bakes one TPP zip
+# per line. Adding or retiring a line: README, ATAK lines.
+#
+# line  SDK release  main.jar sha256  takdev  atak-gradle-takdev.jar sha256
+5.6  5.6.0.18  36645a2d67f010ca05a141972bb9a947be8572a520287200dd9d195151013796  3.5.3  50b05fd4fe7600042ab6e63a05bf688c955a300beb682bfeca973ec93cad0436 # pragma: allowlist secret
+5.8  5.8.0.7   5c7fbf78897b3cc184734fa7e5000c9adf0238e3e34a646009878b6982d1b27f  3.6.0  ab445f52ad491db2304723c4e9905f806867d7e27daba73ca392bfde27a256ba # pragma: allowlist secret

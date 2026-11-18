@@ -20,6 +20,12 @@
 # "## " heading that says why and where it was reviewed: "allow <a/b/Class> <the rule as written here>". Only that
 # class, by its exact name, and only that rule; never a pinned rule or a handle constant; an exception nothing uses
 # fails the build. Each one is a security relaxation: it needs security review.
+#
+# Each line in gradle/atak-lines.txt has one sweep record: its main.jar swept into these rules and who reviewed it.
+# checkAtakLines refuses a line without one, and a record for a line no longer shipped. A pending review blocks the
+# release (README, Release).
+# Swept: ATAK 5.6, main.jar 5.6.0.18, reviewed 2026-10-26.
+# Swept: ATAK 5.8, main.jar 5.8.0.7, reviewed 2026-10-26.
 
 ## Reflection, method handles and dynamic code
 package java/lang/reflect/

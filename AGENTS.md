@@ -1,7 +1,7 @@
 # OpenDefence Matrix plugin (ODMatrix)
 
 ODMatrix is an ATAK plugin: Matrix chat beside the map, on the same Matrix account the user has in Element X. One
-APK per ATAK line (5.6 and 5.8), every line from `main`.
+APK per ATAK line in `gradle/atak-lines.txt`, every line from `main`.
 The design is in `docs/` (README lists it); `docs/decisions.md` binds, and a change to a decision is a change to that
 file. Keep this file small.
 
@@ -10,13 +10,15 @@ file. Keep this file small.
 - Setup: a JDK 17 to 24, and `local.properties` with `sdk.dir`, `sdk.path` and the four `takDebugKey*` settings
   (README). Settings come from any Gradle property source or `local.properties`, never a committed
   `gradle.properties` (the commit hook refuses one; TPP's build host writes its own there). A checkout that builds
-  both ATAK lines names each SDK as `sdk.path.5.6` and `sdk.path.5.8`, and sets no `sdk.path`.
+  every ATAK line names each SDK as `sdk.path.<major.minor>`, and sets no `sdk.path`.
 - Test without the SDK: `./gradlew -PsdkFree=true check` (coverage floor: `:core` 75% instructions and branches,
   fail-closed).
 - Full local gate: `./gradlew check :app:assembleCivDebug :app:assembleCivRelease` builds the line `atakVersion` in
-  `gradle.properties` names. The other line from the same checkout: add `-PatakVersion=5.8.0` (or `5.6.0`), and
-  `-Psdk.path=<that SDK>` unless `local.properties` names it as `sdk.path.<major.minor>`. Run both lines' gates
+  `gradle.properties` names. Another line from the same checkout: add `-PatakVersion=<major.minor>.0`, and
+  `-Psdk.path=<that SDK>` unless `local.properties` names it as `sdk.path.<major.minor>`. Run every line's gate
   before a PR, on JDK 17 as TPP builds.
+- ATAK lines: `gradle/atak-lines.txt` lists them; `./gradlew -PsdkFree=true checkAtakLines`, also part of `check`,
+  checks their trust lines and sweep records. Adding or retiring a line: README, ATAK lines.
 - Deny scan (J1), also part of `check`: `./gradlew scanClasses` (`:core` alone with `-PsdkFree=true`). Rules in
   `gradle/class-scan-rules.txt`, findings in `<module>/build/reports/class-scan/`. `scanProbes`, also part of
   `check`, guards the scanner itself: scanProbes keeps the probe set refused; scanClasses refuses it anywhere it ships.
@@ -30,15 +32,15 @@ file. Keep this file small.
 - Dependency change: empty `<components>` in `gradle/verification-metadata.xml` (Gradle never prunes, and the
   build refuses a missing file). From an empty `GRADLE_USER_HOME`, run
   `./gradlew --write-verification-metadata sha256 --rerun-tasks -PsdkFree=true check`, then each line's full gate
-  the same way, the 5.6 line's with `--write-locks` added: the APK's lock refuses a library it does not list, so the
-  lock is written in that run, or the run stops there with the metadata half written (`--write-locks` also writes a
-  root `settings-gradle.lockfile`, which git ignores). The 5.8 line's gate then has to pass on that lock. Add the other
+  the same way, the oldest line's with `--write-locks` added: the APK's lock refuses a library it does not list, so
+  the lock is written in that run, or the run stops there with the metadata half written (`--write-locks` also writes
+  a root `settings-gradle.lockfile`, which git ignores). The other lines' gates then have to pass on that lock. Add the other
   OSes' `aapt2-<version>-{linux,osx,windows}.jar` sha256 by hand, after checking its sha1 against Google Maven's. Review
   the diff, and `app/gradle.lockfile`: it is what the APK ships, and the vulnerability scan reads it.
 - User manual: `docs/user_manual/usermanual.typ` and its `images/`, content only (`docs/user_manual/README.md`); update
   it in the same PR as any change a user sees. CI's `manual-preview` job compiles it with `preview.typ`, an SDK-free
   stand-in; `tpp-manual` (python-atak-tpp-preflight) builds the real PDF into the TPP zips (README, Release).
-- TPP zips: CI attaches `OpenDefenceMatrix-<version>-atak<line>.zip` for each line in `LINES` (`push_to_main.yml`) to
+- TPP zips: CI attaches `OpenDefenceMatrix-<version>-atak<line>.zip` for each line in `gradle/atak-lines.txt` to
   the `v<version>` release, under the root folder `OpenDefenceMatrix/` that names the signed APK, plus
   `OpenDefenceMatrix-<version>-sbom.cdx.json`. TPP builds the line the zip's `gradle.properties` names. The release
   stays a pre-release until `signed_build.yml` has checked each line's TPP-signed APK (README, Release).
@@ -93,23 +95,21 @@ this repository: its source archive goes to TAK.gov.
 
 - The ATAK SDK may not be redistributed: never in git, CI caches, artifacts or zips.
 - One build per ATAK line (major.minor), every line from `main`: `atakVersion` in `gradle.properties` picks the line
-  (5.8.0, the default for a checkout), and CI bakes each line's TPP zip from the same tag (README, Release). Code uses
-  the API both main.jars share: no reflection, no version checks. Where 5.8 deprecates such an API, the deprecation is
-  suppressed on the narrowest scope, naming 5.8's replacement (`TakKeySockets`). Code that only one line needs goes in
-  `app/src/atak<major.minor>/kotlin`, which only that line compiles; run the full gate per line. The surface lock is
-  one file per module, so line-only code that reaches other APIs needs per-line locks first.
-- A new line adds an entry to the line table in `app/build.gradle.kts`: its SDK release, the sha256 of that SDK's
-  `main.jar` and `atak-gradle-takdev.jar`, and takdev's version; and its `com.atakmap` trust lines in
-  `gradle/verification-metadata.xml`. The lines share the catalog's `kotlinStdlib`, the
-  ATAK-ships list in the root `build.gradle.kts`, the first part of `proguard-rules.pro`, `minSdk` and the surface
+  (5.8.0, the default for a checkout), and CI bakes each line's TPP zip from the same tag (README, ATAK lines). Code
+  uses the API every line's main.jar shares: no reflection, no version checks. Where a newer line deprecates such an
+  API, the deprecation is suppressed on the narrowest scope, naming the replacement (`TakKeySockets`). Code that only
+  one line needs goes in `app/src/atak<major.minor>/kotlin`, which only that line compiles; run the full gate per
+  line. The surface lock is one file per module, so line-only code that reaches other APIs needs per-line locks first.
+- A new line follows the checklist in README, ATAK lines: its row in `gradle/atak-lines.txt`, its `com.atakmap` trust
+  lines and its main.jar's sweep record, which `checkAtakLines` checks. The lines share the catalog's `kotlinStdlib`,
+  the ATAK-ships list in the root `build.gradle.kts`, the first part of `proguard-rules.pro`, `minSdk` and the surface
   locks: check each against the new SDK's `docs/dependencies.txt` and `proguard-release-keep.txt`. Shared library
   versions follow the oldest line: `kotlinStdlib` and every compileOnly version are no newer than any line ships
-  (5.6 ships kotlin-stdlib 2.2.0, 5.8 ships 2.2.21). Add the line to the README support and line tables, and sweep
-  its main.jar into the deny rules before adding it to `LINES` in `push_to_main.yml`.
+  (5.6 and 5.8 ship kotlin-stdlib 2.2.0 or newer).
 - takdev reads `sdk.path` from `local.properties` before `-P` or anything the build sets, and takes `main.jar` from an
   ATAK source tree or the SDK two folders up before any `sdk.path`. So the build resolves one SDK folder and takes
   takdev from it. It refuses `takdev.plugin`, and a `local.properties` `sdk.path` or a checkout layout that would give
-  takdev another SDK. Both SDKs ship the same development key.
+  takdev another SDK. The SDKs ship the same development key.
 - Code in ATAK's process never bundles a library ATAK ships; declare it compileOnly. `:matrix` is the one
   exception: `pluginProcessShips` in the root build lists the exact coordinates it bundles, and
   `atakProvidedPackages` the packages ATAK loads parent-first, where reachability stops. Both are reviewed
@@ -122,7 +122,7 @@ this repository: its source archive goes to TAK.gov.
 - TPP builds in devkit mode (`takrepo.force`, `.url`, `.user`, `.password` and `.snapshot`, written into
   gradle.properties): takdev and the SDK (`com.atakmap.app.civ.common:api` and `:javadoc`, and `:coreRules`,
   `:mapping` and `:apk` from `com.atakmap.app.civ.release` in TPP's production builds, `.sdk` for debug, `.odk`
-  otherwise) come from artifacts.tak.gov, and from that repo only: takdev at the line table's version, the
+  otherwise) come from artifacts.tak.gov, and from that repo only: takdev at its pinned version, the
   SDK at the newest patch release of `atakVersion` there, as in the SDK's samples (that repo has not had the local
   SDK's exact release). Their hashes cannot be recorded in advance, so `gradle/verification-metadata.xml` trusts
   takdev's version and the line's SDK patch releases (README, Release); the `gradle-verification-strict` hook accepts
@@ -136,10 +136,10 @@ this repository: its source archive goes to TAK.gov.
   at both, and finds missing POM trust lines, without a build.
 - The SDK's manual template (`formatting.typ`, `titlepage.svg`, its fonts) may not be redistributed either:
   `no-binaries` refuses it, and `tpp-manual` adds it only to the zips it builds the PDF for.
-- Both ATAK lines check against one rules file and one set of surface locks, and a line needs a reviewed sweep of its
-  main.jar into the rules before its first tag. The ATAK rules are swept against main.jar 5.6.0.18 and 5.8.0.7 (both
-  reviewed 2026-10-26). A name that only 5.8 has fails the 5.6 gate and release build, and a lock line that only a
-  5.8 build writes shows in review.
+- Every ATAK line checks against one rules file and one set of surface locks, and a line needs a reviewed sweep of its
+  main.jar into the rules before its first tag: the sweep records in the header of `gradle/class-scan-rules.txt` name
+  each main.jar and its review. A name that only a newer line has fails the oldest line's gate and release build, and
+  a lock line that only a newer line's build writes shows in review.
 - Gradle never verifies `files()`, `fileTree()` or `apply(from)`; the fences refuse them, apart from takdev's
   hash-checked jar.
 - Use `object :`, never SAM lambdas, in ATAK callbacks. Never add `proguard-android-optimize.txt`.
