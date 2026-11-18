@@ -211,7 +211,8 @@ internal object Matrix {
                             publish(SIGNING_IN)
                             started.urlForOauth(oauth, null, null, null, null).loginUrl()
                         } catch (e: Exception) {
-                            fail("Could not start the sign-in", e)
+                            Log.e(TAG, SignInFailure.WHAT, e)
+                            publish(FAILED, detail = SignInFailure.detail(serverName, e))
                             ""
                         }
                     }
