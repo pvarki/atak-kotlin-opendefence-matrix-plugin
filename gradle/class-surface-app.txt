@@ -16,7 +16,9 @@ android/app/AlertDialog$Builder.setTitle
 android/app/AlertDialog$Builder.setView
 android/app/AlertDialog$Builder.show
 android/app/AlertDialog.dismiss
+android/app/AlertDialog.getButton
 android/app/AlertDialog.getListView
+android/app/AlertDialog.getWindow
 android/app/PendingIntent
 android/app/PendingIntent$OnFinished
 android/app/PendingIntent.CREATOR
@@ -250,6 +252,8 @@ android/util/DisplayMetrics
 android/util/DisplayMetrics.density
 android/util/LruCache
 android/util/LruCache.<init>
+android/view/ContextThemeWrapper
+android/view/ContextThemeWrapper.<init>
 android/view/GestureDetector
 android/view/GestureDetector$OnGestureListener
 android/view/GestureDetector$SimpleOnGestureListener
@@ -325,6 +329,8 @@ android/view/ViewTreeObserver$OnWindowFocusChangeListener
 android/view/ViewTreeObserver.addOnGlobalLayoutListener
 android/view/ViewTreeObserver.addOnWindowFocusChangeListener
 android/view/ViewTreeObserver.removeOnWindowFocusChangeListener
+android/view/Window
+android/view/Window.setBackgroundDrawable
 android/view/inputmethod/InputMethodManager
 android/view/inputmethod/InputMethodManager.hideSoftInputFromWindow
 android/view/inputmethod/InputMethodManager.showSoftInput
@@ -340,6 +346,7 @@ android/widget/Button.setAlpha
 android/widget/Button.setEnabled
 android/widget/Button.setOnClickListener
 android/widget/Button.setText
+android/widget/Button.setTextColor
 android/widget/CheckBox
 android/widget/CheckBox.<init>
 android/widget/CheckBox.isChecked
