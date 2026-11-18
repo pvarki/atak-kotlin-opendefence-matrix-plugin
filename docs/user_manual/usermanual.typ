@@ -158,7 +158,7 @@
       == Send
 
       + Tap the item on the map.
-      + With OD Main, tap *Send to…* in the item's radial menu, then #box[*Chat… · ODMatrix*]. Without it, tap OD
+      + With OD Main, tap *Send to…* in the item's radial menu, then #box[*Chat…, ODMatrix*]. Without it, tap OD
         Matrix's button in the radial menu, a speech bubble with an arrow.
       + Pick the chat.
       The room gets a *Map item* card with the item's position; Element X users see a map pin. Your own marker, TAK
