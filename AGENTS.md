@@ -156,6 +156,8 @@ this repository: its source archive goes to TAK.gov.
 - A Dependabot PR needs a version-bump commit before it can merge.
 - Logging is settled: logcat through JUL (`PluginLog` in `:core`), with the AUDIT level for security events.
   Never log keys, credentials, positions or message content.
+- What ATAK and TPP do unexpectedly at run time (preference dialogs, Clear Content, signers, class loading) is in
+  [ATAK-NOTES.md](ATAK-NOTES.md); add to it what a plugin learns.
 - Deliberate deviations from the pvarki standards: no Dockerfile (the ATAK SDK cannot go in an image; the
   SDK-free build is pinned by the wrapper and dependency verification); and config-ci-library's `general-check`
   still runs its own actions by tag and `validate-bumpversion@main`, and its `release-notes` runs

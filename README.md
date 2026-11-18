@@ -27,6 +27,8 @@ ATAK already has. It uses the ATAK SDK's current plugin pattern (`IPlugin`, `IHo
 - `:app` is the ATAK edge. It needs the ATAK SDK, which may not be redistributed.
 - `:matrix` runs the Matrix SDK in the plugin's own process ([docs/architecture.md](docs/architecture.md)).
 - Every module compiles at ATAK's Kotlin level (2.2). Code in ATAK's process bundles nothing ATAK ships.
+- [ATAK-NOTES.md](ATAK-NOTES.md) lists what ATAK and TAK.gov's Third-Party Pipeline do that a plugin has to work
+  around.
 
 ## Prerequisites
 
@@ -141,7 +143,7 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
    (`apkanalyzer dex packages --defined-only`).
 
 Debug builds carry the SDK development key and load only in developer ATAK. Never put one on an operational
-device.
+device. TPP's signed APKs load only in Play or TAK.gov ATAK, so test a release there.
 
 ## Vulnerabilities
 
