@@ -46,6 +46,9 @@ class CallActivity : Activity() {
     private var origin = ""
     private var listening = false
     private var asking = false
+
+    // The call's page, once the Matrix process gave it and Element Call answered: it loads after the permissions.
+    private var pending = ""
     private var widgetId: String? = null
 
     // Element Call is a script: the reviewed relaxation of docs/decisions.md B17 (docs/security/calls.md).
@@ -80,11 +83,19 @@ class CallActivity : Activity() {
                 },
             )
         }
+        // The call's page first: the camera, microphone and notifications are asked for only when Element Call answers.
+        bindService(Intent(this, CallService::class.java), connection, BIND_AUTO_CREATE)
+    }
+
+    // Element Call answers: ask for what the call needs, then start it. Denied, the call still opens: the page shows
+    // that it has no microphone or camera.
+    private fun permitted(url: String) {
+        pending = url
         var needed = if (intent.getBooleanExtra(VIDEO, false)) VIDEO_PERMISSIONS else VOICE_PERMISSIONS
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) needed = needed + Manifest.permission.POST_NOTIFICATIONS
         val missing = needed.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
         if (missing.isEmpty()) {
-            connect()
+            start()
         } else {
             asking = true
             requestPermissions(missing.toTypedArray(), ASK)
@@ -98,12 +109,12 @@ class CallActivity : Activity() {
         grantResults: IntArray,
     ) {
         asking = false
-        connect()
+        start()
     }
 
-    private fun connect() {
+    private fun start() {
         startForegroundService(Intent(this, CallForeground::class.java).putExtra(VIDEO, intent.getBooleanExtra(VIDEO, false)))
-        bindService(Intent(this, CallService::class.java), connection, BIND_AUTO_CREATE)
+        load(pending)
     }
 
     @Deprecated("Back before Android 13")
@@ -150,7 +161,8 @@ class CallActivity : Activity() {
                 // open() waits for the Matrix process's thread: never on this one.
                 Thread {
                     val url = runCatching { s.open(room, video) }.getOrDefault("")
-                    main.post { load(url) }
+                    val answers = url.isNotEmpty() && CallWidgets.serves(url)
+                    main.post { if (answers) permitted(url) else unavailable() }
                 }.start()
             }
 
@@ -243,6 +255,10 @@ call.src=${JSONObject.quote(url)};
 
     private fun unavailable(request: WebResourceRequest) {
         if (!sameOrigin(request.url) || request.url.path != "/room") return // one of its files: the page copes
+        unavailable()
+    }
+
+    private fun unavailable() {
         Toast.makeText(this, R.string.matrix_call_unavailable, Toast.LENGTH_LONG).show()
         finish()
     }

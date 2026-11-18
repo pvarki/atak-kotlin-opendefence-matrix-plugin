@@ -1,5 +1,6 @@
 package fi.opendefence.atak.matrix.service
 
+import android.net.Uri
 import android.os.RemoteException
 import android.util.Log
 import kotlinx.coroutines.CancellationException
@@ -22,6 +23,9 @@ import uniffi.matrix_sdk.Intent
 import uniffi.matrix_sdk.NotificationType
 import uniffi.matrix_sdk.VirtualElementCallWidgetConfig
 import uniffi.matrix_sdk.VirtualElementCallWidgetProperties
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.Locale
 import java.util.UUID
 
@@ -143,6 +147,35 @@ internal object CallWidgets {
 
     /** The call screen's own page, which hosts Element Call: a name that never resolves, so nothing else serves it. */
     const val HOST = "https://odmatrix.invalid"
+
+    /**
+     * Whether Element Call answers at [url]'s call route, asked before the call screen asks for the camera and microphone
+     * (docs/features.md, Calls). Anything but an answer below 400 means no: a name that does not resolve, nothing
+     * listening, a certificate the call screen would refuse, or a missing page. Off the main thread: it waits up to
+     * [PROBE_MS].
+     */
+    fun serves(url: String): Boolean {
+        val page = Uri.parse(url)
+        val route = URL("${page.scheme}://${page.authority}/room")
+        return try {
+            val http = route.openConnection() as HttpURLConnection
+            try {
+                http.connectTimeout = PROBE_MS
+                http.readTimeout = PROBE_MS
+                http.instanceFollowRedirects = false
+                http.requestMethod = "HEAD"
+                http.responseCode < HttpURLConnection.HTTP_BAD_REQUEST
+            } finally {
+                http.disconnect()
+            }
+        } catch (e: IOException) {
+            // No name, nothing listening, no answer or a certificate the page would refuse as well: no Element Call.
+            Log.i(TAG, "Element Call did not answer: ${e.javaClass.simpleName}")
+            false
+        }
+    }
+
+    private const val PROBE_MS = 5_000
 }
 
 /** Grants what the page asks for, as far as Element Call needs it for this user and device: never more. */
