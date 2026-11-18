@@ -203,6 +203,8 @@ General). The check is not required.
 | 5.7.0 (CIV) | 28     | Not yet  | –   |
 | 5.8.0 (CIV) | 28     | Not yet  | –   |
 
+Origin: template v1.4.0+261118 (37bff02)
+
 ## Versioning
 
 `X.Y.Z+YYMMDD` in `.bumpversion.toml`, written into `gradle.properties` by `bump-my-version`. The Android
