@@ -9,17 +9,30 @@ import org.matrix.rustcomponents.sdk.SearchServiceResult
 import org.matrix.rustcomponents.sdk.SearchServiceResultsListener
 import org.matrix.rustcomponents.sdk.SearchServiceResultsUpdate
 import org.matrix.rustcomponents.sdk.TaskHandle
+import uniffi.matrix_sdk.SearchBackfillStrategy
 
 /**
  * Searching message contents (docs/features.md, Search). The server cannot read encrypted rooms, so the SDK indexes
- * the messages this device decrypts, in a store encrypted with the session's store key. ponytail: what this device
- * has seen since the index began; the SDK's backfill would page every room's history and cost data (docs/ux.md,
- * principle 6).
+ * the messages this device decrypts, in a store encrypted with the session's store key. Once signed in, the SDK's
+ * background backfill pages the rooms' history into the index, so older messages are found too; it costs data once.
  */
 internal object Search {
     private const val MAX_QUERY = 200
     private const val MAX_HITS = 50
-    private const val ANSWER_MS = 2_000L
+    private const val ANSWER_MS = 5_000L
+
+    private var backfill: TaskHandle? = null
+
+    /** Starts indexing the rooms' history in the background for [client], at most once a session. */
+    fun start(client: Client) {
+        backfill?.cancel()
+        backfill = runCatching { client.runSearchBackfill(SearchBackfillStrategy.BACKGROUND) }.getOrNull()
+    }
+
+    fun stop() {
+        backfill?.cancel()
+        backfill = null
+    }
 
     private var owner: Client? = null
     private var service: SearchService? = null

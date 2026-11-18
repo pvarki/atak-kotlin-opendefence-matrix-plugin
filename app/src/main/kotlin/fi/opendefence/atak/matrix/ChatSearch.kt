@@ -212,6 +212,7 @@ internal class ChatSearch(
             Scope.CONTENTS -> {
                 hits.hits = emptyList()
                 if (term.isEmpty()) return show(true, scope.prompt)
+                show(true, R.string.search_searching) // the index can take seconds
                 link.searchMessages(term) { found ->
                     if (question != asked) return@searchMessages
                     hits.hits = found

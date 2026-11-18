@@ -89,7 +89,8 @@ From the chat list, a field with three scopes:
 - **Channels** filters the chat list and the joinable rooms by name, and offers the list's order.
 - **People** asks the server's user directory; a result opens the direct chat.
 - **Contents** asks the SDK's search index of messages, which the Matrix process keeps encrypted with the store key.
-  It covers messages decrypted since the index began.
+  Once signed in, the SDK pages the rooms' history into the index in the background, so older messages are found too;
+  that costs data once. The list says "Searching…" while the index answers, for up to five seconds.
 
 ## Notifications
 

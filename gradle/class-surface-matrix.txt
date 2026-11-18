@@ -913,6 +913,7 @@ org/matrix/rustcomponents/sdk/Client.joinRoomById
 org/matrix/rustcomponents/sdk/Client.loginWithOauthCallback
 org/matrix/rustcomponents/sdk/Client.logout
 org/matrix/rustcomponents/sdk/Client.restoreSession
+org/matrix/rustcomponents/sdk/Client.runSearchBackfill
 org/matrix/rustcomponents/sdk/Client.searchService
 org/matrix/rustcomponents/sdk/Client.searchUsers-z13BHRw
 org/matrix/rustcomponents/sdk/Client.session
@@ -1538,6 +1539,8 @@ uniffi/matrix_sdk/NotificationType.NOTIFICATION
 uniffi/matrix_sdk/NotificationType.RING
 uniffi/matrix_sdk/OAuthAuthorizationData
 uniffi/matrix_sdk/OAuthAuthorizationData.loginUrl
+uniffi/matrix_sdk/SearchBackfillStrategy
+uniffi/matrix_sdk/SearchBackfillStrategy.BACKGROUND
 uniffi/matrix_sdk/VirtualElementCallWidgetConfig
 uniffi/matrix_sdk/VirtualElementCallWidgetConfig.<init>
 uniffi/matrix_sdk/VirtualElementCallWidgetProperties

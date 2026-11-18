@@ -290,6 +290,7 @@ internal object Matrix {
 
     // Everything a signed-in client runs, stopped and closed; the stores stay.
     private suspend fun stopClient() {
+        Search.stop()
         Security.stop()
         OpenRoom.close()
         LiveShares.stop()
@@ -446,6 +447,7 @@ internal object Matrix {
         sync = started
         Rooms.start(started)
         Security.start(signedIn)
+        Search.start(signedIn)
     }
 
     private fun syncStates(of: SyncService) =
