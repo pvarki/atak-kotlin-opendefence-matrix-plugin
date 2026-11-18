@@ -50,7 +50,7 @@
 ]
 
 #tak-slide[
-  = Sign in
+  = Sign In
 
   When ATAK connects to the TAK server and you are not signed in, OD Matrix starts the sign-in by itself:
   + Your browser opens your deployment's sign-in page. Choose your Deploy App certificate when Android asks for it.
@@ -121,7 +121,7 @@
 ]
 
 #tak-slide[
-  = Photos, files, voice and polls
+  = Photos, Files, Voice and Polls
 
   #with-shots(
     [
@@ -148,7 +148,7 @@
 ]
 
 #tak-slide[
-  = Map items
+  = Map Items
 
   #with-shots(
     [
@@ -178,7 +178,7 @@
 ]
 
 #tak-slide[
-  = Map and contacts
+  = Map and Contacts
 
   == Messaging from the map
 
@@ -237,7 +237,7 @@
 
   #with-shots(
     [
-      *Settings › Tool Preferences › Specific Tool Preferences › OD Matrix Preferences*:
+      *Settings → Tool Preferences → Specific Tool Preferences → OD Matrix Preferences*:
       - *Notify me in ATAK about*: all messages, direct messages and mentions (the default), or nothing. This device
         only; Element X keeps its own. Notifications name the chat, never the message.
       - *Order*: the chat list A–Z or by recent activity.
@@ -258,22 +258,22 @@
 ]
 
 #tak-slide[
-  = Troubleshooting
+  = Messages
 
   #table(
     columns: (auto, 1fr),
     stroke: none,
-    [*"Connect ATAK to your OpenDefence TAK server first."*],
+    [Connect ATAK to your OpenDefence TAK server first.],
     [ATAK has no TAK server connection. Import your Deploy App package and connect, then sign in.],
 
     [The browser sign-in does not come back], [Tap *Start again* in the chat pane and finish the sign-in.],
-    [*"Offline. Messages send when you reconnect."*], [No network. Messages written now go when it returns.],
+    [Offline. Messages send when you reconnect.], [No network. Messages written now go when it returns.],
     [A message cannot be read], [This device is not verified: tap *Verify* and use the recovery key or another device.],
-    [*"… has no Matrix account yet"*], [That TAK contact has no Matrix account, or the server did not answer.],
+    [… has no Matrix account yet], [That TAK contact has no Matrix account, or the server did not answer.],
     [A map item stays off the map], [The card says why: its kind, its sender's server, or what it would replace.],
-    [*"Calls are not available on this deployment yet"*], [Your deployment does not serve Element Call yet.],
+    [Calls are not available on this deployment yet], [Your deployment does not serve Element Call yet.],
     [No notifications],
-    [Check *Notify me in ATAK about* in ATAK's *Settings › Tool Preferences › Specific Tool Preferences › OD Matrix
+    [Check *Notify me in ATAK about* in ATAK's *Settings → Tool Preferences → Specific Tool Preferences → OD Matrix
       Preferences*, and Android's notification settings for ATAK.],
   )
 ]
