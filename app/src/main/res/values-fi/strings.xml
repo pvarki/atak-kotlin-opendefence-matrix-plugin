@@ -24,6 +24,7 @@
     <string name="search_none_channels">Tällä nimellä ei ole kanavia.</string>
     <string name="search_prompt_contents">Kirjoita viestin sanoja. Haku kattaa tälle laitteelle tulleet viestit.</string>
     <string name="search_none_contents">Tällä laitteella ei ole viestejä näillä sanoilla.</string>
+    <string name="search_searching">Haetaan…</string>
     <string name="offline">Ei yhteyttä. Viestit lähtevät, kun yhteys palaa.</string>
     <string name="chats_empty">Ei vielä keskusteluja. Element X:ssä liittymäsi huoneet näkyvät täällä.</string>
     <string name="chats_more">Lisää huoneita: %1$s</string>
