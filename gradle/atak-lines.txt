@@ -5,4 +5,5 @@
 #
 # line  SDK release  main.jar sha256  takdev  atak-gradle-takdev.jar sha256
 5.6  5.6.0.18  36645a2d67f010ca05a141972bb9a947be8572a520287200dd9d195151013796  3.5.3  50b05fd4fe7600042ab6e63a05bf688c955a300beb682bfeca973ec93cad0436 # pragma: allowlist secret
+5.7  5.7.0.17  a3892f506aa3f6f9d090614c09079059f26ea78424effda1359c534372210c60  3.6.0  fd0d3ffd9067fb2cafd58a1be0565ac6ab86375a73e67dcaa51dc04ee00d8db1 # pragma: allowlist secret
 5.8  5.8.0.7   5c7fbf78897b3cc184734fa7e5000c9adf0238e3e34a646009878b6982d1b27f  3.6.0  ab445f52ad491db2304723c4e9905f806867d7e27daba73ca392bfde27a256ba # pragma: allowlist secret

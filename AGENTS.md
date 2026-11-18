@@ -105,7 +105,7 @@ this repository: its source archive goes to TAK.gov.
   the ATAK-ships list in the root `build.gradle.kts`, the first part of `proguard-rules.pro`, `minSdk` and the surface
   locks: check each against the new SDK's `docs/dependencies.txt` and `proguard-release-keep.txt`. Shared library
   versions follow the oldest line: `kotlinStdlib` and every compileOnly version are no newer than any line ships
-  (5.6 and 5.8 ship kotlin-stdlib 2.2.0 or newer).
+  (5.6, 5.7 and 5.8 ship kotlin-stdlib 2.2.0 or newer).
 - takdev reads `sdk.path` from `local.properties` before `-P` or anything the build sets, and takes `main.jar` from an
   ATAK source tree or the SDK two folders up before any `sdk.path`. So the build resolves one SDK folder and takes
   takdev from it. It refuses `takdev.plugin`, and a `local.properties` `sdk.path` or a checkout layout that would give
