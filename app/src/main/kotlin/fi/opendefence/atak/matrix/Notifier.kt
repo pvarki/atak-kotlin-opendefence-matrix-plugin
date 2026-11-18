@@ -79,6 +79,7 @@ internal class Notifier(
     fun stop() {
         NavButtonManager.getInstance()?.removeModelListChangedListener(toolbar)
         clear()
+        clearSignIn()
     }
 
     fun clear() {
@@ -87,6 +88,31 @@ internal class Notifier(
         last = null
         unread = 0
         badge()
+    }
+
+    // The sign-in offer: shown once until the user is signed in or the plugin stops. A tap opens the pane.
+    private var signInId: Int? = null
+
+    fun askSignIn() {
+        val util = NotificationUtil.getInstance()
+        val id = signInId ?: util.reserveNotifyId().also { signInId = it }
+        util.postNotification(
+            id,
+            NotificationUtil.GeneralIcon.CHAT.id,
+            context.getString(R.string.app_name),
+            null,
+            context.getString(R.string.notify_sign_in),
+            Intent(OPEN_ROOM),
+            true,
+            false,
+            false,
+            true,
+        )
+    }
+
+    fun clearSignIn() {
+        signInId?.let(NotificationUtil.getInstance()::clearNotification)
+        signInId = null
     }
 
     // ponytail: vibrate only, no chime, for noise discipline; a sound choice when users ask for one

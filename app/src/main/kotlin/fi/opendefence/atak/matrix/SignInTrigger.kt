@@ -10,10 +10,10 @@ import com.atakmap.comms.CotServiceRemote
 import fi.opendefence.atak.matrix.core.AutoSignIn
 
 /**
- * Starts the sign-in by itself the first time ATAK is connected to a deployment (docs/features.md, Sign-in;
- * [AutoSignIn] decides). It looks when ATAK's TAK outputs change, when ATAK comes to the front, and when the Matrix
- * process reports nobody signed in. The deployments already started, or signed in to, are kept in ATAK's storage, so
- * each gets this once.
+ * Starts the sign-in the first time ATAK is connected to a deployment (docs/features.md, Sign-in; [AutoSignIn]
+ * decides): zero-touch where it can, otherwise an offer to sign in; the browser never opens by itself. It looks when
+ * ATAK's TAK outputs change, when ATAK comes to the front, and when the Matrix process reports nobody signed in. The
+ * deployments already started, or signed in to, are kept in ATAK's storage, so each gets this once.
  */
 internal class SignInTrigger(
     private val signedOut: () -> Boolean,

@@ -118,6 +118,7 @@
     <string name="notify_dm">Direct messages and mentions</string>
     <string name="notify_off">Nothing</string>
     <string name="notify_mentioned">You were mentioned</string>
+    <string name="notify_sign_in">Sign in to chat beside the map. Tap to open the chat.</string>
     <plurals name="notify_new">
         <item quantity="one">%1$d new message</item>
         <item quantity="other">%1$d new messages</item>
