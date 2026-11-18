@@ -43,9 +43,10 @@ import gov.tak.platform.marshal.MarshalManager
 class MatrixPlugin(
     services: IServiceController,
 ) : IPlugin {
+    // In the phone's language: ATAK keeps its own at en-US (PhoneLanguage).
     private val context: Context =
-        requireNotNull(services.getService(PluginContextProvider::class.java))
-            .pluginContext
+        PhoneLanguage
+            .of(requireNotNull(services.getService(PluginContextProvider::class.java)).pluginContext)
             .apply { setTheme(R.style.PluginTheme) }
     private val ui: IHostUIService? = services.getService(IHostUIService::class.java)
     private val log = PluginLog(TAG)

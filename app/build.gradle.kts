@@ -269,7 +269,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     packaging { jniLibs { useLegacyPackaging = true } } // takdev's lint fails release builds without it
-    bundle { storeArchive { enable = false } } // TAK's inner signing check needs it off
+    bundle {
+        storeArchive { enable = false } // TAK's inner signing check needs it off
+        // Every language in every install: a split could leave values-fi off the device (lint AppBundleLocaleChanges).
+        language { enableSplit = false }
+    }
     lint {
         warningsAsErrors = true
     }
