@@ -266,6 +266,9 @@
     [*"Connect ATAK to your OpenDefence TAK server first."*],
     [ATAK has no TAK server connection. Import your Deploy App package and connect, then sign in.],
 
+    [*"No Matrix sign-in found at …"*],
+    [The deployment of your TAK server does not offer the Matrix sign-in OD Matrix needs.],
+
     [The browser sign-in does not come back], [Tap *Start again* in the chat pane and finish the sign-in.],
     [*"Offline. Messages send when you reconnect."*], [No network. Messages written now go when it returns.],
     [A message cannot be read], [This device is not verified: tap *Verify* and use the recovery key or another device.],
