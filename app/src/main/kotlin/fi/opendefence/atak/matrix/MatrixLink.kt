@@ -48,6 +48,10 @@ internal class MatrixLink(
 
     @Volatile private var service: IMatrixService? = null
 
+    // The open room's subscription, made again when the Matrix process comes back: a restarted process has no
+    // listener for it, and the pane would keep showing what it had. Set and cleared on [calls] only.
+    @Volatile private var openedRoom: (() -> Unit)? = null
+
     /** Live location shares in the user's rooms (docs/features.md, Live locations), on the UI thread. */
     var onLiveLocations: (List<LiveShare>) -> Unit = {}
 
@@ -110,6 +114,7 @@ internal class MatrixLink(
                     if (bound.apiVersion() == API_VERSION) {
                         bound.attach(listener)
                         service = bound
+                        openedRoom?.invoke()
                     } else {
                         report(FAILED, "", "This Matrix service does not match the plugin")
                     }
@@ -340,10 +345,18 @@ internal class MatrixLink(
                     why: Int,
                 ) = onMain { onNotSent(name.orEmpty(), why) }
             }
-        if (threadRoot == null) connected().openRoom(roomId, listener) else connected().openThread(roomId, threadRoot, listener)
+        val subscribe = {
+            if (threadRoot == null) connected().openRoom(roomId, listener) else connected().openThread(roomId, threadRoot, listener)
+        }
+        openedRoom = subscribe
+        subscribe()
     }
 
-    fun closeRoom() = call { connected().closeRoom() }
+    fun closeRoom() =
+        call {
+            openedRoom = null
+            connected().closeRoom()
+        }
 
     fun loadOlder() = call { connected().loadOlder() }
 
