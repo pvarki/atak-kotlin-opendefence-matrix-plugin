@@ -51,11 +51,13 @@
 #tak-slide[
   = Sign In
 
-  When ATAK connects to the TAK server and you are not signed in, OD Matrix starts the sign-in by itself:
-  + Your browser opens your deployment's sign-in page. Choose your Deploy App certificate when Android asks for it.
+  When ATAK connects to the TAK server, OD Matrix signs in with your TAK certificate by itself where the deployment
+  supports it. Otherwise it offers the sign-in: an ATAK notification says "Sign in to chat beside the map. Tap to
+  open the chat." once, and the chat pane shows *Sign in*.
+  + Tap the notification, or open the chat, and tap *Sign in*. Your browser opens your deployment's sign-in page.
+  + Choose your Deploy App certificate when Android asks for it.
   + Finish the sign-in in the browser. ATAK comes back to the front with your chats.
-  If the page does not load, or you leave it, tap *Start again* in the chat pane. Where the deployment supports it,
-  OD Matrix signs in with your TAK certificate, without the browser.
+  If the page does not load, or you leave it, tap *Start again* in the chat pane.
 
   You stay signed in when ATAK restarts. *Sign out of Matrix*, at the bottom of the chat's *Settings*, ends the session
   on the server and removes it and the stored messages from the device.
