@@ -243,7 +243,8 @@ with Element X users (B17). Media is end-to-end encrypted per participant.
 - **During a call:** the call takes the whole screen. Back or Home shrinks it to picture-in-picture over the map; an
   ongoing-call notification brings it back or hangs up. Call starts and ends show as notices in the room.
 - **Audio:** WebView plays calls on the loudspeaker; there is no earpiece switch yet.
-- **Without Element Call on the deployment**, the call screen says calls are not available and closes.
+- **Without Element Call on the deployment**, the call screen says calls are not available and closes, before it asks
+  for the camera, the microphone or notifications: it first asks the call route whether Element Call answers.
 
 How it works and its security: [security/calls.md](security/calls.md).
 
