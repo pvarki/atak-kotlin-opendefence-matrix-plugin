@@ -115,10 +115,10 @@ this repository: its source archive goes to TAK.gov.
   `atakProvidedPackages` the packages ATAK loads parent-first, where reachability stops. Both are reviewed
   decisions (docs/decisions.md, B12); a change needs review. Every other runtime dependency of `:matrix` is a
   decision of its own (docs/decisions.md, B6).
-- takdev 3.5.3 (the 5.6 line) blocks Gradle 9 and AGP 9, and the configuration cache. Gradle stays on 8.14.x
-  patches, which run on JDK 17 to 24 only: JDK 25 fails with a bare version number.
-- takdev 3.6.0 (the 5.8 line) adds `installRequiredNdk`, which starts the Android SDK's sdkmanager on CI; the build
-  turns it off. ODMatrix's native libraries come prebuilt and need no NDK.
+- takdev blocks Gradle 9 and AGP 9, and the configuration cache. Gradle stays on 8.14.x patches, which run on JDK
+  17 to 24 only: JDK 25 fails with a bare version number.
+- takdev 3.6.0, which every line's SDK ships, adds `installRequiredNdk`, which starts the Android SDK's sdkmanager on
+  CI; the build turns it off. ODMatrix's native libraries come prebuilt and need no NDK.
 - TPP builds in devkit mode (`takrepo.force`, `.url`, `.user`, `.password` and `.snapshot`, written into
   gradle.properties): takdev and the SDK (`com.atakmap.app.civ.common:api` and `:javadoc`, and `:coreRules`,
   `:mapping` and `:apk` from `com.atakmap.app.civ.release` in TPP's production builds, `.sdk` for debug, `.odk`

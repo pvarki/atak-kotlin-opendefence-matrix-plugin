@@ -1,5 +1,5 @@
 [versions]
-agp = "8.13.2" # takdev 3.5.3 blocks AGP 9; its default build-tools (35.0.0) is a README prerequisite
+agp = "8.13.2" # takdev blocks AGP 9; its default build-tools (35.0.0) is a README prerequisite
 # Compiler and Gradle plugin. Capped: the newest that accepts kotlinStdlib's language level without a
 # deprecation warning, which allWarningsAsErrors turns into an error. Never raise kotlinStdlib to silence it.
 kotlin = "2.4.10"
