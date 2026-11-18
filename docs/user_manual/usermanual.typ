@@ -61,7 +61,7 @@
   You stay signed in when ATAK restarts. *Sign out of Matrix*, at the bottom of the chat's *Settings*, ends the session
   on the server and removes it and the stored messages from the device.
 
-  == The first time
+  == The First Time
 
   On your first device, OD Matrix sets up your encryption by itself, then asks you once to save a recovery key: tap
   *Set up* and store the key safely. On a later device, tap *Verify* in the banner, then use your recovery key or
@@ -135,7 +135,7 @@
       - Polls: a question, two to twenty answers, one a line, and whether results show before the poll ends. Tap an
         answer to vote; tap another to change your vote. The poll's maker taps the poll, then *End poll*.
 
-      == Map overlays
+      == Map Overlays
 
       Tap a received KML, KMZ or GPX file, check what it is, then tap *Add to map*. It becomes an overlay on your map
       only, and ATAK fetches nothing because of it. A refused file says why; *Open in another app* still works.
@@ -180,13 +180,13 @@
 #tak-slide[
   = Map and Contacts
 
-  == Messaging from the map
+  == Messaging from the Map
 
   A TAK contact's radial menu has OD Matrix's chat button, which opens your direct chat with them on Matrix. While you
   are signed in, tapping a contact in ATAK's contact list opens their Matrix chat instead of GeoChat when they have a
   Matrix account. A contact without an account gets GeoChat as before.
 
-  == Live locations
+  == Live Locations
 
   Element X users who share their live location in a room you are in appear on your map, labelled with their name.
   A marker goes stale when the share runs out, and is removed when the person stops sharing, or when you leave the
@@ -199,12 +199,12 @@
 
   #with-shots(
     [
-      == A new room
+      == A New Room
 
       Tap the speech bubble in the header, then *New room in* your deployment's space. Give a name and, if you like, a
       topic, and tap *Create*. The room is encrypted, anyone in the space can find and join it, and you are its admin.
 
-      == Room info
+      == Room Info
 
       Tap the room's name or *i* in its header. What you see depends on your role: rename the room, change its topic,
       invite people, remove or ban a member, make a member a moderator or an admin, or leave. Admins can also remove
