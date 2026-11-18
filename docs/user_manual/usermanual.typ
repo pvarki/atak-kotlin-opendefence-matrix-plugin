@@ -40,9 +40,8 @@
         OpenDefence TAK server;
       - have your Deploy App certificate on the device.
 
-      Tap the chat icon in ATAK's toolbar, which takes GeoChat's place while OD Matrix runs, to open the chat. With
-      the OpenDefence Main plugin, *Chat* on its bar at the bottom of the map opens it too. Both show how many messages
-      are unread.
+      To open the chat, tap the chat icon in ATAK's toolbar; it takes GeoChat's place while OD Matrix runs. With OD
+      Main installed, *Chat* on OD Main's thumb bar opens it too. Both show how many messages are unread.
     ],
     width: 26%,
     "images/s01-chats.png",
@@ -65,7 +64,7 @@
 
   On your first device, OD Matrix sets up your encryption by itself, then asks you once to save a recovery key: tap
   *Set up* and store the key safely. On a later device, tap *Verify* in the banner, then use your recovery key or
-  compare pictures with another of your devices. Until then, encrypted messages cannot be read.
+  compare pictures with another of your devices. Until you verify, this device cannot read encrypted messages.
 ]
 
 #tak-slide[
@@ -79,9 +78,9 @@
       edge takes you to it.
 
       The header has:
-      - *Channels*: search, see below;
+      - *Channels*: search (see Search);
       - the speech bubble: *New message*, a new room or a direct chat with someone;
-      - the phone: *Call someone*;
+      - the phone icon: *Call someone*;
       - the gear: the chat's *Settings*.
 
       == Search
@@ -96,11 +95,11 @@
 ]
 
 #tak-slide[
-  = Messages
+  = Writing Messages
 
   #with-shots(
     [
-      Type in the field at the bottom and tap send. A message written offline shows "Sending…" and goes when the
+      Type in the field at the bottom and tap the send button. A message written offline shows "Sending…" and goes when the
       network returns. A message the server refused shows "Not sent. Tap to retry".
 
       Your position goes with each message, as a chip under it in your ATAK coordinate format; tap the chip to see the
@@ -127,13 +126,13 @@
     [
       Tap *+* by the field for *Camera*, *Video*, *Gallery*, *File* or *Poll*. What you type becomes the caption.
       - Photos are always re-encoded and sent smaller, without the location or other data stored in the file. Hold
-        send to send a photo at its original size (up to 4096 px), still without that data.
+        the send button to send a photo at its original size (up to 4096 px), still without that data.
       - Videos are sent without the location stored in the file. A video OD Matrix cannot clean is not sent.
       - Files go as they are, up to 100 MB or the server's limit.
       - Voice messages: with nothing typed, the send button is a microphone. Hold it to record, release to send, slide
         left to cancel.
-      - Polls: a question, two to twenty answers, one a line, and whether results show before the poll ends. Tap an
-        answer to vote; tap another to change your vote. The poll's maker taps the poll, then *End poll*.
+      - Polls: a question, two to twenty answers, one per line, and whether results show before the poll ends. Tap an
+        answer to vote; tap another to change your vote. The poll's creator taps the poll, then *End poll*.
 
       == Map Overlays
 
@@ -157,7 +156,7 @@
       == Send
 
       + Tap the item on the map.
-      + With the OpenDefence Main plugin, tap its send button, then #box[*Chat… · ODMatrix*]. Without it, tap OD
+      + With OD Main, tap *Send to…* in the item's radial menu, then #box[*Chat… · ODMatrix*]. Without it, tap OD
         Matrix's button in the radial menu, a speech bubble with an arrow.
       + Pick the chat.
       The room gets a *Map item* card with the item's position; Element X users see a map pin. Your own marker, TAK
@@ -222,10 +221,10 @@
 
   Voice and video calls, one-to-one and in rooms, work with Element X users. They need Element Call on your
   deployment; without it, the call screen says "Calls are not available on this deployment yet".
-  - Start: tap the phone in a room's header (*Voice call* or *Video call* in a direct chat), or *Call someone* in the
+  - Start: tap the phone icon in a room's header (*Voice call* or *Video call* in a direct chat), or *Call someone* in the
     chat list. The first call asks for the camera and microphone.
   - Join: a room with a call in progress shows a *Join* bar.
-  - Ringing: a call in a direct chat rings with *Answer* and *Decline*; calls in rooms only notify. On a locked phone,
+  - Ringing: a call in a direct chat rings with *Answer* and *Decline*; calls in rooms only notify. On a locked device,
     the ring screen needs Android's full-screen notification permission: tap *Allow* under *Calls* in the chat's
     *Settings*.
   - During a call, Back or Home shrinks it to a small window over the map. The call plays on the loudspeaker; there is
@@ -238,12 +237,12 @@
   #with-shots(
     [
       *Settings → Tool Preferences → Specific Tool Preferences → OD Matrix Preferences*:
-      - *Notify me in ATAK about*: all messages, direct messages and mentions (the default), or nothing. This device
+      - *Notify me in ATAK about*: all messages; direct messages and mentions (the default); or nothing. This device
         only; Element X keeps its own. Notifications name the chat, never the message.
       - *Order*: the chat list A–Z or by recent activity.
       - *Matrix account*: who you are signed in as; a tap opens the chat.
       - *Message security*: the recovery key and the verification of this device.
-      - *Calls*: lets calls ring on this phone, also on the lock screen.
+      - *Calls*: lets calls ring on this device, including on the lock screen.
       - *User manual*: opens this guide.
       - *Open-source licences*.
 
