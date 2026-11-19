@@ -200,6 +200,9 @@ Points, routes and drawings travel through rooms as CoT.
   user picks in ATAK still wins; a contact with no Matrix account opens GeoChat as before.
 - **The toolbar:** the plugin's button takes GeoChat's place in ATAK's toolbar while the plugin runs, in memory only;
   saved toolbar layouts keep GeoChat.
+- **The Tools list:** GeoChat's *Chat* entry is hidden from ATAK's Tools list while the plugin runs, in memory only,
+  unless the user keeps GeoChat on the toolbar beside the plugin's button. The list's edit mode still shows it, and
+  the user can show it again there.
 
 ## Live locations
 

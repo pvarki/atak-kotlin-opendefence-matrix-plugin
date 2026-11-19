@@ -655,7 +655,9 @@ com/atakmap/android/navigation/models/LoadoutItemModel.containsButton
 com/atakmap/android/navigation/models/LoadoutItemModel.getButton
 com/atakmap/android/navigation/models/LoadoutItemModel.getButtonKey
 com/atakmap/android/navigation/models/LoadoutItemModel.getUID
+com/atakmap/android/navigation/models/LoadoutItemModel.isToolVisible
 com/atakmap/android/navigation/models/LoadoutItemModel.setButton
+com/atakmap/android/navigation/models/LoadoutItemModel.setToolVisible
 com/atakmap/android/navigation/models/NavButtonModel
 com/atakmap/android/navigation/models/NavButtonModel.getBadgeCount
 com/atakmap/android/navigation/models/NavButtonModel.getImage
@@ -999,6 +1001,7 @@ java/util/HashSet.<init>
 java/util/HashSet.add
 java/util/HashSet.clear
 java/util/HashSet.contains
+java/util/HashSet.iterator
 java/util/Iterator
 java/util/Iterator.hasNext
 java/util/Iterator.next
