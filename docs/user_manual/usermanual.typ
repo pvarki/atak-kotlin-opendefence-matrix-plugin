@@ -40,9 +40,8 @@
         OpenDefence TAK server;
       - have your Deploy App certificate on the device.
 
-      Tap the chat icon in ATAK's toolbar, which takes GeoChat's place while OD Matrix runs, to open the chat. With
-      the OpenDefence Main plugin, *Chat* on its bar at the bottom of the map opens it too. Both show how many messages
-      are unread.
+      To open the chat, tap the chat icon in ATAK's toolbar; it takes GeoChat's place while OD Matrix runs. With OD
+      Main installed, *Chat* on OD Main's thumb bar opens it too. Both show how many messages are unread.
     ],
     width: 26%,
     "images/s01-chats.png",
@@ -50,22 +49,24 @@
 ]
 
 #tak-slide[
-  = Sign in
+  = Sign In
 
-  When ATAK connects to the TAK server and you are not signed in, OD Matrix starts the sign-in by itself:
-  + Your browser opens your deployment's sign-in page. Choose your Deploy App certificate when Android asks for it.
+  When ATAK connects to the TAK server, OD Matrix signs in with your TAK certificate by itself where the deployment
+  supports it. Otherwise it offers the sign-in: an ATAK notification says "Sign in to chat beside the map. Tap to
+  open the chat." once, and the chat pane shows *Sign in*.
+  + Tap the notification, or open the chat, and tap *Sign in*. Your browser opens your deployment's sign-in page.
+  + Choose your Deploy App certificate when Android asks for it.
   + Finish the sign-in in the browser. ATAK comes back to the front with your chats.
-  If the page does not load, or you leave it, tap *Start again* in the chat pane. Where the deployment supports it,
-  OD Matrix signs in with your TAK certificate, without the browser.
+  If the page does not load, or you leave it, tap *Start again* in the chat pane.
 
   You stay signed in when ATAK restarts. *Sign out of Matrix*, at the bottom of the chat's *Settings*, ends the session
   on the server and removes it and the stored messages from the device.
 
-  == The first time
+  == The First Time
 
   On your first device, OD Matrix sets up your encryption by itself, then asks you once to save a recovery key: tap
   *Set up* and store the key safely. On a later device, tap *Verify* in the banner, then use your recovery key or
-  compare pictures with another of your devices. Until then, encrypted messages cannot be read.
+  compare pictures with another of your devices. Until you verify, this device cannot read encrypted messages.
 ]
 
 #tak-slide[
@@ -79,16 +80,16 @@
       edge takes you to it.
 
       The header has:
-      - *Channels*: search, see below;
+      - *Channels*: search (see Search);
       - the speech bubble: *New message*, a new room or a direct chat with someone;
-      - the phone: *Call someone*;
+      - the phone icon: *Call someone*;
       - the gear: the chat's *Settings*.
 
       == Search
 
       Pick what to search: *Channels* filters the list by name, *People* finds someone in the server's directory and
       opens your direct chat with them, and *Contents* finds words in messages this device has received. *Order* sorts
-      the list A–Z or by the most recent activity.
+      the list A–Z or by the most recent activity, and the choice is also saved as *Order* in the settings.
     ],
     width: 34%,
     "images/s02-search.png",
@@ -96,11 +97,11 @@
 ]
 
 #tak-slide[
-  = Messages
+  = Writing Messages
 
   #with-shots(
     [
-      Type in the field at the bottom and tap send. A message written offline shows "Sending…" and goes when the
+      Type in the field at the bottom and tap the send button. A message written offline shows "Sending…" and goes when the
       network returns. A message the server refused shows "Not sent. Tap to retry".
 
       Your position goes with each message, as a chip under it in your ATAK coordinate format; tap the chip to see the
@@ -109,7 +110,8 @@
 
       Tap a message for its card: a reaction, *Reply*, *Reply in thread*, *Show on map* and *Copy text*; scroll the
       card for *Edit* and *Delete* on your own messages (a second tap confirms) and *Message info*, which says who sent
-      it, when, and who has read it. Swipe a message right to reply to it.
+      it, when, and who has read it. An edited message says "edited"; a deleted one leaves "Message deleted". Swipe a
+      message right to reply to it. Tap a photo to see it full screen.
 
       The first message of a thread shows "N replies in thread"; tap it to open the thread in the pane.
     ],
@@ -121,24 +123,25 @@
 ]
 
 #tak-slide[
-  = Photos, files, voice and polls
+  = Photos, Files, Voice and Polls
 
   #with-shots(
     [
       Tap *+* by the field for *Camera*, *Video*, *Gallery*, *File* or *Poll*. What you type becomes the caption.
       - Photos are always re-encoded and sent smaller, without the location or other data stored in the file. Hold
-        send to send a photo at its original size (up to 4096 px), still without that data.
+        the send button to send a photo at its original size (up to 4096 px), still without that data.
       - Videos are sent without the location stored in the file. A video OD Matrix cannot clean is not sent.
       - Files go as they are, up to 100 MB or the server's limit.
       - Voice messages: with nothing typed, the send button is a microphone. Hold it to record, release to send, slide
         left to cancel.
-      - Polls: a question, two to twenty answers, one a line, and whether results show before the poll ends. Tap an
-        answer to vote; tap another to change your vote. The poll's maker taps the poll, then *End poll*.
+      - Polls: a question, two to twenty answers, one per line, and whether results show before the poll ends. Tap an
+        answer to vote; tap another to change your vote. The poll's creator taps the poll, then *End poll*, and confirms.
 
-      == Map overlays
+      == Map Overlays
 
       Tap a received KML, KMZ or GPX file, check what it is, then tap *Add to map*. It becomes an overlay on your map
-      only, and ATAK fetches nothing because of it. A refused file says why; *Open in another app* still works.
+      only, and ATAK fetches nothing because of it. A refused file says why. To remove the overlay, use ATAK's *Overlay
+      Manager*.
     ],
     width: 50%,
     row: true,
@@ -148,7 +151,7 @@
 ]
 
 #tak-slide[
-  = Map items
+  = Map Items
 
   #with-shots(
     [
@@ -157,7 +160,7 @@
       == Send
 
       + Tap the item on the map.
-      + With the OpenDefence Main plugin, tap its send button, then #box[*Chat… · ODMatrix*]. Without it, tap OD
+      + With OD Main, tap the share icon in the item's radial menu, then #box[*Chat…, ODMatrix*]. Without it, tap OD
         Matrix's button in the radial menu, a speech bubble with an arrow.
       + Pick the chat.
       The room gets a *Map item* card with the item's position; Element X users see a map pin. Your own marker, TAK
@@ -165,11 +168,11 @@
 
       == Receive
 
-      Tap *Show on map* on the card. The item goes on your map only, never on to the TAK server, with "Shared by" and
+      Tap *On map* on the card. The item goes on your map only, never on to the TAK server, with "Shared by" and
       the sender at the head of its remarks. Only points, drawings and routes from people on your deployment's server
       come in, and nothing that would replace your own marker or a TAK contact.
     ],
-    width: 60%,
+    width: 52%,
     row: true,
     "images/s07-radial.png",
     "images/s08-sendto.png",
@@ -178,15 +181,15 @@
 ]
 
 #tak-slide[
-  = Map and contacts
+  = Map and Contacts
 
-  == Messaging from the map
+  == Messaging from the Map
 
   A TAK contact's radial menu has OD Matrix's chat button, which opens your direct chat with them on Matrix. While you
   are signed in, tapping a contact in ATAK's contact list opens their Matrix chat instead of GeoChat when they have a
   Matrix account. A contact without an account gets GeoChat as before.
 
-  == Live locations
+  == Live Locations
 
   Element X users who share their live location in a room you are in appear on your map, labelled with their name.
   A marker goes stale when the share runs out, and is removed when the person stops sharing, or when you leave the
@@ -199,16 +202,16 @@
 
   #with-shots(
     [
-      == A new room
+      == A New Room
 
       Tap the speech bubble in the header, then *New room in* your deployment's space. Give a name and, if you like, a
       topic, and tap *Create*. The room is encrypted, anyone in the space can find and join it, and you are its admin.
 
-      == Room info
+      == Room Info
 
       Tap the room's name or *i* in its header. What you see depends on your role: rename the room, change its topic,
       invite people, remove or ban a member, make a member a moderator or an admin, or leave. Admins can also remove
-      the room from the space. A second tap confirms removing, banning and leaving.
+      the room from the space. A second tap confirms removing and banning; leaving asks in a dialog.
 
       Matrix cannot delete a room: its admins remove it from the space and leave.
     ],
@@ -221,11 +224,11 @@
   = Calls
 
   Voice and video calls, one-to-one and in rooms, work with Element X users. They need Element Call on your
-  deployment; without it, the call screen says "Calls are not available on this deployment yet".
-  - Start: tap the phone in a room's header (*Voice call* or *Video call* in a direct chat), or *Call someone* in the
-    chat list. The first call asks for the camera and microphone.
+  deployment; without it, a short message says "Calls are not available on this deployment yet".
+  - Start: tap the phone icon in a room's header (*Voice call* or *Video call* in a direct chat), or *Call someone* in the
+    chat list. The first call asks for the camera, the microphone and notifications.
   - Join: a room with a call in progress shows a *Join* bar.
-  - Ringing: a call in a direct chat rings with *Answer* and *Decline*; calls in rooms only notify. On a locked phone,
+  - Ringing: a call in a direct chat rings with *Answer* and *Decline*; calls in rooms only notify. On a locked device,
     the ring screen needs Android's full-screen notification permission: tap *Allow* under *Calls* in the chat's
     *Settings*.
   - During a call, Back or Home shrinks it to a small window over the map. The call plays on the loudspeaker; there is
@@ -237,13 +240,13 @@
 
   #with-shots(
     [
-      *Settings › Tool Preferences › Specific Tool Preferences › OD Matrix Preferences*:
-      - *Notify me in ATAK about*: all messages, direct messages and mentions (the default), or nothing. This device
+      *Settings → Tool Preferences → Specific Tool Preferences → OD Matrix Preferences*:
+      - *Notify me in ATAK about*: all messages; direct messages and mentions (the default); or nothing. This device
         only; Element X keeps its own. Notifications name the chat, never the message.
       - *Order*: the chat list A–Z or by recent activity.
       - *Matrix account*: who you are signed in as; a tap opens the chat.
       - *Message security*: the recovery key and the verification of this device.
-      - *Calls*: lets calls ring on this phone, also on the lock screen.
+      - *Calls*: lets calls ring on this device, including on the lock screen.
       - *User manual*: opens this guide.
       - *Open-source licences*.
 
@@ -258,25 +261,25 @@
 ]
 
 #tak-slide[
-  = Troubleshooting
+  = Messages
 
   #table(
     columns: (auto, 1fr),
     stroke: none,
-    [*"Connect ATAK to your OpenDefence TAK server first."*],
+    [Connect ATAK to your OpenDefence TAK server first.],
     [ATAK has no TAK server connection. Import your Deploy App package and connect, then sign in.],
 
     [*"No Matrix sign-in found at …"*],
     [The deployment of your TAK server does not offer the Matrix sign-in OD Matrix needs.],
 
     [The browser sign-in does not come back], [Tap *Start again* in the chat pane and finish the sign-in.],
-    [*"Offline. Messages send when you reconnect."*], [No network. Messages written now go when it returns.],
+    [Offline. Messages send when you reconnect.], [No network. Messages written now go when it returns.],
     [A message cannot be read], [This device is not verified: tap *Verify* and use the recovery key or another device.],
-    [*"… has no Matrix account yet"*], [That TAK contact has no Matrix account, or the server did not answer.],
+    [… has no Matrix account yet], [That TAK contact has no Matrix account, or the server did not answer.],
     [A map item stays off the map], [The card says why: its kind, its sender's server, or what it would replace.],
-    [*"Calls are not available on this deployment yet"*], [Your deployment does not serve Element Call yet.],
+    [Calls are not available on this deployment yet], [Your deployment does not serve Element Call yet.],
     [No notifications],
-    [Check *Notify me in ATAK about* in ATAK's *Settings › Tool Preferences › Specific Tool Preferences › OD Matrix
+    [Check *Notify me in ATAK about* in ATAK's *Settings → Tool Preferences → Specific Tool Preferences → OD Matrix
       Preferences*, and Android's notification settings for ATAK.],
   )
 ]

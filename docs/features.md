@@ -15,8 +15,8 @@ clients work together on one account and in one room. No Element X code is used 
 - **The browser sign-in:** OAuth 2.0 through MAS in the system browser (never an embedded browser, RFC 8252). MAS
   sends the browser to Keycloak, which takes the Deploy App certificate from Android's credential store. The redirect
   `fi.opendefence.atak.matrix:/callback` lands in `LoginActivity` in the Matrix process, which finishes sign-in,
-  starts sync and brings ATAK back. When ATAK connects and ODMatrix is signed out, the browser sign-in starts by
-  itself; "Sign in" stays as the way to retry.
+  starts sync and brings ATAK back. When ATAK connects and ODMatrix is signed out, it never opens the browser by
+  itself: the pane offers "Sign in", and a notification says so once; a tap opens the pane.
 - **Zero-touch sign-in** with the TAK certificate, where the platform supports it: see [Zero-touch
   sign-in](#zero-touch-sign-in).
 - **Restore:** the session is sealed in the Matrix process's private storage, and comes back without a sign-in when
@@ -89,7 +89,8 @@ From the chat list, a field with three scopes:
 - **Channels** filters the chat list and the joinable rooms by name, and offers the list's order.
 - **People** asks the server's user directory; a result opens the direct chat.
 - **Contents** asks the SDK's search index of messages, which the Matrix process keeps encrypted with the store key.
-  It covers messages decrypted since the index began.
+  Once signed in, the SDK pages the rooms' history into the index in the background, so older messages are found too;
+  that costs data once. The list says "Searching…" while the index answers, for up to five seconds.
 
 ## Notifications
 
@@ -243,7 +244,8 @@ with Element X users (B17). Media is end-to-end encrypted per participant.
 - **During a call:** the call takes the whole screen. Back or Home shrinks it to picture-in-picture over the map; an
   ongoing-call notification brings it back or hangs up. Call starts and ends show as notices in the room.
 - **Audio:** WebView plays calls on the loudspeaker; there is no earpiece switch yet.
-- **Without Element Call on the deployment**, the call screen says calls are not available and closes.
+- **Without Element Call on the deployment**, the call screen says calls are not available and closes, before it asks
+  for the camera, the microphone or notifications: it first asks the call route whether Element Call answers.
 
 How it works and its security: [security/calls.md](security/calls.md).
 

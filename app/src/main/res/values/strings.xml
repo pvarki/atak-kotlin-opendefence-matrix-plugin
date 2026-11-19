@@ -25,6 +25,7 @@
     <string name="search_none_channels">No channels by that name.</string>
     <string name="search_prompt_contents">Type words from a message. Messages this device has received can be searched.</string>
     <string name="search_none_contents">No messages with those words on this device.</string>
+    <string name="search_searching">Searching…</string>
     <string name="offline">Offline. Messages send when you reconnect.</string>
     <string name="chats_empty">No chats yet. Rooms you join in Element X show here.</string>
     <string name="chats_more">More rooms in %1$s</string>
@@ -118,6 +119,7 @@
     <string name="notify_dm">Direct messages and mentions</string>
     <string name="notify_off">Nothing</string>
     <string name="notify_mentioned">You were mentioned</string>
+    <string name="notify_sign_in">Sign in to chat beside the map. Tap to open the chat.</string>
     <plurals name="notify_new">
         <item quantity="one">%1$d new message</item>
         <item quantity="other">%1$d new messages</item>

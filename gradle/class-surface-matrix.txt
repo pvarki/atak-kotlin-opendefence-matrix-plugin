@@ -273,6 +273,7 @@ android/util/DisplayMetrics
 android/util/DisplayMetrics.density
 android/util/Log
 android/util/Log.e
+android/util/Log.i
 android/util/Log.w
 android/util/Rational
 android/util/Rational.<init>
@@ -453,6 +454,7 @@ java/io/FileNotFoundException.<init>
 java/io/FileOutputStream
 java/io/FileOutputStream.<init>
 java/io/FileOutputStream.write
+java/io/IOException
 java/io/InputStream
 java/io/InputStreamReader
 java/io/InputStreamReader.<init>
@@ -472,6 +474,7 @@ java/lang/CharSequence.charAt
 java/lang/CharSequence.length
 java/lang/Class
 java/lang/Class.getResourceAsStream
+java/lang/Class.getSimpleName
 java/lang/Comparable
 java/lang/Enum
 java/lang/Enum.<init>
@@ -531,6 +534,16 @@ java/lang/Thread
 java/lang/Thread.<init>
 java/lang/Thread.start
 java/lang/Throwable
+java/net/HttpURLConnection
+java/net/HttpURLConnection.disconnect
+java/net/HttpURLConnection.getResponseCode
+java/net/HttpURLConnection.setConnectTimeout
+java/net/HttpURLConnection.setInstanceFollowRedirects
+java/net/HttpURLConnection.setReadTimeout
+java/net/HttpURLConnection.setRequestMethod
+java/net/URL
+java/net/URL.<init>
+java/net/URL.openConnection
 java/net/URLConnection
 java/net/URLConnection.guessContentTypeFromName
 java/nio/ByteBuffer
@@ -900,6 +913,7 @@ org/matrix/rustcomponents/sdk/Client.joinRoomById
 org/matrix/rustcomponents/sdk/Client.loginWithOauthCallback
 org/matrix/rustcomponents/sdk/Client.logout
 org/matrix/rustcomponents/sdk/Client.restoreSession
+org/matrix/rustcomponents/sdk/Client.runSearchBackfill
 org/matrix/rustcomponents/sdk/Client.searchService
 org/matrix/rustcomponents/sdk/Client.searchUsers-z13BHRw
 org/matrix/rustcomponents/sdk/Client.session
@@ -1527,6 +1541,8 @@ uniffi/matrix_sdk/NotificationType.NOTIFICATION
 uniffi/matrix_sdk/NotificationType.RING
 uniffi/matrix_sdk/OAuthAuthorizationData
 uniffi/matrix_sdk/OAuthAuthorizationData.loginUrl
+uniffi/matrix_sdk/SearchBackfillStrategy
+uniffi/matrix_sdk/SearchBackfillStrategy.BACKGROUND
 uniffi/matrix_sdk/VirtualElementCallWidgetConfig
 uniffi/matrix_sdk/VirtualElementCallWidgetConfig.<init>
 uniffi/matrix_sdk/VirtualElementCallWidgetProperties

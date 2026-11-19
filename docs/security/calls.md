@@ -17,6 +17,9 @@ machine ([development.md](../development.md)). This write-up awaits security rev
 3. The Matrix process builds Element Call's page address with the SDK (`newVirtualElementCallWidget`,
    `generateWebviewUrl`) and starts the SDK's widget driver for that room. The page lives at
    `https://call.<domain>/room`.
+   The call screen first sends one HEAD request to that route, with no credentials and no redirects followed: a name
+   that does not resolve, or an error status, means the deployment has no Element Call, and the screen says so before
+   it asks for the camera, the microphone or notifications. Only then are they asked for.
 4. The call screen loads a small page of its own, with origin `https://odmatrix.invalid`, holding Element Call in an
    iframe. Element Call talks to its host through the widget API, as it would inside Element Web. The page relays
    Element Call's messages over the binder to the widget driver, and the driver's messages back.

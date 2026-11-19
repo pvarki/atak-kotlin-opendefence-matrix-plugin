@@ -3,8 +3,10 @@ package fi.opendefence.atak.matrix
 import android.app.AlertDialog
 import android.content.Context
 import android.content.DialogInterface
+import android.graphics.drawable.GradientDrawable
 import android.text.InputFilter
 import android.text.InputType
+import android.view.ContextThemeWrapper
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -23,8 +25,7 @@ internal object Dialogs {
         choices: List<Pair<String, () -> Unit>>,
     ) {
         val atak = MapView.getMapView()?.context ?: return
-        AlertDialog
-            .Builder(atak)
+        builder(atak)
             .setTitle(title)
             .setItems(
                 choices.map { it.first }.toTypedArray(),
@@ -36,6 +37,7 @@ internal object Dialogs {
                 },
             ).setNegativeButton(context.getString(R.string.action_cancel), null)
             .show()
+            .dress(context)
     }
 
     /** A second step for what cannot be undone from the pane, as Delete has: [then] runs on [action]. */
@@ -46,8 +48,7 @@ internal object Dialogs {
         then: () -> Unit,
     ) {
         val atak = MapView.getMapView()?.context ?: return
-        AlertDialog
-            .Builder(atak)
+        builder(atak)
             .setMessage(question)
             .setPositiveButton(
                 action,
@@ -59,6 +60,7 @@ internal object Dialogs {
                 },
             ).setNegativeButton(context.getString(R.string.action_cancel), null)
             .show()
+            .dress(context)
     }
 
     /**
@@ -72,28 +74,27 @@ internal object Dialogs {
         val atak = MapView.getMapView()?.context ?: return
         val pad = (16 * atak.resources.displayMetrics.density).toInt()
         val question =
-            EditText(atak).apply {
+            EditText(themed(atak)).apply {
                 hint = context.getString(R.string.poll_question)
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
                 filters = arrayOf(InputFilter.LengthFilter(Polls.MAX_TEXT))
             }
         val answers =
-            EditText(atak).apply {
+            EditText(themed(atak)).apply {
                 hint = context.getString(R.string.poll_answers)
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 minLines = 3
             }
-        val disclosed = CheckBox(atak).apply { text = context.getString(R.string.poll_disclosed) }.also { it.isChecked = true }
+        val disclosed = CheckBox(themed(atak)).apply { text = context.getString(R.string.poll_disclosed) }.also { it.isChecked = true }
         val form =
-            LinearLayout(atak).apply {
+            LinearLayout(themed(atak)).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(pad, pad / 2, pad, 0)
                 addView(question)
                 addView(answers)
                 addView(disclosed)
             }
-        AlertDialog
-            .Builder(atak)
+        builder(atak)
             .setTitle(context.getString(R.string.attach_poll))
             .setView(form)
             .setPositiveButton(
@@ -106,6 +107,7 @@ internal object Dialogs {
                 },
             ).setNegativeButton(context.getString(R.string.action_cancel), null)
             .show()
+            .dress(context)
     }
 
     /** Asks for text up to [max] characters, starting from [value]; one line unless [multiline]. */
@@ -119,15 +121,14 @@ internal object Dialogs {
     ) {
         val atak = MapView.getMapView()?.context ?: return
         val field =
-            EditText(atak).apply {
+            EditText(themed(atak)).apply {
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
                     (if (multiline) InputType.TYPE_TEXT_FLAG_MULTI_LINE else 0)
                 filters = arrayOf(InputFilter.LengthFilter(max))
                 setText(value)
                 setSelection(text.length)
             }
-        AlertDialog
-            .Builder(atak)
+        builder(atak)
             .setTitle(title)
             .setView(field)
             .setPositiveButton(
@@ -140,5 +141,29 @@ internal object Dialogs {
                 },
             ).setNegativeButton(context.getString(R.string.action_cancel), null)
             .show()
+            .dress(context)
     }
+
+    // The pane's look (docs/ux.md): ATAK's Holo dialogs carry a blue title bar the pane does not have. Material's dark
+    // dialog, on the pane's colours, with buttons in its accent.
+    internal fun builder(atak: Context) = AlertDialog.Builder(atak, THEME)
+
+    internal fun themed(atak: Context): Context = ContextThemeWrapper(atak, THEME)
+
+    internal fun AlertDialog.dress(context: Context): AlertDialog {
+        val radius = CORNER_DP * context.resources.displayMetrics.density
+        window?.setBackgroundDrawable(
+            GradientDrawable().apply {
+                setColor(context.getColor(R.color.pane))
+                cornerRadius = radius
+            },
+        )
+        val accent = context.getColor(R.color.accent)
+        getButton(DialogInterface.BUTTON_POSITIVE)?.setTextColor(accent)
+        getButton(DialogInterface.BUTTON_NEGATIVE)?.setTextColor(accent)
+        return this
+    }
+
+    private const val THEME = android.R.style.Theme_Material_Dialog_Alert
+    private const val CORNER_DP = 12
 }
