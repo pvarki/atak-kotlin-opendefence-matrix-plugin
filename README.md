@@ -218,7 +218,7 @@ workflow, so "Run workflows from fork pull requests" stays off (Settings, Action
 | 5.7.0 (CIV) | 28     | Not yet  | –   |
 | 5.8.0 (CIV) | 28     | Not yet  | –   |
 
-Origin: template v1.4.0+261118 (37bff02)
+Origin: template v1.4.2+261119 (f130fb0)
 
 ## Versioning
 
