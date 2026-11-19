@@ -921,6 +921,8 @@ org/matrix/rustcomponents/sdk/Client.spaceService
 org/matrix/rustcomponents/sdk/Client.syncService
 org/matrix/rustcomponents/sdk/Client.urlForOauth
 org/matrix/rustcomponents/sdk/Client.userId
+org/matrix/rustcomponents/sdk/ClientBuildException$WellKnownDeserializationException
+org/matrix/rustcomponents/sdk/ClientBuildException$WellKnownLookupFailed
 org/matrix/rustcomponents/sdk/ClientBuilder
 org/matrix/rustcomponents/sdk/ClientBuilder.<init>
 org/matrix/rustcomponents/sdk/ClientBuilder.addRootCertificates
