@@ -88,7 +88,7 @@ this repository: its source archive goes to TAK.gov.
   the package, the version and the line), J3 the supply chain (wrapper sha256, strict verification, the sha256 pins of
   each ATAK line's takdev and main.jar (another patch release of the line builds locally with a warning),
   osv-scanner by sha256, the APK's dependency lock, exact versions, fences), J4 SDK licence material (`no-binaries`,
-  `ci-sealed`, and the SDKs only in the private packages `ghcr.io/pvarki/atak-civ-sdk-<line>`, read by the preflight
+  `ci-sealed`, and the SDKs only in the internal packages `ghcr.io/pvarki/atak-civ-sdk-<line>`, read by the preflight
   job: README, TPP preflight).
 
 ## Gotchas
