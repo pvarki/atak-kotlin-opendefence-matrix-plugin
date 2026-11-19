@@ -10,20 +10,17 @@ Element X on a second account. Nothing is released yet. Calls wait for a deploym
 
 ## Before the first release
 
-1. **Check the TAK.gov ATAK-CIV's signer.** Release builds admit only ATAK signed by the production key of the Google
-   Play build (`ATAK_SIGNERS` in `matrix/build.gradle.kts`). If the TAK.gov download is signed by another key, add its
-   SHA-256 there; otherwise a release build loads in that ATAK but cannot reach the Matrix process.
-2. **TAK.gov Third-Party Pipeline.** Submit the source archive of a tag (README, Release). Still to learn from the
+1. **TAK.gov Third-Party Pipeline.** Submit the source archive of a tag (README, Release). Still to learn from the
    first submission: whether TPP accepts a plugin that ships a prebuilt native library (the Matrix SDK), and whether
    its build hosts can fetch the dependencies under strict verification.
-3. **ODMatrix's own licence**, and a LICENSE file with it.
-4. **Security reviews** of [security/calls.md](security/calls.md) and
+2. **ODMatrix's own licence**, and a LICENSE file with it.
+3. **Security reviews** of [security/calls.md](security/calls.md) and
    [security/zero-touch-sign-in.md](security/zero-touch-sign-in.md).
-5. **The update server** (P1): ship the signed APK there, and check whether `shouldLoad-<package>` in
+4. **The update server** (P1): ship the signed APK there, and check whether `shouldLoad-<package>` in
    `TAK_defaults.pref` loads a newly installed plugin without ATAK's "Load plugin" prompt.
-6. **Tests with people:** a hallway test with three to five operators on a handset (send a text, a photo and a voice
+5. **Tests with people:** a hallway test with three to five operators on a handset (send a text, a photo and a voice
    message; open a direct message from a map contact; share a marker; count taps and time), then a field test.
-7. **Long-running sync:** eight hours with ATAK in the background, for battery, data use and whether the Matrix
+6. **Long-running sync:** eight hours with ATAK in the background, for battery, data use and whether the Matrix
    process survives.
 
 ## Open work
