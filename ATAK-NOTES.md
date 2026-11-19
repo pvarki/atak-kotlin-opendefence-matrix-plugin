@@ -74,7 +74,10 @@ item says what happens and what to do. Observed on ATAK-CIV 5.6, 5.7 and 5.8.
   and debug builds load only in developer ATAK. A refusal crosses the binder as `SecurityException`, which the calling
   side must catch, or ATAK crashes.
 - **TPP's APKs do not load in developer ATAK.** They carry TPP's signature, which developer ATAK does not accept, so
-  test a release APK on Play or TAK.gov ATAK, and a debug APK on developer ATAK.
+  test a release APK on Play or TAK.gov ATAK, and a debug APK on developer ATAK. Other TAK.gov-signed plugins, such as
+  Data Sync, do not load there either: test what needs one (sending a mission to a Data Sync feed) with TAK.gov-signed
+  builds on Play or TAK.gov ATAK. Android refuses to update a plugin to an APK with another signer, so going between a
+  TAK.gov-signed and a debug build on one phone needs an uninstall, which deletes the plugin's data.
 - **A plugin's own process changes the checks.** A component that runs in its own process (`android:process`) is
   outside ATAK's process: it may bundle libraries that ATAK's process must not, so an APK check for "no `kotlin`
   package" no longer holds as such. Scan and lock what ATAK's process can reach from `plugin.xml` separately from that
