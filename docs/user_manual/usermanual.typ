@@ -41,7 +41,8 @@
       - have your Deploy App certificate on the device.
 
       To open the chat, tap the chat icon in ATAK's toolbar; it takes GeoChat's place while OD Matrix runs. With OD
-      Main installed, *Chat* on OD Main's thumb bar opens it too. Both show how many messages are unread.
+      Main installed, *Chat* on OD Main's thumb bar opens it too. Both show how many messages are unread. GeoChat's
+      *Chat* is also hidden from ATAK's Tools list while OD Matrix runs; edit the list to show it again.
     ],
     width: 26%,
     "images/s01-chats.png",

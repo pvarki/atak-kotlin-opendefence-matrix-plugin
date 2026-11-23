@@ -10,8 +10,10 @@ clients work together on one account and in one room. No Element X code is used 
 ## Sign-in
 
 - **Where the server comes from:** the TAK server ATAK is connected to, as the Deploy App's "Auto import package"
-  leaves it. `tak.<domain>` gives the Matrix server name `<domain>`, and its `.well-known` the homeserver. There is
-  no server field. Nothing is read from the data package.
+  leaves it. `tak.<domain>` gives the Matrix server name `<domain>`, and its `.well-known` the homeserver; the
+  browser sign-in also asks `synapse.<domain>` where `<domain>` serves no Matrix discovery, as on docker-compose
+  deployments ([architecture.md](architecture.md#finding-the-homeserver)). There is no server field. Nothing is read
+  from the data package.
 - **The browser sign-in:** OAuth 2.0 through MAS in the system browser (never an embedded browser, RFC 8252). MAS
   sends the browser to Keycloak, which takes the Deploy App certificate from Android's credential store. The redirect
   `fi.opendefence.atak.matrix:/callback` lands in `LoginActivity` in the Matrix process, which finishes sign-in,
@@ -200,6 +202,9 @@ Points, routes and drawings travel through rooms as CoT.
   user picks in ATAK still wins; a contact with no Matrix account opens GeoChat as before.
 - **The toolbar:** the plugin's button takes GeoChat's place in ATAK's toolbar while the plugin runs, in memory only;
   saved toolbar layouts keep GeoChat.
+- **The Tools list:** GeoChat's _Chat_ entry is hidden from ATAK's Tools list while the plugin runs, in memory only,
+  unless the user keeps GeoChat on the toolbar beside the plugin's button. The list's edit mode still shows it, and
+  the user can show it again there.
 
 ## Live locations
 

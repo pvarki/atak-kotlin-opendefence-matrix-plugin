@@ -205,7 +205,7 @@ internal object Matrix {
                                 return@runBlocking ""
                             }
                             val storeDir = "store-" + UUID.randomUUID()
-                            val started = build(serverName, extraCa, storeDir, restoring = false)
+                            val started = Discovery.browserSignIn(serverName) { build(it, extraCa, storeDir, restoring = false) }
                             pending?.let { drop(it.storeDir) }
                             pending = Pending(started, serverName, extraCa, storeDir)
                             publish(SIGNING_IN)

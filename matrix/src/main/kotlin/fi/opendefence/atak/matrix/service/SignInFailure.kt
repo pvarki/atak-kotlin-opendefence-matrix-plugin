@@ -15,11 +15,13 @@ internal object SignInFailure {
         server: String,
         error: Exception,
     ): String =
-        when (error) {
-            is ClientBuildException.WellKnownDeserializationException,
-            is ClientBuildException.WellKnownLookupFailed,
-            -> "No Matrix sign-in found at $server. Ask the deployment's administrator."
-
-            else -> error.message?.let { "$WHAT: $it" } ?: WHAT
+        if (noDiscovery(error)) {
+            "No Matrix sign-in found at $server. Ask the deployment's administrator."
+        } else {
+            error.message?.let { "$WHAT: $it" } ?: WHAT
         }
+
+    /** The host answered over TLS, but with no Matrix discovery: a web page, or nothing at its well-known path. */
+    fun noDiscovery(error: Exception) =
+        error is ClientBuildException.WellKnownDeserializationException || error is ClientBuildException.WellKnownLookupFailed
 }

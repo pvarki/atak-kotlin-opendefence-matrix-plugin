@@ -14,7 +14,8 @@ side by side for one deployment (`<domain>` below). The parts ODMatrix relies on
   and federation are off.
 - **MAS** (Matrix Authentication Service), which signs users in through Keycloak with their X.509 client
   certificate. A user's Matrix ID is `@<callsign, lowercased>:<domain>`, created at first sign-in.
-- **Discovery:** `https://<domain>/.well-known/matrix/client` names the homeserver and the LiveKit call backend.
+- **Discovery:** `https://<domain>/.well-known/matrix/client` names the homeserver and the LiveKit call backend;
+  Synapse serves its own at `synapse.<domain>`.
 - **matrixrmapi**, the platform's Matrix integration service, at `matrix.<domain>/api`. It makes each deployment's
   space and standard rooms (general, helpdesk, offtopic, admin), all end-to-end encrypted.
 - **LiveKit and its token service** at `matrix-rtc.<domain>`, the backend for Matrix calls.
@@ -102,7 +103,11 @@ ATAK keeps the service bound while ATAK runs; there is no push service.
 There is no server field. ODMatrix derives everything from ATAK's connection:
 
 1. ATAK is connected to `tak.<domain>`, so the Matrix server name is `<domain>`.
-2. `https://<domain>/.well-known/matrix/client` gives the homeserver.
+2. `https://<domain>/.well-known/matrix/client` gives the homeserver. For the browser sign-in only: where `<domain>`
+   answers with no Matrix discovery, as the docker-compose deployment's Deploy App page does,
+   `https://synapse.<domain>/.well-known/matrix/client` does. Any other failure at `<domain>` is final. Zero-touch
+   sign-in needs no tap, so it asks `<domain>` only: under a shared zone (`tak.<shared>`) `synapse.<shared>` could
+   belong to someone else, and the browser sign-in at least shows that host before the user picks a certificate.
 
 ## TLS
 
