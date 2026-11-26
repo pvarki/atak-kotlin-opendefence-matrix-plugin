@@ -21,20 +21,17 @@
             android:textColor="@color/text"
             android:textSize="18sp" />
 
-        <!-- Search (docs/features.md, Search): what it searches, as a button. ChatSearch opens the field. -->
-        <TextView
+        <!-- Search (docs/features.md, Search): an icon like the rest of the row; ChatSearch names what it searches
+             for TalkBack and opens the field. The 20dp icon scales to the row's 24dp. -->
+        <ImageButton
             android:id="@+id/search_open"
-            android:layout_width="wrap_content"
+            android:layout_width="48dp"
             android:layout_height="48dp"
-            android:background="@drawable/search_button"
-            android:drawableStart="@drawable/ic_search"
-            android:drawablePadding="8dp"
-            android:gravity="center_vertical"
-            android:paddingStart="14dp"
-            android:paddingEnd="16dp"
-            android:text="@string/search_channels"
-            android:textColor="@color/text"
-            android:textSize="14sp" />
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/search_channels"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_search" />
 
         <!-- New message and Call (docs/features.md, Chat list), in place of the full-width bar the list had at its
              foot. -->

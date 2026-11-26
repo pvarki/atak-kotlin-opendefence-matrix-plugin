@@ -47,7 +47,7 @@ internal class ChatSearch(
 
     private val header: View = chats.findViewById(R.id.chats_header)
     private val bar: View = chats.findViewById(R.id.search_bar)
-    private val open: TextView = chats.findViewById(R.id.search_open)
+    private val open: View = chats.findViewById(R.id.search_open)
     private val field: EditText = chats.findViewById(R.id.search_text)
     private val orderRow: View = chats.findViewById(R.id.order_row)
     private val orders =
@@ -170,9 +170,9 @@ internal class ChatSearch(
         label()
     }
 
-    // The header button and the field say what is searched; the chosen scope's chip, and order's, are filled.
+    // The header button, to TalkBack, and the field say what is searched; the chosen scope's chip, and order's, are
+    // filled.
     private fun label() {
-        open.text = context.getString(scope.label)
         open.contentDescription = context.getString(R.string.search_open, context.getString(scope.label))
         field.setHint(scope.hint)
         chips.forEach { (of, chip) -> fill(chip, of == scope) }
