@@ -16,7 +16,8 @@ clients work together on one account and in one room. No Element X code is used 
   from the data package.
 - **The browser sign-in:** OAuth 2.0 through MAS in the system browser (never an embedded browser, RFC 8252). MAS
   sends the browser to Keycloak, which takes the Deploy App certificate from Android's credential store (a browser that
-  sends none gets Keycloak's password form instead: [ATAK-NOTES.md](../ATAK-NOTES.md#android-and-the-browser)). The
+  sends none gets Keycloak's password form instead: [ATAK-NOTES.md](../ATAK-NOTES.md#android-and-the-browser); while
+  the browser is open, the pane says to close it completely and start again if it asks for a password). The
   redirect `fi.opendefence.atak.matrix:/callback` lands in `LoginActivity` in the Matrix process, which finishes
   sign-in, starts sync and brings ATAK back. When ATAK connects and ODMatrix is signed out, it never opens the browser by
   itself: the pane offers "Sign in", and a notification says so once; a tap opens the pane.

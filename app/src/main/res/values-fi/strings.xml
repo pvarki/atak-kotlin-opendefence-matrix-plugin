@@ -5,7 +5,7 @@
     <string name="signin_hint">Avaa selaimen kerran. Valitse Deploy App -varmenteesi, jos sitä kysytään.</string>
     <string name="status_connecting">Käynnistetään Matrixia…</string>
     <string name="status_signed_out">Viestit kulkevat samalla tilillä kuin Element X:ssä.</string>
-    <string name="status_signing_in">Viimeistele kirjautuminen selaimessa. Jos sivu ei latautunut, aloita alusta.</string>
+    <string name="status_signing_in">Viimeistele kirjautuminen selaimessa. Jos sivu ei lataudu tai kysyy käyttäjätunnusta ja salasanaa, sulje selain kokonaan ja napauta Aloita alusta.</string>
     <string name="status_signing_in_auto">Kirjaudutaan TAK-varmenteellasi…</string>
     <string name="status_no_server">Yhdistä ATAK ensin OpenDefence-TAK-palvelimeesi.</string>
     <string name="action_sign_in">Kirjaudu</string>
