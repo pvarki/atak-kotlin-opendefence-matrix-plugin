@@ -35,7 +35,9 @@ clients work together on one account and in one room. No Element X code is used 
   also restores the key backup, or by comparing emojis with another of the user's devices. An incoming verification
   request from another device shows in the pane.
 - **The security screen** runs in the Matrix process, is not exported, opens only through a PendingIntent, and is
-  blanked in screenshots and recent apps. ATAK's side sees only states, never a key.
+  blanked in screenshots and recent apps. ATAK's side sees only states, never a key. It floats over the map as a card
+  in the pane's colours under an OD Matrix header, says why a device needs verifying (a new sign-in, a new server),
+  and always offers _Close_.
 - **Messages waiting for keys** say so in plain words. Message info names the sender device's trust in words.
 - **SDK logging is off**: the SDK's own logs would print tokens.
 

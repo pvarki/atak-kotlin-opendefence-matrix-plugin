@@ -1,6 +1,6 @@
 <resources>
     <string name="matrix_security_title">Viestien suojaus</string>
-    <string name="matrix_security_unverified">Vahvista tämä laite, jotta voit lukea salattuja viestejäsi. Käytä toista laitettasi, kuten Element X:ää, tai palautusavaintasi.</string>
+    <string name="matrix_security_unverified">Tämä laite on uusi Matrix-tilillesi, esimerkiksi kun kirjaudut uudelle palvelimelle. Vahvista se, jotta voit lukea salattuja viestejäsi: käytä toista laitettasi, kuten Element X:ää, tai palautusavaintasi.</string>
     <string name="matrix_security_with_device">Vahvista toisella laitteella</string>
     <string name="matrix_security_with_key">Käytä palautusavaintani</string>
     <string name="matrix_security_key_hint">Palautusavain</string>

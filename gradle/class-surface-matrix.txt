@@ -125,6 +125,7 @@ android/graphics/ImageDecoder.decodeBitmap
 android/graphics/ImageDecoder.setAllocator
 android/graphics/ImageDecoder.setTargetSize
 android/graphics/Typeface
+android/graphics/Typeface.DEFAULT_BOLD
 android/graphics/Typeface.MONOSPACE
 android/media/AudioAttributes
 android/media/AudioAttributes$Builder
@@ -345,6 +346,7 @@ android/widget/TextView.<init>
 android/widget/TextView.setGravity
 android/widget/TextView.setPadding
 android/widget/TextView.setText
+android/widget/TextView.setTextColor
 android/widget/TextView.setTextIsSelectable
 android/widget/TextView.setTextSize
 android/widget/TextView.setTypeface

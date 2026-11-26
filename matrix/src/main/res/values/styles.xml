@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SecurityActivity floats over the map as a dark card in the pane's colours, not a full screen of its own. -->
+    <style name="MatrixSecurityTheme" parent="@android:style/Theme.Material.Dialog.NoActionBar.MinWidth">
+        <item name="android:windowBackground">@drawable/matrix_security_window</item>
+        <item name="android:colorBackground">@color/matrix_pane</item>
+        <item name="android:colorAccent">@color/matrix_accent</item>
+        <item name="android:colorButtonNormal">@color/matrix_chip</item>
+        <item name="android:textColorPrimary">@color/matrix_text</item>
+        <item name="android:textColorSecondary">@color/matrix_muted</item>
+        <!-- A stray tap beside the card must not throw away a half-typed recovery key. -->
+        <item name="android:windowCloseOnTouchOutside">false</item>
+        <item name="android:windowMinWidthMajor">60%</item>
+        <item name="android:windowMinWidthMinor">92%</item>
+    </style>
+</resources>

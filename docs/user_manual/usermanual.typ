@@ -67,8 +67,15 @@
 
   On your first device, OD Matrix sets up your encryption by itself. Save a recovery key, so that you can read your
   messages on a new device: in the chat's *Settings*, tap *Message security*, or set one up in Element X. Store the key
-  safely. On a later device, tap *Verify* in the banner, then use your recovery key or compare pictures with another of
-  your devices. Until you verify, this device cannot read encrypted messages.
+  safely.
+
+  On a later device, and after you sign in to a new server, the banner asks you to verify this device: Matrix sees
+  every new sign-in as a new device. Tap *Verify*. OD Matrix opens *Message security* as a card over the map; it is
+  OD Matrix's own, not ATAK's, and Android leaves it out of screenshots because it can show your recovery key.
+  - *Verify with another device*: accept the request on that device, such as Element X, then check that both show the
+    same pictures in the same order.
+  - *Use my recovery key*: type the key and tap *Unlock*.
+  - *Close* leaves verification for later. Until you verify, this device cannot read encrypted messages.
 ]
 
 #tak-slide[
