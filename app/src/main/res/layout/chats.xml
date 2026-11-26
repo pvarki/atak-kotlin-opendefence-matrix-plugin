@@ -161,7 +161,7 @@
                 android:layout_marginEnd="2dp"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="@string/order_label"
+                android:text="@string/order_row"
                 android:textColor="@color/muted"
                 android:textSize="14sp" />
             <TextView
