@@ -811,7 +811,7 @@ internal class RoomScreen(
         const val FAINT = 0.4f
         const val LIST_GAP_DP = 6
         const val MATCH = FrameLayout.LayoutParams.MATCH_PARENT
-        const val BUTTON_DP = 48
+        const val BUTTON_DP = 40
         const val CHIP_DP = 48
         const val REACTION_SP = 22f
 
