@@ -132,7 +132,6 @@
     <string name="security_no_recovery">Save a recovery key so you never lose your messages.</string>
     <string name="action_verify">Verify</string>
     <string name="action_review">Review</string>
-    <string name="action_set_up">Set up</string>
     <string name="preview_own">You: %1$s</string>
     <string name="preview_sender">%1$s: %2$s</string>
     <string name="preview_invite">Invites you</string>

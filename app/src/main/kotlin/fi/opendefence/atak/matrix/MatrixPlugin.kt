@@ -372,7 +372,8 @@ class MatrixPlugin(
         if (state == MatrixLink.SIGNED_OUT) trigger.check()
     }
 
-    // One line and one button when E2EE needs the user, nothing otherwise (docs/ux.md, principle 8).
+    // One line and one button when E2EE needs the user, nothing otherwise (docs/ux.md, principle 8). A missing recovery
+    // key does not block reading, so it shows in Settings only, never in the chats' banner.
     private fun showSecurity(
         verification: Int,
         recovery: Int,
@@ -382,10 +383,13 @@ class MatrixPlugin(
             when {
                 requestWaiting -> R.string.security_request to R.string.action_review
                 verification == UNVERIFIED -> R.string.security_unverified to R.string.action_verify
-                verification == VERIFIED && recovery == RECOVERY_DISABLED -> R.string.security_no_recovery to R.string.action_set_up
                 else -> null
             }
-        securitySummary.setText(securityNeed?.first ?: R.string.security_ok)
+        securitySummary.setText(
+            securityNeed?.first
+                ?: R.string.security_no_recovery.takeIf { verification == VERIFIED && recovery == RECOVERY_DISABLED }
+                ?: R.string.security_ok,
+        )
         showAttention()
     }
 

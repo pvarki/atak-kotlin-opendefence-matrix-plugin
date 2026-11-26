@@ -65,9 +65,10 @@
 
   == The First Time
 
-  On your first device, OD Matrix sets up your encryption by itself, then asks you once to save a recovery key: tap
-  *Set up* and store the key safely. On a later device, tap *Verify* in the banner, then use your recovery key or
-  compare pictures with another of your devices. Until you verify, this device cannot read encrypted messages.
+  On your first device, OD Matrix sets up your encryption by itself. Save a recovery key, so that you can read your
+  messages on a new device: in the chat's *Settings*, tap *Message security*, or set one up in Element X. Store the key
+  safely. On a later device, tap *Verify* in the banner, then use your recovery key or compare pictures with another of
+  your devices. Until you verify, this device cannot read encrypted messages.
 ]
 
 #tak-slide[
