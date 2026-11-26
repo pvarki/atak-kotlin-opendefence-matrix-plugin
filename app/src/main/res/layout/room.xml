@@ -433,7 +433,7 @@
             android:layout_weight="1"
             android:background="@color/field"
             android:hint="@string/composer"
-            android:imeOptions="actionSend"
+            android:imeOptions="actionSend|flagNoExtractUi"
             android:importantForAutofill="no"
             android:inputType="textCapSentences|textMultiLine"
             android:maxLines="4"

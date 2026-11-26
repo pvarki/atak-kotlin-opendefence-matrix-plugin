@@ -327,6 +327,7 @@ android/widget/EditText
 android/widget/EditText.<init>
 android/widget/EditText.getText
 android/widget/EditText.setHint
+android/widget/EditText.setImeOptions
 android/widget/EditText.setInputType
 android/widget/EditText.setSaveEnabled
 android/widget/EditText.setTypeface

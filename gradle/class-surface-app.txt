@@ -383,6 +383,7 @@ android/widget/EditText.length
 android/widget/EditText.requestFocus
 android/widget/EditText.setFilters
 android/widget/EditText.setHint
+android/widget/EditText.setImeOptions
 android/widget/EditText.setInputType
 android/widget/EditText.setMinLines
 android/widget/EditText.setOnEditorActionListener
