@@ -11,6 +11,7 @@ import android.os.PersistableBundle
 import android.text.InputType
 import android.view.View
 import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -121,6 +122,7 @@ class SecurityActivity : Activity() {
                 hint = getString(R.string.matrix_security_key_hint)
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_PASSWORD
                 typeface = Typeface.MONOSPACE
+                imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI
                 isSaveEnabled = false // a typed recovery key never goes into saved instance state
             }
         page.add(field)

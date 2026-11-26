@@ -89,7 +89,7 @@
                 android:drawableStart="@drawable/ic_search"
                 android:drawablePadding="8dp"
                 android:hint="@string/search_hint_channels"
-                android:imeOptions="actionSearch"
+                android:imeOptions="actionSearch|flagNoExtractUi"
                 android:importantForAutofill="no"
                 android:inputType="text"
                 android:minHeight="48dp"

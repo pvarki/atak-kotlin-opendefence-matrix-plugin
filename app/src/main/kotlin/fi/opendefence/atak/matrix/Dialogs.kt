@@ -7,6 +7,7 @@ import android.graphics.drawable.GradientDrawable
 import android.text.InputFilter
 import android.text.InputType
 import android.view.ContextThemeWrapper
+import android.view.inputmethod.EditorInfo
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -76,12 +77,14 @@ internal object Dialogs {
         val question =
             EditText(themed(atak)).apply {
                 hint = context.getString(R.string.poll_question)
+                imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
                 filters = arrayOf(InputFilter.LengthFilter(Polls.MAX_TEXT))
             }
         val answers =
             EditText(themed(atak)).apply {
                 hint = context.getString(R.string.poll_answers)
+                imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 minLines = 3
             }
@@ -125,6 +128,7 @@ internal object Dialogs {
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
                     (if (multiline) InputType.TYPE_TEXT_FLAG_MULTI_LINE else 0)
                 filters = arrayOf(InputFilter.LengthFilter(max))
+                imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI
                 setText(value)
                 setSelection(text.length)
             }
