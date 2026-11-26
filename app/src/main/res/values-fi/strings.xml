@@ -64,6 +64,7 @@
     <string name="new_message">Uusi viesti</string>
     <string name="call_someone">Soita jollekulle</string>
     <string name="order_label">Järjestys</string>
+    <string name="order_row">Järjestys:</string>
     <string name="order_name">A–Ö</string>
     <string name="order_recent">Viimeisimmät</string>
     <string name="unseen_above">↑ Uusia viestejä</string>

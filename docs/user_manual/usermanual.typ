@@ -82,7 +82,7 @@
       edge takes you to it.
 
       The header has:
-      - *Channels*: search (see Search);
+      - the magnifying glass: search (see Search);
       - the speech bubble: *New message*, a new room or a direct chat with someone;
       - the phone icon: *Call someone*;
       - the gear: the chat's *Settings*.

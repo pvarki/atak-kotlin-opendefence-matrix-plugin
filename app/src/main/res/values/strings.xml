@@ -65,6 +65,7 @@
     <string name="new_message">New message</string>
     <string name="call_someone">Call someone</string>
     <string name="order_label">Order</string>
+    <string name="order_row">Order:</string>
     <string name="order_name">A–Z</string>
     <string name="order_recent">Recent</string>
     <string name="unseen_above">↑ New messages</string>

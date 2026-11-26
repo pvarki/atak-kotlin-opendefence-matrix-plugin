@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The search button in the chat list's header: a rounded field look, so it reads as tappable. Inset, so the touch
-     target stays 48 dp while the pill looks 40 dp. -->
+<!-- The chat list's search field: a rounded field look. Inset, so the pill looks 34 dp in a 38 dp field. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:insetTop="4dp"
-    android:insetBottom="4dp">
+    android:insetTop="2dp"
+    android:insetBottom="2dp">
     <shape android:shape="rectangle">
         <solid android:color="@color/field" />
         <stroke

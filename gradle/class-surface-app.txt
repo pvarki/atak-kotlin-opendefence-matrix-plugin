@@ -337,6 +337,7 @@ android/view/View.performHapticFeedback
 android/view/View.setBackground
 android/view/View.setBackgroundColor
 android/view/View.setClickable
+android/view/View.setContentDescription
 android/view/View.setOnClickListener
 android/view/View.setPadding
 android/view/View.setTranslationX
