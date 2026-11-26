@@ -209,34 +209,52 @@
         android:textSize="14sp"
         android:visibility="gone" />
 
-    <!-- One thing that needs the user, or nothing (docs/ux.md). -->
+    <!-- One thing that needs the user, or nothing (docs/ux.md): a slim strip, tapped as a whole. -->
     <LinearLayout
         android:id="@+id/attention"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="12dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="12dp"
         android:background="@color/warn_fill"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?android:attr/selectableItemBackground"
         android:gravity="center_vertical"
+        android:minHeight="44dp"
         android:orientation="horizontal"
         android:paddingStart="12dp"
-        android:paddingEnd="6dp"
+        android:paddingEnd="8dp"
         android:visibility="gone">
 
+        <ImageView
+            android:id="@+id/attention_icon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:importantForAccessibility="no"
+            android:tint="@color/warn_text" />
+
         <TextView
-            android:id="@+id/security"
+            android:id="@+id/attention_text"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
             android:textColor="@color/warn_text"
             android:textSize="14sp" />
 
-        <Button
-            android:id="@+id/security_action"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:backgroundTint="@color/warn_button"
-            android:minHeight="48dp"
-            android:textColor="@color/on_warn" />
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:importantForAccessibility="no"
+            android:rotation="180"
+            android:src="@drawable/ic_back"
+            android:tint="@color/warn_text" />
     </LinearLayout>
 
     <FrameLayout

@@ -435,6 +435,7 @@ android/widget/ImageView.performClick
 android/widget/ImageView.setContentDescription
 android/widget/ImageView.setImageBitmap
 android/widget/ImageView.setImageDrawable
+android/widget/ImageView.setImageResource
 android/widget/ImageView.setLayoutParams
 android/widget/ImageView.setVisibility
 android/widget/LinearLayout
