@@ -131,7 +131,6 @@
     <string name="security_no_recovery">Tallenna palautusavain, niin et menetä viestejäsi.</string>
     <string name="action_verify">Vahvista</string>
     <string name="action_review">Tarkista</string>
-    <string name="action_set_up">Ota käyttöön</string>
     <string name="preview_own">Sinä: %1$s</string>
     <string name="preview_sender">%1$s: %2$s</string>
     <string name="preview_invite">Kutsuu sinut</string>

@@ -28,8 +28,9 @@ clients work together on one account and in one room. No Element X code is used 
 
 ## Encryption and verification
 
-- **The first device** of a user sets up their cross-signing identity by itself. The pane then asks once to save a
-  recovery key, which the security screen creates and shows once.
+- **The first device** of a user sets up their cross-signing identity by itself. Settings, not the chats' banner, says
+  when no recovery key is saved; the security screen creates one and shows it once, or the user sets one up in
+  Element X.
 - **A later device** (ODMatrix after Element X, or after a sign-out) asks to be verified: with the recovery key, which
   also restores the key backup, or by comparing emojis with another of the user's devices. An incoming verification
   request from another device shows in the pane.
