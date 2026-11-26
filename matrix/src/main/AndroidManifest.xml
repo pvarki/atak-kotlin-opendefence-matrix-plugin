@@ -63,7 +63,7 @@
             android:name="fi.opendefence.atak.matrix.service.SecurityActivity"
             android:exported="false"
             android:process=":matrix"
-            android:theme="@android:style/Theme.DeviceDefault" />
+            android:theme="@style/MatrixSecurityTheme" />
 
         <!-- Calls (docs/features.md, Calls). The call screen runs Element Call in a web view, in a process of its own,
              and talks to the Matrix process through CallService. Neither is exported: ATAK opens the screen through

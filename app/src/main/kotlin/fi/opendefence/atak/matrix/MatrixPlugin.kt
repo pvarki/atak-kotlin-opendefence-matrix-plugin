@@ -11,6 +11,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.AdapterView
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
@@ -62,8 +63,8 @@ class MatrixPlugin(
     private val empty: TextView = chats.findViewById(R.id.empty)
     private val attention: View = chats.findViewById(R.id.attention)
     private val offline: View = chats.findViewById(R.id.offline)
-    private val security: TextView = chats.findViewById(R.id.security)
-    private val securityAction: Button = chats.findViewById(R.id.security_action)
+    private val attentionIcon: ImageView = chats.findViewById(R.id.attention_icon)
+    private val attentionText: TextView = chats.findViewById(R.id.attention_text)
 
     private val settings = inflate(R.layout.settings)
     private val account: TextView = settings.findViewById(R.id.account)
@@ -200,7 +201,7 @@ class MatrixPlugin(
             showScreen(roomInfo.view)
         }
         onClick(action) { act() }
-        onClick(securityAction) { if (securityNeed != null) link.openSecurity() else allowCalls() }
+        onClick(attention) { if (securityNeed != null) link.openSecurity() else allowCalls() }
         onClick(chats.findViewById(R.id.settings)) {
             showScreen(settings)
             link.callAlerts(::showCallAlerts)
@@ -372,8 +373,8 @@ class MatrixPlugin(
         if (state == MatrixLink.SIGNED_OUT) trigger.check()
     }
 
-    // One line and one button when E2EE needs the user, nothing otherwise (docs/ux.md, principle 8). A missing recovery
-    // key does not block reading, so it shows in Settings only, never in the chats' banner.
+    // One strip when E2EE needs the user, nothing otherwise (docs/ux.md, principle 8). Settings keeps the long text.
+    // A missing recovery key does not block reading, so it shows in Settings only, never in the chats' strip.
     private fun showSecurity(
         verification: Int,
         recovery: Int,
@@ -381,8 +382,8 @@ class MatrixPlugin(
     ) {
         securityNeed =
             when {
-                requestWaiting -> R.string.security_request to R.string.action_review
-                verification == UNVERIFIED -> R.string.security_unverified to R.string.action_verify
+                requestWaiting -> R.string.security_request to R.string.strip_request
+                verification == UNVERIFIED -> R.string.security_unverified to R.string.strip_unverified
                 else -> null
             }
         securitySummary.setText(
@@ -422,11 +423,13 @@ class MatrixPlugin(
     private fun showAttention() {
         val offerCalls =
             callAlerts and IMatrixService.CALL_ALERTS_NO_RING != 0 && !Prefs.get().getBoolean(CALL_ALERTS_OFFERED, false)
-        val need = securityNeed ?: (R.string.calls_cannot_ring to R.string.action_allow).takeIf { offerCalls }
+        val need =
+            securityNeed?.let { it.second to R.drawable.ic_lock }
+                ?: (R.string.strip_calls to R.drawable.ic_call).takeIf { offerCalls }
         attention.visibility = if (need == null) View.GONE else View.VISIBLE
-        need?.let { (message, button) ->
-            security.setText(message)
-            securityAction.setText(button)
+        need?.let { (text, icon) ->
+            attentionText.setText(text)
+            attentionIcon.setImageResource(icon)
         }
     }
 

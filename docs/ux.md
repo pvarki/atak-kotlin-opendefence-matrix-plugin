@@ -24,7 +24,7 @@ Each principle is a review check; a UI change says how it meets them.
    files download on tap, thumbnails always; voice messages are Opus.
 7. **Quiet, but nothing missed.** The toolbar icon carries an unread badge. ATAK notifies for direct messages and
    mentions by default; a tap on a notification opens the chat.
-8. **Encryption without nagging.** Verification is a banner, not a wall. A message waiting for keys says so in plain
+8. **Encryption without nagging.** Verification is a slim strip over the chat list, not a wall. A message waiting for keys says so in plain
    words, with no cryptography jargon.
 9. **No new permission prompts for chat.** Voice messages, photos and files use the permissions ATAK already holds.
    Calls ask for the camera and microphone at the first call.

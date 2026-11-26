@@ -1,6 +1,7 @@
 <resources>
+    <string name="matrix_security_brand" translatable="false">OD Matrix</string>
     <string name="matrix_security_title">Message security</string>
-    <string name="matrix_security_unverified">Verify this device to read your encrypted messages. Use one of your other devices, such as Element X, or your recovery key.</string>
+    <string name="matrix_security_unverified">This device is new to your Matrix account, for example after you sign in to a new server. Verify it to read your encrypted messages: use one of your other devices, such as Element X, or your recovery key.</string>
     <string name="matrix_security_with_device">Verify with another device</string>
     <string name="matrix_security_with_key">Use my recovery key</string>
     <string name="matrix_security_key_hint">Recovery key</string>

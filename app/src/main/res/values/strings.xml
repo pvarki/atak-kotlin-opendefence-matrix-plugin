@@ -131,8 +131,10 @@
     <string name="security_unverified">Verify this device to read encrypted messages.</string>
     <string name="security_request">Another of your devices asks to verify.</string>
     <string name="security_no_recovery">Save a recovery key so you never lose your messages.</string>
-    <string name="action_verify">Verify</string>
-    <string name="action_review">Review</string>
+    <!-- The chat list's strip: one short line, tapped as a whole. -->
+    <string name="strip_unverified">Verify this device to read messages</string>
+    <string name="strip_request">Another of your devices asks to verify</string>
+    <string name="strip_calls">Let calls ring on this phone</string>
     <string name="preview_own">You: %1$s</string>
     <string name="preview_sender">%1$s: %2$s</string>
     <string name="preview_invite">Invites you</string>

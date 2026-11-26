@@ -24,7 +24,8 @@ import org.matrix.rustcomponents.sdk.VerificationState
 /**
  * Everything that shows or takes a recovery key, and emoji verification (docs/decisions.md B4; docs/security.md, JM).
  * It runs in the Matrix process, is not exported, and ATAK opens it only through the PendingIntent MatrixService hands
- * out. FLAG_SECURE keeps it out of screenshots and the recent-apps preview.
+ * out. FLAG_SECURE keeps it out of screenshots and the recent-apps preview. Its theme floats it over the map as a card
+ * in the chat pane's colours, under an OD Matrix header, so it does not read as a screen of ATAK's.
  */
 class SecurityActivity : Activity() {
     private var shownKey: String? = null
@@ -115,6 +116,7 @@ class SecurityActivity : Activity() {
                 enteringKey = true
                 render()
             }
+            page.button(R.string.matrix_security_close) { finish() }
             return
         }
         val field =
@@ -131,6 +133,7 @@ class SecurityActivity : Activity() {
             keyRejected = false
             Security.recover(field.text.toString()) { runOnUiThread { keyRejected = true.also { render() } } }
         }
+        page.button(R.string.matrix_security_close) { finish() }
     }
 
     private fun compare(
@@ -191,6 +194,22 @@ class SecurityActivity : Activity() {
 
         init {
             column.setPadding(pad, pad, pad, pad)
+            add(
+                TextView(this@SecurityActivity).apply {
+                    setText(R.string.matrix_security_brand)
+                    textSize = 13f
+                    setTextColor(getColor(R.color.matrix_accent))
+                    typeface = Typeface.DEFAULT_BOLD
+                },
+            )
+            add(
+                TextView(this@SecurityActivity).apply {
+                    setText(R.string.matrix_security_title)
+                    textSize = 22f
+                    typeface = Typeface.DEFAULT_BOLD
+                    setPadding(0, 0, 0, pad / 2)
+                },
+            )
         }
 
         fun add(view: View) = column.addView(view)
