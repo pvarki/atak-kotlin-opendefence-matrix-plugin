@@ -338,6 +338,7 @@ android/view/View.setBackground
 android/view/View.setBackgroundColor
 android/view/View.setClickable
 android/view/View.setOnClickListener
+android/view/View.setPadding
 android/view/View.setTranslationX
 android/view/View.setVisibility
 android/view/ViewConfiguration
@@ -403,6 +404,7 @@ android/widget/EditText.setVisibility
 android/widget/FrameLayout
 android/widget/FrameLayout$LayoutParams
 android/widget/FrameLayout$LayoutParams.<init>
+android/widget/FrameLayout$LayoutParams.gravity
 android/widget/FrameLayout.addView
 android/widget/FrameLayout.getChildAt
 android/widget/FrameLayout.getContext
@@ -437,7 +439,6 @@ android/widget/ImageView.setVisibility
 android/widget/LinearLayout
 android/widget/LinearLayout$LayoutParams
 android/widget/LinearLayout$LayoutParams.<init>
-android/widget/LinearLayout$LayoutParams.gravity
 android/widget/LinearLayout$LayoutParams.topMargin
 android/widget/LinearLayout.<init>
 android/widget/LinearLayout.addView

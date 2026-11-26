@@ -2,6 +2,7 @@ package fi.opendefence.atak.matrix
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.SpannableStringBuilder
@@ -16,6 +17,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -253,14 +255,15 @@ internal class MessageAdapter(
             visibility = if (keys.isEmpty()) View.GONE else View.VISIBLE
             text = keys.indices.joinToString("   ") { "${keys[it]} ${item.reactionCounts[it]}" }
         }
-        // The time ends the bubble's last line of text, as its own line only when the bubble has none.
+        // The time sits in the bubble's bottom-right corner. The last line of text keeps room for it, so it shares that
+        // line when it fits and wraps to a line of its own when not; a bubble with no text gives it a line below.
         val meta = meta(item, position == newestOwn)
         val last = listOf(location, body).firstOrNull { it.visibility == View.VISIBLE }
-        last?.text = withMeta(last.text, meta)
+        last?.text = withRoomFor(last.text, meta)
+        row.findViewById<View>(R.id.content).setPadding(0, 0, 0, if (last == null) dp(META_LINE_DP) else 0)
         row.findViewById<TextView>(R.id.meta).apply {
-            visibility = if (last == null) View.VISIBLE else View.GONE
             text = meta
-            (layoutParams as LinearLayout.LayoutParams).gravity = Gravity.END
+            (layoutParams as FrameLayout.LayoutParams).gravity = Gravity.BOTTOM or Gravity.END
         }
         return row
     }
@@ -348,15 +351,15 @@ internal class MessageAdapter(
         }
     }.joinToString(" · ")
 
-    // [text], then [meta] smaller and muted, kept on one line: it wraps under the text only when it does not fit.
-    private fun withMeta(
+    // [text], then room for [meta]: the same words at its size, unbreakable and transparent, for the corner to cover.
+    private fun withRoomFor(
         text: CharSequence,
         meta: String,
     ): CharSequence {
-        val start = text.length + GAP.length
+        val start = text.length
         return SpannableStringBuilder(text).append(GAP).append(meta.replace(' ', NBSP)).apply {
             setSpan(AbsoluteSizeSpan(META_SP, true), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            setSpan(ForegroundColorSpan(context.getColor(R.color.muted)), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(ForegroundColorSpan(Color.TRANSPARENT), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
     }
 
@@ -368,6 +371,7 @@ internal class MessageAdapter(
         const val NBSP = '\u00A0'
         const val GAP = "\u00A0\u00A0\u00A0"
         const val META_SP = 11
+        const val META_LINE_DP = 16
 
         const val DAY = 0
         const val MESSAGE = 1
