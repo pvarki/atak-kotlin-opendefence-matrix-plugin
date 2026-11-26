@@ -1,6 +1,7 @@
 package fi.opendefence.atak.matrix.service
 
 import android.util.Log
+import fi.opendefence.atak.matrix.core.DisplayName
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import kotlinx.coroutines.runBlocking
 import org.matrix.rustcomponents.sdk.LatestEventValue
@@ -148,7 +149,7 @@ internal object Rooms {
         Ringer.consider(room, info, newest)
         return RoomSummary().apply {
             id = info.id
-            name = info.displayName ?: info.id
+            name = info.displayName?.let { if (info.isDirect) DisplayName.withoutDeployment(it, Matrix.serverName()) else it } ?: info.id
             direct = info.isDirect
             invite = info.membership == Membership.INVITED
             unread = info.numUnreadMessages.toInt()

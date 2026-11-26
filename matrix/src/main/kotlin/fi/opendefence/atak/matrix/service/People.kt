@@ -21,7 +21,7 @@ internal object People {
             client.searchUsers(trimmed, LIMIT).results.filter { it.userId != me }.map {
                 Person().apply {
                     userId = it.userId
-                    name = it.displayName ?: it.userId
+                    name = it.displayName?.let { name -> shownName(name, it.userId) } ?: it.userId
                 }
             }
         }

@@ -2,16 +2,22 @@ package fi.opendefence.atak.matrix
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.format.DateFormat
 import android.text.format.DateUtils
 import android.text.format.Formatter
+import android.text.style.AbsoluteSizeSpan
+import android.text.style.ForegroundColorSpan
 import android.util.LruCache
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -138,7 +144,7 @@ internal class MessageAdapter(
         val chosen = selected == item.id
         row.alpha = if (selected == null || chosen) 1f else DIMMED
         row.findViewById<TextView>(R.id.sender).apply {
-            visibility = if (item.own || sameRun || direct) View.GONE else View.VISIBLE
+            visibility = if (sameRun || direct) View.GONE else View.VISIBLE
             text = item.senderName
             setTextColor(NAMES[Math.floorMod(item.sender.hashCode(), NAMES.size)].toInt())
         }
@@ -180,7 +186,8 @@ internal class MessageAdapter(
             visibility = if (poll) View.VISIBLE else View.GONE
             if (poll) PollView.fill(context, this, item, me(), (parent.width * BUBBLE_SHARE).toInt()) { onVote(item.id, it) }
         }
-        row.findViewById<TextView>(R.id.body).apply {
+        val body = row.findViewById<TextView>(R.id.body)
+        body.apply {
             maxWidth = (parent.width * BUBBLE_SHARE).toInt()
             val words = describe(context, item.kind, item.body.orEmpty())
             val size = if (file && item.size > 0) Formatter.formatShortFileSize(context, item.size) else null
@@ -193,7 +200,7 @@ internal class MessageAdapter(
                 } else {
                     size?.let { context.getString(R.string.file_size, words, it) } ?: words
                 }
-            visibility = if (voice || poll || (image && item.body.isNullOrEmpty())) View.GONE else View.VISIBLE
+            visibility = if (voice || poll || (image && item.body.isNullOrEmpty()) || text.isEmpty()) View.GONE else View.VISIBLE
             val faint = item.kind == RoomSummary.DELETED || item.kind == RoomSummary.UNDECRYPTABLE
             setTypeface(null, if (faint) Typeface.ITALIC else Typeface.NORMAL)
             val colour =
@@ -210,7 +217,9 @@ internal class MessageAdapter(
                 else -> onTap(this, null)
             }
         }
-        row.findViewById<TextView>(R.id.location).apply {
+        val location = row.findViewById<TextView>(R.id.location)
+        location.apply {
+            maxWidth = (parent.width * BUBBLE_SHARE).toInt()
             visibility = if (item.located) View.VISIBLE else View.GONE
             if (item.located) {
                 text =
@@ -246,7 +255,16 @@ internal class MessageAdapter(
             visibility = if (keys.isEmpty()) View.GONE else View.VISIBLE
             text = keys.indices.joinToString("   ") { "${keys[it]} ${item.reactionCounts[it]}" }
         }
-        row.findViewById<TextView>(R.id.meta).text = meta(item, position == newestOwn)
+        // The time sits in the bubble's bottom-right corner. The last line of text keeps room for it, so it shares that
+        // line when it fits and wraps to a line of its own when not; a bubble with no text gives it a line below.
+        val meta = meta(item, position == newestOwn)
+        val last = listOf(location, body).firstOrNull { it.visibility == View.VISIBLE }
+        last?.text = withRoomFor(last.text, meta)
+        row.findViewById<View>(R.id.content).setPadding(0, 0, 0, if (last == null) dp(META_LINE_DP) else 0)
+        row.findViewById<TextView>(R.id.meta).apply {
+            text = meta
+            (layoutParams as FrameLayout.LayoutParams).gravity = Gravity.BOTTOM or Gravity.END
+        }
         return row
     }
 
@@ -333,11 +351,28 @@ internal class MessageAdapter(
         }
     }.joinToString(" · ")
 
+    // [text], then room for [meta]: the same words at its size, unbreakable and transparent, for the corner to cover.
+    private fun withRoomFor(
+        text: CharSequence,
+        meta: String,
+    ): CharSequence {
+        val start = text.length
+        return SpannableStringBuilder(text).append(GAP).append(meta.replace(' ', NBSP)).apply {
+            setSpan(AbsoluteSizeSpan(META_SP, true), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(ForegroundColorSpan(Color.TRANSPARENT), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
+
     private fun markerTitle(item: MessageItem) = item.senderName + " " + DateFormat.getTimeFormat(context).format(Date(item.time))
 
     private fun dp(value: Int) = (value * density).toInt()
 
     private companion object {
+        const val NBSP = '\u00A0'
+        const val GAP = "\u00A0\u00A0\u00A0"
+        const val META_SP = 11
+        const val META_LINE_DP = 16
+
         const val DAY = 0
         const val MESSAGE = 1
         const val RUN_MS = 5 * 60_000L

@@ -383,6 +383,10 @@ fi/opendefence/atak/matrix/core/CotRules
 fi/opendefence/atak/matrix/core/CotRules$Refusal
 fi/opendefence/atak/matrix/core/CotRules.INSTANCE
 fi/opendefence/atak/matrix/core/CotRules.markup
+fi/opendefence/atak/matrix/core/DisplayName
+fi/opendefence/atak/matrix/core/DisplayName.INSTANCE
+fi/opendefence/atak/matrix/core/DisplayName.shown
+fi/opendefence/atak/matrix/core/DisplayName.withoutDeployment
 fi/opendefence/atak/matrix/core/Overlays
 fi/opendefence/atak/matrix/core/Overlays$Checked
 fi/opendefence/atak/matrix/core/Overlays$Checked.getBytes

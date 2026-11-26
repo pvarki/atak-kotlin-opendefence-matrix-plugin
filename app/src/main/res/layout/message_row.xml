@@ -14,20 +14,26 @@
         android:id="@+id/sender"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="4dp"
         android:textColor="@color/accent"
         android:textSize="12sp"
         android:textStyle="bold" />
 
-    <LinearLayout
+    <!-- The bubble: its content, and the time in its bottom-right corner over the room the last line keeps for it. -->
+    <FrameLayout
         android:id="@+id/bubble"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
         android:paddingStart="11dp"
         android:paddingTop="8dp"
         android:paddingEnd="11dp"
-        android:paddingBottom="8dp">
+        android:paddingBottom="6dp">
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/quote"
@@ -119,17 +125,25 @@
             android:textColor="@color/text"
             android:textIsSelectable="false"
             android:textSize="15sp" />
+
+        <!-- Where the sender was. -->
+        <TextView
+            android:id="@+id/location"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/accent"
+            android:textSize="13sp" />
     </LinearLayout>
 
+    <!-- The time and state. MessageAdapter puts it in the bottom-right corner. -->
     <TextView
-        android:id="@+id/location"
+        android:id="@+id/meta"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:minHeight="32dp"
-        android:gravity="center_vertical"
-        android:textColor="@color/accent"
-        android:textSize="13sp" />
+        android:textColor="@color/muted"
+        android:textSize="11sp" />
+    </FrameLayout>
 
     <!-- A shared map item's button: puts it on the map, or shows the user's own. -->
     <TextView
@@ -164,12 +178,4 @@
         android:layout_marginTop="3dp"
         android:textColor="@color/text"
         android:textSize="13sp" />
-
-    <TextView
-        android:id="@+id/meta"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:textColor="@color/muted"
-        android:textSize="12sp" />
 </LinearLayout>
