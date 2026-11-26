@@ -89,7 +89,7 @@
                 android:imeOptions="actionSearch|flagNoExtractUi"
                 android:importantForAutofill="no"
                 android:inputType="text"
-                android:minHeight="48dp"
+                android:minHeight="38dp"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:textColor="@color/text"
@@ -98,8 +98,8 @@
 
             <ImageButton
                 android:id="@+id/search_close"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="@android:color/transparent"
                 android:contentDescription="@string/search_close"
                 android:src="@drawable/ic_close" />
@@ -110,14 +110,14 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:paddingStart="0dp"
-            android:paddingEnd="44dp">
+            android:paddingEnd="38dp">
 
             <TextView
                 android:id="@+id/scope_channels"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="2dp"
+                android:layout_marginEnd="2dp"
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="@string/search_channels"
@@ -125,9 +125,9 @@
             <TextView
                 android:id="@+id/scope_contents"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="2dp"
+                android:layout_marginEnd="2dp"
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="@string/search_contents"
@@ -135,9 +135,9 @@
             <TextView
                 android:id="@+id/scope_people"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="2dp"
+                android:layout_marginEnd="2dp"
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="@string/search_people"
@@ -152,13 +152,13 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:paddingStart="0dp"
-            android:paddingEnd="44dp">
+            android:paddingEnd="38dp">
 
             <TextView
                 android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="2dp"
+                android:layout_marginEnd="2dp"
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="@string/order_label"
@@ -167,9 +167,9 @@
             <TextView
                 android:id="@+id/order_name"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="2dp"
+                android:layout_marginEnd="2dp"
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="@string/order_name"
@@ -177,9 +177,9 @@
             <TextView
                 android:id="@+id/order_recent"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="2dp"
+                android:layout_marginEnd="2dp"
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="@string/order_recent"
