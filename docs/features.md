@@ -64,7 +64,9 @@ clients work together on one account and in one room. No Element X code is used 
   delete, Retry for a message the server refused, Show on map, Info). Info names the sender, the time, whether it was
   edited, the sender's trust, and who has read it.
 - **Swipe right** on a message to reply to it.
-- **People** appear by the display name MAS gives them. Map labels stay as ATAK shows them.
+- **People** appear by the display name MAS gives them. The platform ends it with the deployment's name, the first
+  label of the server name; on the user's own server that word is dropped (core `DisplayName`). Map labels stay as ATAK
+  shows them.
 - **Direct messages** start from New message (the server's user directory), from the Call button, or from a TAK
   contact on the map ([Messaging from the map](#messaging-from-the-map)). An existing direct chat is reused; a new
   one is encrypted.

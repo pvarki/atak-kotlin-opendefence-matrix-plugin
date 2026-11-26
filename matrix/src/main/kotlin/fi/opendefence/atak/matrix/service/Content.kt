@@ -1,5 +1,6 @@
 package fi.opendefence.atak.matrix.service
 
+import fi.opendefence.atak.matrix.core.DisplayName
 import fi.opendefence.atak.matrix.core.Position
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import org.matrix.rustcomponents.sdk.MediaSource
@@ -156,7 +157,13 @@ internal fun sentBodyOf(content: TimelineItemContent): String =
 internal fun nameOf(
     profile: ProfileDetails,
     userId: String,
-) = (profile as? ProfileDetails.Ready)?.displayName ?: userId
+) = (profile as? ProfileDetails.Ready)?.displayName?.let { shownName(it, userId) } ?: userId
+
+/** A person's [name] as the chat shows it: without the own deployment's name (core DisplayName). */
+internal fun shownName(
+    name: String,
+    userId: String,
+) = DisplayName.shown(name, userId, Matrix.serverName())
 
 // Element X writes a mention into the plain body as a Markdown link to matrix.to.
 private val mentionLink = Regex("""\[([^\]]+)]\(https://matrix\.to/#/(@[^)\s]+)\)""")

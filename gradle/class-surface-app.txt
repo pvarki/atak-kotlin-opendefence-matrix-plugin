@@ -260,6 +260,11 @@ android/text/Editable.length
 android/text/InputFilter
 android/text/InputFilter$LengthFilter
 android/text/InputFilter$LengthFilter.<init>
+android/text/SpannableStringBuilder
+android/text/SpannableStringBuilder.<init>
+android/text/SpannableStringBuilder.append
+android/text/SpannableStringBuilder.length
+android/text/SpannableStringBuilder.setSpan
 android/text/TextWatcher
 android/text/format/DateFormat
 android/text/format/DateFormat.getTimeFormat
@@ -268,6 +273,10 @@ android/text/format/DateUtils.formatDateTime
 android/text/format/DateUtils.isToday
 android/text/format/Formatter
 android/text/format/Formatter.formatShortFileSize
+android/text/style/AbsoluteSizeSpan
+android/text/style/AbsoluteSizeSpan.<init>
+android/text/style/ForegroundColorSpan
+android/text/style/ForegroundColorSpan.<init>
 android/util/DisplayMetrics
 android/util/DisplayMetrics.density
 android/util/LruCache
@@ -428,6 +437,7 @@ android/widget/ImageView.setVisibility
 android/widget/LinearLayout
 android/widget/LinearLayout$LayoutParams
 android/widget/LinearLayout$LayoutParams.<init>
+android/widget/LinearLayout$LayoutParams.gravity
 android/widget/LinearLayout$LayoutParams.topMargin
 android/widget/LinearLayout.<init>
 android/widget/LinearLayout.addView
@@ -477,6 +487,7 @@ android/widget/TextView
 android/widget/TextView$OnEditorActionListener
 android/widget/TextView.<init>
 android/widget/TextView.getContext
+android/widget/TextView.getLayoutParams
 android/widget/TextView.getText
 android/widget/TextView.getVisibility
 android/widget/TextView.setAllCaps

@@ -106,8 +106,9 @@
       Type in the field at the bottom and tap the send button. A message written offline shows "Sending…" and goes when the
       network returns. A message the server refused shows "Not sent. Tap to retry".
 
-      Your position goes with each message, as a chip under it in your ATAK coordinate format; tap the chip to see the
-      place on the map. The pin by the field turns this on or off for each room. It is off when ATAK hides your
+      Each message shows its sender's name, yours included, and its time at the end of its last line. Names leave out
+      your deployment's name. Your position goes with each message, as a line in it in your ATAK coordinate format; tap
+      it to see the place on the map. The pin by the field turns this on or off for each room. It is off when ATAK hides your
       position, in rooms that are not encrypted, and in rooms with people from other servers.
 
       Tap a message for its card: a reaction, *Reply*, *Reply in thread*, *Show on map* and *Copy text*; scroll the

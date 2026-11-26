@@ -203,7 +203,7 @@ internal object RoomAdmin {
             ).map {
                 Member().apply {
                     userId = it.userId
-                    name = it.displayName ?: it.userId
+                    name = it.displayName?.let { name -> shownName(name, it.userId) } ?: it.userId
                     level = level(it.powerLevel)
                     invited = it.membership is MembershipState.Invite
                 }

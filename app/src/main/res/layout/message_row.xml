@@ -14,7 +14,7 @@
         android:id="@+id/sender"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="4dp"
         android:textColor="@color/accent"
         android:textSize="12sp"
         android:textStyle="bold" />
@@ -119,17 +119,27 @@
             android:textColor="@color/text"
             android:textIsSelectable="false"
             android:textSize="15sp" />
-    </LinearLayout>
 
-    <TextView
-        android:id="@+id/location"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:minHeight="32dp"
-        android:gravity="center_vertical"
-        android:textColor="@color/accent"
-        android:textSize="13sp" />
+        <!-- Where the sender was. MessageAdapter ends the bubble's last line of text with the time. -->
+        <TextView
+            android:id="@+id/location"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center_vertical"
+            android:minHeight="28dp"
+            android:textColor="@color/accent"
+            android:textSize="13sp" />
+
+        <!-- The time and state, on a line of their own only when the bubble has no text to end with them. -->
+        <TextView
+            android:id="@+id/meta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/muted"
+            android:textSize="11sp" />
+    </LinearLayout>
 
     <!-- A shared map item's button: puts it on the map, or shows the user's own. -->
     <TextView
@@ -164,12 +174,4 @@
         android:layout_marginTop="3dp"
         android:textColor="@color/text"
         android:textSize="13sp" />
-
-    <TextView
-        android:id="@+id/meta"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:textColor="@color/muted"
-        android:textSize="12sp" />
 </LinearLayout>
