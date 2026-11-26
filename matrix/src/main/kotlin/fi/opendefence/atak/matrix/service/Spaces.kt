@@ -1,5 +1,6 @@
 package fi.opendefence.atak.matrix.service
 
+import fi.opendefence.atak.matrix.core.RoomId
 import fi.opendefence.atak.matrix.core.Rooms
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import org.matrix.rustcomponents.sdk.Client
@@ -13,9 +14,6 @@ import org.matrix.rustcomponents.sdk.SpaceRoom
  * rooms anyone, or any member of the space, may join: the rest need an invite. Other spaces stay in Element X.
  */
 internal object Spaces {
-    // A Matrix room id: '!' then an opaque id and the server name.
-    val roomId = Regex("![A-Za-z0-9._=/+-]{1,200}:[a-z0-9.-]{1,253}")
-
     // ponytail: the first page of the space's rooms; paginate further when it holds more than a page
     fun joinable(): List<RoomSummary> =
         Matrix.signedIn(emptyList()) { client ->
@@ -59,7 +57,7 @@ internal object Spaces {
 
     fun join(id: String): Boolean =
         Matrix.signedIn(false) { client ->
-            require(roomId.matches(id)) { "not a room id" }
+            require(RoomId.isValid(id)) { "not a room id" }
             client.joinRoomById(id)
             true
         }

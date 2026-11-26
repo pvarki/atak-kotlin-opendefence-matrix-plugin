@@ -417,6 +417,9 @@ fi/opendefence/atak/matrix/core/Position.geoUri
 fi/opendefence/atak/matrix/core/Position.getAccuracy
 fi/opendefence/atak/matrix/core/Position.getLat
 fi/opendefence/atak/matrix/core/Position.getLon
+fi/opendefence/atak/matrix/core/RoomId
+fi/opendefence/atak/matrix/core/RoomId.INSTANCE
+fi/opendefence/atak/matrix/core/RoomId.isValid
 fi/opendefence/atak/matrix/core/Rooms
 fi/opendefence/atak/matrix/core/Rooms.INSTANCE
 fi/opendefence/atak/matrix/core/Rooms.deploymentSpace
