@@ -1,6 +1,7 @@
 package fi.opendefence.atak.matrix.service
 
 import android.util.Log
+import fi.opendefence.atak.matrix.core.RoomId
 import fi.opendefence.atak.matrix.core.Rooms
 import fi.opendefence.atak.matrix.ipc.Member
 import fi.opendefence.atak.matrix.ipc.RoomDetails
@@ -159,7 +160,7 @@ internal object RoomAdmin {
         client: Client,
         roomId: String,
     ): Room {
-        require(Spaces.roomId.matches(roomId)) { "not a room id" }
+        require(RoomId.isValid(roomId)) { "not a room id" }
         return checkNotNull(client.getRoom(roomId)) { "not a room of this user" }
     }
 
