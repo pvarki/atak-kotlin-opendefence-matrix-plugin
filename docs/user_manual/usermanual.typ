@@ -58,7 +58,8 @@
   + Tap the notification, or open the chat, and tap *Sign in*. Your browser opens your deployment's sign-in page.
   + Choose your Deploy App certificate when Android asks for it.
   + Finish the sign-in in the browser. ATAK comes back to the front with your chats.
-  If the page does not load, or you leave it, tap *Start again* in the chat pane.
+  If the page does not load, or you leave it, tap *Start again* in the chat pane. If the browser asks for a username
+  and password instead of your certificate, close the browser completely and tap *Start again*.
 
   You stay signed in when ATAK restarts. *Sign out of Matrix*, at the bottom of the chat's *Settings*, ends the session
   on the server and removes it and the stored messages from the device.
@@ -274,6 +275,9 @@
     [The deployment of your TAK server does not offer the Matrix sign-in OD Matrix needs.],
 
     [The browser sign-in does not come back], [Tap *Start again* in the chat pane and finish the sign-in.],
+    [The browser asks for a username and password],
+    [The browser kept an earlier choice not to send a certificate. Close it completely (swipe it away in recent apps,
+      or *Force stop* in its app info), tap *Start again*, and choose your Deploy App certificate.],
     [Offline. Messages send when you reconnect.], [No network. Messages written now go when it returns.],
     [A message cannot be read], [This device is not verified: tap *Verify* and use the recovery key or another device.],
     [… has no Matrix account yet], [That TAK contact has no Matrix account, or the server did not answer.],

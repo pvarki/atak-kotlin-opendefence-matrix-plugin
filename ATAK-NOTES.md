@@ -1,7 +1,7 @@
 # ATAK and TPP notes
 
-Behaviour of ATAK and of TAK.gov's Third-Party Pipeline (TPP) that OpenDefence plugins have had to work around. Each
-item says what happens and what to do. Observed on ATAK-CIV 5.6, 5.7 and 5.8.
+Behaviour of ATAK, of TAK.gov's Third-Party Pipeline (TPP), and of Android around them, that OpenDefence plugins have
+had to work around. Each item says what happens and what to do. Observed on ATAK-CIV 5.6, 5.7 and 5.8.
 
 ## TPP
 
@@ -86,3 +86,15 @@ item says what happens and what to do. Observed on ATAK-CIV 5.6, 5.7 and 5.8.
   outside ATAK's process: it may bundle libraries that ATAK's process must not, so an APK check for "no `kotlin`
   package" no longer holds as such. Scan and lock what ATAK's process can reach from `plugin.xml` separately from that
   process.
+
+## Android and the browser
+
+- **Chrome remembers "no certificate".** Chrome keeps its client-certificate decision for each host and port until
+  Chrome itself restarts, and that includes sending none: after a visit on which it had no certificate to send, or the
+  picker was dismissed, it sends none again without asking. Keycloak (`kc.<domain>:9443`) asks for the certificate
+  but does not require it, so it shows its username and password form, with no error. Deploy App's own site is
+  another host and port, so it still works with the same certificate, which hides the cause. Seen on Chrome on
+  Android 17 (Samsung), 2026-11-26: the form, with the Deploy App certificate installed, until Chrome was
+  force-stopped; then Android's picker offered the certificate and Keycloak showed its X.509 page. An app cannot clear
+  Chrome's decision, and a Custom Tab shares it. Close Chrome completely (recent apps, or Force stop) and sign in
+  again; the user manual says so under Messages.
