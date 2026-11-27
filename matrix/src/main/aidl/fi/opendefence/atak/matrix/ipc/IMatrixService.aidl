@@ -145,4 +145,12 @@ interface IMatrixService {
     // A file message that may become an ATAK overlay (docs/features.md, Map overlays): fetched, checked, and handed
     // over only if it passed.
     OverlayFile overlay(String itemId);
+
+    // Whether serverName's deployment serves Matrix where the browser sign-in looks (<domain>, then synapse.<domain>),
+    // without signing in: 0 found, 1 none, 2 no answer (docs/features.md, Sign-in, Another server).
+    int checkServer(String serverName);
+    // A browser sign-in at a server the user typed: exactly that server, no extra CA. As beginSignIn otherwise.
+    String beginOtherSignIn(String serverName);
+    // Whether this session offers calls: false on another server (docs/decisions.md B20).
+    boolean callsOffered();
 }

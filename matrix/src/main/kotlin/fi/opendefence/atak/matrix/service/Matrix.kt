@@ -6,6 +6,7 @@ import android.os.RemoteCallbackList
 import android.os.RemoteException
 import android.util.Log
 import fi.opendefence.atak.matrix.core.ClientSessions
+import fi.opendefence.atak.matrix.core.OtherServer
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.LiveShare
 import fi.opendefence.atak.matrix.ipc.RoomSummary
@@ -32,6 +33,7 @@ import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 /**
  * The Matrix process's one client (docs/architecture.md): browser sign-in through MAS, the sealed session, restore,
@@ -43,12 +45,16 @@ internal object Matrix {
     const val SIGNED_IN = 2
     const val FAILED = 3
     const val STARTING = 4
+    const val NO_MATRIX = 5
 
     // MAS takes a private-use redirect scheme that is the reverse DNS of a strict subdomain of client_uri's host.
     private const val CLIENT_DEVICE = "client-device"
     private const val DEVICE_LENGTH = 10
     private const val DEVICE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
     private const val RENEW_RETRY_MS = 3_600_000L
+
+    // The deployment check gives up after this: discovery's own retries cannot be shortened.
+    private const val PROBE_S = 30L
 
     private const val REDIRECT = "fi.opendefence.atak.matrix:/callback"
     private val oauth =
@@ -69,6 +75,7 @@ internal object Matrix {
             "(${Build.MANUFACTURER} ${Build.MODEL}; Android ${Build.VERSION.RELEASE}; ${Build.ID})"
 
     private val work = Executors.newSingleThreadExecutor { Thread(it, "odmatrix-matrix") }
+    private val probes = Executors.newSingleThreadExecutor { Thread(it, "odmatrix-probe") }
     private val listeners = RemoteCallbackList<IMatrixListener>()
     private lateinit var dataRoot: File
     private lateinit var cacheRoot: File
@@ -80,6 +87,7 @@ internal object Matrix {
         val serverName: String,
         val extraCa: String?,
         val storeDir: String,
+        val typed: Boolean,
     )
 
     private var pending: Pending? = null
@@ -187,37 +195,96 @@ internal object Matrix {
             else -> 0
         }
 
-    /** The URL to open in the browser, or "" when the sign-in could not start (FAILED is published). */
+    /**
+     * The URL to open in the browser, or "" when the sign-in could not start (FAILED is published). [typed]: a server
+     * the user typed, asked exactly (docs/decisions.md B20).
+     */
     fun beginSignIn(
         serverName: String,
         extraCa: String?,
+        typed: Boolean,
     ): String =
         work
             .submit(
                 Callable {
                     runBlocking {
+                        val storeDir = "store-" + UUID.randomUUID()
                         try {
                             require(hostname.matches(serverName)) { "not a server name" }
+                            if (typed) require(OtherServer.parse(serverName) == serverName) { "not a server name" }
                             // Signed in already, as after a restore that finished meanwhile: say so again, nothing
                             // failed.
                             client?.let {
                                 publish(SIGNED_IN, it.userId())
                                 return@runBlocking ""
                             }
-                            val storeDir = "store-" + UUID.randomUUID()
-                            val started = Discovery.browserSignIn(serverName) { build(it, extraCa, storeDir, restoring = false) }
+                            val started =
+                                if (typed) {
+                                    build(serverName, extraCa, storeDir, restoring = false)
+                                } else {
+                                    Discovery.browserSignIn(serverName) { build(it, extraCa, storeDir, restoring = false) }
+                                }
                             pending?.let { drop(it.storeDir) }
-                            pending = Pending(started, serverName, extraCa, storeDir)
+                            pending = Pending(started, serverName, extraCa, storeDir, typed)
                             publish(SIGNING_IN)
                             started.urlForOauth(oauth, null, null, null, null).loginUrl()
                         } catch (e: Exception) {
                             Log.e(TAG, SignInFailure.WHAT, e)
-                            publish(FAILED, detail = SignInFailure.detail(serverName, e))
+                            pending?.takeIf { it.storeDir == storeDir }?.let {
+                                runCatching { it.client.close() }
+                                pending = null
+                            }
+                            drop(storeDir)
+                            val detail = SignInFailure.detail(serverName, e, typed)
+                            if (!typed && SignInFailure.noDiscovery(e)) {
+                                publish(NO_MATRIX, serverName, detail)
+                            } else {
+                                publish(FAILED, detail = detail)
+                            }
                             ""
                         }
                     }
                 },
             ).get()
+
+    /**
+     * Whether [serverName]'s deployment serves Matrix where the browser sign-in looks ([Discovery]), without signing
+     * in: an in-memory client, closed at once. On its own thread, so an unreachable server never holds up a sign-in.
+     */
+    fun checkServer(serverName: String): Int {
+        val future =
+            probes.submit(
+                Callable {
+                    runBlocking {
+                        val error =
+                            try {
+                                require(hostname.matches(serverName)) { "not a server name" }
+                                Discovery.browserSignIn(serverName) { probe(it) }.close()
+                                null
+                            } catch (e: Exception) {
+                                e
+                            }
+                        SignInFailure.check(error)
+                    }
+                },
+            )
+        return try {
+            future.get(PROBE_S, TimeUnit.SECONDS)
+        } catch (e: TimeoutException) {
+            future.cancel(true)
+            OtherServer.UNKNOWN
+        }
+    }
+
+    // A client for discovery only: nothing stored, the same trust as every other client (docs/decisions.md B13).
+    private suspend fun probe(server: String): Client =
+        ClientBuilder()
+            .serverNameOrHomeserverUrl(server)
+            .inMemoryStore()
+            .disableBuiltInRootCertificates()
+            .addRootCertificates(TrustAnchors.der(null))
+            .userAgent(USER_AGENT)
+            .build()
 
     /** Called by LoginActivity with MAS's redirect; the SDK checks its state and PKCE. */
     fun finishSignIn(callbackUrl: String) =
@@ -233,7 +300,7 @@ internal object Matrix {
                 try {
                     started.client.loginWithOauthCallback(callbackUrl)
                     val session = started.client.session()
-                    save(SessionRecord.of(session, started.serverName, started.extraCa, started.storeDir))
+                    save(SessionRecord.of(session, started.serverName, started.extraCa, started.storeDir, started.typed))
                     client = started.client
                     startSync(started.client)
                     publish(SIGNED_IN, session.userId)
@@ -325,8 +392,8 @@ internal object Matrix {
     /** matrixrmapi's session in use, for renewal and sign-out; "" when signed in otherwise, or not at all. */
     fun clientSession(): String = record?.clientSession.orEmpty()
 
-    /** The signed-in deployment's server name, or null: where its call page lives (docs/features.md, Calls). */
-    fun serverName(): String? = record?.serverName
+    /** The deployment's server name, or null when signed out or on another server (docs/decisions.md B20). */
+    fun deploymentServer(): String? = record?.takeUnless { it.typed }?.serverName
 
     /**
      * Adopts a session matrixrmapi issued (docs/security/zero-touch-sign-in.md): the first sign-in of
@@ -541,6 +608,7 @@ internal object Matrix {
         serverName: String,
         extraCa: String?,
         storeDir: String,
+        typed: Boolean,
     ) = SessionRecord(
         serverName = serverName,
         extraCa = extraCa,
@@ -552,5 +620,6 @@ internal object Matrix {
         homeserverUrl = session.homeserverUrl,
         oauthData = session.oauthData,
         slidingSync = session.slidingSyncVersion.name,
+        typed = typed,
     )
 }

@@ -141,9 +141,12 @@ internal object CallWidgets {
 
     /**
      * Where Element Call is served: the deployment's own `call.<domain>` (docs/platform.md, P14); a debug build may
-     * name another.
+     * name another. None when signed out or on another server.
      */
-    fun elementCall(): String? = BuildConfig.ELEMENT_CALL_URL.ifEmpty { Matrix.serverName()?.let { "https://call.$it" } }
+    fun elementCall(): String? {
+        val server = Matrix.deploymentServer() ?: return null // no calls on another server (docs/decisions.md B20)
+        return BuildConfig.ELEMENT_CALL_URL.ifEmpty { "https://call.$server" }
+    }
 
     /** The call screen's own page, which hosts Element Call: a name that never resolves, so nothing else serves it. */
     const val HOST = "https://odmatrix.invalid"

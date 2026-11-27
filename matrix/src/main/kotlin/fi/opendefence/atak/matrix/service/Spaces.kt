@@ -51,7 +51,9 @@ internal object Spaces {
                         ?.creators
                         .orEmpty()
             }
-        val id = Rooms.deploymentSpace(creators, client.userId().substringAfter(':'))
+        // Only on the deployment's server is the bot's name the platform's own; on another server anyone could register it
+        // (docs/decisions.md B20).
+        val id = Rooms.deploymentSpace(creators, Matrix.deploymentServer() ?: return null)
         return spaces.firstOrNull { it.roomId == id }
     }
 

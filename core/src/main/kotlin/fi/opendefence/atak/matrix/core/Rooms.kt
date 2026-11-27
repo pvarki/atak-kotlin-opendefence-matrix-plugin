@@ -44,8 +44,8 @@ object Rooms {
 
     /**
      * The deployment's space among the user's spaces, given each one's creators: the one the platform's bot made on
-     * the user's server. No user can make a room whose creator is the bot, so a lookalike name or alias cannot stand
-     * in.
+     * the user's server. Only the deployment's server is asked: there no user can make a room whose creator is the bot,
+     * so a lookalike name or alias cannot stand in.
      */
     fun deploymentSpace(
         creators: Map<String, List<String>>,

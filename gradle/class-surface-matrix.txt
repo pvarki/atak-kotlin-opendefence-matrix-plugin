@@ -389,6 +389,9 @@ fi/opendefence/atak/matrix/core/DisplayName
 fi/opendefence/atak/matrix/core/DisplayName.INSTANCE
 fi/opendefence/atak/matrix/core/DisplayName.shown
 fi/opendefence/atak/matrix/core/DisplayName.withoutDeployment
+fi/opendefence/atak/matrix/core/OtherServer
+fi/opendefence/atak/matrix/core/OtherServer.INSTANCE
+fi/opendefence/atak/matrix/core/OtherServer.parse
 fi/opendefence/atak/matrix/core/Overlays
 fi/opendefence/atak/matrix/core/Overlays$Checked
 fi/opendefence/atak/matrix/core/Overlays$Checked.getBytes
@@ -476,6 +479,7 @@ java/io/Writer
 java/lang/AutoCloseable
 java/lang/Boolean
 java/lang/Boolean.booleanValue
+java/lang/Boolean.hashCode
 java/lang/Boolean.valueOf
 java/lang/Byte
 java/lang/Byte.valueOf
@@ -659,6 +663,7 @@ java/util/concurrent/Executors
 java/util/concurrent/Executors.newSingleThreadExecutor
 java/util/concurrent/Executors.newSingleThreadScheduledExecutor
 java/util/concurrent/Future
+java/util/concurrent/Future.cancel
 java/util/concurrent/Future.get
 java/util/concurrent/ScheduledExecutorService
 java/util/concurrent/ScheduledExecutorService.execute
@@ -670,6 +675,7 @@ java/util/concurrent/ThreadFactory
 java/util/concurrent/TimeUnit
 java/util/concurrent/TimeUnit.MILLISECONDS
 java/util/concurrent/TimeUnit.SECONDS
+java/util/concurrent/TimeoutException
 javax/crypto/Cipher
 javax/crypto/Cipher.doFinal
 javax/crypto/Cipher.getIV
@@ -939,6 +945,7 @@ org/matrix/rustcomponents/sdk/ClientBuilder.addRootCertificates
 org/matrix/rustcomponents/sdk/ClientBuilder.autoEnableCrossSigning
 org/matrix/rustcomponents/sdk/ClientBuilder.build
 org/matrix/rustcomponents/sdk/ClientBuilder.disableBuiltInRootCertificates
+org/matrix/rustcomponents/sdk/ClientBuilder.inMemoryStore
 org/matrix/rustcomponents/sdk/ClientBuilder.serverNameOrHomeserverUrl
 org/matrix/rustcomponents/sdk/ClientBuilder.setSessionDelegate
 org/matrix/rustcomponents/sdk/ClientBuilder.slidingSyncVersionBuilder
@@ -1150,6 +1157,7 @@ org/matrix/rustcomponents/sdk/MsgLikeKind$Redacted
 org/matrix/rustcomponents/sdk/MsgLikeKind$UnableToDecrypt
 org/matrix/rustcomponents/sdk/OAuthConfiguration
 org/matrix/rustcomponents/sdk/OAuthConfiguration.<init>
+org/matrix/rustcomponents/sdk/OAuthException$NotSupported
 org/matrix/rustcomponents/sdk/PollAnswer
 org/matrix/rustcomponents/sdk/PollAnswer.getId
 org/matrix/rustcomponents/sdk/PollAnswer.getText

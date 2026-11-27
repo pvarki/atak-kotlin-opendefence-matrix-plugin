@@ -29,6 +29,13 @@ class SessionRecordTest {
     }
 
     @Test
+    fun aTypedServerSurvivesAndAnOldRecordIsNotTyped() {
+        val typed = full.copy(typed = true)
+        assertEquals(typed, SessionRecord.decode(typed.encode()))
+        assertEquals(false, SessionRecord.decode(full.encode()).typed)
+    }
+
+    @Test
     fun aMissingRequiredFieldIsRefused() {
         assertFailsWith<IllegalArgumentException> { SessionRecord.decode("userId=@a:b\n".toByteArray()) }
     }
