@@ -9,7 +9,7 @@ What each feature does is in [features.md](features.md).
 Each principle is a review check; a UI change says how it meets them.
 
 1. **Nothing to set up.** The first open shows one "Sign in" button, or signs in by itself, and lands in the chat list.
-   There are no onboarding pages, no server field and no required settings.
+   There are no onboarding pages, no server field for the deployment's server and no required settings.
 2. **One place, beside the map.** All chat lives in one ATAK pane, which grows for photos and video. The user leaves
    ATAK only to sign in in the browser.
 3. **Map and chat link both ways:** a location chip pans the map; a map item offers "Send to…"; a TAK contact offers
@@ -53,7 +53,8 @@ Each principle is a review check; a UI change says how it meets them.
 | UX-16 | With ODMain's thumb bar, ODMatrix adds Chat (Finnish "Keskustelu") under the picture of its toolbar button, with the unread count as a red badge (at most 99). A tap opens the pane, as the toolbar button does, which stays. Signed out, Chat leaves the bar.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | UX-17 | The chat list's header has Chat (New message: a new room or a direct chat) and Call (pick someone; their direct chat opens and offers Voice or Video). Chats sort by name; the Channels search offers A–Z or Recent. An unread chat out of view shows a "New messages" pill at that edge; a tap scrolls to it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
-The pane's Settings holds the account, message security, call alerts, the open-source licences and sign-out.
+The pane's Settings holds the account, message security, call alerts, the open-source licences, "Sign in to another
+server" and sign-out.
 ATAK's Settings › Tool Preferences › Specific Tool Preferences › OD Matrix Preferences holds what ATAK notifies about
 and the chat list's order, rows that open the account, message security, call alerts and the licences, and the user
 manual (MatrixPreferences).

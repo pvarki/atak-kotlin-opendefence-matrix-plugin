@@ -50,9 +50,10 @@ kotlin-stdlib bundled in `:matrix` only. Exact versions, with dependency verific
 only, which ATAK handsets use; armv7 devices are left out to keep the APK small (the SDK is about 26 MB per ABI). No
 Jetpack Compose. Every new runtime dependency is a decision of its own.
 
-## B7. Map items and live locations only from the deployment's homeserver
+## B7. Map items and live locations only from the user's own homeserver
 
-CoT and live locations are taken only from senders on the deployment's own homeserver, with a type allow-list.
+CoT and live locations are taken only from senders on the user's own homeserver, the one in their Matrix ID (the
+deployment's, or the server chosen under B20), with a type allow-list.
 Federation is off on the platform today; this rule keeps holding if it is turned on.
 
 ## B8. Event namespace
@@ -135,3 +136,18 @@ KML, KMZ and GPX, checked in the Matrix process, confirmed per file, and importe
 
 **Not chosen:** data packages unpacked and filtered, because ATAK's importer would also take settings, certificates
 and apps from them; or nothing at all on the map.
+
+## B20. Another Matrix server
+
+The user may sign in to another Matrix server instead of the deployment's: offered by itself where the deployment has
+no Matrix (no `tak.<domain>` connection, or no Matrix discovery at `<domain>` or `synapse.<domain>`), otherwise from
+Settings after a sign-out. The server is the one typed, with no fallback; the sign-in is the same browser OAuth, with
+the same trust (B13) and never zero-touch. The rules that keep to the user's own homeserver, the one in their Matrix
+ID (B5, B7), then keep to that server: its users count as the user's own. ATAK's contacts still map to the
+deployment's server name. A session on another server offers no calls. To offer another server before any tap,
+ODMatrix checks, with no tap, whether the deployment serves Matrix discovery at `<domain>` or `synapse.<domain>`
+(docs/architecture.md, Finding the homeserver). There is no deployment space there: rooms come only from invitations,
+and direct chats work as everywhere.
+
+**Not chosen:** password sign-in, which would pass a password through ODMatrix; or the Android system store for other
+servers, which B13 refuses.

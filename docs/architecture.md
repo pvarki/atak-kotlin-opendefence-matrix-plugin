@@ -100,14 +100,20 @@ ATAK keeps the service bound while ATAK runs; there is no push service.
 
 ## Finding the homeserver
 
-There is no server field. ODMatrix derives everything from ATAK's connection:
+There is no server field for the deployment's server. ODMatrix derives everything from ATAK's connection:
 
 1. ATAK is connected to `tak.<domain>`, so the Matrix server name is `<domain>`.
 2. `https://<domain>/.well-known/matrix/client` gives the homeserver. For the browser sign-in only: where `<domain>`
    answers with no Matrix discovery, as the docker-compose deployment's Deploy App page does,
    `https://synapse.<domain>/.well-known/matrix/client` does. Any other failure at `<domain>` is final. Zero-touch
    sign-in needs no tap, so it asks `<domain>` only: under a shared zone (`tak.<shared>`) `synapse.<shared>` could
-   belong to someone else, and the browser sign-in at least shows that host before the user picks a certificate.
+   belong to someone else, and the browser sign-in at least shows that host before the user picks a certificate. One
+   exception: when zero-touch cannot sign in, a check with no tap asks `<domain>` and then `synapse.<domain>` whether
+   they serve Matrix discovery, so the card can offer another server before the first tap (B20). It carries no
+   credential and adopts nothing; under a shared zone it shows the device's model, in the User-Agent, and its address
+   to whoever holds `synapse.<shared>`.
+3. Where neither serves Matrix discovery, where no `tak.<domain>` is connected, or the user chose it in Settings, the
+   user types another server, asked exactly as typed (B20).
 
 ## TLS
 

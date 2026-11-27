@@ -80,7 +80,9 @@ Each is something ODMatrix could not do before.
    - cleartext to `localhost`;
    - an Element Call address from `local.properties`, which the build refuses unless it is `http://localhost:<port>`.
 
-   This is for testing before a deployment serves Element Call. Release builds know only `https://call.<domain>`.
+   This is for testing before a deployment serves Element Call. Release builds know only `https://call.<domain>`. A
+   session on another server (B20) has no calls: `elementCall()` gives none, nothing rings, and the call buttons are
+   hidden.
 
 ## What Element Call can do
 
