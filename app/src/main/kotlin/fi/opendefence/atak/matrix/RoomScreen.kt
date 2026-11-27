@@ -53,6 +53,8 @@ internal class RoomScreen(
     private val title: TextView = view.findViewById(R.id.title)
     private val callBar: View = view.findViewById(R.id.call_bar)
     private val callBarText: TextView = view.findViewById(R.id.call_bar_text)
+    private val callButton: View = view.findViewById(R.id.room_call)
+    private val callJoin: View = view.findViewById(R.id.call_join)
     private val list = SwipeList(context)
     private val typing: TextView = view.findViewById(R.id.typing)
     private val contextBar: View = view.findViewById(R.id.context)
@@ -164,8 +166,8 @@ internal class RoomScreen(
         // The room's info, from its name or the button beside it (docs/features.md, Room management).
         onClick(title) { roomId?.let(onInfo) }
         onClick(view.findViewById(R.id.room_info)) { roomId?.let(onInfo) }
-        onClick(view.findViewById(R.id.room_call)) { roomId?.let(::call) }
-        onClick(view.findViewById(R.id.call_join)) { roomId?.let { link.openCall(it, videoCall) } }
+        onClick(callButton) { roomId?.let(::call) }
+        onClick(callJoin) { roomId?.let { link.openCall(it, videoCall) } }
         onClick(inThread) { act { openThread(it) } }
         val size = (BUTTON_DP * context.resources.displayMetrics.density).toInt()
         sendButton.background = null
@@ -356,8 +358,22 @@ internal class RoomScreen(
         rooms.firstOrNull { it.id == roomId }?.let(::showCall)
     }
 
+    /** Whether this session offers calls (IMatrixService.callsOffered): none on another server, so no call buttons. */
+    var callsOffered = true
+        set(value) {
+            field = value
+            showCallButtons()
+        }
+
+    private fun showCallButtons() {
+        val shown = if (callsOffered) View.VISIBLE else View.GONE
+        callButton.visibility = shown
+        callJoin.visibility = shown
+    }
+
     private fun showCall(room: RoomSummary) {
         callBar.visibility = if (room.call) View.VISIBLE else View.GONE
+        showCallButtons()
         callBarText.text = context.resources.getQuantityString(R.plurals.in_call, room.inCall, room.inCall)
         videoCall = room.videoCall
     }

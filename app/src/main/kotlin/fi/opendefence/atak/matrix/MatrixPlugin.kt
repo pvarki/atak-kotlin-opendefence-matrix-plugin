@@ -8,9 +8,11 @@ import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.AbsListView
 import android.widget.AdapterView
@@ -28,6 +30,7 @@ import com.atakmap.android.ipc.AtakBroadcast
 import com.atakmap.android.maps.MapView
 import com.atakmap.app.preferences.ToolsPreferenceFragment
 import com.atakmap.comms.TAKServerListener
+import fi.opendefence.atak.matrix.core.OtherServer
 import fi.opendefence.atak.matrix.core.PaneFit
 import fi.opendefence.atak.matrix.core.PluginLog
 import fi.opendefence.atak.matrix.core.ServerName
@@ -65,6 +68,10 @@ class MatrixPlugin(
     private val signin = inflate(R.layout.signin)
     private val status: TextView = signin.findViewById(R.id.status)
     private val action: Button = signin.findViewById(R.id.action)
+    private val title: TextView = signin.findViewById(R.id.signin_title)
+    private val otherServer: EditText = signin.findViewById(R.id.other_server)
+    private val otherCancel: Button = signin.findViewById(R.id.other_cancel)
+    private val hint: TextView = signin.findViewById(R.id.signin_hint)
 
     private val chats = inflate(R.layout.chats)
     private val rooms = RoomAdapter(context)
@@ -94,7 +101,10 @@ class MatrixPlugin(
                 if (online) View.GONE else View.VISIBLE
         }
     private val attach = Attach(context) { room.stage(it) }
-    private val live = LiveMarkers(context)
+
+    // TAK contacts are the deployment's users: its server name from ATAK, or from the session when ATAK's TAK link is
+    // down; none on another server.
+    private val live = LiveMarkers(context) { serverName() ?: userId.substringAfter(':', "").takeIf { onDeployment && it.isNotEmpty() } }
     private val room: RoomScreen =
         RoomScreen(
             context,
@@ -137,9 +147,31 @@ class MatrixPlugin(
         OdMainLink(BuildConfig.PLUGIN_VERSION, context.packageName, ::showPane) { call, reply -> shareItem.handoff(call.uid, reply) }
     private val geoChatSlot = GeoChatSlot(context.packageName)
     private var signedIn = false
+
+    // Another server (docs/decisions.md B20): chosen in Settings, until Cancel or a sign-in; and the deployment found
+    // with no Matrix, by checkServer or a sign-in that found none.
+    private var otherChosen = false
+    private var noMatrixAt: String? = null
+
+    // The deployment a tapped sign-in went to, so a NO_MATRIX answer names it (not whatever ATAK is connected to now).
+    private var signingInAt: String? = null
+
+    // Zero-touch or the browser sign-in it started is under way: a redraw of the card must not re-enable Sign in.
+    private var autoInFlight = false
+    private var lastDetail = ""
+
+    // Whether this session offers calls, which it does exactly when it is on the deployment's server.
+    private var callsOffered = true
+    private var onDeployment = true
     private var state = UNKNOWN
     private val zeroTouch = ZeroTouchSignIn(link, log)
-    private val trigger = SignInTrigger({ state == MatrixLink.SIGNED_OUT }, ::serverName, ::autoSignIn)
+    private val trigger =
+        SignInTrigger(
+            { (state == MatrixLink.SIGNED_OUT || state == MatrixLink.NO_MATRIX) && !otherChosen },
+            ::serverName,
+            ::autoSignIn,
+            ::onTakChanged,
+        )
     private var userId = ""
 
     // The main pane ATAK holds while it is open: null once ATAK closed it, which it also does when a photo or video pane
@@ -246,6 +278,32 @@ class MatrixPlugin(
             showScreen(roomInfo.view)
         }
         onClick(action) { act() }
+        onClick(otherCancel) {
+            otherChosen = false
+            noMatrixAt = null
+            if (state == MatrixLink.FAILED ||
+                state == MatrixLink.NO_MATRIX
+            ) {
+                showCard(MatrixLink.SIGNED_OUT, "")
+            } else {
+                showCard(state, lastDetail)
+            }
+        }
+        otherServer.setOnEditorActionListener(
+            object : TextView.OnEditorActionListener {
+                override fun onEditorAction(
+                    v: TextView,
+                    actionId: Int,
+                    event: KeyEvent?,
+                ): Boolean {
+                    // A hardware keyboard's Enter arrives as a key event, twice: down and up.
+                    val enter = event?.keyCode == KeyEvent.KEYCODE_ENTER
+                    if (actionId != EditorInfo.IME_ACTION_GO && !enter) return false
+                    if ((!enter || event?.action == KeyEvent.ACTION_DOWN) && action.isEnabled) act()
+                    return true
+                }
+            },
+        )
         onClick(attention) { if (securityNeed != null) link.openSecurity() else allowCalls() }
         onClick(chats.findViewById(R.id.settings)) {
             showScreen(settings)
@@ -264,6 +322,7 @@ class MatrixPlugin(
         onClick(settings.findViewById(R.id.security_open)) { link.openSecurity() }
         onClick(callsAllow) { allowCalls() }
         onClick(settings.findViewById(R.id.sign_out)) { signOut() }
+        onClick(settings.findViewById(R.id.other_server_open)) { chooseOther() }
         link.onRenew = { server, device, session -> zeroTouch.renew(server, device, session) }
         onClick(settings.findViewById(R.id.licences_open)) { showLicences() }
         onClick(licences.findViewById(R.id.licences_back)) { showScreen(settings) }
@@ -345,14 +404,31 @@ class MatrixPlugin(
     }
 
     private fun act() {
+        if (otherServer.visibility == View.VISIBLE) return signInOther()
+        val server = serverName() ?: return showCard(state, lastDetail)
         action.isEnabled = false
-        val server = serverName() ?: return show(MatrixLink.SIGNED_OUT, "", context.getString(R.string.status_no_server))
-        link.signIn(server) { url ->
-            // The Matrix process names the page; ATAK opens only a web page, never another app's link such as tak://.
-            val page = Uri.parse(url)
-            if (page.scheme != "https") return@signIn log.audit("refused a sign-in link that is not https")
-            root.context.startActivity(Intent(Intent.ACTION_VIEW, page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        signingInAt = server
+        link.signIn(server, ::openSignInPage)
+    }
+
+    // A sign-in at the server the user typed: exactly that server (docs/decisions.md B20).
+    private fun signInOther() {
+        val server = OtherServer.parse(otherServer.text.toString()) ?: return status.setText(R.string.other_bad_address)
+        // Typing the connected deployment is the deployment's own sign-in.
+        if (server == serverName()) {
+            signingInAt = server
+            action.isEnabled = false
+            return link.signIn(server, ::openSignInPage)
         }
+        action.isEnabled = false
+        link.signInOther(server, ::openSignInPage)
+    }
+
+    private fun openSignInPage(url: String) {
+        // The Matrix process names the page; ATAK opens only a web page, never another app's link such as tak://.
+        val page = Uri.parse(url)
+        if (page.scheme != "https") return log.audit("refused a sign-in link that is not https")
+        root.context.startActivity(Intent(Intent.ACTION_VIEW, page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     // Zero-touch sign-in first (docs/security/zero-touch-sign-in.md): the TAK certificate, through matrixrmapi; when it
@@ -361,15 +437,40 @@ class MatrixPlugin(
         val server = serverName() ?: return offerSignIn()
         action.isEnabled = false
         status.setText(R.string.status_signing_in_auto)
-        zeroTouch.signIn(server) { offerSignIn() }
+        autoInFlight = true
+        zeroTouch.signIn(server) { checkDeployment(server) }
+    }
+
+    // When zero-touch cannot sign in, the card offers Sign in at once, and a check looks, with no tap, whether the
+    // deployment serves Matrix at all (docs/architecture.md, Finding the homeserver): where it does not, the card offers
+    // another server instead. A late answer changes nothing once the user has moved on.
+    private fun checkDeployment(server: String) {
+        autoInFlight = false
+        offerSignIn()
+        link.checkServer(server) { found ->
+            if (signedIn || serverName() != server) return@checkServer
+            if (found == OtherServer.NONE) noMatrixAt = server
+            if (found == OtherServer.FOUND && noMatrixAt == server) noMatrixAt = null
+            if (state == MatrixLink.SIGNED_OUT || state == MatrixLink.NO_MATRIX) showCard(state, lastDetail)
+        }
+    }
+
+    // ATAK's TAK connection changed. A deployment connected while the user is signed in, anywhere, counts as tried.
+    // Signed out, the card follows (another server where none is connected, the deployment's when one is), unless a
+    // zero-touch is under way or the state is not known yet.
+    private fun onTakChanged() {
+        if (signedIn) {
+            serverName()?.let(trigger::signedIn)
+            return
+        }
+        if (autoInFlight || state == UNKNOWN || state == MatrixLink.STARTING) return
+        showCard(state, lastDetail)
     }
 
     // The browser never opens by itself over the map (docs/features.md, Sign-in): the pane offers Sign in, and a
     // notification says so; a tap on it opens the pane.
     private fun offerSignIn() {
-        action.isEnabled = true
-        action.setText(R.string.action_sign_in)
-        status.setText(R.string.status_signed_out)
+        showCard(MatrixLink.SIGNED_OUT, "")
         notifier.askSignIn()
     }
 
@@ -401,29 +502,112 @@ class MatrixPlugin(
         contacts.signedIn(signedIn)
         odMain.signedIn(signedIn)
         if (signedIn) {
+            if (!wasSignedIn) otherChosen = false // a new sign-in ends the choice
+            autoInFlight = false
+            signingInAt = null
             trigger.signedIn(userId.substringAfter(':', ""))
+            serverName()?.let(trigger::signedIn) // while signed in anywhere, a later sign-out is never undone by zero-touch
+            link.callsOffered(::showCallsOffered)
             notifier.clearSignIn()
             account.text = context.getString(R.string.settings_account, userId)
             if (!wasSignedIn) showScreen(chats)
             return
         }
+        lastDetail = detail
+        if (state == MatrixLink.FAILED || state == MatrixLink.NO_MATRIX) autoInFlight = false
         if (wasSignedIn) {
             room.close()
             notifier.clear()
         }
+        if (state == MatrixLink.NO_MATRIX) noMatrixAt = userId.ifEmpty { signingInAt }
+        showCard(state, detail)
+        showScreen(signin)
+        if (state == MatrixLink.SIGNED_OUT || state == MatrixLink.NO_MATRIX) trigger.check()
+    }
+
+    // The sign-in card: the deployment's, or another server's where the deployment has no Matrix or the user chose one
+    // in Settings (docs/features.md, Sign-in, Another server).
+    private fun showCard(
+        state: Int,
+        detail: String,
+    ) {
+        val deployment = serverName()
+        val other = OtherServer.offered(otherChosen, deployment, noMatrixAt)
+        title.setText(if (other) R.string.other_title else R.string.signin_title)
+        otherServer.visibility = if (other) View.VISIBLE else View.GONE
+        otherCancel.visibility = if (other && deployment != null) View.VISIBLE else View.GONE
+        hint.setText(if (other) R.string.other_signin_hint else R.string.signin_hint)
         status.text =
             when (state) {
-                MatrixLink.SIGNING_IN -> context.getString(R.string.status_signing_in)
-                MatrixLink.STARTING -> context.getString(R.string.status_connecting)
-                MatrixLink.FAILED -> detail
-                else -> detail.ifEmpty { context.getString(R.string.status_signed_out) }
+                MatrixLink.SIGNING_IN -> {
+                    context.getString(R.string.status_signing_in)
+                }
+
+                MatrixLink.STARTING -> {
+                    context.getString(R.string.status_connecting)
+                }
+
+                MatrixLink.FAILED -> {
+                    detail
+                }
+
+                else -> {
+                    when {
+                        !other -> {
+                            if (state == MatrixLink.NO_MATRIX) {
+                                context.getString(R.string.status_signed_out)
+                            } else {
+                                detail.ifEmpty { context.getString(R.string.status_signed_out) }
+                            }
+                        }
+
+                        otherChosen -> {
+                            context.getString(R.string.other_why_chosen)
+                        }
+
+                        deployment == null -> {
+                            context.getString(R.string.other_why_no_tak)
+                        }
+
+                        else -> {
+                            context.getString(R.string.other_why_no_matrix, deployment)
+                        }
+                    }
+                }
             }
         // A browser page that never loads must not leave the user stuck: while it waits, Sign in starts afresh, and the
         // Matrix process drops the sign-in it replaces.
-        action.isEnabled = state != MatrixLink.STARTING
+        action.isEnabled = state != MatrixLink.STARTING && !autoInFlight
+        otherCancel.isEnabled = action.isEnabled
         action.setText(if (state == MatrixLink.SIGNING_IN) R.string.action_sign_in_again else R.string.action_sign_in)
-        showScreen(signin)
-        if (state == MatrixLink.SIGNED_OUT) trigger.check()
+    }
+
+    // Another server needs a sign-out first: one account at a time (docs/features.md, Sign-in, Another server).
+    private fun chooseOther() {
+        if (userId.isEmpty()) {
+            otherChosen = true
+            showCard(state, lastDetail)
+            showScreen(signin)
+            return
+        }
+        Dialogs.confirm(
+            context,
+            context.getString(R.string.settings_other_confirm, userId.substringAfter(':', "")),
+            context.getString(R.string.action_sign_out),
+        ) {
+            otherChosen = true
+            signOut()
+        }
+    }
+
+    // No calls on another server (docs/decisions.md B20): the chat list's call button and the room's call buttons go.
+    private fun showCallsOffered(offered: Boolean) {
+        callsOffered = offered
+        onDeployment = offered
+        chats.findViewById<View>(R.id.new_call).visibility = if (offered) View.VISIBLE else View.GONE
+        settings.findViewById<View>(R.id.calls_row).visibility = if (offered) View.VISIBLE else View.GONE
+        room.callsOffered = offered
+        showAttention()
     }
 
     // One strip when E2EE needs the user, nothing otherwise (docs/ux.md, principle 8). Settings keeps the long text.
@@ -475,7 +659,8 @@ class MatrixPlugin(
     // The one thing that needs the user: message security first, then calls that cannot ring, offered once.
     private fun showAttention() {
         val offerCalls =
-            callAlerts and IMatrixService.CALL_ALERTS_NO_RING != 0 && !Prefs.get().getBoolean(CALL_ALERTS_OFFERED, false)
+            callsOffered &&
+                callAlerts and IMatrixService.CALL_ALERTS_NO_RING != 0 && !Prefs.get().getBoolean(CALL_ALERTS_OFFERED, false)
         val need =
             securityNeed?.let { it.second to R.drawable.ic_lock }
                 ?: (R.string.strip_calls to R.drawable.ic_call).takeIf { offerCalls }

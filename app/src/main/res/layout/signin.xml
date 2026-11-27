@@ -6,6 +6,7 @@
     android:padding="18dp">
 
     <TextView
+        android:id="@+id/signin_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/signin_title"
@@ -22,6 +23,21 @@
         android:textColor="@color/muted"
         android:textSize="15sp" />
 
+    <EditText
+        android:id="@+id/other_server"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:hint="@string/other_hint"
+        android:importantForAutofill="no"
+        android:imeOptions="actionGo"
+        android:inputType="textUri"
+        android:minHeight="48dp"
+        android:singleLine="true"
+        android:textColor="@color/text"
+        android:textColorHint="@color/muted"
+        android:visibility="gone" />
+
     <Button
         android:id="@+id/action"
         android:layout_width="match_parent"
@@ -33,7 +49,18 @@
         android:text="@string/action_sign_in"
         android:textColor="@color/on_accent" />
 
+    <Button
+        android:id="@+id/other_cancel"
+        style="?android:attr/borderlessButtonStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/action_cancel"
+        android:textColor="@color/accent"
+        android:visibility="gone" />
+
     <TextView
+        android:id="@+id/signin_hint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
