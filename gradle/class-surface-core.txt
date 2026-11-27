@@ -21,6 +21,7 @@ java/lang/CharSequence.length
 java/lang/Character
 java/lang/Character.getType
 java/lang/Character.isISOControl
+java/lang/Character.isLetter
 java/lang/Comparable
 java/lang/Double
 java/lang/Double.compare
@@ -287,10 +288,13 @@ kotlin/text/StringsKt
 kotlin/text/StringsKt.contains
 kotlin/text/StringsKt.contains$default
 kotlin/text/StringsKt.equals
+kotlin/text/StringsKt.first
 kotlin/text/StringsKt.indexOf$default
 kotlin/text/StringsKt.isBlank
 kotlin/text/StringsKt.lastIndexOf$default
 kotlin/text/StringsKt.padStart
+kotlin/text/StringsKt.removePrefix
+kotlin/text/StringsKt.removeSuffix
 kotlin/text/StringsKt.replace$default
 kotlin/text/StringsKt.split$default
 kotlin/text/StringsKt.startsWith$default
