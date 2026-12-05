@@ -205,8 +205,8 @@ class MatrixPlugin(
                     } catch (_: RuntimeException) {
                         null
                     }
-                showPane()
                 rooms.rooms.firstOrNull { it.id == id }?.let(::openRoom)
+                showPane()
             }
         }
 
@@ -222,8 +222,8 @@ class MatrixPlugin(
             override fun allowCalls() = this@MatrixPlugin.allowCalls()
 
             override fun openLicences() {
-                showPane()
                 showLicences()
+                showPane()
             }
         }
 
@@ -517,7 +517,6 @@ class MatrixPlugin(
                 Toast.makeText(context, context.getString(R.string.map_no_account, callsign), Toast.LENGTH_LONG).show()
                 return@directChat
             }
-            showPane()
             // The chat list knows the name MAS gives them (UX-1); a chat made a moment ago is not in it yet.
             openRoom(
                 rooms.rooms.firstOrNull { it.id == roomId } ?: RoomSummary().apply {
@@ -526,6 +525,7 @@ class MatrixPlugin(
                     direct = true
                 },
             )
+            showPane()
         }
     }
 
