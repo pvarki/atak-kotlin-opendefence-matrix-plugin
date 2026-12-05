@@ -6,10 +6,15 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.inputmethod.InputMethodManager
 import android.widget.AdapterView
 import android.widget.Button
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.ListView
@@ -18,8 +23,10 @@ import android.widget.Toast
 import com.atak.plugins.impl.PluginContextProvider
 import com.atak.plugins.impl.PluginLayoutInflater
 import com.atakmap.android.ipc.AtakBroadcast
+import com.atakmap.android.maps.MapView
 import com.atakmap.app.preferences.ToolsPreferenceFragment
 import com.atakmap.comms.TAKServerListener
+import fi.opendefence.atak.matrix.core.PaneFit
 import fi.opendefence.atak.matrix.core.PluginLog
 import fi.opendefence.atak.matrix.core.ServerName
 import fi.opendefence.atak.matrix.ipc.IMatrixService
@@ -132,7 +139,40 @@ class MatrixPlugin(
     private val zeroTouch = ZeroTouchSignIn(link, log)
     private val trigger = SignInTrigger({ state == MatrixLink.SIGNED_OUT }, ::serverName, ::autoSignIn)
     private var userId = ""
+
+    // The main pane ATAK holds, shown or hidden: null only once ATAK closed it. The panes already built, by size step,
+    // since ATAK keeps every one it is given; the steps the held pane was shown at; whether it is reopening taller; the
+    // height it was first laid out at, and whether that height has changed since (showPane, checkFit).
     private var pane: Pane? = null
+    private val panes = HashMap<Int, Pane>()
+    private var paneSteps = PaneFit.CAP
+    private var growing = false
+    private var shownHeight = 0
+    private var resized = false
+    private val handler = Handler(Looper.getMainLooper())
+
+    // An object, not a SAM lambda, in each of these: lambdas break in release builds.
+    private val paneLife =
+        object : IHostUIService.IPaneLifecycleListener {
+            override fun onPaneVisible(visible: Boolean) = Unit
+
+            override fun onPaneClose() {
+                pane = null
+                if (growing) reopen(REOPEN_TRIES)
+            }
+        }
+
+    private val layoutChanged =
+        object : ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() = checkFit()
+        }
+
+    private val attachChanged =
+        object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) = v.viewTreeObserver.addOnGlobalLayoutListener(layoutChanged)
+
+            override fun onViewDetachedFromWindow(v: View) = v.viewTreeObserver.removeOnGlobalLayoutListener(layoutChanged)
+        }
 
     private val toolbarItem =
         ToolbarItem
@@ -239,6 +279,7 @@ class MatrixPlugin(
     }
 
     override fun onStart() {
+        root.addOnAttachStateChangeListener(attachChanged)
         ui?.addToolbarItem(toolbarItem)
         geoChatSlot.start()
         contacts.start()
@@ -284,8 +325,14 @@ class MatrixPlugin(
         video.clear()
         videoPane?.let { ui?.closePane(it) }
         videoPane = null
+        // Not growing any more, so closing the pane does not reopen it.
+        growing = false
+        handler.removeCallbacksAndMessages(null)
+        root.removeOnAttachStateChangeListener(attachChanged)
+        if (root.isAttachedToWindow) root.viewTreeObserver.removeOnGlobalLayoutListener(layoutChanged)
         pane?.let { ui?.closePane(it) }
         pane = null
+        panes.clear()
         geoChatSlot.stop()
         ui?.removeToolbarItem(toolbarItem)
         log.info("stopped")
@@ -539,20 +586,99 @@ class MatrixPlugin(
             openRoom(offered)
         }
 
+    // Upright, the chat takes what its screen needs, at most half of the room ATAK splits between the map and its panes
+    // (docs/ux.md, UX-2). It opens fitted. ATAK reads a pane's size once, so when its screen needs more while it is open,
+    // it reopens at half, once; it shrinks only when next opened. On its side, ATAK puts it beside the map at half the
+    // width.
     private fun showPane() {
         val host = ui ?: return
-        // Upright, the chat takes most of the screen and leaves a strip of map (docs/ux.md, UX-2); on its side, ATAK
-        // puts it beside the map at half the width.
+        // The reopening after a growth is on its way: the pane's view is still ATAK's.
+        if (growing && pane == null) return
         val shown =
-            pane ?: PaneBuilder(root)
-                .setMetaValue(Pane.RELATIVE_LOCATION, Pane.Location.Default)
-                .setMetaValue(Pane.PREFERRED_WIDTH_RATIO, 0.5)
-                .setMetaValue(Pane.PREFERRED_HEIGHT_RATIO, PANE_HEIGHT)
-                .build()
-                .also { pane = it }
-        if (!host.isPaneVisible(shown)) host.showPane(shown, null)
+            pane ?: fit().let { steps ->
+                chatPane(steps).also {
+                    pane = it
+                    paneSteps = steps
+                    shownHeight = 0
+                    resized = false
+                }
+            }
+        if (!host.isPaneVisible(shown)) host.showPane(shown, paneLife)
         room.markRead()
         link.callAlerts(::showCallAlerts)
+    }
+
+    private fun chatPane(steps: Int): Pane =
+        panes.getOrPut(steps) {
+            PaneBuilder(root)
+                .setMetaValue(Pane.RELATIVE_LOCATION, Pane.Location.Default)
+                .setMetaValue(Pane.PREFERRED_WIDTH_RATIO, 0.5)
+                .setMetaValue(Pane.PREFERRED_HEIGHT_RATIO, PaneFit.share(steps))
+                .build()
+        }
+
+    // The steps the current screen needs, measured before ATAK has the view. The MapView is the room ATAK splits only while
+    // no pane of ours is open, which is when this runs.
+    private fun fit(): Int {
+        val map = MapView.getMapView()
+        if (map == null || !map.isPortrait || root.parent != null) return PaneFit.CAP
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(map.width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(map.height / 2, View.MeasureSpec.AT_MOST),
+        )
+        return PaneFit.steps(root.measuredHeight, map.height)
+    }
+
+    // After each layout of the open pane: a different height than at first means the user dragged ATAK's handle or turned
+    // the phone, and their size wins; otherwise a screen that scrolls needs more room than the pane has.
+    private fun checkFit() {
+        val height = root.height
+        if (shownHeight == 0) {
+            shownHeight = height
+        } else if (height != shownHeight) {
+            resized = true
+        }
+        if (resized || growing || paneSteps >= PaneFit.CAP) return
+        val screen = root.getChildAt(0) ?: return
+        if (overflows(screen)) grow()
+    }
+
+    // Whether the screen has something to scroll to. The composer's own scrolling does not count: a long draft must not
+    // close the keyboard.
+    private fun overflows(view: View): Boolean {
+        if (view is EditText) return false
+        if (view.isShown && (view.canScrollVertically(1) || view.canScrollVertically(-1))) return true
+        return view is ViewGroup && (0 until view.childCount).any { overflows(view.getChildAt(it)) }
+    }
+
+    private fun grow() {
+        val now = pane ?: return
+        growing = true
+        ui?.closePane(now) ?: run { growing = false }
+    }
+
+    // ATAK takes the closed pane's view out of its parent a moment after the close, and a view with a parent cannot go in
+    // a new pane. The pane was already open, so it is not marked read again.
+    private fun reopen(tries: Int) {
+        if (root.parent == null) {
+            growing = false
+            val grown = chatPane(PaneFit.CAP)
+            pane = grown
+            paneSteps = PaneFit.CAP
+            shownHeight = 0
+            resized = false
+            ui?.showPane(grown, paneLife)
+        } else if (tries > 0) {
+            handler.postDelayed(
+                object : Runnable {
+                    override fun run() = reopen(tries - 1)
+                },
+                REOPEN_EVERY_MS,
+            )
+        } else {
+            growing = false
+            log.info("the chat pane did not reopen taller")
+        }
     }
 
     // A photo takes the pane to full height (UX-2); closing it brings the room back.
@@ -621,7 +747,8 @@ class MatrixPlugin(
     private companion object {
         const val TAG = "OdMatrix"
         const val NOTICES = "third-party-notices.txt"
-        const val PANE_HEIGHT = 0.65
+        const val REOPEN_TRIES = 60
+        const val REOPEN_EVERY_MS = 16L
         const val CALL_ALERTS_OFFERED = "call_alerts_offered"
         const val CALL_ALERTS_EVERY_MS = 10_000L
 
