@@ -142,10 +142,11 @@ class MatrixPlugin(
     private val trigger = SignInTrigger({ state == MatrixLink.SIGNED_OUT }, ::serverName, ::autoSignIn)
     private var userId = ""
 
-    // The main pane ATAK holds, shown or hidden: null only once ATAK closed it. The panes already built, by size step,
-    // since ATAK keeps every one it is given; the steps the held pane was shown at; whether it is reopening taller; the
-    // height it was first laid out at, and whether that height has changed since (showPane, checkFit); the text field that
-    // had focus when it closed to grow, which the reopened pane's view starts without.
+    // The main pane ATAK holds while it is open: null once ATAK closed it, which it also does when a photo or video pane
+    // opens (it closes a pane that is not retained). The panes already built, by size step, since ATAK keeps every one it
+    // is given; the steps the held pane was shown at; whether it is reopening taller; the height it was first laid out
+    // at, and whether that height has changed since (showPane, checkFit); the text field that had focus when it closed
+    // to grow, which the reopened pane's view starts without.
     private var pane: Pane? = null
     private val panes = HashMap<Int, Pane>()
     private var paneSteps = PaneFit.CAP
@@ -594,14 +595,15 @@ class MatrixPlugin(
     // Upright, the chat takes what its screen needs, at most half of the room ATAK splits between the map and its panes
     // (docs/ux.md, UX-2). It opens fitted. ATAK reads a pane's size once, so when its screen needs more while it is open,
     // it reopens at half, once; it shrinks only when next opened. On its side, ATAK puts it beside the map at half the
-    // width.
-    private fun showPane() {
+    // width. Back from a photo or video, ATAK has closed the chat pane while the MapView still has the photo pane's size,
+    // so it comes back at the steps it had, not fitted again (refit).
+    private fun showPane(refit: Boolean = true) {
         val host = ui ?: return
         // A growth is under way, from closePane to the taller pane's reopening: the old pane is held until ATAK's posted
         // onPaneClose, and showing it now would register it a second time.
         if (growing) return
         val shown =
-            pane ?: fit().let { steps ->
+            pane ?: (if (refit) fit() else paneSteps).let { steps ->
                 chatPane(steps).also {
                     pane = it
                     paneSteps = steps
@@ -749,13 +751,13 @@ class MatrixPlugin(
     private fun closeVideo() {
         video.clear()
         videoPane?.let { ui?.closePane(it) }
-        showPane()
+        showPane(refit = false)
     }
 
     private fun closeImage() {
         photo.clear()
         photoPane?.let { ui?.closePane(it) }
-        showPane()
+        showPane(refit = false)
     }
 
     // The notices the APK ships (docs/third-party-notices.md), read once when first shown.
