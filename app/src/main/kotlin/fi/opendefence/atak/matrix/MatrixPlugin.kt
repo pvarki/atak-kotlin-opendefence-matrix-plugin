@@ -675,6 +675,8 @@ class MatrixPlugin(
     // gets both back once the reopened pane has been laid out.
     private fun grow() {
         val now = pane ?: return
+        // Only a pane ATAK shows can close and call back: one it has yet to show would leave growing set.
+        if (ui?.isPaneVisible(now) != true) return
         refocus = root.findFocus()?.takeIf { it is EditText }
         growing = true
         ui?.closePane(now) ?: run {
