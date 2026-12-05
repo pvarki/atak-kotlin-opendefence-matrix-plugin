@@ -628,10 +628,13 @@ class MatrixPlugin(
     // The steps the current screen needs, measured before ATAK has the view. The MapView is the room ATAK splits only while
     // no pane of ours is open, which is when this runs. While root still has a parent, ATAK holds it in the fragment of the
     // pane last shown, and another pane's fragment cannot take it: the steps last shown, so the same pane is shown again.
+    // A room whose messages are still on their way takes half, as a room with history needs, rather than opening at its
+    // header and composer and growing a moment later.
     private fun fit(): Int {
         if (root.parent != null) return paneSteps
         val map = MapView.getMapView()
         if (map == null || !map.isPortrait) return PaneFit.CAP
+        if (root.getChildAt(0) === room.view && room.waiting) return PaneFit.CAP
         root.measure(
             View.MeasureSpec.makeMeasureSpec(map.width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(map.height / 2, View.MeasureSpec.AT_MOST),
