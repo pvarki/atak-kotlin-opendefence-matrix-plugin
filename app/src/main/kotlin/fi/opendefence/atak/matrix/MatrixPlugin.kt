@@ -142,13 +142,15 @@ class MatrixPlugin(
 
     // The main pane ATAK holds, shown or hidden: null only once ATAK closed it. The panes already built, by size step,
     // since ATAK keeps every one it is given; the steps the held pane was shown at; whether it is reopening taller; the
-    // height it was first laid out at, and whether that height has changed since (showPane, checkFit).
+    // height it was first laid out at, and whether that height has changed since (showPane, checkFit); the text field that
+    // had focus when it closed to grow, which the reopened pane's view starts without.
     private var pane: Pane? = null
     private val panes = HashMap<Int, Pane>()
     private var paneSteps = PaneFit.CAP
     private var growing = false
     private var shownHeight = 0
     private var resized = false
+    private var refocus: View? = null
     private val handler = Handler(Looper.getMainLooper())
 
     // An object, not a SAM lambda, in each of these: lambdas break in release builds.
@@ -158,7 +160,7 @@ class MatrixPlugin(
 
             override fun onPaneClose() {
                 pane = null
-                if (growing) reopen(REOPEN_TRIES)
+                if (growing) reopen(REOPEN_TRIES) else refocus = null
             }
         }
 
@@ -327,6 +329,7 @@ class MatrixPlugin(
         videoPane = null
         // Not growing any more, so closing the pane does not reopen it.
         growing = false
+        refocus = null
         handler.removeCallbacksAndMessages(null)
         root.removeOnAttachStateChangeListener(attachChanged)
         if (root.isAttachedToWindow) root.viewTreeObserver.removeOnGlobalLayoutListener(layoutChanged)
@@ -633,6 +636,7 @@ class MatrixPlugin(
     // the phone, and their size wins; otherwise a screen that scrolls needs more room than the pane has.
     private fun checkFit() {
         val height = root.height
+        if (height > 0 && !growing) restoreFocus()
         if (shownHeight == 0) {
             shownHeight = height
         } else if (height != shownHeight) {
@@ -651,10 +655,31 @@ class MatrixPlugin(
         return view is ViewGroup && (0 until view.childCount).any { overflows(view.getChildAt(it)) }
     }
 
+    // Closing the pane takes the focus from the text field the user is typing in, and with it the keyboard: the field
+    // gets both back once the reopened pane has been laid out.
     private fun grow() {
         val now = pane ?: return
+        refocus = root.findFocus()?.takeIf { it is EditText }
         growing = true
-        ui?.closePane(now) ?: run { growing = false }
+        ui?.closePane(now) ?: run {
+            growing = false
+            refocus = null
+        }
+    }
+
+    private fun restoreFocus() {
+        val field = refocus ?: return
+        refocus = null
+        if (!field.isShown) return
+        handler.post(
+            object : Runnable {
+                override fun run() {
+                    if (field.isShown && field.requestFocus()) {
+                        context.getSystemService(InputMethodManager::class.java)?.showSoftInput(field, 0)
+                    }
+                }
+            },
+        )
     }
 
     // ATAK takes the closed pane's view out of its parent a moment after the close, and a view with a parent cannot go in
@@ -677,6 +702,7 @@ class MatrixPlugin(
             )
         } else {
             growing = false
+            refocus = null
             log.info("the chat pane did not reopen taller")
         }
     }
