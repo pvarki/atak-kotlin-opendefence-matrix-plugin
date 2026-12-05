@@ -12,12 +12,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.inputmethod.InputMethodManager
+import android.widget.AbsListView
 import android.widget.AdapterView
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.ListView
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import com.atak.plugins.impl.PluginContextProvider
@@ -633,7 +635,7 @@ class MatrixPlugin(
     }
 
     // After each layout of the open pane: a different height than at first means the user dragged ATAK's handle or turned
-    // the phone, and their size wins; otherwise a screen that scrolls needs more room than the pane has.
+    // the phone, and their size wins; otherwise a screen that needs more room than the pane has makes it grow.
     private fun checkFit() {
         val height = root.height
         if (height > 0 && !growing) restoreFocus()
@@ -643,16 +645,22 @@ class MatrixPlugin(
             resized = true
         }
         if (resized || growing || paneSteps >= PaneFit.CAP) return
-        val screen = root.getChildAt(0) ?: return
-        if (overflows(screen)) grow()
+        if (overflows(root)) grow()
     }
 
-    // Whether the screen has something to scroll to. The composer's own scrolling does not count: a long draft must not
-    // close the keyboard.
+    // Whether the screen needs more room than the pane has: a list or a scroll view that can scroll, or, where nothing
+    // scrolls, a view laid out below its parent's bottom edge (a status that grew down over the sign-in button, the attach
+    // buttons in a room with no messages). Only where a view sits counts: a text clipped inside its own box does not, and
+    // nor does a text field's own scrolling, so a long draft does not close the keyboard. What scrolls by itself is not
+    // entered.
     private fun overflows(view: View): Boolean {
-        if (view is EditText) return false
-        if (view.isShown && (view.canScrollVertically(1) || view.canScrollVertically(-1))) return true
-        return view is ViewGroup && (0 until view.childCount).any { overflows(view.getChildAt(it)) }
+        if (!view.isShown) return false
+        if (view is AbsListView || view is ScrollView) return view.canScrollVertically(1) || view.canScrollVertically(-1)
+        if (view !is ViewGroup) return false
+        return (0 until view.childCount).any {
+            val child = view.getChildAt(it)
+            (child.visibility == View.VISIBLE && child.bottom > view.height + CUT_PX) || overflows(child)
+        }
     }
 
     // Closing the pane takes the focus from the text field the user is typing in, and with it the keyboard: the field
@@ -775,6 +783,9 @@ class MatrixPlugin(
         const val NOTICES = "third-party-notices.txt"
         const val REOPEN_TRIES = 60
         const val REOPEN_EVERY_MS = 16L
+
+        // How far below its parent a view may sit before it counts as cut off: ATAK sets the pane's height in whole pixels.
+        const val CUT_PX = 2
         const val CALL_ALERTS_OFFERED = "call_alerts_offered"
         const val CALL_ALERTS_EVERY_MS = 10_000L
 
