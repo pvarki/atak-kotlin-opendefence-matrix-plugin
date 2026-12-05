@@ -340,6 +340,7 @@ android/view/View.getViewTreeObserver
 android/view/View.getVisibility
 android/view/View.isShown
 android/view/View.performHapticFeedback
+android/view/View.requestFocus
 android/view/View.setBackground
 android/view/View.setBackgroundColor
 android/view/View.setClickable
@@ -357,6 +358,7 @@ android/view/ViewGroup$LayoutParams.height
 android/view/ViewGroup$LayoutParams.width
 android/view/ViewGroup.getChildAt
 android/view/ViewGroup.getChildCount
+android/view/ViewGroup.getHeight
 android/view/ViewGroup.getWidth
 android/view/ViewParent
 android/view/ViewParent.requestDisallowInterceptTouchEvent
@@ -417,6 +419,7 @@ android/widget/FrameLayout$LayoutParams.<init>
 android/widget/FrameLayout$LayoutParams.gravity
 android/widget/FrameLayout.addOnAttachStateChangeListener
 android/widget/FrameLayout.addView
+android/widget/FrameLayout.findFocus
 android/widget/FrameLayout.getChildAt
 android/widget/FrameLayout.getContext
 android/widget/FrameLayout.getHeight
@@ -495,6 +498,7 @@ android/widget/ListView.setVisibility
 android/widget/ListView.smoothScrollToPosition
 android/widget/ProgressBar
 android/widget/ProgressBar.setProgress
+android/widget/ScrollView
 android/widget/SeekBar
 android/widget/SeekBar$OnSeekBarChangeListener
 android/widget/SeekBar.<init>
