@@ -597,8 +597,9 @@ class MatrixPlugin(
     // width.
     private fun showPane() {
         val host = ui ?: return
-        // The reopening after a growth is on its way: the pane's view is still ATAK's.
-        if (growing && pane == null) return
+        // A growth is under way, from closePane to the taller pane's reopening: the old pane is held until ATAK's posted
+        // onPaneClose, and showing it now would register it a second time.
+        if (growing) return
         val shown =
             pane ?: fit().let { steps ->
                 chatPane(steps).also {
