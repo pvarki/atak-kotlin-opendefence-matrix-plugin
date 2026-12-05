@@ -129,6 +129,10 @@ internal class RoomScreen(
 
     // Answers from a room or thread opened before the one now open are dropped.
     private var generation = 0
+
+    /** Whether the room or thread just opened is still waiting for its first messages (the pane's fit reads it). */
+    var waiting = false
+        private set
     private var loading = false
     private var lastRead: String? = null
     private var replyTo: MessageItem? = null
@@ -427,6 +431,7 @@ internal class RoomScreen(
 
     private fun listen(id: String) {
         val token = ++generation
+        waiting = true
         link.openRoom(
             id,
             threadRoot,
@@ -462,6 +467,7 @@ internal class RoomScreen(
         threadRoot = null
         adapter.inThread = false
         generation++
+        waiting = false
         cancelVoice()
         player.stop()
         link.typing(false)
@@ -539,6 +545,7 @@ internal class RoomScreen(
                 ?.takeIf { it.isNotEmpty() }
         val offset = list.getChildAt(0)?.top ?: 0
         val older = loading && items.size > adapter.items.size
+        waiting = false
         loading = false
         atStart = start
         adapter.items = items
