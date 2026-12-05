@@ -57,7 +57,13 @@ class MatrixService : Service() {
             override fun beginSignIn(
                 serverName: String?,
                 extraCaPem: String?,
-            ): String = Matrix.beginSignIn(serverName.orEmpty(), extraCaPem)
+            ): String = Matrix.beginSignIn(serverName.orEmpty(), extraCaPem, typed = false)
+
+            override fun checkServer(serverName: String?): Int = Matrix.checkServer(serverName.orEmpty())
+
+            override fun beginOtherSignIn(serverName: String?): String = Matrix.beginSignIn(serverName.orEmpty(), null, typed = true)
+
+            override fun callsOffered(): Boolean = CallWidgets.elementCall() != null
 
             override fun signOut() {
                 Matrix.signOut()
@@ -277,6 +283,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 27
+        const val API_VERSION = 28
     }
 }

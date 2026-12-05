@@ -4,7 +4,8 @@ import fi.opendefence.atak.matrix.ipc.LiveShare;
 import fi.opendefence.atak.matrix.ipc.RoomSummary;
 
 // state: 0 signed out, 1 signing in, 2 signed in, 3 failed, 4 starting: the saved session is being restored
-// (Matrix.kt). detail is plain words for the user.
+// (Matrix.kt), 5 no Matrix: the deployment answers with no Matrix discovery. detail is plain words for the user.
+// For 5, userId is the deployment's server name.
 oneway interface IMatrixListener {
     void onState(int state, String userId, String detail);
 

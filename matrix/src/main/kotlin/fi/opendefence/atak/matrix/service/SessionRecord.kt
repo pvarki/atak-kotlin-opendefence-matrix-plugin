@@ -22,6 +22,8 @@ internal data class SessionRecord(
     // (ms since the epoch).
     val clientSession: String? = null,
     val renewAt: Long? = null,
+    // A session on a server the user typed, not the deployment's (docs/decisions.md B20).
+    val typed: Boolean = false,
 ) {
     fun encode(): ByteArray {
         val props = Properties()
@@ -43,6 +45,7 @@ internal data class SessionRecord(
             "slidingSync" to slidingSync,
             "clientSession" to clientSession,
             "renewAt" to renewAt?.toString(),
+            "typed" to (if (typed) "true" else null),
         )
 
     companion object {
@@ -63,6 +66,7 @@ internal data class SessionRecord(
                 slidingSync = need("slidingSync"),
                 clientSession = props.getProperty("clientSession"),
                 renewAt = props.getProperty("renewAt")?.toLongOrNull(),
+                typed = props.getProperty("typed") == "true",
             )
         }
     }

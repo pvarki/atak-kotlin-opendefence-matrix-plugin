@@ -386,11 +386,13 @@ android/widget/AdapterView$OnItemLongClickListener
 android/widget/BaseAdapter
 android/widget/BaseAdapter.<init>
 android/widget/Button
+android/widget/Button.isEnabled
 android/widget/Button.setAlpha
 android/widget/Button.setEnabled
 android/widget/Button.setOnClickListener
 android/widget/Button.setText
 android/widget/Button.setTextColor
+android/widget/Button.setVisibility
 android/widget/CheckBox
 android/widget/CheckBox.<init>
 android/widget/CheckBox.isChecked
@@ -400,6 +402,7 @@ android/widget/EditText
 android/widget/EditText.<init>
 android/widget/EditText.addTextChangedListener
 android/widget/EditText.getText
+android/widget/EditText.getVisibility
 android/widget/EditText.getWindowToken
 android/widget/EditText.length
 android/widget/EditText.requestFocus
@@ -907,6 +910,7 @@ java/lang/CharSequence.length
 java/lang/Character
 java/lang/Character.getType
 java/lang/Character.isISOControl
+java/lang/Character.isLetter
 java/lang/Character.isLetterOrDigit
 java/lang/Comparable
 java/lang/Double
@@ -1176,6 +1180,7 @@ kotlin/collections/CollectionsKt.firstOrNull
 kotlin/collections/CollectionsKt.flatten
 kotlin/collections/CollectionsKt.getOrNull
 kotlin/collections/CollectionsKt.joinToString$default
+kotlin/collections/CollectionsKt.last
 kotlin/collections/CollectionsKt.listOf
 kotlin/collections/CollectionsKt.listOfNotNull
 kotlin/collections/CollectionsKt.maxOrNull
@@ -1279,11 +1284,14 @@ kotlin/text/RegexOption.IGNORE_CASE
 kotlin/text/StringsKt
 kotlin/text/StringsKt.contains
 kotlin/text/StringsKt.contains$default
+kotlin/text/StringsKt.first
 kotlin/text/StringsKt.indexOf$default
 kotlin/text/StringsKt.isBlank
 kotlin/text/StringsKt.lastIndexOf$default
 kotlin/text/StringsKt.lines
 kotlin/text/StringsKt.padStart
+kotlin/text/StringsKt.removePrefix
+kotlin/text/StringsKt.removeSuffix
 kotlin/text/StringsKt.replace$default
 kotlin/text/StringsKt.split$default
 kotlin/text/StringsKt.startsWith$default

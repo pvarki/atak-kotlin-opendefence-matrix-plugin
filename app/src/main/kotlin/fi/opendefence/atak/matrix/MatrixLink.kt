@@ -13,6 +13,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import fi.opendefence.atak.matrix.core.ClientSessions
+import fi.opendefence.atak.matrix.core.OtherServer
 import fi.opendefence.atak.matrix.core.PluginLog
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.IMatrixService
@@ -41,6 +42,7 @@ internal class MatrixLink(
     private val onConnection: (online: Boolean) -> Unit,
 ) {
     private val calls = Executors.newSingleThreadExecutor()
+    private val checks = Executors.newSingleThreadExecutor()
 
     // Downloads take their time; they must not hold up a message being sent.
     private val media = Executors.newFixedThreadPool(2)
@@ -160,7 +162,55 @@ internal class MatrixLink(
         }
     }
 
+    /** Starts a sign-in at a server the user typed (docs/decisions.md B20); [open] gets the browser URL on the UI thread. */
+    fun signInOther(
+        serverName: String,
+        open: (String) -> Unit,
+    ) = call {
+        val url = connected().beginOtherSignIn(serverName)
+        if (url.isNotEmpty()) {
+            main.post(
+                object : Runnable {
+                    override fun run() = open(url)
+                },
+            )
+        }
+    }
+
+    /**
+     * Whether [serverName]'s deployment serves Matrix ([OtherServer]'s codes); [then] gets the answer on the UI thread.
+     * On its own thread: a server that does not answer takes minutes, and must not hold up the other calls.
+     */
+    fun checkServer(
+        serverName: String,
+        then: (Int) -> Unit,
+    ) = checks.execute(
+        object : Runnable {
+            override fun run() {
+                val found =
+                    try {
+                        connected().checkServer(serverName)
+                    } catch (e: Exception) {
+                        log.info("binder call failed: $e")
+                        OtherServer.UNKNOWN
+                    }
+                main.post(
+                    object : Runnable {
+                        override fun run() = then(found)
+                    },
+                )
+            }
+        },
+    )
+
     fun signOut() = call { connected().signOut() }
+
+    /** Whether this session offers calls (IMatrixService.callsOffered: none on another server); [then] gets it on the UI thread. */
+    fun callsOffered(then: (Boolean) -> Unit) =
+        call {
+            val offered = connected().callsOffered()
+            onMain { then(offered) }
+        }
 
     /** The device zero-touch sign-in asks for; [then] gets it on the UI thread. */
     fun clientDevice(then: (String) -> Unit) =
@@ -615,7 +665,8 @@ internal class MatrixLink(
         const val SIGNED_IN = 2
         const val FAILED = 3
         const val STARTING = 4
-        private const val API_VERSION = 27
+        const val NO_MATRIX = 5
+        private const val API_VERSION = 28
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
     }
 }

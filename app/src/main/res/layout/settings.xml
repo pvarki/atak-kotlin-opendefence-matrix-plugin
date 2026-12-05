@@ -108,6 +108,7 @@
 
             <!-- Whether calls can ring on this phone (docs/ux.md UX-10), and Allow when they cannot. -->
             <LinearLayout
+                android:id="@+id/calls_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -164,6 +165,19 @@
                 android:gravity="center_vertical"
                 android:minHeight="48dp"
                 android:text="@string/licences_title"
+                android:textColor="@color/text"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/other_server_open"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:text="@string/settings_other"
                 android:textColor="@color/text"
                 android:textSize="15sp" />
 

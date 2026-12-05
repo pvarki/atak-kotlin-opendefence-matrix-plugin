@@ -149,7 +149,8 @@ internal object Rooms {
         Ringer.consider(room, info, newest)
         return RoomSummary().apply {
             id = info.id
-            name = info.displayName?.let { if (info.isDirect) DisplayName.withoutDeployment(it, Matrix.serverName()) else it } ?: info.id
+            name =
+                info.displayName?.let { if (info.isDirect) DisplayName.withoutDeployment(it, Matrix.deploymentServer()) else it } ?: info.id
             direct = info.isDirect
             invite = info.membership == Membership.INVITED
             unread = info.numUnreadMessages.toInt()

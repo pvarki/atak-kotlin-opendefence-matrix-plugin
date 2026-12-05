@@ -66,6 +66,7 @@ internal object Ringer {
         latest: LatestEventValue,
     ) {
         if (!::app.isInitialized) return
+        if (CallWidgets.elementCall() == null) return // no calls here, so nothing rings
         val me = runCatching { Matrix.client()?.userId() }.getOrNull() ?: return
         val current = ringing[info.id]
         val remote = latest as? LatestEventValue.Remote

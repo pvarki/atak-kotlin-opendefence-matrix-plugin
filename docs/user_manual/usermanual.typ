@@ -63,6 +63,13 @@
   You stay signed in when ATAK restarts. *Sign out of Matrix*, at the bottom of the chat's *Settings*, ends the session
   on the server and removes it and the stored messages from the device.
 
+  == Another Server
+
+  Where your deployment has no Matrix server, or ATAK is not connected to an OpenDefence TAK server, the chat pane asks
+  for a server address instead: type it, such as `matrix.example.org`, and tap *Sign in*. To change servers later, tap
+  *Sign in to another server* in the chat's *Settings*; it signs you out first. Calls are not available on another
+  server.
+
   == The First Time
 
   When something needs you, a strip with a lock shows at the top of the chat list; tap it.
@@ -181,7 +188,7 @@
       == Receive
 
       Tap *On map* on the card. The item goes on your map only, never on to the TAK server, with "Shared by" and
-      the sender at the head of its remarks. Only points, drawings and routes from people on your deployment's server
+      the sender at the head of its remarks. Only points, drawings and routes from people on your own server
       come in, and nothing that would replace your own marker or a TAK contact.
     ],
     width: 52%,
@@ -262,8 +269,8 @@
       - *User manual*: opens this guide.
       - *Open-source licences*.
 
-      The gear in the chat list opens the chat's own *Settings*: the account, message security, calls, the licences
-      and *Sign out of Matrix*.
+      The gear in the chat list opens the chat's own *Settings*: the account, message security, calls, the licences,
+      *Sign in to another server* and *Sign out of Matrix*.
     ],
     width: 44%,
     row: true,

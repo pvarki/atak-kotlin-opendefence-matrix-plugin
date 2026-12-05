@@ -163,7 +163,7 @@ internal fun nameOf(
 internal fun shownName(
     name: String,
     userId: String,
-) = DisplayName.shown(name, userId, Matrix.serverName())
+) = DisplayName.shown(name, userId, Matrix.deploymentServer())
 
 // Element X writes a mention into the plain body as a Markdown link to matrix.to.
 private val mentionLink = Regex("""\[([^\]]+)]\(https://matrix\.to/#/(@[^)\s]+)\)""")

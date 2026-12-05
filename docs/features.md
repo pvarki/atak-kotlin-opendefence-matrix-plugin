@@ -12,8 +12,8 @@ clients work together on one account and in one room. No Element X code is used 
 - **Where the server comes from:** the TAK server ATAK is connected to, as the Deploy App's "Auto import package"
   leaves it. `tak.<domain>` gives the Matrix server name `<domain>`, and its `.well-known` the homeserver; the
   browser sign-in also asks `synapse.<domain>` where `<domain>` serves no Matrix discovery, as on docker-compose
-  deployments ([architecture.md](architecture.md#finding-the-homeserver)). There is no server field. Nothing is read
-  from the data package.
+  deployments ([architecture.md](architecture.md#finding-the-homeserver)). There is no server field for the
+  deployment's server. Nothing is read from the data package.
 - **The browser sign-in:** OAuth 2.0 through MAS in the system browser (never an embedded browser, RFC 8252). MAS
   sends the browser to Keycloak, which takes the Deploy App certificate from Android's credential store. The redirect
   `fi.opendefence.atak.matrix:/callback` lands in `LoginActivity` in the Matrix process, which finishes sign-in,
@@ -21,6 +21,12 @@ clients work together on one account and in one room. No Element X code is used 
   itself: the pane offers "Sign in", and a notification says so once; a tap opens the pane.
 - **Zero-touch sign-in** with the TAK certificate, where the platform supports it: see [Zero-touch
   sign-in](#zero-touch-sign-in).
+- **Another server:** where the deployment has no Matrix (no `tak.<domain>` connection, or no Matrix discovery at
+  `<domain>` or `synapse.<domain>`), the sign-in card asks for a server address; otherwise Settings offers "Sign in to
+  another server" after a sign-out. The address is used as typed (a host name, or `https://` and a host name), with the
+  same browser sign-in and trust, and never zero-touch (B20). A server without browser sign-in is named as such. Calls
+  are not offered there. There is no deployment space there: rooms come only from invitations, and direct chats work as
+  everywhere.
 - **Restore:** the session is sealed in the Matrix process's private storage, and comes back without a sign-in when
   the process restarts. MAS's short-lived access tokens are refreshed by the SDK and resealed.
 - **Sign-out** ends the session at the server and wipes the session and the stores on the device.
@@ -67,8 +73,8 @@ clients work together on one account and in one room. No Element X code is used 
   edited, the sender's trust, and who has read it.
 - **Swipe right** on a message to reply to it.
 - **People** appear by the display name MAS gives them. The platform ends it with the deployment's name, the first
-  label of the server name; on the user's own server that word is dropped (core `DisplayName`). Map labels stay as ATAK
-  shows them.
+  label of the server name; on the user's own server that word is dropped (on the deployment's server only) (core
+  `DisplayName`). Map labels stay as ATAK shows them.
 - **Direct messages** start from New message (the server's user directory), from the Call button, or from a TAK
   contact on the map ([Messaging from the map](#messaging-from-the-map)). An existing direct chat is reused; a new
   one is encrypted.
@@ -175,7 +181,7 @@ Every message ODMatrix sends can carry where the sender was, as
 - **Element X readers** see one trailing line, `📍 <position>`, only after the sender has moved more than 100 m or 10
   minutes have passed since their last such line in that room.
 - **Rules:** off whenever ATAK hides the user's location; only in encrypted rooms whose joined members are all on the
-  deployment's homeserver; on by default where these rules allow it (B5), and switched per room by a pin in the
+  user's own homeserver; on by default where these rules allow it (B5), and switched per room by a pin in the
   composer, which also shows when the rules do not allow it. Photos, files and videos carry it too; voice messages and
   polls do not.
 
@@ -193,7 +199,7 @@ Points, routes and drawings travel through rooms as CoT.
   positions.
 - **Receive:** a card's "On map" puts the item on the map, only on the user's tap. ATAK's own CoT parser reads it.
   `CotRules` in `:core` decides first: types on an allow-list (points, drawings, routes), no tracks, senders on the
-  deployment's homeserver only (B7), a UID that never names the user's own marker, a TAK contact or an item another
+  user's own homeserver only (B7), a UID that never names the user's own marker, a TAK contact or an item another
   source placed, details on an allow-list, and at most 20 items a minute per sender. The item goes to ATAK's internal
   dispatcher only, never on to TAK Server, with "Shared by <name> (<Matrix ID>) over Matrix" at the head of its
   remarks.
@@ -217,7 +223,7 @@ Element X users who share their live location (MSC3489) in a room the user is in
 
 - One marker per person, at their newest location across rooms, labelled with their display name, with their Matrix
   ID in its remarks.
-- **Rules** (`LiveLocations` in `:core`): the sender is on the deployment's homeserver and is not the user; the share
+- **Rules** (`LiveLocations` in `:core`): the sender is on the user's own homeserver and is not the user; the share
   is live and its last location at most 10 minutes old; the location is a valid geo URI; a person who is already a TAK
   contact is left out; at most 100 markers, and one update per person every 5 seconds.
 - The marker's UID has an `odmatrix-live.` prefix, so it can never name a TAK contact or the user's own marker. It is

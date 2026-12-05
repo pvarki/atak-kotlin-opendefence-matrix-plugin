@@ -23,6 +23,7 @@ import fi.opendefence.atak.matrix.ipc.LiveShare
  */
 internal class LiveMarkers(
     private val context: Context,
+    private val deployment: () -> String?,
 ) {
     private val main = Handler(Looper.getMainLooper())
     private val shown = mutableSetOf<String>()
@@ -59,7 +60,7 @@ internal class LiveMarkers(
             if (server.isEmpty()) {
                 emptyList()
             } else {
-                LiveLocations.markers(shares.map(::share), me, server, takUsers(server), System.currentTimeMillis())
+                LiveLocations.markers(shares.map(::share), me, server, takUsers(deployment()), System.currentTimeMillis())
             }
         val now = markers.map { it.uid }.toSet()
         (shown - now).forEach {
@@ -75,14 +76,17 @@ internal class LiveMarkers(
         if (shown.isNotEmpty()) main.postDelayed(tick, TICK_MS)
     }
 
-    // TAK Server already tracks the user's TAK contacts: their Matrix ids.
-    private fun takUsers(server: String) =
-        Contacts
+    // TAK Server already tracks the user's TAK contacts: their Matrix ids, on the deployment's server name, not the
+    // signed-in user's (docs/decisions.md B20); none where no deployment is connected.
+    private fun takUsers(server: String?): Set<String> {
+        if (server == null) return emptySet()
+        return Contacts
             .getInstance()
             .allContacts
             .filterIsInstance<IndividualContact>()
             .mapNotNull { contact -> contact.name?.let { MatrixId.ofCallsign(it, server) } }
             .toSet()
+    }
 
     private fun share(s: LiveShare) = LiveLocations.Share(s.userId.orEmpty(), s.name.orEmpty(), s.startMs, s.timeoutMs, s.geoUri, s.fixMs)
 
