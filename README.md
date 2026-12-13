@@ -220,7 +220,7 @@ workflow, so "Run workflows from fork pull requests" stays off (Settings, Action
 | 5.8.0 (CIV) | 28     | Not yet  | –   |
 | 5.9.0 (CIV) | 28     | Not yet  | –   |
 
-Origin: template v1.4.2+261119 (f130fb0)
+Origin: template v1.5.0+261201 (973a240)
 
 ## Versioning
 
