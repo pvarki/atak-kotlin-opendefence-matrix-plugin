@@ -1,8 +1,6 @@
-// The plugin's user manual. Only its content is in this repo: formatting.typ, titlepage.svg and the fonts are the
-// ATAK SDK's manual template, which tpp-manual adds when it builds the PDF for a TPP submission (README.md, Release,
-// at the repo's root; docs/user_manual/README.md says how to write it).
-// preview.typ stands in for formatting.typ to check the manual without the SDK; it is not the shipped layout.
-// The SDK's template draws headings inline, so a heading that text follows needs a blank line after it.
+// The plugin's user manual. Only its content is in this repo: formatting.typ, the logo and the fonts are OpenDefence's
+// template in python-atak-tpp-preflight, which its tpp-manual action adds when the release builds the PDF into each
+// TPP zip (README.md, Release, at the repo's root; docs/user_manual/README.md says how to write it).
 // Bold marks the words on screen only.
 #import "formatting.typ": *
 
@@ -18,7 +16,7 @@
   )
 }
 
-// tpp-manual writes the plugin version and the ATAK line from the submitted zip into the two versions below.
+// tpp-manual writes the plugin version and the ATAK line from each zip into the two versions below.
 #show: userguide.with(
   plugin-name: "OD Matrix",
   plugin-version: "0.0.0",
