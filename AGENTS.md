@@ -41,7 +41,8 @@ file. Keep this file small.
   it in the same PR as any change a user sees. CI's `manual-preview` job compiles it with `preview.typ`, an SDK-free
   stand-in; `tpp-manual` (python-atak-tpp-preflight) builds the real PDF into the TPP zips (README, Release).
 - TPP zips: CI attaches `OpenDefenceMatrix-<version>-atak<line>.zip` for each line in `gradle/atak-lines.txt` to
-  the `v<version>` release, under the root folder `OpenDefenceMatrix/` that names the signed APK, plus
+  the `v<version>` release, under the root folder `OpenDefenceMatrix/` that names the signed APK, each with the user
+  manual, plus `OpenDefenceMatrix-<version>-usermanual.pdf` (the newest line's) and
   `OpenDefenceMatrix-<version>-sbom.cdx.json`. TPP builds the line the zip's `gradle.properties` names. The release
   stays a pre-release until `signed_build.yml` has checked each line's TPP-signed APK (README, Release).
 - Vulnerabilities: `vulnerabilities.yml`, daily. A finding in `app/gradle.lockfile` fails it; accept one only in
