@@ -142,22 +142,16 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
 3. Merge to `main`, with the version bumped ([Versioning](#versioning)). CI tags `v<version>`, writes the release
    notes and attaches one TPP submission per line, `OpenDefenceMatrix-<version>-atak<line>.zip`: `git archive` of the
    tag under one root folder, `OpenDefenceMatrix/`, with `atakVersion` set to the line, without the deny scanner's
-   probes (`.gitattributes`), plus `POINT_OF_CONTACT.txt` (contact@opendefence.fi). It also attaches
-   `OpenDefenceMatrix-<version>-sbom.cdx.json`, a CycloneDX list of the libraries the APK ships
+   probes (`.gitattributes`), plus `POINT_OF_CONTACT.txt` (contact@opendefence.fi) and the user manual. Before
+   uploading the zips, the `tpp-manual` action from python-atak-tpp-preflight builds the PDF from each zip's own
+   `docs/user_manual/` with OpenDefence's template and adds it as `app/src/main/assets/usermanual.pdf`
+   (`docs/user_manual/README.md`). The release also gets the newest line's PDF as
+   `OpenDefenceMatrix-<version>-usermanual.pdf`, so its manual opens without a zip; the lines share their features. It
+   also attaches `OpenDefenceMatrix-<version>-sbom.cdx.json`, a CycloneDX list of the libraries the APK ships
    (`app/gradle.lockfile`), and marks the release a pre-release: it has no signed APK yet. If the run warns that the
    version was already released, stop: the tag was not made by CI.
-4. The named TAK.gov account holder downloads each zip from the `v<version>` release, adds the user manual to it
-   with `tpp-manual` from python-atak-tpp-preflight (0.4.0 or later), and submits it to the Third-Party Pipeline:
-
-   ```sh
-   uv run tpp-manual --sdk <SDK folder> OpenDefenceMatrix-<version>-atak*.zip
-   ```
-
-   It builds the PDF from each zip's own `docs/user_manual/` with the SDK's manual template, which may not be
-   redistributed, and adds it as `app/src/main/assets/usermanual.pdf`; the submitted zips differ from the release's
-   by that one file (`docs/user_manual/README.md`). Keep the newest line's PDF also as a file of its own beside the
-   zips, `OpenDefenceMatrix-<version>-usermanual.pdf`, so a release's manual can be found without opening a zip; the
-   lines share their features. Before submitting, `tpp-check` (0.5.0 or later) on the checkout lists any POM trust
+4. The named TAK.gov account holder downloads each zip from the `v<version>` release and submits it to the
+   Third-Party Pipeline as it is. Before submitting, `tpp-check` (0.5.0 or later) on the checkout lists any POM trust
    line TPP would miss and the lines its Fortify scan reports as passwords.
 
    TPP builds each zip in devkit mode (AGENTS.md, Gotchas) and signs it. It names the APK after the root folder. It
