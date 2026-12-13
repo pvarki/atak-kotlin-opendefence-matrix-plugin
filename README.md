@@ -1,6 +1,6 @@
 # OpenDefence Matrix plugin (ODMatrix)
 
-An ATAK plugin, for the three newest ATAK lines ([ATAK lines](#atak-lines)), that puts Matrix chat beside the map, on
+An ATAK plugin, for the newest ATAK lines ([ATAK lines](#atak-lines)), that puts Matrix chat beside the map, on
 the same Matrix account the user has in Element X: rooms, direct messages, threads, voice messages, photos, files and
 video, polls, voice and video calls, location on messages, map items shared through rooms, and Element X users' live
 locations on the map. It is built for the OpenDefence platform, which runs TAK Server and a Matrix stack side by side,
@@ -77,7 +77,7 @@ Element X is a feature target only ([docs/licensing.md](docs/licensing.md)). The
 
 ## ATAK lines
 
-ODMatrix ships one APK per ATAK line (major.minor), every line from `main`: the three newest lines TAK.gov
+ODMatrix ships one APK per ATAK line (major.minor), every line from `main`: the newest lines TAK.gov
 publishes. `gradle/atak-lines.txt` is the one list of them, oldest first, with each line's SDK release and the sha256
 of its `main.jar` and takdev jar. The build reads its pins from there, CI bakes one TPP zip per line in the tag's list
 (`push_to_main.yml`), and `checkAtakLines`, part of `check` and the sdk-free job, fails while a line lacks its trust
@@ -85,7 +85,8 @@ lines or its sweep record, or a retired line leaves either behind. TPP builds th
 `gradle.properties` names, so each zip differs only by `atakVersion`. `main` names 5.8, the line a checkout builds
 by default. Code that only one line needs goes in `app/src/atak<major.minor>/kotlin` (AGENTS.md, Gotchas).
 
-When TAK.gov publishes a new line, add it and retire the oldest in one pull request, with a minor version bump.
+When TAK.gov publishes a new line, add it in one pull request, with a minor version bump. Retiring the oldest line is a
+separate decision and pull request.
 
 Add a line, with its SDK zip unpacked:
 
@@ -217,6 +218,7 @@ workflow, so "Run workflows from fork pull requests" stays off (Settings, Action
 | 5.6.0 (CIV) | 28     | Not yet  | –   |
 | 5.7.0 (CIV) | 28     | Not yet  | –   |
 | 5.8.0 (CIV) | 28     | Not yet  | –   |
+| 5.9.0 (CIV) | 28     | Not yet  | –   |
 
 Origin: template v1.4.2+261119 (f130fb0)
 
