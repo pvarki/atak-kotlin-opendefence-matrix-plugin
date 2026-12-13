@@ -12,6 +12,6 @@ jobs:
   signed:
     permissions:
       contents: write # remove a refused APK, attach SHA256SUMS, publish the release
-    uses: pvarki/python-atak-tpp-preflight/.github/workflows/signed_build.yml@dd0b2377b4ae816b265c99837e7aef02a6c6f06d # 0.7.1+261213
+    uses: pvarki/python-atak-tpp-preflight/.github/workflows/signed_build.yml@26a0ac364546ca7990957ee7ee369cde62b11406 # 0.8.0+261213
     with:
       tag: ${{ inputs.tag }}
