@@ -70,13 +70,13 @@ item says what happens and what to do. Observed on ATAK-CIV 5.6, 5.7 and 5.8.
   ATAK's process, whatever the APK bundles. Code in ATAK's process must not need a newer library than the oldest
   supported line ships; declare those libraries compileOnly.
 - **Signers differ by build.** Developer (SDK) ATAK is signed with the public SDK development key, and Play and TAK.gov
-  ATAK with the production key. A plugin service that checks its caller's signer needs the right pin per build type,
-  and debug builds load only in developer ATAK. A refusal crosses the binder as `SecurityException`, which the calling
-  side must catch, or ATAK crashes. TAK.gov's ATAK-CIV 5.6.0.24, 5.7.0.17 and 5.8.0.10 (civSmall release) each carry
-  one signer, `O=ATAK Development Group`, SHA-256
-  `94cf4bac08acfd8a90ddfce88f5772215ae0639833d5dd8bfe3fd6819c8961da`, the same key as Play's 5.6.0.12, with no
-  rotation lineage (`apksigner verify --print-certs` and `apksigner lineage`, 2026-11-19). Pin that digest for release
-  builds, never the SDK development key.
+  ATAK with the production key. A plugin service that checks its caller's signer needs the right pin per build type, and
+  debug builds load only in developer ATAK. A refusal crosses the binder as `SecurityException`, which the calling side
+  must catch, or ATAK crashes. TAK.gov's ATAK-CIV 5.6.0.24, 5.7.0.17 and 5.8.0.10 (2026-11-19) and 5.7.0.18, 5.8.0.12
+  and 5.9.0.4 (2026-12-13), civSmall release, each carry one signer, `O=ATAK Development Group`, SHA-256
+  `94cf4bac08acfd8a90ddfce88f5772215ae0639833d5dd8bfe3fd6819c8961da`, the same key as Play's 5.6.0.12, with no rotation
+  lineage (`apksigner verify --print-certs` and `apksigner lineage`); 5.9.0.4 is signed with v2 and v3 only, no longer
+  v1. Pin that digest for release builds, never the SDK development key.
 - **TPP's APKs do not load in developer ATAK.** They carry TPP's signature, which developer ATAK does not accept, so
   test a release APK on Play or TAK.gov ATAK, and a debug APK on developer ATAK. Other TAK.gov-signed plugins, such as
   Data Sync, do not load there either: test what needs one (sending a mission to a Data Sync feed) with TAK.gov-signed
