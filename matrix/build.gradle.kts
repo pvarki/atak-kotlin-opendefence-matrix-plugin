@@ -40,9 +40,9 @@ android {
         // The ATAK signers CallerGate admits, as SHA-256. Debug: the SDK's development key, which signs developer ATAK
         // and is public, so debug builds belong on test handsets only. Release: the production ATAK-CIV key
         // ("O=ATAK Development Group"), read from the Google Play build 5.6.0.12 with `apksigner verify --print-certs`.
-        // TAK.gov's ATAK-CIV 5.6.0.24, 5.7.0.17 and 5.8.0.10 (civSmall release) carry the same single signer, with
-        // valid v1, v2 and v3 signatures and no key rotation (2026-11-19). An ATAK signed by any other key is refused
-        // (fails closed).
+        // TAK.gov's ATAK-CIV civSmall release APKs 5.6.0.24, 5.7.0.17 and 5.8.0.10 (2026-11-19) and 5.7.0.18, 5.8.0.12
+        // and 5.9.0.4 (2026-12-13) carry the same single signer, with valid v2 and v3 signatures (and v1, but for
+        // 5.9.0.4) and no key rotation. An ATAK signed by any other key is refused (fails closed).
         debug {
             buildConfigField(
                 "String",
