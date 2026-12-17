@@ -104,12 +104,17 @@ android/database/Cursor.moveToFirst
 android/graphics/Bitmap
 android/graphics/Bitmap.CREATOR
 android/graphics/Bitmap.getByteCount
+android/graphics/Insets
+android/graphics/Insets.bottom
 android/graphics/Matrix
 android/graphics/Matrix.<init>
 android/graphics/Matrix.getValues
 android/graphics/Matrix.postScale
 android/graphics/Matrix.postTranslate
 android/graphics/Matrix.setScale
+android/graphics/Rect
+android/graphics/Rect.<init>
+android/graphics/Rect.bottom
 android/graphics/SurfaceTexture
 android/graphics/drawable/ClipDrawable
 android/graphics/drawable/ClipDrawable.<init>
@@ -362,6 +367,7 @@ android/view/ViewGroup.getChildAt
 android/view/ViewGroup.getChildCount
 android/view/ViewGroup.getHeight
 android/view/ViewGroup.getWidth
+android/view/ViewGroup.offsetDescendantRectToMyCoords
 android/view/ViewParent
 android/view/ViewParent.requestDisallowInterceptTouchEvent
 android/view/ViewPropertyAnimator
@@ -381,6 +387,7 @@ android/view/Window.setBackgroundDrawable
 android/view/WindowInsets
 android/view/WindowInsets$Type
 android/view/WindowInsets$Type.ime
+android/view/WindowInsets.getInsets
 android/view/WindowInsets.isVisible
 android/view/inputmethod/InputMethodManager
 android/view/inputmethod/InputMethodManager.hideSoftInputFromWindow
@@ -435,7 +442,13 @@ android/widget/FrameLayout.getChildAt
 android/widget/FrameLayout.getContext
 android/widget/FrameLayout.getHeight
 android/widget/FrameLayout.getMeasuredHeight
+android/widget/FrameLayout.getPaddingBottom
+android/widget/FrameLayout.getPaddingLeft
+android/widget/FrameLayout.getPaddingRight
+android/widget/FrameLayout.getPaddingTop
 android/widget/FrameLayout.getParent
+android/widget/FrameLayout.getRootView
+android/widget/FrameLayout.getRootWindowInsets
 android/widget/FrameLayout.getViewTreeObserver
 android/widget/FrameLayout.getWidth
 android/widget/FrameLayout.getWindowToken
@@ -445,6 +458,7 @@ android/widget/FrameLayout.performClick
 android/widget/FrameLayout.removeAllViews
 android/widget/FrameLayout.removeOnAttachStateChangeListener
 android/widget/FrameLayout.setBackgroundColor
+android/widget/FrameLayout.setPadding
 android/widget/ImageButton
 android/widget/ImageButton.<init>
 android/widget/ImageButton.getContext

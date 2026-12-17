@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
@@ -209,7 +210,10 @@ class MatrixPlugin(
 
     private val layoutChanged =
         object : ViewTreeObserver.OnGlobalLayoutListener {
-            override fun onGlobalLayout() = checkFit()
+            override fun onGlobalLayout() {
+                clearKeyboard()
+                checkFit()
+            }
         }
 
     private val attachChanged =
@@ -851,7 +855,7 @@ class MatrixPlugin(
         } else if (height != shownHeight) {
             resized = true
         }
-        if (resized || reopening || paneSteps >= PaneFit.CAP) return
+        if (resized || reopening || paneSteps >= PaneFit.CAP || root.paddingBottom > 0) return
         if (roomWithMessages() || overflows(root)) reopenAt(PaneFit.CAP)
     }
 
@@ -900,6 +904,21 @@ class MatrixPlugin(
             reopening = false
             refocus = null
         }
+    }
+
+    // With the keyboard up, ATAK pans its whole window until the text field shows, and at 72% that takes the pane's top,
+    // with ATAK's handle that closes the pane, off the screen. Instead the pane's screen ends where the keyboard starts:
+    // the field shows already, ATAK pans nothing, and the handle, the screen's header and the map stay (docs/ux.md,
+    // UX-2). While it does, the pane does not grow (checkFit). Below Android 11 nothing tells where the keyboard is, so
+    // there ATAK still pans.
+    private fun clearKeyboard() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || !root.isAttachedToWindow) return
+        val window = root.rootView as? ViewGroup ?: return
+        val keyboard = root.rootWindowInsets?.getInsets(WindowInsets.Type.ime())?.bottom ?: 0
+        val box = Rect(0, 0, root.width, root.height)
+        window.offsetDescendantRectToMyCoords(root, box)
+        val under = if (keyboard > 0) (box.bottom - (window.height - keyboard)).coerceAtLeast(0) else 0
+        if (root.paddingBottom != under) root.setPadding(root.paddingLeft, root.paddingTop, root.paddingRight, under)
     }
 
     // Below Android 11 nothing tells whether the keyboard is up, so there it is taken as down.
