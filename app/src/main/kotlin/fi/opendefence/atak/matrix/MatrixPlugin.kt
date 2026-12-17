@@ -6,12 +6,14 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.AbsListView
@@ -885,12 +887,13 @@ class MatrixPlugin(
     }
 
     // Closing the pane takes the focus from the text field the user is typing in, and with it the keyboard: the field
-    // gets both back once the reopened pane has been laid out.
+    // gets both back once the reopened pane has been laid out. A field that only holds the focus, with the keyboard down,
+    // gets nothing back, so a room that grows as it opens does not raise the keyboard.
     private fun reopenAt(steps: Int) {
         val now = pane ?: return
         // Only a pane ATAK shows can close and call back: one it has yet to show would leave reopening set.
         if (ui?.isPaneVisible(now) != true) return
-        refocus = root.findFocus()?.takeIf { it is EditText }
+        refocus = root.findFocus()?.takeIf { it is EditText && keyboardUp(it) }
         reopenSteps = steps
         reopening = true
         ui?.closePane(now) ?: run {
@@ -898,6 +901,10 @@ class MatrixPlugin(
             refocus = null
         }
     }
+
+    // Below Android 11 nothing tells whether the keyboard is up, so there it is taken as down.
+    private fun keyboardUp(view: View): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && view.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true
 
     private fun restoreFocus() {
         val field = refocus ?: return
