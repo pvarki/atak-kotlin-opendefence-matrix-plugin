@@ -368,6 +368,7 @@ android/view/ViewPropertyAnimator
 android/view/ViewPropertyAnimator.setDuration
 android/view/ViewPropertyAnimator.start
 android/view/ViewPropertyAnimator.translationX
+android/view/ViewPropertyAnimator.withEndAction
 android/view/ViewTreeObserver
 android/view/ViewTreeObserver$OnGlobalLayoutListener
 android/view/ViewTreeObserver$OnWindowFocusChangeListener
@@ -426,6 +427,7 @@ android/widget/FrameLayout
 android/widget/FrameLayout$LayoutParams
 android/widget/FrameLayout$LayoutParams.<init>
 android/widget/FrameLayout$LayoutParams.gravity
+android/widget/FrameLayout.<init>
 android/widget/FrameLayout.addOnAttachStateChangeListener
 android/widget/FrameLayout.addView
 android/widget/FrameLayout.findFocus
@@ -439,6 +441,7 @@ android/widget/FrameLayout.getWidth
 android/widget/FrameLayout.getWindowToken
 android/widget/FrameLayout.isAttachedToWindow
 android/widget/FrameLayout.measure
+android/widget/FrameLayout.performClick
 android/widget/FrameLayout.removeAllViews
 android/widget/FrameLayout.removeOnAttachStateChangeListener
 android/widget/FrameLayout.setBackgroundColor

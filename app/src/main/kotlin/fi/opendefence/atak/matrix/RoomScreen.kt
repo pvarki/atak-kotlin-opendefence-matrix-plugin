@@ -49,7 +49,12 @@ internal class RoomScreen(
     me: () -> String,
     back: () -> Unit,
 ) {
-    val view: View = PluginLayoutInflater.inflate(context, R.layout.room, null)
+    // A swipe from the left edge does what the back button does (EdgeBack).
+    val view: View =
+        EdgeBack(context).apply {
+            addView(PluginLayoutInflater.inflate(context, R.layout.room, null), MATCH, MATCH)
+            onBack = { if (threadRoot != null) leaveThread() else back() }
+        }
     private val title: TextView = view.findViewById(R.id.title)
     private val callBar: View = view.findViewById(R.id.call_bar)
     private val callBarText: TextView = view.findViewById(R.id.call_bar_text)
