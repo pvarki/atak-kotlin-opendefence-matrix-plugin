@@ -14,13 +14,19 @@ class PaneFitTest {
 
     @Test
     fun takesExactlyWhatTheScreenNeeds() {
-        assertEquals(10, PaneFit.steps(400, 2000))
+        assertEquals(30, PaneFit.steps(1200, 2000))
     }
 
     @Test
     fun roundsUpToAWholeStep() {
-        assertEquals(11, PaneFit.steps(401, 2000))
-        assertEquals(1, PaneFit.steps(1, 2000))
+        assertEquals(31, PaneFit.steps(1201, 2000))
+    }
+
+    @Test
+    fun neverTakesLessThanHalf() {
+        assertEquals(25, PaneFit.steps(1, 2000))
+        assertEquals(25, PaneFit.steps(796, 2104))
+        assertEquals(25, PaneFit.steps(1000, 2000))
     }
 
     @Test
