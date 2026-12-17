@@ -135,6 +135,9 @@ internal class RoomScreen(
     /** Whether the room or thread just opened is still waiting for its first messages (the pane's fit reads it). */
     var waiting = false
         private set
+
+    /** Whether the room or thread shows any message: upright, the pane then takes its most (docs/ux.md, UX-2). */
+    val hasMessages: Boolean get() = adapter.items.isNotEmpty()
     private var loading = false
     private var lastRead: String? = null
     private var replyTo: MessageItem? = null

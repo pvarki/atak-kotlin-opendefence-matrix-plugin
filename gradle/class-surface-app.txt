@@ -335,6 +335,7 @@ android/view/View.canScrollVertically
 android/view/View.findViewById
 android/view/View.getBottom
 android/view/View.getContext
+android/view/View.getHeight
 android/view/View.getTop
 android/view/View.getViewTreeObserver
 android/view/View.getVisibility
@@ -639,6 +640,7 @@ com/atakmap/android/maps/MapView.getDeviceUid
 com/atakmap/android/maps/MapView.getHeight
 com/atakmap/android/maps/MapView.getMapView
 com/atakmap/android/maps/MapView.getRootGroup
+com/atakmap/android/maps/MapView.getRootView
 com/atakmap/android/maps/MapView.getSelfMarker
 com/atakmap/android/maps/MapView.getViewTreeObserver
 com/atakmap/android/maps/MapView.getWidth
