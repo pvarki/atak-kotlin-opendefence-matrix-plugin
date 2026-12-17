@@ -426,6 +426,8 @@
             android:contentDescription="@string/position_on"
             android:src="@drawable/ic_pin" />
 
+        <!-- Its height is its padding, not a minHeight: ATAK pans its window for the keyboard only as far as the line
+             being typed and the field's padding, so space a minHeight adds under the text stays under the keyboard. -->
         <EditText
             android:id="@+id/text"
             android:layout_width="0dp"
@@ -437,9 +439,10 @@
             android:importantForAutofill="no"
             android:inputType="textCapSentences|textMultiLine"
             android:maxLines="4"
-            android:minHeight="38dp"
             android:paddingStart="14dp"
+            android:paddingTop="10dp"
             android:paddingEnd="14dp"
+            android:paddingBottom="10dp"
             android:textColor="@color/text"
             android:textColorHint="@color/muted"
             android:textSize="15sp" />
