@@ -24,19 +24,19 @@ class PaneFitTest {
     }
 
     @Test
-    fun neverTakesMoreThanHalf() {
-        assertEquals(25, PaneFit.steps(1000, 2000))
-        assertEquals(25, PaneFit.steps(1999, 2000))
+    fun neverTakesMoreThanTheCap() {
+        assertEquals(36, PaneFit.steps(1440, 2000))
+        assertEquals(36, PaneFit.steps(1999, 2000))
     }
 
     @Test
     fun doesNotOverflowOnAHugeNeed() {
-        assertEquals(25, PaneFit.steps(Int.MAX_VALUE, 1))
+        assertEquals(36, PaneFit.steps(Int.MAX_VALUE, 1))
     }
 
     @Test
     fun sharesTheRoomInFiftieths() {
-        assertEquals(0.5, PaneFit.share(25))
+        assertEquals(0.72, PaneFit.share(36))
         assertEquals(0.2, PaneFit.share(10))
     }
 }

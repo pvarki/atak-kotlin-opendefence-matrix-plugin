@@ -777,11 +777,11 @@ class MatrixPlugin(
             openRoom(offered)
         }
 
-    // Upright, the chat takes what its screen needs, at most half of the room ATAK splits between the map and its panes
-    // (docs/ux.md, UX-2). It opens fitted. ATAK reads a pane's size once, so when its screen needs more while it is open,
-    // it reopens at half, once; it shrinks only when next opened. On its side, ATAK puts it beside the map at half the
-    // width. Back from a photo or video, ATAK has closed the chat pane while the MapView still has the photo pane's size,
-    // so it comes back at the steps it had, not fitted again (refit).
+    // Upright, the chat takes what its screen needs, at most PaneFit.CAP of the room ATAK splits between the map and its
+    // panes (docs/ux.md, UX-2). It opens fitted. ATAK reads a pane's size once, so when its screen needs more while it is
+    // open, it reopens at the most, once; it shrinks only when next opened. On its side, ATAK puts it beside the map at
+    // half the width. Back from a photo or video, ATAK has closed the chat pane while the MapView still has the photo
+    // pane's size, so it comes back at the steps it had, not fitted again (refit).
     private fun showPane(refit: Boolean = true) {
         val host = ui ?: return
         // A growth is under way, from closePane to the taller pane's reopening: the old pane is held until ATAK's posted
@@ -813,7 +813,7 @@ class MatrixPlugin(
     // The steps the current screen needs, measured before ATAK has the view. The MapView is the room ATAK splits only while
     // no pane of ours is open, which is when this runs. While root still has a parent, ATAK holds it in the fragment of the
     // pane last shown, and another pane's fragment cannot take it: the steps last shown, so the same pane is shown again.
-    // A room whose messages are still on their way takes half, as a room with history needs, rather than opening at its
+    // A room whose messages are still on their way takes the most, as a room with history needs, rather than opening at its
     // header and composer and growing a moment later.
     private fun fit(): Int {
         if (root.parent != null) return paneSteps
@@ -822,7 +822,7 @@ class MatrixPlugin(
         if (root.getChildAt(0) === room.view && room.waiting) return PaneFit.CAP
         root.measure(
             View.MeasureSpec.makeMeasureSpec(map.width, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(map.height / 2, View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(map.height * PaneFit.CAP / PaneFit.STEPS, View.MeasureSpec.AT_MOST),
         )
         return PaneFit.steps(root.measuredHeight, map.height)
     }
