@@ -140,7 +140,7 @@ returns. The timeline stays readable.
 ## Voice messages
 
 - **Record:** the send button is the microphone while there is nothing to send. Press and hold to record, release to
-  send, slide left to cancel; a short tap says how. Recording uses ATAK's microphone permission and runs only while
+  send, slide left to cancel; a press under 1.5 s sends nothing and says how. Recording uses ATAK's microphone permission and runs only while
   the button is held, under Android's microphone indicator. Ogg/Opus (AAC on Android 9, which has no Opus encoder),
   with a waveform for Element X.
 - **Play:** a play button, progress and length; one message plays at a time. The Matrix process decrypts and hands
