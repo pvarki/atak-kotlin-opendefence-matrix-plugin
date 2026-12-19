@@ -26,7 +26,7 @@ import java.util.concurrent.Executors
  * batch.
  */
 internal object Rooms {
-    // ponytail: one page of the 200 most recent rooms; add paging when a deployment has more
+    // One page: the 200 most recent rooms.
     private const val PAGE = 200u
     private const val PREVIEW = 140
 

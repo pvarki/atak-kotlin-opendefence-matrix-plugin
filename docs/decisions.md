@@ -1,6 +1,6 @@
 # Decisions
 
-The design decisions that shape ODMatrix, numbered B1 to B19; code comments cite them by number. Each says what was
+The design decisions that shape ODMatrix, numbered B1 to B20; code comments cite them by number. Each says what was
 decided, why, and what was not chosen. A change to any of them is a change to this file, reviewed like code.
 
 ## B1. Matrix runs on the device, in the plugin's own process
@@ -17,16 +17,16 @@ end-to-end encryption.
 
 Everyday tactical chat beside the map, on the same account as Element X: rooms, direct messages, text, reactions,
 threads, voice messages, images, files, end-to-end encryption, calls, and making and running rooms in the deployment's
-space. Later releases added polls, video, live locations and map overlays ([features.md](features.md)).
+space. It also covers polls, video, live locations and map overlays ([features.md](features.md)).
 
 **Stays in Element X:** spaces themselves, rooms outside the deployment's space, and account, device and security
 settings beyond ODMatrix's own.
 
 ## B3. Sign-in
 
-The browser sign-in through MAS and Keycloak (one or two taps) first, then zero-touch sign-in with the TAK certificate
-where the platform supports it ([security/zero-touch-sign-in.md](security/zero-touch-sign-in.md)). The browser stays as
-the fallback.
+Zero-touch sign-in with the TAK certificate where the platform supports it
+([security/zero-touch-sign-in.md](security/zero-touch-sign-in.md)), and the browser sign-in through MAS and Keycloak
+(one or two taps) everywhere else. The browser sign-in is also the fallback when zero-touch sign-in fails.
 
 **Not chosen:** handing the TAK key to the Matrix process, which would move the key out of ATAK's process; or a Matrix
 token in the data package, whose link can be replayed.
@@ -63,9 +63,9 @@ ODMatrix's own event content uses the `fi.opendefence.*` namespace (`fi.opendefe
 
 ## B9. No AGPL code
 
-ODMatrix contains no AGPL code: Element X, Compound and Element Call are AGPL-3.0, so Element X is a feature target
-only, and Element Call is served by the platform, never bundled ([licensing.md](licensing.md)). ODMatrix's own licence
-is not decided yet.
+ODMatrix contains no AGPL code. Element X, Compound and Element Call are AGPL-3.0: ODMatrix offers features similar
+to Element X's, and the platform serves Element Call, which is never bundled ([licensing.md](licensing.md)). ODMatrix's own licence
+is the Mozilla Public License 2.0 ([LICENSE](../LICENSE)).
 
 ## B10. Calls in ODMatrix
 
@@ -73,10 +73,10 @@ Calls are made in ODMatrix itself, not handed off to Element X. The engine is B1
 
 ## B11. Every ATAK line, from one source tree
 
-ODMatrix is built for the ATAK lines in `gradle/atak-lines.txt`, 5.6 (the line Google Play ships), 5.7 and 5.8, every
-line from `main`: `atakVersion` picks the line. Code uses the API every line shares; code that only one line needs goes
-in `app/src/atak<major.minor>/kotlin`. Each line is its own build and TPP submission, made from the same release tag
-(README, Release).
+ODMatrix is built for the ATAK lines in `gradle/atak-lines.txt`: 5.6 (the line Google Play ships) and the newer lines
+listed there, every line from `main`. `atakVersion` picks the line. Code uses the API every line shares; code that only
+one line needs goes in `app/src/atak<major.minor>/kotlin`. Each line is its own build and TPP submission, made from the
+same release tag (README, Release).
 
 **Not chosen:** a branch per line, which needs a merge and a tag per line for every release.
 
@@ -89,9 +89,9 @@ ATAK ships out of the APK exempts only the exact coordinates `:matrix` bundles. 
 ## B13. TLS trust for Matrix traffic
 
 The Matrix process pins the ISRG roots, which ship in the APK, and never uses the Android system store. A deployment
-not on Let's Encrypt would deliver its CA as a preference in the data package ([platform.md](platform.md), P7); ATAK's
-side reads that public preference and hands it to the Matrix process without touching ATAK's trust store. Reading the
-preference is not built yet.
+not on Let's Encrypt would deliver its CA as a preference in the data package ([platform.md](platform.md), P7). ATAK's
+side would read that public preference and hand it to the Matrix process without touching ATAK's trust store. That
+reading is not built.
 
 **Why:** the SDK's default verifier needs native platform glue that is not published on Maven Central, and pinning is
 stricter anyway.

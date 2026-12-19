@@ -61,7 +61,7 @@
     <string name="cot_other_server">Karttakohteita tuodaan vain tämän palvelimen käyttäjiltä.</string>
     <string name="cot_rate">Liikaa karttakohteita tältä henkilöltä. Yritä minuutin päästä uudelleen.</string>
     <string name="action_thread">Vastaa ketjussa</string>
-    <string name="thread_title">Ketju · %1$s</string>
+    <string name="thread_title">Ketju: %1$s</string>
     <string name="thread_hint">Vastaa ketjussa</string>
     <plurals name="members">
         <item quantity="one">%1$d jäsen</item>
@@ -100,7 +100,7 @@
     <string name="info_invite">Kutsu jäseniä</string>
     <string name="info_unlink">Poista tilasta %1$s</string>
     <string name="info_leave">Poistu huoneesta</string>
-    <string name="info_members">Jäsenet · %1$d</string>
+    <string name="info_members">Jäsenet: %1$d</string>
     <string name="info_failed">Toiminto ei onnistunut: palvelin kieltäytyi tai yhteys katkesi.</string>
     <string name="info_bad_name">Huoneen nimi on yksi rivi, 1–100 merkkiä.</string>
     <string name="role_admin">Ylläpitäjä</string>
@@ -154,8 +154,8 @@
     <string name="kind_call">Puhelu</string>
     <string name="kind_poll">Kysely: %1$s</string>
     <plurals name="overlay_confirm">
-        <item quantity="one">%1$s käyttäjältä %2$s: %3$s, %4$d paikka. Lisätäänkö se tälle kartalle peitteeksi? Se jää tälle laitteelle; mitään ei lähetetä.</item>
-        <item quantity="other">%1$s käyttäjältä %2$s: %3$s, %4$d paikkaa. Lisätäänkö se tälle kartalle peitteeksi? Se jää tälle laitteelle; mitään ei lähetetä.</item>
+        <item quantity="one">%1$s käyttäjältä %2$s: %3$s, %4$d paikka. Lisätäänkö se tälle kartalle peitteeksi? Se jää tälle laitteelle. Mitään ei lähetetä.</item>
+        <item quantity="other">%1$s käyttäjältä %2$s: %3$s, %4$d paikkaa. Lisätäänkö se tälle kartalle peitteeksi? Se jää tälle laitteelle. Mitään ei lähetetä.</item>
     </plurals>
     <string name="overlay_add">Lisää kartalle</string>
     <string name="overlay_added">Lisätty peitteisiin: %1$s</string>
@@ -168,7 +168,7 @@
     <string name="overlay_bad_entry">%1$s sisältää muita kuin KML- ja kuvatiedostoja, joten sitä ei lisätä.</string>
     <string name="overlay_no_kml">%1$s ei sisällä KML:ää.</string>
     <string name="video_from">Video käyttäjältä %1$s</string>
-    <string name="video_line">▶ Video · %1$s</string>
+    <string name="video_line">▶ Video %1$s</string>
     <string name="video_time">%1$s / %2$s</string>
     <string name="video_loading">Haetaan videota…</string>
     <string name="video_failed">Videota ei voitu toistaa</string>
@@ -187,13 +187,13 @@
         <item quantity="other">%1$d ääntä</item>
     </plurals>
     <plurals name="poll_final">
-        <item quantity="one">Lopputulos · %1$d ääni</item>
-        <item quantity="other">Lopputulos · %1$d ääntä</item>
+        <item quantity="one">Lopputulos: %1$d ääni</item>
+        <item quantity="other">Lopputulos: %1$d ääntä</item>
     </plurals>
     <string name="call_you">Sinä</string>
-    <string name="call_started_voice">%1$s aloitti äänipuhelun · %2$s</string>
-    <string name="call_started_video">%1$s aloitti videopuhelun · %2$s</string>
-    <string name="call_declined">Puhelu hylätty · %1$s</string>
+    <string name="call_started_voice">%1$s aloitti äänipuhelun klo %2$s</string>
+    <string name="call_started_video">%1$s aloitti videopuhelun klo %2$s</string>
+    <string name="call_declined">Puhelu hylätty klo %1$s</string>
     <string name="live_from">Sijainnin jakanut Matrixissa %1$s</string>
     <string name="calls_title">Puhelut</string>
     <string name="calls_ring">Puhelut soivat tässä puhelimessa</string>
@@ -202,8 +202,8 @@
     <string name="action_allow">Salli</string>
     <string name="call_join">Liity</string>
     <plurals name="in_call">
-        <item quantity="one">Puhelu käynnissä · %1$d henkilö</item>
-        <item quantity="other">Puhelu käynnissä · %1$d henkilöä</item>
+        <item quantity="one">Puhelu käynnissä: %1$d henkilö</item>
+        <item quantity="other">Puhelu käynnissä: %1$d henkilöä</item>
     </plurals>
     <string name="action_cancel">Peruuta</string>
     <string name="action_save">Tallenna</string>
@@ -245,7 +245,7 @@
     <string name="editing">Muokkaat viestiäsi</string>
     <string name="voice_record">Pidä painettuna äänittääksesi ääniviestin</string>
     <string name="voice_hint">Pidä mikrofonia painettuna äänittääksesi ja päästä irti lähettääksesi.</string>
-    <string name="voice_recording">%1$s · peru liu\'uttamalla vasemmalle</string>
+    <string name="voice_recording">%1$s, peru liu\'uttamalla vasemmalle</string>
     <string name="voice_no_mic">Mikrofoni ei ole ATAKin käytettävissä.</string>
     <string name="voice_play">Toista ääniviesti</string>
     <string name="voice_pause">Keskeytä ääniviesti</string>
@@ -266,9 +266,9 @@
     <string name="attach_unreadable">Tiedostoa ei voitu lukea. Valitse se uudelleen.</string>
     <string name="sending_original">Lähetetään alkuperäinen koko</string>
     <string name="image_from">Kuva käyttäjältä %1$s</string>
-    <string name="image_where">%1$s · %2$s</string>
+    <string name="image_where">%1$s, %2$s</string>
     <string name="image_failed">Kuvaa ei voitu näyttää</string>
-    <string name="file_size">%1$s · %2$s</string>
+    <string name="file_size">%1$s, %2$s</string>
     <string name="file_fetching">Haetaan %1$s…</string>
     <string name="file_failed">Tiedostoa %1$s ei voitu hakea</string>
     <string name="react_with">Reagoi: %1$s</string>
@@ -282,7 +282,7 @@
     <string name="kind_file">Tiedosto: %1$s</string>
     <string name="kind_elsewhere">Avaa Element X nähdäksesi tämän viestin</string>
 
-    <!-- ATAK's Settings > Tool Preferences > OD Matrix Preferences (MatrixPreferences). -->
+    <!-- ATAK Settings > Tool Preferences > Specific Tool Preferences > OD Matrix Preferences (MatrixPreferences). -->
     <string name="prefs_title">OD Matrix -asetukset</string>
     <string name="prefs_summary">Ilmoitukset, keskustelujen järjestys, tili ja käyttöohje</string>
     <string name="prefs_chats">Keskustelut</string>

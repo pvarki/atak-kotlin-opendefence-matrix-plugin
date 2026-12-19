@@ -125,7 +125,7 @@ internal class MatrixLink(
 
             override fun onServiceDisconnected(name: ComponentName) {
                 service = null
-                report(FAILED, "", "The Matrix service stopped; ATAK reconnects it")
+                report(FAILED, "", "The Matrix service stopped. ATAK reconnects it.")
             }
         }
 
@@ -152,7 +152,7 @@ internal class MatrixLink(
         serverName: String,
         open: (String) -> Unit,
     ) = call {
-        val url = connected().beginSignIn(serverName, null) // the deployment CA arrives with P7 (docs/decisions.md B13)
+        val url = connected().beginSignIn(serverName, null) // no extra CA: only the pinned ISRG roots (docs/decisions.md B13)
         if (url.isNotEmpty()) {
             main.post(
                 object : Runnable {

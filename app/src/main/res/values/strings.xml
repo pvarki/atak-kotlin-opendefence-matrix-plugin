@@ -62,7 +62,7 @@
     <string name="cot_other_server">Map items come in only from people on this server.</string>
     <string name="cot_rate">Too many map items from this person. Try again in a minute.</string>
     <string name="action_thread">Reply in thread</string>
-    <string name="thread_title">Thread · %1$s</string>
+    <string name="thread_title">Thread: %1$s</string>
     <string name="thread_hint">Reply in thread</string>
     <plurals name="members">
         <item quantity="one">%1$d member</item>
@@ -101,7 +101,7 @@
     <string name="info_invite">Invite people</string>
     <string name="info_unlink">Remove from %1$s</string>
     <string name="info_leave">Leave room</string>
-    <string name="info_members">Members · %1$d</string>
+    <string name="info_members">Members: %1$d</string>
     <string name="info_failed">That did not go through: the server refused it, or the connection failed.</string>
     <string name="info_bad_name">A room name is one line of 1 to 100 characters.</string>
     <string name="role_admin">Admin</string>
@@ -156,8 +156,8 @@
     <string name="kind_call">Call</string>
     <string name="kind_poll">Poll: %1$s</string>
     <plurals name="overlay_confirm">
-        <item quantity="one">%1$s from %2$s: %3$s, %4$d place. Add it to this map as an overlay? It stays on this device; nothing is sent.</item>
-        <item quantity="other">%1$s from %2$s: %3$s, %4$d places. Add it to this map as an overlay? It stays on this device; nothing is sent.</item>
+        <item quantity="one">%1$s from %2$s: %3$s, %4$d place. Add it to this map as an overlay? It stays on this device. Nothing is sent.</item>
+        <item quantity="other">%1$s from %2$s: %3$s, %4$d places. Add it to this map as an overlay? It stays on this device. Nothing is sent.</item>
     </plurals>
     <string name="overlay_add">Add to map</string>
     <string name="overlay_added">Added to Overlays: %1$s</string>
@@ -170,7 +170,7 @@
     <string name="overlay_bad_entry">%1$s holds files other than KML and images, so it is not added.</string>
     <string name="overlay_no_kml">%1$s holds no KML.</string>
     <string name="video_from">Video from %1$s</string>
-    <string name="video_line">▶ Video · %1$s</string>
+    <string name="video_line">▶ Video %1$s</string>
     <string name="video_time">%1$s / %2$s</string>
     <string name="video_loading">Fetching the video…</string>
     <string name="video_failed">This video could not play</string>
@@ -189,13 +189,13 @@
         <item quantity="other">%1$d votes</item>
     </plurals>
     <plurals name="poll_final">
-        <item quantity="one">Final result · %1$d vote</item>
-        <item quantity="other">Final result · %1$d votes</item>
+        <item quantity="one">Final result: %1$d vote</item>
+        <item quantity="other">Final result: %1$d votes</item>
     </plurals>
     <string name="call_you">You</string>
-    <string name="call_started_voice">%1$s started a voice call · %2$s</string>
-    <string name="call_started_video">%1$s started a video call · %2$s</string>
-    <string name="call_declined">Call declined · %1$s</string>
+    <string name="call_started_voice">%1$s started a voice call at %2$s</string>
+    <string name="call_started_video">%1$s started a video call at %2$s</string>
+    <string name="call_declined">Call declined at %1$s</string>
     <string name="live_from">Live location shared in Matrix by %1$s</string>
     <string name="calls_title">Calls</string>
     <string name="calls_ring">Calls ring on this phone</string>
@@ -204,8 +204,8 @@
     <string name="action_allow">Allow</string>
     <string name="call_join">Join</string>
     <plurals name="in_call">
-        <item quantity="one">Call in progress · %1$d person</item>
-        <item quantity="other">Call in progress · %1$d people</item>
+        <item quantity="one">Call in progress: %1$d person</item>
+        <item quantity="other">Call in progress: %1$d people</item>
     </plurals>
     <string name="action_cancel">Cancel</string>
     <string name="action_save">Save</string>
@@ -247,7 +247,7 @@
     <string name="editing">Editing your message</string>
     <string name="voice_record">Hold to record a voice message</string>
     <string name="voice_hint">Hold the microphone to record, and let go to send.</string>
-    <string name="voice_recording">%1$s · slide left to cancel</string>
+    <string name="voice_recording">%1$s, slide left to cancel</string>
     <string name="voice_no_mic">The microphone is not available to ATAK.</string>
     <string name="voice_play">Play the voice message</string>
     <string name="voice_pause">Pause the voice message</string>
@@ -268,9 +268,9 @@
     <string name="attach_unreadable">Could not read that. Try picking it again.</string>
     <string name="sending_original">Sending the original size</string>
     <string name="image_from">Photo from %1$s</string>
-    <string name="image_where">%1$s · %2$s</string>
+    <string name="image_where">%1$s, %2$s</string>
     <string name="image_failed">Could not show this photo</string>
-    <string name="file_size">%1$s · %2$s</string>
+    <string name="file_size">%1$s, %2$s</string>
     <string name="file_fetching">Fetching %1$s…</string>
     <string name="file_failed">Could not fetch %1$s</string>
     <string name="react_with">React with %1$s</string>
@@ -284,7 +284,7 @@
     <string name="kind_file">File: %1$s</string>
     <string name="kind_elsewhere">Open Element X to see this message</string>
 
-    <!-- ATAK's Settings > Tool Preferences > OD Matrix (MatrixPreferences). -->
+    <!-- ATAK Settings > Tool Preferences > Specific Tool Preferences > OD Matrix Preferences (MatrixPreferences). -->
     <string name="prefs_title">OD Matrix Preferences</string>
     <string name="prefs_summary">Notifications, chat order, account and user manual</string>
     <string name="prefs_chats">Chats</string>

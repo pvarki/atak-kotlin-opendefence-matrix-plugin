@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The pane's palette, from the wireframes (docs/ux.md): dark, for use beside ATAK's map. -->
+    <!-- The pane's palette (docs/ux.md): dark, for use beside ATAK's map. -->
     <color name="pane">#FF15191C</color>
     <color name="line">#FF2E363C</color>
     <color name="text">#FFEEF2F4</color>

@@ -119,8 +119,8 @@ There is no server field for the deployment's server. ODMatrix derives everythin
 
 The Matrix process trusts only the ISRG roots (Let's Encrypt), which ship in the APK; the Android system store is
 refused. It can also take one deployment CA, which a deployment not on Let's Encrypt would deliver in its data
-package (`odmatrix_trust_ca`, [platform.md](platform.md) P7). ATAK's side does not read that preference yet, so such
-deployments are not supported yet. ATAK's own trust store is never touched. See [decisions.md](decisions.md), B13.
+package (`odmatrix_trust_ca`, [platform.md](platform.md) P7). ATAK's side does not read that preference, so such
+deployments are not supported. ATAK's own trust store is never touched. See [decisions.md](decisions.md), B13.
 
 ## Storage
 

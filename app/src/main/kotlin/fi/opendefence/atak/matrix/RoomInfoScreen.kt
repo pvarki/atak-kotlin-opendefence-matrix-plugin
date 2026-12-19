@@ -243,7 +243,7 @@ internal class RoomInfoScreen(
                     else -> null
                 }
             val invited = if (member.invited) text(R.string.role_invited) else null
-            return listOfNotNull(role, invited).joinToString(" · ").ifEmpty { member.userId }
+            return listOfNotNull(role, invited).joinToString(", ").ifEmpty { member.userId }
         }
     }
 }

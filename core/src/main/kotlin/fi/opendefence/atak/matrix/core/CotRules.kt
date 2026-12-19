@@ -2,9 +2,9 @@ package fi.opendefence.atak.matrix.core
 
 /**
  * What CoT may cross Matrix (docs/features.md, Map items; docs/decisions.md B7). Out: map items a user chooses to
- * share, never tracks. In: the same kinds only, from senders on our homeserver, never touching the user's own marker, a
- * TAK contact, or an item another source placed. Inbound CoT goes to ATAK's internal dispatcher only; these rules
- * decide whether it gets there.
+ * share, never tracks. In: the same kinds only, from senders on the user's homeserver, never touching the user's own
+ * marker, a TAK contact, or an item another source placed. Inbound CoT goes to ATAK's internal dispatcher only; these
+ * rules decide whether it gets there.
  */
 object CotRules {
     /** The largest CoT a message carries. */
@@ -123,7 +123,7 @@ object CotRules {
         attribute: String,
     ): Boolean = element != "contact" || attribute == "callsign"
 
-    /** The one remarks a placed item carries: who shared it, then what the sender said, without control characters. */
+    /** The remarks a placed item carries: who shared it, then what the sender said, without control characters. */
     fun remarks(
         from: String,
         said: String,

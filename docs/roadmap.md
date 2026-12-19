@@ -5,22 +5,19 @@ Where ODMatrix stands, and what is open. What is built is described in [features
 ## Status
 
 Every feature in [features.md](features.md) is built and tested on an emulator against a test deployment, with
-Element X on a second account. Nothing is released yet. Calls wait for a deployment that serves Element Call
-([platform.md](platform.md), P14), and zero-touch sign-in for the platform's client-session route (P3).
+Element X on a second account. TAK.gov's Third-Party Pipeline signs each release, which carries one APK per ATAK line.
+Calls wait for a deployment that serves Element Call ([platform.md](platform.md), P14), and zero-touch sign-in for the
+platform's client-session route (P3).
 
-## Before the first release
+## Before production
 
-1. **TAK.gov Third-Party Pipeline.** Submit the source archive of a tag (README, Release). Still to learn from the
-   first submission: whether TPP accepts a plugin that ships a prebuilt native library (the Matrix SDK), and whether
-   its build hosts can fetch the dependencies under strict verification.
-2. **ODMatrix's own licence**, and a LICENSE file with it.
-3. **Security reviews** of [security/calls.md](security/calls.md) and
+1. **Security reviews** of [security/calls.md](security/calls.md) and
    [security/zero-touch-sign-in.md](security/zero-touch-sign-in.md).
-4. **The update server** (P1): ship the signed APK there, and check whether `shouldLoad-<package>` in
+2. **The update server** (P1): ship the signed APK there, and check whether `shouldLoad-<package>` in
    `TAK_defaults.pref` loads a newly installed plugin without ATAK's "Load plugin" prompt.
-5. **Tests with people:** a hallway test with three to five operators on a handset (send a text, a photo and a voice
+3. **Tests with people:** a hallway test with three to five operators on a handset (send a text, a photo and a voice
    message; open a direct message from a map contact; share a marker; count taps and time), then a field test.
-6. **Long-running sync:** eight hours with ATAK in the background, for battery, data use and whether the Matrix
+4. **Long-running sync:** eight hours with ATAK in the background, for battery, data use and whether the Matrix
    process survives.
 
 ## Open work
@@ -36,7 +33,6 @@ Element X on a second account. Nothing is released yet. Calls wait for a deploym
 | Map items | Who shared an item is kept in memory only, so after ATAK restarts only a new item can come in from Matrix                    |
 | Map items | Send to… from a drawing's centre marker, which ATAK shows as a separate item; today the drawing's outline must be tapped     |
 | Element X | An "Open in Element X" action for what ODMatrix does not do                                                                  |
-| ATAK      | The 5.7 line's first TPP submission (README, Release)                                                                        |
 | ATAK      | When ATAK 5.6 is dropped, move `TakKeySockets` to 5.8's `getSockFactory2`, its scan exception with it                        |
 
 ## Risks

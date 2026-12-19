@@ -16,9 +16,9 @@ import java.io.FileNotFoundException
 import java.net.URLConnection
 
 /**
- * Files the user opens, served from this process's private storage to the app that shows them: a
- * decrypted file never lands in shared storage. Not exported; the plugin grants one file at a time, read only, through
- * the PendingIntent [viewer] makes. Media sweeps the files at start and at sign-out.
+ * Files the user opens, served from this process's private storage to the app that shows them: a decrypted file never
+ * lands in shared storage. Not exported; the plugin grants one file at a time, read only, through the PendingIntent
+ * [viewer] makes. Media sweeps the files at start and at sign-out.
  */
 class FilesProvider : ContentProvider() {
     override fun onCreate() = true

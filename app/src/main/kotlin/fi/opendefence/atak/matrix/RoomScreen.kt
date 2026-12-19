@@ -846,7 +846,7 @@ internal class RoomScreen(
         const val CHIP_DP = 48
         const val REACTION_SP = 22f
 
-        // The four on the wireframe: seen, done, looking, no.
+        // The four quick reactions: seen, done, looking, no.
         val QUICK_REACTIONS = listOf("👍", "✅", "👀", "❌")
     }
 }
@@ -874,7 +874,7 @@ private class HoldButton(
             MotionEvent.ACTION_DOWN -> {
                 holding = true
                 downX = event.rawX
-                recording = start() // at once, not after a long press: recording starts within 200 ms (§4, 10)
+                recording = start() // at once, not after a long press
             }
 
             MotionEvent.ACTION_MOVE -> {

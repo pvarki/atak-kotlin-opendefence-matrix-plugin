@@ -41,8 +41,3 @@ Debug builds can load Element Call from the developer's machine:
 
 `localhost` counts as a secure context, so the camera and microphone work. Release builds ignore the setting and use
 only `https://call.<domain>`.
-
-## Shared handsets
-
-A test handset may be shared with other plugins' tests. Agree on its use before installing, and leave volumes and
-settings as found.

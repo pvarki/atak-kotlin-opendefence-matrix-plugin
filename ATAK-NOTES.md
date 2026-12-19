@@ -75,7 +75,7 @@ item says what happens and what to do. Observed on ATAK-CIV 5.6, 5.7 and 5.8.
   must catch, or ATAK crashes. TAK.gov's ATAK-CIV 5.6.0.24, 5.7.0.17 and 5.8.0.10 (2026-11-19) and 5.7.0.18, 5.8.0.12
   and 5.9.0.4 (2026-12-13), civSmall release, each carry one signer, `O=ATAK Development Group`, SHA-256
   `94cf4bac08acfd8a90ddfce88f5772215ae0639833d5dd8bfe3fd6819c8961da`, the same key as Play's 5.6.0.12, with no rotation
-  lineage (`apksigner verify --print-certs` and `apksigner lineage`); 5.9.0.4 is signed with v2 and v3 only, no longer
+  lineage (`apksigner verify --print-certs` and `apksigner lineage`); 5.9.0.4 is signed with v2 and v3 only, without
   v1. Pin that digest for release builds, never the SDK development key.
 - **TPP's APKs do not load in developer ATAK.** They carry TPP's signature, which developer ATAK does not accept, so
   test a release APK on Play or TAK.gov ATAK, and a debug APK on developer ATAK. Other TAK.gov-signed plugins, such as
@@ -84,5 +84,5 @@ item says what happens and what to do. Observed on ATAK-CIV 5.6, 5.7 and 5.8.
   TAK.gov-signed and a debug build on one phone needs an uninstall, which deletes the plugin's data.
 - **A plugin's own process changes the checks.** A component that runs in its own process (`android:process`) is
   outside ATAK's process: it may bundle libraries that ATAK's process must not, so an APK check for "no `kotlin`
-  package" no longer holds as such. Scan and lock what ATAK's process can reach from `plugin.xml` separately from that
+  package" does not hold as such. Scan and lock what ATAK's process can reach from `plugin.xml` separately from that
   process.

@@ -21,7 +21,7 @@ class RoomsTest {
     fun picksNoSpaceAUserMade() {
         assertNull(Rooms.deploymentSpace(emptyMap(), server))
         assertNull(Rooms.deploymentSpace(mapOf("!fake:x" to listOf("@mallory:$server")), server))
-        // Another server's bot does not make our space.
+        // Another server's bot does not make the deployment's space.
         assertNull(Rooms.deploymentSpace(mapOf("!other:x" to listOf("@matrixrmapi-bot:elsewhere")), server))
     }
 

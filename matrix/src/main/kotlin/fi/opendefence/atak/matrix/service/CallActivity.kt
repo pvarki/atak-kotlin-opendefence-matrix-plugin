@@ -87,8 +87,7 @@ class CallActivity : Activity() {
         bindService(Intent(this, CallService::class.java), connection, BIND_AUTO_CREATE)
     }
 
-    // Element Call answers: ask for what the call needs, then start it. Denied, the call still opens: the page shows
-    // that it has no microphone or camera.
+    // Element Call answers: ask for what the call needs, then start it.
     private fun permitted(url: String) {
         pending = url
         var needed = if (intent.getBooleanExtra(VIDEO, false)) VIDEO_PERMISSIONS else VOICE_PERMISSIONS
@@ -179,7 +178,7 @@ class CallActivity : Activity() {
         }
         origin = "${page.scheme}://${page.authority}"
         widgetId = Uri.parse("${CallWidgets.HOST}/" + page.fragment.orEmpty()).getQueryParameter("widgetId")
-        // As a Matrix client hosts any widget: Element Call in an iframe of a page of our own, which listens before
+        // As a Matrix client hosts any widget: Element Call in an iframe of a page of its own, which listens before
         // Element Call loads. Each side takes messages from the other's origin only.
         web.loadDataWithBaseURL("${CallWidgets.HOST}/", host(url), "text/html", "utf-8", null)
     }

@@ -69,7 +69,7 @@ internal object PollView {
                         ).apply { level = share },
                     ),
                 )
-            val label = (if (line.mine) "✓ " else "") + line.text + (count?.let { "  ·  $it" } ?: "")
+            val label = (if (line.mine) "✓ " else "") + line.text + (count?.let { " ($it)" } ?: "")
             into.addView(
                 text(context, label, 14f, bold = line.winning).apply {
                     background = bar

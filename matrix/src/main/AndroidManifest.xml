@@ -33,8 +33,8 @@
             android:value="true" />
 
         <!-- The plugin's own process: the SDK's JNA and native code never load in ATAK. No permission can guard it: ATAK
-             and the plugin have different signers, and ATAK requests no permission of ours. CallerGate checks the
-             caller's UID and ATAK's signer on every transaction instead (docs/security.md, attack 3). -->
+             and the plugin have different signers, and ATAK requests no permission the plugin defines. CallerGate
+             checks the caller's UID and ATAK's signer on every transaction instead (docs/security.md, attack 3). -->
         <service
             android:name="fi.opendefence.atak.matrix.service.MatrixService"
             android:exported="true"

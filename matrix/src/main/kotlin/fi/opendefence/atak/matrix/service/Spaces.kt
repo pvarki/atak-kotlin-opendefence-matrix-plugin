@@ -14,7 +14,7 @@ import org.matrix.rustcomponents.sdk.SpaceRoom
  * rooms anyone, or any member of the space, may join: the rest need an invite. Other spaces stay in Element X.
  */
 internal object Spaces {
-    // ponytail: the first page of the space's rooms; paginate further when it holds more than a page
+    // Only the first page of the space's rooms.
     fun joinable(): List<RoomSummary> =
         Matrix.signedIn(emptyList()) { client ->
             val space = deployment(client) ?: return@signedIn emptyList()

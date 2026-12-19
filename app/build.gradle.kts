@@ -169,7 +169,7 @@ extra["takrepoUrl"] = prop("takrepo.url").orEmpty()
 extra["takrepoUser"] = prop("takrepo.user").orEmpty()
 extra["takrepoPassword"] = prop("takrepo.password").orEmpty()
 // Devkit mode: no takrepo.devkit.version, as in the SDK's samples. takdev takes the newest patch release of atakVersion
-// on the TAK repo: that repo has not had the local SDK's exact release (TPP, 2026-10-26).
+// on the TAK repo, which may not hold the local SDK's exact release.
 // Every com.atakmap artifact comes from the TAK repo, never Google or Central (their filters below). Declared before
 // takdev applies, because takdev uses its own repositories while it applies. Filters, not exclusiveContent (buildscript
 // block above).

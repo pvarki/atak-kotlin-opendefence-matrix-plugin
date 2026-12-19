@@ -138,8 +138,7 @@ internal class Attach(
     }
 
     // Camera photos wait in shared storage, where the camera app can write them: hidden from the media index, and swept
-    // here, since ATAK can die before one is sent or dropped. Earlier builds left opened files
-    // there.
+    // here, since ATAK can die before one is sent or dropped.
     private fun sweep() {
         runCatching {
             val folder = FileSystemUtils.getItem(FOLDER).apply { mkdirs() }

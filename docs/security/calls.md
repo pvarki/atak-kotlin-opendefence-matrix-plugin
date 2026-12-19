@@ -45,7 +45,7 @@ machine ([development.md](../development.md)). This write-up awaits security rev
 
 ## The relaxations
 
-Each is something ODMatrix could not do before.
+Each is something ODMatrix could not do without calls.
 
 1. **A web engine runs in the plugin's APK.**
    - **Where:** `CallActivity` in the `:call` process. Never in ATAK's process (J1), and never in the Matrix process,
@@ -69,13 +69,12 @@ Each is something ODMatrix could not do before.
    - a foreground service of the microphone and camera types;
    - full-screen intents, for the ring on a locked phone.
 
-   `checkCivReleaseManifestSurface` now names each of these and refuses any other.
+   `checkCivReleaseManifestSurface` names each of these and refuses any other.
 
 5. **On the lock screen.** The ring screen shows the caller's name, with Answer and Decline. A call answered there
    shows over the lock screen, as a phone call does. Nothing else of ODMatrix is reachable without unlocking.
 6. **The platform serves Element Call at `call.<domain>` ([platform.md](../platform.md), P14).** This is a new web
-   surface. It serves static files
-   only: unmodified Element Call, pinned by digest.
+   surface. It serves static files only: unmodified Element Call, pinned by digest.
 7. **Debug builds only:**
    - cleartext to `localhost`;
    - an Element Call address from `local.properties`, which the build refuses unless it is `http://localhost:<port>`.
@@ -106,7 +105,7 @@ checks that a page asking for more gets only that list.
     notification show.
   - It can listen in on that call and spoof the user's part in it. It cannot read chats, send messages, or reach
     another room.
-  - _Limit:_ the platform serving Element Call is now as trusted for calls as Synapse is for messages.
+  - _Limit:_ the platform serving Element Call is as trusted for calls as Synapse is for messages.
 - **A hostile room member** sends crafted call events. Element Call parses them in the sandboxed renderer. The
   Matrix process parses the call notice (the SDK) and only reads its sender, time and state to ring.
 - **A sandbox escape in WebView's renderer** lands in `:call`. `:call` runs under the plugin's UID, as the Matrix

@@ -249,7 +249,7 @@
     the ring screen needs Android's full-screen notification permission: tap *Allow* under *Calls* in the chat's
     *Settings*.
   - During a call, Back or Home shrinks it to a small window over the map. The call plays on the loudspeaker; there is
-    no earpiece option yet.
+    no earpiece option.
 ]
 
 #tak-slide[
@@ -283,11 +283,13 @@
   #table(
     columns: (auto, 1fr),
     stroke: none,
-    [Connect ATAK to your OpenDefence TAK server first.],
-    [ATAK has no TAK server connection. Import your Deploy App package and connect, then sign in.],
+    [Connect ATAK to your OpenDefence TAK server, or sign in to another Matrix server.],
+    [ATAK has no TAK server connection. Import your Deploy App package and connect, or type another server's address
+      and tap *Sign in*.],
 
-    [*"No Matrix sign-in found at …"*],
-    [The deployment of your TAK server does not offer the Matrix sign-in OD Matrix needs.],
+    [No Matrix server found at …],
+    [OD Matrix found no Matrix server for the deployment of your TAK server. Type another server's address and tap
+      *Sign in*.],
 
     [The browser sign-in does not come back], [Tap *Start again* in the chat pane and finish the sign-in.],
     [Offline. Messages send when you reconnect.], [No network. Messages written now go when it returns.],

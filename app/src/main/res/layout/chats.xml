@@ -33,8 +33,7 @@
             android:scaleType="fitCenter"
             android:src="@drawable/ic_search" />
 
-        <!-- New message and Call (docs/features.md, Chat list), in place of the full-width bar the list had at its
-             foot. -->
+        <!-- New message and Call (docs/features.md, Chat list), in the header. -->
         <ImageButton
             android:id="@+id/new_chat"
             android:layout_width="48dp"
