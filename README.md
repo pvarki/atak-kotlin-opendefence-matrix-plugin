@@ -2,6 +2,8 @@
 
 An ATAK plugin, for the newest ATAK lines ([ATAK lines](#atak-lines)), that puts Matrix chat beside the map.
 
+<img src="docs/images/odmatrix-groups.png" alt="ODMatrix under the ATAK map, listing the group rooms 97-Offtopic, 98-General and 99-Helpdesk." width="360">
+
 ### Features
 
 The plugin aims to offer similar features as the Matrix ecosystem's flagship client, ElementX:
@@ -262,3 +264,5 @@ to a newer ATAK always upgrades. Every line carries the same version.
   `general-check / Run Pre-Commit Checks using Prek`, `general-check / Validate .bumpversion.toml` and
   `sdk-free`.
 - `refs/tags/v*`: block updates and deletions, with no bypass. Creation stays open, so the release job can tag.
+
+<sub>Map in the screenshot © National Land Survey of Finland (MML), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).</sub>
