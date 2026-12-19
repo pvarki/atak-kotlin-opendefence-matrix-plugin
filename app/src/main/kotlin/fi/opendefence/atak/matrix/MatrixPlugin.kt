@@ -168,6 +168,7 @@ class MatrixPlugin(
     private var onDeployment = true
     private var state = UNKNOWN
     private val zeroTouch = ZeroTouchSignIn(link, log)
+    private val clearContent = ClearContent(link, log)
     private val trigger =
         SignInTrigger(
             { (state == MatrixLink.SIGNED_OUT || state == MatrixLink.NO_MATRIX) && !otherChosen },
@@ -366,6 +367,7 @@ class MatrixPlugin(
         odMain.start()
         attach.start()
         link.bind()
+        clearContent.start()
         trigger.start()
         Prefs.get().registerOnSharedPreferenceChangeListener(prefsChanged)
         MatrixPreferences.remember(context, preferenceActions)
@@ -392,6 +394,7 @@ class MatrixPlugin(
         contacts.stop()
         MapPosition.clear()
         room.close()
+        clearContent.stop()
         link.unbind()
         live.clear()
         notifier.stop()

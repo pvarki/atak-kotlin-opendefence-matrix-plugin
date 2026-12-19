@@ -109,7 +109,7 @@ internal class VoiceRecorder(
     @Suppress("DEPRECATION") // the Android 9 to 11 constructor
     private fun legacyRecorder() = MediaRecorder()
 
-    private companion object {
+    companion object {
         const val DIR = "odmatrix-voice"
         val OPUS = Build.VERSION.SDK_INT >= 29
         val EXT = if (OPUS) "ogg" else "m4a"

@@ -631,6 +631,24 @@ internal class MatrixLink(
             }
         }
 
+    /**
+     * ATAK's Clear Content: has the Matrix process wipe its data (IMatrixService.wipe) and waits until it has, on the
+     * caller's thread, never ATAK's main thread. A service still connecting gets [CONNECT_WAIT_MS]. False when it
+     * could not be asked, or did not answer.
+     */
+    fun wipe(): Boolean {
+        val deadline = System.currentTimeMillis() + CONNECT_WAIT_MS
+        while (service == null && System.currentTimeMillis() < deadline) Thread.sleep(CONNECT_POLL_MS)
+        val bound = service ?: return false
+        return try {
+            bound.wipe()
+            true
+        } catch (e: Exception) {
+            log.info("Clear Content's wipe failed: $e")
+            false
+        }
+    }
+
     private fun connected() = checkNotNull(service) { "The Matrix service is not connected yet" }
 
     private fun call(work: () -> Unit) =
@@ -666,7 +684,9 @@ internal class MatrixLink(
         const val FAILED = 3
         const val STARTING = 4
         const val NO_MATRIX = 5
-        private const val API_VERSION = 28
+        private const val API_VERSION = 29
+        private const val CONNECT_WAIT_MS = 5_000L
+        private const val CONNECT_POLL_MS = 100L
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
     }
 }
