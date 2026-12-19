@@ -534,7 +534,9 @@ internal object Matrix {
         val data = File(dataRoot, storeDir).apply { mkdirs() }
         val cache = File(cacheRoot, storeDir).apply { mkdirs() }
         return ClientBuilder()
-            .serverNameOrHomeserverUrl(server)
+            // A saved session names its homeserver: a restore asks no discovery, which needs the network, so a phone
+            // that starts offline still restores it.
+            .let { if (restoring) it.homeserverUrl(server) else it.serverNameOrHomeserverUrl(server) }
             .sqliteStore(SqliteStoreBuilder(data.path, cache.path).key(storeKey(keyFile)))
             // Message search (docs/features.md, Search): the decrypted text is indexed here, encrypted at rest.
             .withSearchIndexStore(File(data, "search").path, Search.password(storeKey(keyFile)))

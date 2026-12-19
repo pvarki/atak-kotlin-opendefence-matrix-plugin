@@ -945,6 +945,7 @@ org/matrix/rustcomponents/sdk/ClientBuilder.addRootCertificates
 org/matrix/rustcomponents/sdk/ClientBuilder.autoEnableCrossSigning
 org/matrix/rustcomponents/sdk/ClientBuilder.build
 org/matrix/rustcomponents/sdk/ClientBuilder.disableBuiltInRootCertificates
+org/matrix/rustcomponents/sdk/ClientBuilder.homeserverUrl
 org/matrix/rustcomponents/sdk/ClientBuilder.inMemoryStore
 org/matrix/rustcomponents/sdk/ClientBuilder.serverNameOrHomeserverUrl
 org/matrix/rustcomponents/sdk/ClientBuilder.setSessionDelegate
