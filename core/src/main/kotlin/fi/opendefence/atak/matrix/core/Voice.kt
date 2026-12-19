@@ -5,8 +5,11 @@ package fi.opendefence.atak.matrix.core
  * clock shows them.
  */
 object Voice {
-    /** Below this a press was a tap, not a message: it is dropped and the user told how to record. */
-    const val MIN_MS = 700L
+    /**
+     * Below this a press was a tap or a slip, not a message: it is dropped and the user told how to record. A 1 s
+     * recording sent by mistake on a test (ATAK 5.9, December 2026) set it above that.
+     */
+    const val MIN_MS = 1500L
 
     /** The loudness samples taken while recording, as at most [count] bars: each bar the loudest of its share. */
     fun waveform(

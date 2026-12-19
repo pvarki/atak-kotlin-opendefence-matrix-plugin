@@ -151,7 +151,7 @@
       - Videos are sent without the location stored in the file. A video OD Matrix cannot clean is not sent.
       - Files go as they are, up to 100 MB or the server's limit.
       - Voice messages: with nothing typed, the send button is a microphone. Hold it to record, release to send, slide
-        left to cancel.
+        left to cancel. A press under 1.5 seconds sends nothing.
       - Polls: a question, two to twenty answers, one per line, and whether results show before the poll ends. Tap an
         answer to vote; tap another to change your vote. The poll's creator taps the poll, then *End poll*, and confirms.
 
