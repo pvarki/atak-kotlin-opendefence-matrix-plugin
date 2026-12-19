@@ -39,7 +39,7 @@ file. Keep this file small.
   the diff, and `app/gradle.lockfile`: it is what the APK ships, and the vulnerability scan reads it.
 - User manual: `docs/user_manual/usermanual.typ` and its `images/`, content only (`docs/user_manual/README.md`); update
   it in the same PR as any change a user sees. CI's `manual-preview` job builds the PDF as the release does, with
-  python-atak-tpp-preflight's `tpp-manual` action and OpenDefence's template; the release adds it to the TPP zips
+  python-tpp-preflight's `tpp-manual` action and OpenDefence's template; the release adds it to the TPP zips
   (README, Release).
 - TPP zips: CI attaches `OpenDefenceMatrix-<version>-atak<line>.zip` for each line in `gradle/atak-lines.txt` to
   the `v<version>` release, under the root folder `OpenDefenceMatrix/` that names the signed APK, each with the user
@@ -51,7 +51,7 @@ file. Keep this file small.
 - TPP preflight: pull requests from this repository's own branches (not forks, not Dependabot) replay TPP's build
   (`tpp_preflight.yml`; README, TPP preflight). Anyone who can push a branch here can read the ATAK SDK through
   it: write access is only for people who may hold it.
-- Shared CI: `signed_build.yml` and `vulnerabilities.yml` only call python-atak-tpp-preflight's reusable workflows,
+- Shared CI: `signed_build.yml` and `vulnerabilities.yml` only call python-tpp-preflight's reusable workflows,
   pinned by full sha. Change what they do there (that repository's `docs/ci.md`).
 
 - Agent sandbox: add `--gradle-user-home .gradle-home --no-daemon` to Gradle runs.
@@ -137,7 +137,7 @@ this repository: its source archive goes to TAK.gov.
   (`CREDENTIAL`), and keep detect-secrets' exceptions for Kotlin sources in `.secrets.baseline`. `tpp-check` points
   at both, and finds missing POM trust lines, without a build.
 - The SDK's manual template (`formatting.typ`, `titlepage.svg`, its fonts) may not be redistributed either:
-  `no-binaries` refuses it. The manual uses OpenDefence's template, which python-atak-tpp-preflight ships.
+  `no-binaries` refuses it. The manual uses OpenDefence's template, which python-tpp-preflight ships.
 - Every ATAK line checks against one rules file and one set of surface locks, and a line needs a reviewed sweep of its
   main.jar into the rules before its first tag: the sweep records in the header of `gradle/class-scan-rules.txt` name
   each main.jar and its review. A name that only a newer line has fails the oldest line's gate and release build, and

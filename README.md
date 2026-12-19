@@ -2,7 +2,7 @@
 
 [![Release](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/push_to_main.yml/badge.svg)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/push_to_main.yml)
 [![Vulnerabilities](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/vulnerabilities.yml/badge.svg)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/vulnerabilities.yml)
-[![Version 1.8.2+261219](https://img.shields.io/badge/version-1.8.2+261219-0969da?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/releases)
+[![Version 1.8.3+261219](https://img.shields.io/badge/version-1.8.3+261219-0969da?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/releases)
 [![ATAK 5.6 to 5.9](https://img.shields.io/badge/ATAK-5.6%20to%205.9-5b6b2e?labelColor=24292e)](#support)
 [![TAK.gov TPP signed releases](https://img.shields.io/badge/TAK.gov%20TPP-signed%20releases-2da44e?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/releases/latest)
 [![Licence MPL 2.0](https://img.shields.io/badge/licence-MPL%202.0-6e7781?labelColor=24292e)](LICENSE)
@@ -167,7 +167,7 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
 
 1. Check that nothing in `gradle/class-scan-*.txt` says "security review pending", neither a heading nor a line's
    sweep record: each one blocks the release until it names who reviewed it and when.
-2. Before the release PR merges, run `tpp-sbom-trust` and then `tpp-check` (python-atak-tpp-preflight 0.6.0 or
+2. Before the release PR merges, run `tpp-sbom-trust` and then `tpp-check` (python-tpp-preflight 0.6.0 or
    later) on this checkout, in the preflight checkout:
 
    ```sh
@@ -186,7 +186,7 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
    notes and attaches one TPP submission per line, `OpenDefenceMatrix-<version>-atak<line>.zip`: `git archive` of the
    tag under one root folder, `OpenDefenceMatrix/`, with `atakVersion` set to the line, without the deny scanner's
    probes (`.gitattributes`), plus `POINT_OF_CONTACT.txt` (contact@opendefence.fi) and the user manual. Before
-   uploading the zips, the `tpp-manual` action from python-atak-tpp-preflight builds the PDF from each zip's own
+   uploading the zips, the `tpp-manual` action from python-tpp-preflight builds the PDF from each zip's own
    `docs/user_manual/` with OpenDefence's template and adds it as `app/src/main/assets/usermanual.pdf`
    (`docs/user_manual/README.md`). The release also gets the newest line's PDF as
    `OpenDefenceMatrix-<version>-usermanual.pdf`, so its manual opens without a zip; the lines share their features. It
@@ -205,7 +205,7 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
 
 5. `tpp-result` (0.5.0 or later) reads TPP's downloads: each line's build, the APK's signer, Fortify's findings and
    dependency-check's CVEs. Attach each line's APK to the same release as `OpenDefenceMatrix-<version>-atak<line>.apk`,
-   then run the Signed build workflow for the tag. `tpp-upload` (python-atak-tpp-preflight) does both from TPP's
+   then run the Signed build workflow for the tag. `tpp-upload` (python-tpp-preflight) does both from TPP's
    downloads, naming each APK from its manifest. The workflow accepts only that name: a TAK.gov-style name such as
    `ATAK-Plugin-<Name>-<version>-<commit>-<line>-civ-release.apk` is refused, so keep that name everywhere. By hand:
 
@@ -215,7 +215,7 @@ new SDK release or takdev moves its trust lines with it; the `gradle-verificatio
    ```
 
    It checks each APK against the tag and removes one that fails. Once every line's APK has passed, it
-   publishes the release (python-atak-tpp-preflight's `docs/ci.md`, Signed build). Testers take the APKs from
+   publishes the release (python-tpp-preflight's `docs/ci.md`, Signed build). Testers take the APKs from
    the latest release.
 
 6. Optional, before submitting: on JDK 17, unpack a copy of each, add `local.properties` with that line's SDK as
@@ -229,7 +229,7 @@ device. TPP's signed APKs load only in Play or TAK.gov ATAK, so test a release t
 
 ## Vulnerabilities
 
-`vulnerabilities.yml` runs python-atak-tpp-preflight's shared scan daily, on pull requests that change dependencies, and
+`vulnerabilities.yml` runs python-tpp-preflight's shared scan daily, on pull requests that change dependencies, and
 by hand (that repository's `docs/ci.md`). A known vulnerability in what the APK ships, `app/gradle.lockfile`, fails the
 run. Update the library, or accept the advisory in `osv-scanner.toml` with an end date and a reason; either way it is a
 pull request, so a release.
@@ -242,7 +242,7 @@ Maven data cannot see a vulnerability in one of them. Watch matrix-rust-sdk's se
 ## TPP preflight
 
 Each pull request from a branch of this repository replays TPP's build of every ATAK line (`tpp_preflight.yml`), with
-python-atak-tpp-preflight's action (that repository's `docs/ci.md`). The job reads the ATAK SDKs from the organisation's
+python-tpp-preflight's action (that repository's `docs/ci.md`). The job reads the ATAK SDKs from the organisation's
 internal packages, one per line, so everyone who can push a branch here can read the SDK, as can every member of the
 organisation: write access and membership are only for people who may hold it. Dependabot's pull requests are skipped:
 run the workflow by hand on that branch, after reading the change. A fork's pull request would run its own copy of the
