@@ -260,7 +260,7 @@
 
   #with-shots(
     [
-      *Settings → Tool Preferences → Specific Tool Preferences → OD Matrix Preferences*:
+      _Settings → Tool Preferences → Specific Tool Preferences → OD Matrix Preferences_:
       - *Notify me in ATAK about*: all messages; direct messages and mentions (the default); or nothing. This device
         only; Element X keeps its own. Notifications name the chat, never the message.
       - *Order*: the chat list A–Z or by recent activity.
@@ -301,7 +301,7 @@
     [A map item stays off the map], [The card says why: its kind, its sender's server, or what it would replace.],
     [Calls are not available on this deployment yet], [Your deployment does not serve Element Call yet.],
     [No notifications],
-    [Check *Notify me in ATAK about* in ATAK's *Settings → Tool Preferences → Specific Tool Preferences → OD Matrix
-      Preferences*, and Android's notification settings for ATAK.],
+    [Check *Notify me in ATAK about* in ATAK's _Settings → Tool Preferences → Specific Tool Preferences → OD Matrix
+      Preferences_, and Android's notification settings for ATAK.],
   )
 ]
