@@ -68,7 +68,9 @@
   for a server address instead: type it, such as `matrix.example.org`, and tap *Sign in*. To change servers later, tap
   *Sign in to another server* in the chat's *Settings*; it signs you out first. Calls are not available on another
   server.
+]
 
+#tak-slide[
   == The First Time
 
   When something needs you, a strip with a lock shows at the top of the chat list; tap it.
