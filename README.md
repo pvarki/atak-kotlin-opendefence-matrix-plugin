@@ -1,5 +1,12 @@
 # OpenDefence Matrix plugin (ODMatrix)
 
+[![Release](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/push_to_main.yml/badge.svg)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/push_to_main.yml)
+[![Vulnerabilities](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/vulnerabilities.yml/badge.svg)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/vulnerabilities.yml)
+[![Version 1.8.2+261219](https://img.shields.io/badge/version-1.8.2+261219-0969da?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/releases)
+[![ATAK 5.6 to 5.9](https://img.shields.io/badge/ATAK-5.6%20to%205.9-5b6b2e?labelColor=24292e)](#support)
+[![TAK.gov TPP signed releases](https://img.shields.io/badge/TAK.gov%20TPP-signed%20releases-2da44e?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/releases/latest)
+[![Licence MPL 2.0](https://img.shields.io/badge/licence-MPL%202.0-6e7781?labelColor=24292e)](LICENSE)
+
 An ATAK plugin, for the newest ATAK lines ([ATAK lines](#atak-lines)), that puts Matrix chat beside the map.
 
 <img src="docs/images/odmatrix-groups.png" alt="ODMatrix under the ATAK map, listing the group rooms 97-Offtopic, 98-General and 99-Helpdesk." width="360">
@@ -138,12 +145,13 @@ Add a line, with its SDK zip unpacked:
    `docs/dependencies.txt`).
 5. `sdk.path.<line>` in `local.properties`, then `./gradlew -PatakVersion=<line>.0 writeClassSurface` and review the
    diff, and the full gate on every line.
-6. A row in the support table below, and the line in the manual's and the plugin's own texts where they name lines.
+6. A row in the support table below, the ATAK badge at the top of this README, and the line in the manual's and the
+   plugin's own texts where they name lines.
 
 Retire the oldest line:
 
-1. Its row in `gradle/atak-lines.txt`, its trust lines (`checkAtakLines` names them), its sweep record, and its row in
-   the support table.
+1. Its row in `gradle/atak-lines.txt`, its trust lines (`checkAtakLines` names them), its sweep record, its row in the
+   support table, and the ATAK badge at the top of this README.
 2. `app/src/atak<line>/kotlin`, if any, goes too, and `atakVersion` in `gradle.properties` moves if it names that
    line.
 3. The deny rules and `kotlinStdlib` may follow the new oldest line; the surface lock may shrink
