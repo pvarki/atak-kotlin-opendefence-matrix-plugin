@@ -120,6 +120,7 @@ java/util/Iterator.next
 java/util/LinkedHashMap
 java/util/LinkedHashMap.<init>
 java/util/LinkedHashMap.put
+java/util/LinkedHashMap.putIfAbsent
 java/util/LinkedHashSet
 java/util/LinkedHashSet.<init>
 java/util/List
@@ -127,6 +128,7 @@ java/util/List.add
 java/util/List.contains
 java/util/List.get
 java/util/List.isEmpty
+java/util/List.iterator
 java/util/List.size
 java/util/List.subList
 java/util/Locale
@@ -228,6 +230,7 @@ kotlin/collections/MapsKt
 kotlin/collections/MapsKt.mapCapacity
 kotlin/collections/MapsKt.mapOf
 kotlin/collections/MapsKt.plus
+kotlin/collections/MapsKt.toList
 kotlin/collections/SetsKt
 kotlin/collections/SetsKt.setOf
 kotlin/comparisons/ComparisonsKt
