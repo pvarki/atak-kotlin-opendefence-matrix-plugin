@@ -250,12 +250,12 @@ workflow, so "Run workflows from fork pull requests" stays off (Settings, Action
 
 ## Support
 
-| ATAK        | minSdk | Verified | By  |
-| ----------- | ------ | -------- | --- |
-| 5.6.0 (CIV) | 28     | Not yet  | –   |
-| 5.7.0 (CIV) | 28     | Not yet  | –   |
-| 5.8.0 (CIV) | 28     | Not yet  | –   |
-| 5.9.0 (CIV) | 28     | Not yet  | –   |
+| ATAK        | minSdk |
+| ----------- | ------ |
+| 5.6.0 (CIV) | 28     |
+| 5.7.0 (CIV) | 28     |
+| 5.8.0 (CIV) | 28     |
+| 5.9.0 (CIV) | 28     |
 
 Origin: template v1.6.0+261213 (2f5febc)
 
