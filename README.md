@@ -13,7 +13,7 @@ An ATAK plugin, for the newest ATAK lines ([ATAK lines](#atak-lines)), that puts
 
 ### Features
 
-The plugin aims to offer similar features as the Matrix ecosystem's flagship client, ElementX:
+The plugin aims to offer features similar to those of Element X, the Matrix ecosystem's flagship client:
 
 - rooms
 - direct messages
@@ -21,29 +21,29 @@ The plugin aims to offer similar features as the Matrix ecosystem's flagship cli
 - voice messages
 - photos
 - files
+- videos
 - polls
+- voice and video calls, if the server supports them
 
-as well as
-
-- video, voice and video calls if the backend server supports them.
-
-Moreover, powered by ATAK and intended for tactical/defence use, ODMatrix offers also
+Powered by ATAK and intended for tactical and defence use, ODMatrix also offers:
 
 - location on messages
 - ATAK map items shared through rooms
 - users' live locations on the map
-- ATAK GeoChat replacement so that with ODMatrix, messaging in ATAK takes place through ODMatrix.
+- a replacement for ATAK's GeoChat: with ODMatrix, messaging in ATAK goes through ODMatrix
 
 ### Availability
 
-It is primarily build to be used against the OpenDefence platform. The platform usually runs a TAK Server and a Matrix stack side by side so, that users have a client cert and user valid to both backends of Deploy App's work. So, ODMatrix automatically attempts to sign in to the deployment's Matrix server using the TAK connection ATAK already has.
+ODMatrix is built primarily for the OpenDefence platform. The platform usually runs a TAK Server and a Matrix server
+side by side, and a user enrolled through its Deploy App has a client certificate and an account valid on both.
+ODMatrix therefore signs in to the deployment's Matrix server automatically, using the TAK connection ATAK already has.
 
-While OpenDefence platform conformity is the primary target of the plugin, you can also use ODMatrix against any spec-conforming Matrix server.
+OpenDefence is the main target, but ODMatrix also works with any Matrix server that follows the specification.
 
 ### Built upon
 
-- ATAK: ODMatrix uses TAK SDK's current plugin pattern (`IPlugin`, `IHostUIService`, `Pane`, `ToolbarItem`).
-- Matrix ecosystem: The plugin is built upon the [Matrix Rust SDK](https://github.com/matrix-org/matrix-rust-sdk).
+- ATAK: ODMatrix uses the ATAK SDK's current plugin pattern (`IPlugin`, `IHostUIService`, `Pane`, `ToolbarItem`).
+- Matrix: ODMatrix is built on the [Matrix Rust SDK](https://github.com/matrix-org/matrix-rust-sdk).
 
 ## Documentation
 
