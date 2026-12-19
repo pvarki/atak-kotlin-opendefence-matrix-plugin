@@ -10,6 +10,7 @@ import fi.opendefence.atak.matrix.core.CotRules
 import fi.opendefence.atak.matrix.core.Overlays
 import fi.opendefence.atak.matrix.core.Polls
 import fi.opendefence.atak.matrix.core.Position
+import fi.opendefence.atak.matrix.core.Readers
 import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
 import fi.opendefence.atak.matrix.ipc.MessageInfo
@@ -557,11 +558,7 @@ internal object OpenRoom {
         val open = timeline ?: return null
         val of = room ?: return null
         val event = open.getEventTimelineItemByEventId(itemId)
-        val readers =
-            event.readReceipts
-                .filterKeys { it != event.sender }
-                .entries
-                .sortedByDescending { it.value.timestamp ?: 0uL }
+        val readers = Readers.of(event.sender, times(event), later(open, itemId))
         val shield = event.lazyProvider.getShields(false)
         return MessageInfo().apply {
             senderId = event.sender
@@ -580,8 +577,28 @@ internal object OpenRoom {
                     is ShieldState.Grey -> shield.code.name
                     else -> ""
                 }
-            this.readers = readers.map { of.memberDisplayName(it.key) ?: it.key }.toTypedArray()
-            readTimes = readers.map { (it.value.timestamp ?: 0uL).toLong() }.toLongArray()
+            this.readers = readers.map { of.memberDisplayName(it.first) ?: it.first }.toTypedArray()
+            readTimes = readers.map { it.second }.toLongArray()
+        }
+    }
+
+    private fun times(event: EventTimelineItem): Map<String, Long> = event.readReceipts.mapValues { (it.value.timestamp ?: 0uL).toLong() }
+
+    // The messages after [itemId] in this room's rows, oldest first; the receipts read only where a row counts any.
+    private suspend fun later(
+        open: Timeline,
+        itemId: String,
+    ): List<Readers.Later> {
+        val at = rows.indexOfFirst { it?.id == itemId }
+        if (at < 0) return emptyList()
+        return rows.subList(at + 1, rows.size).filterNotNull().map { row ->
+            val receipts =
+                if (row.readBy > 0 && row.id.orEmpty().startsWith("$")) {
+                    runCatching { times(open.getEventTimelineItemByEventId(row.id)) }.getOrNull().orEmpty()
+                } else {
+                    emptyMap()
+                }
+            Readers.Later(row.sender.orEmpty(), row.time, receipts)
         }
     }
 

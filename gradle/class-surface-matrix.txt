@@ -427,6 +427,11 @@ fi/opendefence/atak/matrix/core/Position.geoUri
 fi/opendefence/atak/matrix/core/Position.getAccuracy
 fi/opendefence/atak/matrix/core/Position.getLat
 fi/opendefence/atak/matrix/core/Position.getLon
+fi/opendefence/atak/matrix/core/Readers
+fi/opendefence/atak/matrix/core/Readers$Later
+fi/opendefence/atak/matrix/core/Readers$Later.<init>
+fi/opendefence/atak/matrix/core/Readers.INSTANCE
+fi/opendefence/atak/matrix/core/Readers.of
 fi/opendefence/atak/matrix/core/RoomId
 fi/opendefence/atak/matrix/core/RoomId.INSTANCE
 fi/opendefence/atak/matrix/core/RoomId.isValid
@@ -594,7 +599,6 @@ java/util/Collection.add
 java/util/Collection.isEmpty
 java/util/Collection.iterator
 java/util/Collection.toArray
-java/util/Comparator
 java/util/HashMap
 java/util/HashMap.<init>
 java/util/HashMap.get
@@ -603,7 +607,6 @@ java/util/Iterator.hasNext
 java/util/Iterator.next
 java/util/LinkedHashMap
 java/util/LinkedHashMap.<init>
-java/util/LinkedHashMap.put
 java/util/List
 java/util/List.add
 java/util/List.clear
@@ -632,6 +635,7 @@ java/util/Map.get
 java/util/Map.keySet
 java/util/Map.put
 java/util/Map.remove
+java/util/Map.size
 java/util/Map.values
 java/util/NoSuchElementException
 java/util/NoSuchElementException.<init>
@@ -732,6 +736,7 @@ kotlin/collections/CollectionsKt.addAll
 kotlin/collections/CollectionsKt.asReversedMutable
 kotlin/collections/CollectionsKt.collectionSizeOrDefault
 kotlin/collections/CollectionsKt.emptyList
+kotlin/collections/CollectionsKt.filterNotNull
 kotlin/collections/CollectionsKt.firstOrNull
 kotlin/collections/CollectionsKt.getIndices
 kotlin/collections/CollectionsKt.getLastIndex
@@ -760,8 +765,6 @@ kotlin/collections/SetsKt.minus
 kotlin/collections/SetsKt.setOf
 kotlin/comparisons/ComparisonsKt
 kotlin/comparisons/ComparisonsKt.compareBy
-kotlin/comparisons/ComparisonsKt.compareValues
-kotlin/comparisons/ComparisonsKt__ComparisonsKt
 kotlin/coroutines/Continuation
 kotlin/coroutines/CoroutineContext
 kotlin/coroutines/intrinsics/IntrinsicsKt
