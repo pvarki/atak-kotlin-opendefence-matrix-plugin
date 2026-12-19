@@ -34,5 +34,5 @@
     <string name="matrix_ring_voice">Saapuva äänipuhelu</string>
     <string name="matrix_ring_answer">Vastaa</string>
     <string name="matrix_ring_decline">Hylkää</string>
-    <string name="matrix_call_unavailable">Puhelut eivät ole vielä käytettävissä tässä ympäristössä</string>
+    <string name="matrix_call_unavailable">Puhelut eivät ole käytettävissä tässä ympäristössä</string>
 </resources>

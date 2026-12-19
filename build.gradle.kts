@@ -63,8 +63,8 @@ val pluginProcessShips =
     )
 
 // ATAK's process loads these packages from ATAK's own copies: its plugin class loader asks ATAK's first, so the copies
-// :matrix bundles never run there (on a device, kotlin.Unit came from ATAK's loader). Reachability stops at them, as at
-// main.jar; a reference into them is still judged by the rules. Only what pluginProcessShips bundles and atakShips
+// :matrix bundles never run there (on a device, kotlin.Unit comes from ATAK's loader). Reachability stops at them, as
+// at main.jar; a reference into them is still judged by the rules. Only what pluginProcessShips bundles and atakShips
 // names.
 val atakProvidedPackages = listOf("kotlin/", "kotlinx/coroutines/", "org/jetbrains/annotations/", "org/intellij/lang/annotations/")
 

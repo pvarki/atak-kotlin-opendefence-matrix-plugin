@@ -15,9 +15,9 @@ and signs in from the TAK connection ATAK already has. It uses the ATAK SDK's cu
 | [docs/ux.md](docs/ux.md)                     | UX principles and screen rules                                 |
 | [docs/architecture.md](docs/architecture.md) | Processes, modules, the binder, what runs where                |
 | [docs/security.md](docs/security.md)         | Assets, attack paths and guards; write-ups in `docs/security/` |
-| [docs/decisions.md](docs/decisions.md)       | Design decisions B1 to B19                                     |
+| [docs/decisions.md](docs/decisions.md)       | Design decisions B1 to B20                                     |
 | [docs/platform.md](docs/platform.md)         | Changes ODMatrix needs elsewhere in the stack, P1 to P14       |
-| [docs/licensing.md](docs/licensing.md)       | Third-party code, its notices, and the Element X rule          |
+| [docs/licensing.md](docs/licensing.md)       | Third-party code and its notices                               |
 | [docs/development.md](docs/development.md)   | Running and testing on a device                                |
 | [docs/roadmap.md](docs/roadmap.md)           | Status and open work                                           |
 | [AGENTS.md](AGENTS.md)                       | Commands, boundaries and rules for contributors and agents     |
@@ -71,9 +71,13 @@ See [AGENTS.md](AGENTS.md#commands).
 
 ## Third-party code
 
-ODMatrix builds on the Apache-2.0 matrix-rust-sdk. No Element X, Compound or Element Call code or assets are used:
-Element X is a feature target only ([docs/licensing.md](docs/licensing.md)). The APK ships the third-party notices
+ODMatrix builds on the Apache-2.0 matrix-rust-sdk and offers features similar to Element X's. Element Call is never
+in the APK: the platform serves it, unmodified ([docs/licensing.md](docs/licensing.md)). The APK ships the third-party notices
 ([docs/third-party-notices.md](docs/third-party-notices.md)).
+
+## Licence
+
+ODMatrix is licensed under the Mozilla Public License 2.0 ([LICENSE](LICENSE)).
 
 ## ATAK lines
 
@@ -220,7 +224,7 @@ Origin: template v1.6.0+261213 (2f5febc)
 
 `X.Y.Z+YYMMDD` in `.bumpversion.toml`, written into `gradle.properties` by `bump-my-version`. The Android
 versionCode puts the ATAK baseline first (ATAK 5.6 with 1.2.3 gives `506010203`, ATAK 5.8 `508010203`), so moving
-to a newer ATAK always upgrades. Both lines carry the same version.
+to a newer ATAK always upgrades. Every line carries the same version.
 
 ## Rulesets (set by hand in the repository settings)
 

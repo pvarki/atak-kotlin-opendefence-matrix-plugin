@@ -1,7 +1,7 @@
 OpenDefence Matrix (ODMatrix): third-party notices
 ==================================================
 
-ODMatrix is licensed under the Apache License, Version 2.0, whose text appears below. It includes the
+ODMatrix is licensed under the Mozilla Public License 2.0, whose text appears in section 3.3. It includes the
 third-party software listed here, each under its own licence. Where a component is offered under a choice of
 licences, ODMatrix uses it under the first permissive licence listed.
 
@@ -3696,7 +3696,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-3.4 Apache License 2.0, for ODMatrix itself, section 1 and section 3.2
+3.4 Apache License 2.0, for the components in section 1 and section 3.2
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Apache License
 Version 2.0, January 2004

@@ -41,7 +41,7 @@ android {
         // and is public, so debug builds belong on test handsets only. Release: the production ATAK-CIV key
         // ("O=ATAK Development Group"), read from the Google Play build 5.6.0.12 with `apksigner verify --print-certs`.
         // TAK.gov's ATAK-CIV civSmall release APKs 5.6.0.24, 5.7.0.17 and 5.8.0.10 (2026-11-19) and 5.7.0.18, 5.8.0.12
-        // and 5.9.0.4 (2026-12-13) carry the same single signer, with valid v2 and v3 signatures (and v1, but for
+        // and 5.9.0.4 (2026-12-13) carry the same single signer, with valid v2 and v3 signatures (and v1, except for
         // 5.9.0.4) and no key rotation. An ATAK signed by any other key is refused (fails closed).
         debug {
             buildConfigField(
@@ -49,9 +49,9 @@ android {
                 "ATAK_SIGNERS",
                 "\"CC:B0:99:4D:EF:1E:51:28:77:A0:2B:F8:4E:F1:09:9E:BA:E3:D1:56:DD:78:E6:38:B7:7F:5C:31:C9:AC:72:34\"",
             )
-            // Until the deployment serves Element Call (docs/platform.md, P14): a copy on the developer's machine,
-            // reached over adb reverse, from local.properties (docs/development.md). Release builds use the deployment's
-            // call.<domain> only.
+            // Where the deployment does not serve Element Call (docs/platform.md, P14): a copy on the developer's
+            // machine, reached over adb reverse, from local.properties (docs/development.md). Release builds use the
+            // deployment's call.<domain> only.
             buildConfigField("String", "ELEMENT_CALL_URL", "\"$devElementCall\"")
         }
         release {

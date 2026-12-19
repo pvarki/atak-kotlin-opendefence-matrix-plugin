@@ -74,7 +74,7 @@ internal object CotImport {
         settle(uid, item.sender, FIND_TRIES)
     }
 
-    // Only what CotRules keeps reaches ATAK, and one remarks says who shared it, ahead of what they said.
+    // Only what CotRules keeps reaches ATAK, and one remarks element says who shared it, ahead of what they said.
     private fun attribute(
         event: CotEvent,
         from: String,
@@ -115,7 +115,7 @@ internal object CotImport {
                         if (tries > 1) settle(uid, sender, tries - 1)
                         return
                     }
-                    // ponytail: kept in memory only; after ATAK restarts, the sender cannot move their item again
+                    // Kept in memory only: after ATAK restarts, the sender cannot move their item again
                     placed.setMetaString(SENDER, sender)
                     show(placed)
                 }

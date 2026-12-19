@@ -58,19 +58,18 @@ file. Keep this file small.
 
 ## Architecture & boundaries
 
-- Layers: core `core/` (plain Kotlin, no Android or ATAK types; today `PluginLog`); edge `app/` (the ATAK
-  plugin; ATAK's `main.jar` is compileOnly); edge `matrix/` (an Android library that runs in the plugin's own
-  process: matrix-rust-sdk, never loaded in ATAK); composition `MatrixPlugin`, the single root in ATAK's process,
-  entered only through `app/src/main/assets/plugin.xml`.
+- Layers: core `core/` (plain Kotlin, no Android or ATAK types: `PluginLog`, `CotRules`, `Rooms` and the other pure
+  logic); edge `app/` (the ATAK plugin; ATAK's `main.jar` is compileOnly); edge `matrix/` (an Android library that
+  runs in the plugin's own process: matrix-rust-sdk, never loaded in ATAK); composition `MatrixPlugin`, the single
+  root in ATAK's process, entered only through `app/src/main/assets/plugin.xml`.
 - Allowed directions: `:app` → `:core`, `:matrix` → `:core`, and `:app` → `:matrix`'s AIDL package only, over a
   binder to the other process. ATAK's side never calls into `:matrix` directly: the deny scan would follow it there.
 - Contracts: the SDK's current pattern, `IPlugin` with `IHostUIService`, `Pane` and `ToolbarItem`. Never
   `AbstractPlugin`, `DropDownMapComponent` or `DropDownReceiver`: the SDK keeps them for migration only.
 - Do not copy: the ATAK SDK samples (SDK licence section 6), the GPL-3.0 atak-civ examples, or XVoice build files.
-- Element X is a feature target, never a source (AGPL-3.0; docs/licensing.md). Watch the app; read its source only to
-  learn which SDK call backs a feature, then write ours from the SDK's docs with that file closed. Never copy,
-  translate or paraphrase its code, strings, icons, Compound or Element Call. Never put Element X source in an
-  agent's context while it writes code. matrix-rust-sdk and its Kotlin bindings are Apache-2.0 and fine to use.
+- ODMatrix aims at features similar to Element X's (docs/features.md), built on matrix-rust-sdk and its Kotlin
+  bindings (Apache-2.0) from the SDK's docs and the Matrix specification. Element X, Compound and Element Call are
+  AGPL-3.0 and are not part of the APK (docs/licensing.md).
 - Tripwire: `git grep -nE '^import (androidx?|dalvik|com\.atak|com\.atakmap|gov\.tak)\.' -- core/` prints nothing.
 
 ## Crown jewels
@@ -126,7 +125,7 @@ this repository: its source archive goes to TAK.gov.
   `:mapping` and `:apk` from `com.atakmap.app.civ.release` in TPP's production builds, `.sdk` for debug, `.odk`
   otherwise, and `com.atakmap.app.civ.release:keystore`, which takdev's `civReleaseKeystore` configuration names and
   only TPP's SBOM step resolves) come from artifacts.tak.gov, and from that repo only: takdev at its pinned version,
-  the SDK at the newest patch release of `atakVersion` there, as in the SDK's samples (that repo has not had the local
+  the SDK at the newest patch release of `atakVersion` there, as in the SDK's samples (that repo may not hold the local
   SDK's exact release). Their hashes cannot be recorded in advance, so `gradle/verification-metadata.xml` trusts
   takdev's version and the line's SDK patch releases (README, Release); the `gradle-verification-strict` hook accepts
   no other trust. An init script routes every repository through TAK's mirror first, which serves the Gradle Plugin
@@ -154,7 +153,7 @@ this repository: its source archive goes to TAK.gov.
   against the plugin's minSdk.
 - Never set `takrepo.requireMavenLocal` or `requireMavenLocal`; the build refuses both.
 - Debug (SDK-key) builds go on test handsets only. A signer change needs an uninstall.
-- Emulators and test handsets: see docs/development.md. Agree before using a shared test handset.
+- Emulators and test handsets: see docs/development.md.
 - Dispatch the PR workflow from a branch: on `main` it fails `no-commit-to-branch`.
 - A Dependabot PR needs a version-bump commit before it can merge.
 - Logging is settled: logcat through JUL (`PluginLog` in `:core`), with the AUDIT level for security events.
@@ -181,7 +180,7 @@ this repository: its source archive goes to TAK.gov.
   is no `RuntimeException`: cap the length of anything from outside before matching it against a pattern that repeats
   a group.
 
-## Interim Kotlin rules (until the best-practices Kotlin guide lands)
+## Kotlin rules
 
 - ktlint's official style through `.editorconfig`. Android Lint and `allWarningsAsErrors` are gates, with no
   baselines.
@@ -208,4 +207,4 @@ this repository: its source archive goes to TAK.gov.
 ## Related repos
 
 - pvarki/config-ci-library: the pre-commit config, `general-check`, `tag-release` and `release-notes`.
-- pvarki/markdown-pvarki-best_practises: the standards and the agent harness.
+- pvarki/markdown-pvarki-best_practises: the standards.

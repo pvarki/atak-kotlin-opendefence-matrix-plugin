@@ -401,7 +401,7 @@ class MatrixPlugin(
         video.clear()
         videoPane?.let { ui?.closePane(it) }
         videoPane = null
-        // Not reopening any more, so closing the pane does not reopen it.
+        // Stop any reopen, so closing the pane below does not start one.
         reopening = false
         refocus = null
         handler.removeCallbacksAndMessages(null)

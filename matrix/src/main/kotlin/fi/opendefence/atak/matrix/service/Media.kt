@@ -58,7 +58,7 @@ internal object Media {
 
     fun scratch(): File = File(dir, UUID.randomUUID().toString()).apply { mkdirs() }
 
-    /** [bytes] as an upright bitmap of at most [maxEdge] on its long side; null when they are no image we decode. */
+    /** [bytes] as an upright bitmap of at most [maxEdge] on its long side; null when they are not an image. */
     fun decode(
         bytes: ByteArray,
         maxEdge: Int,
@@ -98,7 +98,7 @@ internal object Media {
 
     /**
      * A photo re-encoded for sending: at most [Attachments.SENT_EDGE] on its long side, or [Attachments.ORIGINAL_EDGE]
-     * for the original, plus a thumbnail. Null when [source] is no image we decode; it then goes as a file.
+     * for the original, plus a thumbnail. Null when [source] is not an image; it then goes as a file.
      */
     fun image(
         source: File,

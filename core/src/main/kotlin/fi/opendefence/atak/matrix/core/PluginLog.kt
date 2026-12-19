@@ -17,7 +17,7 @@ class PluginLog(
     fun audit(message: String) = logger.log(AUDIT, message)
 
     companion object {
-        /** pvarki's AUDIT level, ranked above SEVERE. */
+        /** The AUDIT level, ranked above SEVERE. */
         val AUDIT: Level = object : Level("AUDIT", Level.SEVERE.intValue() + 100) {}
     }
 }

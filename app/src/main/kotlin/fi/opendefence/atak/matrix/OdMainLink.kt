@@ -125,7 +125,7 @@ internal class OdMainLink(
 
     /**
      * Whether ODMain answered the latest PING. It asks again, so that the next menu knows.
-     * ponytail: a menu shows what the last PING said; an ODMain unloaded mid-run brings the button back one menu late.
+     * A menu shows what the last PING said, so an ODMain unloaded mid-run brings the button back one menu late.
      */
     fun answering(): Boolean = (nonce != null).also { ask() }
 

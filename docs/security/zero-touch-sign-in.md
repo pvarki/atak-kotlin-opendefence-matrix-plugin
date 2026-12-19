@@ -42,7 +42,7 @@ instead, once per deployment.
 
 ## The relaxations
 
-Each is something the system could not do before.
+Each is something the system could not do without zero-touch sign-in.
 
 1. **One class in ATAK's process uses ATAK's key-carrying socket factory (J1).**
    - **Where:** `gradle/class-scan-exceptions-app.txt` lets exactly `fi/opendefence/atak/matrix/TakKeySockets` call

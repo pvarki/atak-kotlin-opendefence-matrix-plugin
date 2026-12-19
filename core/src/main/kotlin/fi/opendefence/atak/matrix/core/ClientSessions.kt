@@ -1,7 +1,7 @@
 package fi.opendefence.atak.matrix.core
 
 /**
- * Zero-touch sign-in (, docs/security/zero-touch-sign-in.md): what matrixrmapi's client-session route may
+ * Zero-touch sign-in (docs/security/zero-touch-sign-in.md): what matrixrmapi's client-session route may
  * answer, and when a session is renewed. Its answer crosses into the Matrix process, so every field is checked here
  * first, on both sides of the binder: a user on the deployment's own server, the device ODMatrix asked for, a ULID,
  * a token of plain characters, and a sane lifetime.

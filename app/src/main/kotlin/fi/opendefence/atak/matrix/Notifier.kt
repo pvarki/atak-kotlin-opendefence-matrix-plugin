@@ -115,7 +115,7 @@ internal class Notifier(
         signInId = null
     }
 
-    // ponytail: vibrate only, no chime, for noise discipline; a sound choice when users ask for one
+    // Vibrate only, no chime, for noise discipline.
     private fun post(
         util: NotificationUtil,
         room: RoomSummary,

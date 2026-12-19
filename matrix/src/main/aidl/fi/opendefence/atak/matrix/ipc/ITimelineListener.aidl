@@ -11,7 +11,7 @@ oneway interface ITimelineListener {
     void onTyping(in String[] names);
 
     // Whether this room may carry the user's position (docs/features.md, Location on messages): it is encrypted and
-    // every member is on our server. IMatrixService.send drops the position where it may not.
+    // every member is on the user's own homeserver. IMatrixService.send drops the position where it may not.
     void onPositionRule(boolean allowed);
 
     // An attachment was not sent (docs/features.md, Video): it is larger than this process or the server takes, it is a

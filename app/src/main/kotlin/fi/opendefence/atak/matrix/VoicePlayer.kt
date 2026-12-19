@@ -23,7 +23,7 @@ internal class VoicePlayer(
     var playing: String? = null
         private set
 
-    // ponytail: every visible row redraws four times a second while a message plays; redraw one row if that shows
+    // Every visible row redraws four times a second while a message plays.
     private val tick =
         object : Runnable {
             override fun run() {

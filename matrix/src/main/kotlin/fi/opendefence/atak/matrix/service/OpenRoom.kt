@@ -70,8 +70,7 @@ import java.util.concurrent.Executors
 internal object OpenRoom {
     private const val PAGE: UShort = 30u
 
-    // ponytail: the newest rows up to this many characters cross the binder on every change; send diffs if busy
-    // rooms make that slow
+    // On every change the newest rows cross the binder, up to this many characters.
     private const val BUDGET = 200_000
     private const val ROW_COST = 200
     private const val MAX_TEXT = 32_000
@@ -157,8 +156,8 @@ internal object OpenRoom {
         tell { onPositionRule(positionAllowed) }
     }
 
-    // docs/features.md, Location on messages: a position goes only into an encrypted room whose members are all on our
-    // server.
+    // docs/features.md, Location on messages: a position goes only into an encrypted room whose members are all on the
+    // user's own homeserver.
     private suspend fun mayCarryPosition(of: Room): Boolean {
         if (!of.isEncrypted()) return false
         val ours = me.substringAfter(':')
@@ -398,8 +397,8 @@ internal object OpenRoom {
                     ?: return null
             }
         val client = Matrix.client() ?: return null
-        // ponytail: the whole image is held to decode it; a sender who understates its size can make this process
-        // run out of memory, and Android restarts it
+        // The whole image is held in memory to decode it: a sender who understates its size can make this process
+        // run out of memory, and Android restarts it.
         return runBlocking {
             runCatching { Media.decode(client.getMediaContent(source), edge) }
                 .onFailure { Log.e(TAG, "could not show an image", it) }
@@ -409,8 +408,7 @@ internal object OpenRoom {
 
     /**
      * An image's, a video's or a file's content, decrypted into this process's cache and handed over read only.
-     * ponytail: a video is fetched whole before it plays; the server's upload limit bounds it, add streaming if it
-     * drags
+     * A video is fetched whole before it plays; the server's upload limit bounds its size.
      */
     fun file(itemId: String): ParcelFileDescriptor? {
         val attached = answer("read a file") { attachedOf(eventOf(itemId)?.content ?: return@answer null) } ?: return null
@@ -522,8 +520,8 @@ internal object OpenRoom {
     ) = background("edit") {
         val open = timeline ?: return@background
         val markdown = checkText(text)
-        // The location line Element X users saw stays (docs/features.md, Location on messages). ponytail: a message the
-        // server has not echoed yet has no event to read it from, so its edit goes without the line.
+        // The location line Element X users saw stays (docs/features.md, Location on messages). A message the server
+        // has not echoed yet has no event to read it from, so its edit goes without the line.
         val original =
             if (itemId.startsWith("$")) runCatching { sentBodyOf(open.getEventTimelineItemByEventId(itemId).content) }.getOrNull() else null
         open.edit(
@@ -762,7 +760,7 @@ internal object OpenRoom {
             is EventOrTransactionId.TransactionId -> target.transactionId
         }
 
-    // ponytail: joins, leaves and room changes stay out of the pane; Element X shows them
+    // Joins, leaves and room changes stay out of the pane; Element X shows them.
     private suspend fun row(item: TimelineItem): MessageItem? {
         item.asVirtual()?.let { virtual ->
             val day = virtual as? VirtualTimelineItem.DateDivider ?: return null
@@ -894,7 +892,7 @@ internal object OpenRoom {
     private fun pollSize(row: MessageItem) =
         sequenceOf(row.pollAnswerIds, row.pollAnswers, row.pollVoters, row.pollChoices).sumOf { strings -> strings.sumOf { it.length } }
 
-    // ponytail: at most MAX_POLL_VOTERS people's choices cross the binder; a larger poll's counts stop there
+    // At most MAX_POLL_VOTERS people's choices cross the binder; a larger poll's counts stop there.
     private fun MessageItem.poll(poll: MsgLikeKind.Poll) {
         body = poll.question
         pollAnswerIds = poll.answers.map { it.id }.toTypedArray()

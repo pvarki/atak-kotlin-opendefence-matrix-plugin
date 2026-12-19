@@ -4,9 +4,9 @@ import java.util.UUID
 
 /**
  * Send to Matrix behind ODMain's Send to… (docs/features.md, ODMain), and Chat on ODMain's thumb bar: ODMatrix as
- * a provider of ODMain's in-ATAK API, version 1 (ODMain's `contract/IN-ATAK.md`). Any app on the device can put a
- * message on ATAK's bus, so every message read here is checked, and only the extras the contract lists are read. A
- * token proves only that its sender reads the bus, and is never logged.
+ * a provider of ODMain's in-ATAK API, version 1 (`contract/IN-ATAK.md` in ODMain's repository). Any app on the
+ * device can put a message on ATAK's bus, so every message read here is checked, and only the extras the contract
+ * lists are read. A token proves only that its sender reads the bus, and is never logged.
  */
 object OdMain {
     private const val API = "fi.opendefence.atak.main.api."
@@ -28,8 +28,8 @@ object OdMain {
     private const val BAR = "chat"
     private const val MAX_COUNT = 99 // the most ODMain's badge shows
 
-    // A destination row in ODMain's Send to…, for every item that menu offers: points, drawings and routes. Its tap
-    // goes on to the room picker, where the user chooses the chat (docs/ux.md, UX-15).
+    // A destination row in ODMain's Send to…, for every item that menu offers: points, drawings, range and bearing
+    // lines and routes. Its tap goes on to the room picker, where the user chooses the chat (docs/ux.md, UX-15).
     private val offered =
         mapOf(
             "topic" to TOPIC,

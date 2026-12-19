@@ -4,8 +4,8 @@ What ODMatrix does, feature by feature, as built. Each section names the rules t
 [ux.md](ux.md), where each part runs in [architecture.md](architecture.md), and the reasons in
 [decisions.md](decisions.md). Open work is in [roadmap.md](roadmap.md).
 
-Element X is a feature target: where a feature exists in both, ODMatrix behaves the same way on the wire, so the two
-clients work together on one account and in one room. No Element X code is used ([licensing.md](licensing.md)).
+ODMatrix aims at features similar to Element X's: where a feature exists in both, ODMatrix behaves the same way on
+the wire, so the two clients work together on one account and in one room.
 
 ## Sign-in
 
@@ -73,8 +73,8 @@ clients work together on one account and in one room. No Element X code is used 
   edited, the sender's trust, and who has read it.
 - **Swipe right** on a message to reply to it.
 - **People** appear by the display name MAS gives them. The platform ends it with the deployment's name, the first
-  label of the server name; on the user's own server that word is dropped (on the deployment's server only) (core
-  `DisplayName`). Map labels stay as ATAK shows them.
+  label of the server name. For a person on the user's own server that word is dropped, and a name from another server
+  keeps it (core `DisplayName`). Map labels stay as ATAK shows them.
 - **Direct messages** start from New message (the server's user directory), from the Call button, or from a TAK
   contact on the map ([Messaging from the map](#messaging-from-the-map)). An existing direct chat is reused; a new
   one is encrypted.
@@ -259,7 +259,7 @@ with Element X users (B17). Media is end-to-end encrypted per participant.
   chat list and always in Settings.
 - **During a call:** the call takes the whole screen. Back or Home shrinks it to picture-in-picture over the map; an
   ongoing-call notification brings it back or hangs up. Call starts and ends show as notices in the room.
-- **Audio:** WebView plays calls on the loudspeaker; there is no earpiece switch yet.
+- **Audio:** WebView plays calls on the loudspeaker; there is no earpiece switch.
 - **Without Element Call on the deployment**, the call screen says calls are not available and closes, before it asks
   for the camera, the microphone or notifications: it first asks the call route whether Element Call answers.
 

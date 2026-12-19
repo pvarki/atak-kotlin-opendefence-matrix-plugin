@@ -281,7 +281,8 @@ internal class MessageAdapter(
             val sent = item.id.startsWith("$")
             alpha = if (sent) 1f else FAINT
             onTap(this, if (sent) ({ player.toggle(item) }) else null)
-            // Not focusable: a focusable button in a list row keeps the row's own tap, so a voice message had no card.
+            // Not focusable: a focusable button in a list row keeps the row's own tap, so a voice message would have
+            // no card.
             isFocusable = false
         }
         row.findViewById<ProgressBar>(R.id.voice_progress).progress = (player.progress(item.id) * PROGRESS_MAX).toInt()
@@ -349,7 +350,7 @@ internal class MessageAdapter(
             MessageItem.FAILED -> add(context.getString(R.string.meta_failed))
             else -> if (newestOfMine && item.readBy > 0) add(context.getString(R.string.meta_read_by, item.readBy))
         }
-    }.joinToString(" · ")
+    }.joinToString(", ")
 
     // [text], then room for [meta]: the same words at its size, unbreakable and transparent, for the corner to cover.
     private fun withRoomFor(
