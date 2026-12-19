@@ -71,6 +71,8 @@ android/content/ServiceConnection
 android/content/SharedPreferences
 android/content/SharedPreferences$Editor
 android/content/SharedPreferences$Editor.apply
+android/content/SharedPreferences$Editor.clear
+android/content/SharedPreferences$Editor.commit
 android/content/SharedPreferences$Editor.putBoolean
 android/content/SharedPreferences$Editor.putString
 android/content/SharedPreferences$Editor.putStringSet
@@ -622,6 +624,11 @@ com/atakmap/android/cot/CotMapComponent
 com/atakmap/android/cot/CotMapComponent.getContactConnectorMgr
 com/atakmap/android/cot/CotMapComponent.getInstance
 com/atakmap/android/cot/CotMapComponent.getInternalDispatcher
+com/atakmap/android/data/ClearContentRegistry
+com/atakmap/android/data/ClearContentRegistry$ClearContentListener
+com/atakmap/android/data/ClearContentRegistry.getInstance
+com/atakmap/android/data/ClearContentRegistry.registerListener
+com/atakmap/android/data/ClearContentRegistry.unregisterListener
 com/atakmap/android/importexport/CotEventFactory
 com/atakmap/android/importexport/CotEventFactory.createCotEvent
 com/atakmap/android/importexport/ImportExportMapComponent
@@ -1007,6 +1014,7 @@ java/lang/System
 java/lang/System.currentTimeMillis
 java/lang/Thread
 java/lang/Thread.<init>
+java/lang/Thread.sleep
 java/lang/Thread.start
 java/lang/Throwable
 java/lang/ref/WeakReference

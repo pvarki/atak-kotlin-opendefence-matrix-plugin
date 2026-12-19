@@ -56,6 +56,12 @@ internal object Media {
         view.listFiles()?.forEach { it.deleteRecursively() }
     }
 
+    /** Clear Content: every attachment copied in and every opened file. */
+    fun clear() {
+        dir.listFiles()?.forEach { it.deleteRecursively() }
+        clearViewing()
+    }
+
     fun scratch(): File = File(dir, UUID.randomUUID().toString()).apply { mkdirs() }
 
     /** [bytes] as an upright bitmap of at most [maxEdge] on its long side; null when they are not an image. */

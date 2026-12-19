@@ -11,6 +11,7 @@ import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.LiveShare
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import org.matrix.rustcomponents.sdk.Client
 import org.matrix.rustcomponents.sdk.ClientBuilder
 import org.matrix.rustcomponents.sdk.ClientException
@@ -99,6 +100,8 @@ internal object Matrix {
     private var renewal: ScheduledFuture<*>? = null
     private val random = SecureRandom()
     private const val RETRY_S = 10L
+    private const val LOGOUT_MS = 3_000L
+    private const val WIPE_S = 8L
 
     @Volatile private var online = true
 
@@ -327,6 +330,44 @@ internal object Matrix {
                 publish(SIGNED_OUT)
             }
         }
+
+    /**
+     * ATAK's Clear Content (docs/security.md): everything sign-out removes and the rest of this process's Matrix data,
+     * before ATAK quits, so nothing restores the session at the next start. The server's logout is best effort, cut
+     * short after [LOGOUT_MS]. Waits until done, at most [WIPE_S]; a Matrix thread held up longer is not waited for,
+     * and the files go anyway.
+     */
+    fun wipe() {
+        val done =
+            work.submit(
+                Callable {
+                    runBlocking {
+                        renewal?.cancel(false)
+                        pending?.let { runCatching { it.client.close() } }
+                        pending = null
+                        client?.let { signedIn -> runCatching { withTimeoutOrNull(LOGOUT_MS) { signedIn.logout() } } }
+                        stopClient()
+                        online = true
+                        record = null
+                        wipeFiles()
+                        publish(SIGNED_OUT)
+                    }
+                },
+            )
+        try {
+            done.get(WIPE_S, TimeUnit.SECONDS)
+        } catch (e: Exception) {
+            Log.e(TAG, "AUDIT Clear Content did not wait for Matrix's thread", e)
+            wipeFiles()
+        }
+    }
+
+    // The stores, the sealed session and store key, the device and every cached file.
+    private fun wipeFiles() {
+        dataRoot.listFiles()?.forEach { it.deleteRecursively() }
+        cacheRoot.listFiles()?.forEach { it.deleteRecursively() }
+        Media.clear()
+    }
 
     private fun restore() =
         runBlocking {

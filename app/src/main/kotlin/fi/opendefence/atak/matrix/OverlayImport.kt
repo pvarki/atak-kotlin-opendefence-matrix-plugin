@@ -26,7 +26,7 @@ import java.util.EnumSet
  * Nothing is sent on to TAK Server.
  */
 internal object OverlayImport {
-    private const val FOLDER = "odmatrix-overlays"
+    const val FOLDER = "odmatrix-overlays"
     private const val OVERLAYS = "overlays" // ATAK's own folder of imported overlays
     private val main = Handler(Looper.getMainLooper())
 

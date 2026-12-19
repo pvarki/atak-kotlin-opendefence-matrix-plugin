@@ -28,6 +28,9 @@ interface IMatrixService {
     String beginSignIn(String serverName, String extraCaPem);
 
     void signOut();
+    // ATAK's Clear Content: what signOut removes and every other file of this process's, done before it returns
+    // (Matrix.wipe), since ATAK quits right after.
+    void wipe();
 
     // Zero-touch sign-in (docs/security/zero-touch-sign-in.md). The device this process asks
     // matrixrmapi's client-session route for: made once, kept until sign-out.

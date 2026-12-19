@@ -65,6 +65,10 @@ class MatrixService : Service() {
 
             override fun callsOffered(): Boolean = CallWidgets.elementCall() != null
 
+            override fun wipe() {
+                Matrix.wipe()
+            }
+
             override fun signOut() {
                 Matrix.signOut()
             }
@@ -283,6 +287,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 28
+        const val API_VERSION = 29
     }
 }

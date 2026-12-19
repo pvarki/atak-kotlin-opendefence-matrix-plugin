@@ -59,7 +59,8 @@
   If the page does not load, or you leave it, tap *Start again* in the chat pane.
 
   You stay signed in when ATAK restarts. *Sign out of Matrix*, at the bottom of the chat's *Settings*, ends the session
-  on the server and removes it and the stored messages from the device.
+  on the server and removes it and the stored messages from the device. ATAK's *Clear Content* does the same, and also
+  removes the photos, voice recordings and settings the plugin keeps in ATAK.
 
   == Another Server
 
