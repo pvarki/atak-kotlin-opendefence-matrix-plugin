@@ -70,6 +70,7 @@ android/content/ContentProvider.<init>
 android/content/Context
 android/content/Context.getApplicationContext
 android/content/Context.getCacheDir
+android/content/Context.getDataDir
 android/content/Context.getNoBackupFilesDir
 android/content/Context.getPackageManager
 android/content/Context.getString

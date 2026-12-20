@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.PictureInPictureParams
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
@@ -31,6 +32,7 @@ import android.widget.Toast
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import org.json.JSONObject
+import java.io.File
 
 /**
  * The call screen (docs/features.md, Calls; docs/decisions.md B17): Element Call, from the deployment's
@@ -303,6 +305,14 @@ call.src=${JSONObject.quote(url)};
         private const val BRIDGE = "odmatrixCall"
         private val VOICE_PERMISSIONS = listOf(Manifest.permission.RECORD_AUDIO)
         private val VIDEO_PERMISSIONS = VOICE_PERMISSIONS + Manifest.permission.CAMERA
+
+        // The page's own data, which WebView keeps outside the Matrix folders: its storage, cookies and cache.
+        fun webData(context: Context): List<File> =
+            listOf(
+                File(context.dataDir, "app_webview"),
+                File(context.noBackupFilesDir, ".webview"),
+                File(context.cacheDir, "WebView"),
+            )
 
         // Element Call's hang-up, which its host may also ask of it, and its request to be closed.
         private const val HANGUP = "im.vector.hangup"

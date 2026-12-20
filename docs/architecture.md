@@ -126,8 +126,10 @@ deployments are not supported. ATAK's own trust store is never touched. See [dec
 
 The Matrix session and the SDK's stores live in the Matrix process's private, no-backup directory. The session record
 and the store key are sealed with a key held in Android Keystore. Sign-out wipes them, and so does ATAK's Clear
-Content, with the cache, before ATAK quits. Files the user opens are decrypted into the Matrix process's private
-cache and handed to the chosen app through a provider that is not exported, with a grant for that file alone.
+Content, with the cache and the call screen's page data (its storage, cookies and cache), before ATAK quits. A sign-in
+in the phone's browser leaves that browser's cookies, which the plugin cannot reach. Files the user opens are decrypted
+into the Matrix process's private cache and handed to the chosen app through a provider that is not exported, with a
+grant for that file alone.
 
 ## Calls
 
