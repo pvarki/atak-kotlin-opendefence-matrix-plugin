@@ -2,7 +2,7 @@
 
 [![Release](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/push_to_main.yml/badge.svg)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/push_to_main.yml)
 [![Vulnerabilities](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/vulnerabilities.yml/badge.svg)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/vulnerabilities.yml)
-[![Version 1.8.5+261220](https://img.shields.io/badge/version-1.8.5+261220-0969da?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/releases)
+[![Version 1.8.6+261220](https://img.shields.io/badge/version-1.8.6+261220-0969da?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/releases)
 [![ATAK 5.6 to 5.9](https://img.shields.io/badge/ATAK-5.6%20to%205.9-5b6b2e?labelColor=24292e)](#support)
 [![TAK.gov TPP signed releases](https://img.shields.io/badge/TAK.gov%20TPP-signed%20releases-2da44e?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/releases/latest)
 [![Licence MPL 2.0](https://img.shields.io/badge/licence-MPL%202.0-6e7781?labelColor=24292e)](LICENSE)
