@@ -68,7 +68,9 @@
   for a server address instead: type it, such as `matrix.example.org`, and tap *Sign in*. To change servers later, tap
   *Sign in to another server* in the chat's *Settings*; it signs you out first. Calls are not available on another
   server.
+]
 
+#tak-slide[
   == The First Time
 
   When something needs you, a strip with a lock shows at the top of the chat list; tap it.
@@ -258,7 +260,7 @@
 
   #with-shots(
     [
-      *Settings → Tool Preferences → Specific Tool Preferences → OD Matrix Preferences*:
+      _Settings → Tool Preferences → Specific Tool Preferences → OD Matrix Preferences_:
       - *Notify me in ATAK about*: all messages; direct messages and mentions (the default); or nothing. This device
         only; Element X keeps its own. Notifications name the chat, never the message.
       - *Order*: the chat list A–Z or by recent activity.
@@ -299,7 +301,7 @@
     [A map item stays off the map], [The card says why: its kind, its sender's server, or what it would replace.],
     [Calls are not available on this deployment yet], [Your deployment does not serve Element Call yet.],
     [No notifications],
-    [Check *Notify me in ATAK about* in ATAK's *Settings → Tool Preferences → Specific Tool Preferences → OD Matrix
-      Preferences*, and Android's notification settings for ATAK.],
+    [Check *Notify me in ATAK about* in ATAK's _Settings → Tool Preferences → Specific Tool Preferences → OD Matrix
+      Preferences_, and Android's notification settings for ATAK.],
   )
 ]
