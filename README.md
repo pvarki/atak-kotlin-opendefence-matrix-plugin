@@ -1,11 +1,49 @@
 # OpenDefence Matrix plugin (ODMatrix)
 
-An ATAK plugin, for the newest ATAK lines ([ATAK lines](#atak-lines)), that puts Matrix chat beside the map, on
-the same Matrix account the user has in Element X: rooms, direct messages, threads, voice messages, photos, files and
-video, polls, voice and video calls, location on messages, map items shared through rooms, and Element X users' live
-locations on the map. It is built for the OpenDefence platform, which runs TAK Server and a Matrix stack side by side,
-and signs in from the TAK connection ATAK already has. It uses the ATAK SDK's current plugin pattern (`IPlugin`,
-`IHostUIService`, `Pane`, `ToolbarItem`).
+[![Release](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/push_to_main.yml/badge.svg)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/push_to_main.yml)
+[![Vulnerabilities](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/vulnerabilities.yml/badge.svg)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/vulnerabilities.yml)
+[![Version 1.8.4+261220](https://img.shields.io/badge/version-1.8.4+261220-0969da?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/releases)
+[![ATAK 5.6 to 5.9](https://img.shields.io/badge/ATAK-5.6%20to%205.9-5b6b2e?labelColor=24292e)](#support)
+[![TAK.gov TPP signed releases](https://img.shields.io/badge/TAK.gov%20TPP-signed%20releases-2da44e?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/releases/latest)
+[![Licence MPL 2.0](https://img.shields.io/badge/licence-MPL%202.0-6e7781?labelColor=24292e)](LICENSE)
+
+An ATAK plugin, for the newest ATAK lines ([ATAK lines](#atak-lines)), that puts Matrix chat beside the map.
+
+<img src="docs/images/odmatrix-groups.png" alt="ODMatrix under the ATAK map, listing the group rooms 97-Offtopic, 98-General and 99-Helpdesk." width="360">
+
+### Features
+
+The plugin aims to offer features similar to those of Element X, the Matrix ecosystem's flagship client:
+
+- rooms
+- direct messages
+- threads
+- voice messages
+- photos
+- files
+- videos
+- polls
+- voice and video calls, if the server supports them
+
+Powered by ATAK and intended for tactical and defence use, ODMatrix also offers:
+
+- location on messages
+- ATAK map items shared through rooms
+- users' live locations on the map
+- a replacement for ATAK's GeoChat: with ODMatrix, messaging in ATAK goes through ODMatrix
+
+### Availability
+
+ODMatrix is built primarily for the OpenDefence platform. The platform usually runs a TAK Server and a Matrix server
+side by side, and a user enrolled through its Deploy App has a client certificate and an account valid on both.
+ODMatrix therefore signs in to the deployment's Matrix server automatically, using the TAK connection ATAK already has.
+
+OpenDefence is the main target, but ODMatrix also works with any Matrix server that follows the specification.
+
+### Built upon
+
+- ATAK: ODMatrix uses the ATAK SDK's current plugin pattern (`IPlugin`, `IHostUIService`, `Pane`, `ToolbarItem`).
+- Matrix: ODMatrix is built on the [Matrix Rust SDK](https://github.com/matrix-org/matrix-rust-sdk).
 
 ## Documentation
 
@@ -107,12 +145,13 @@ Add a line, with its SDK zip unpacked:
    `docs/dependencies.txt`).
 5. `sdk.path.<line>` in `local.properties`, then `./gradlew -PatakVersion=<line>.0 writeClassSurface` and review the
    diff, and the full gate on every line.
-6. A row in the support table below, and the line in the manual's and the plugin's own texts where they name lines.
+6. A row in the support table below, the ATAK badge at the top of this README, and the line in the manual's and the
+   plugin's own texts where they name lines.
 
 Retire the oldest line:
 
-1. Its row in `gradle/atak-lines.txt`, its trust lines (`checkAtakLines` names them), its sweep record, and its row in
-   the support table.
+1. Its row in `gradle/atak-lines.txt`, its trust lines (`checkAtakLines` names them), its sweep record, its row in the
+   support table, and the ATAK badge at the top of this README.
 2. `app/src/atak<line>/kotlin`, if any, goes too, and `atakVersion` in `gradle.properties` moves if it names that
    line.
 3. The deny rules and `kotlinStdlib` may follow the new oldest line; the surface lock may shrink
@@ -211,20 +250,21 @@ workflow, so "Run workflows from fork pull requests" stays off (Settings, Action
 
 ## Support
 
-| ATAK        | minSdk | Verified | By  |
-| ----------- | ------ | -------- | --- |
-| 5.6.0 (CIV) | 28     | Not yet  | –   |
-| 5.7.0 (CIV) | 28     | Not yet  | –   |
-| 5.8.0 (CIV) | 28     | Not yet  | –   |
-| 5.9.0 (CIV) | 28     | Not yet  | –   |
+| ATAK        | minSdk |
+| ----------- | ------ |
+| 5.6.0 (CIV) | 28     |
+| 5.7.0 (CIV) | 28     |
+| 5.8.0 (CIV) | 28     |
+| 5.9.0 (CIV) | 28     |
 
 Origin: template v1.6.0+261213 (2f5febc)
 
 ## Versioning
 
-`X.Y.Z+YYMMDD` in `.bumpversion.toml`, written into `gradle.properties` by `bump-my-version`. The Android
-versionCode puts the ATAK baseline first (ATAK 5.6 with 1.2.3 gives `506010203`, ATAK 5.8 `508010203`), so moving
-to a newer ATAK always upgrades. Every line carries the same version.
+`X.Y.Z+YYMMDD` in `.bumpversion.toml`, written into `gradle.properties` by `bump-my-version`. It also moves the
+version badge at the top of this README. The Android versionCode puts the ATAK baseline first (ATAK 5.6 with 1.2.3
+gives `506010203`, ATAK 5.8 `508010203`), so moving to a newer ATAK always upgrades. Every line carries the same
+version.
 
 ## Rulesets (set by hand in the repository settings)
 
@@ -233,3 +273,5 @@ to a newer ATAK always upgrades. Every line carries the same version.
   `general-check / Run Pre-Commit Checks using Prek`, `general-check / Validate .bumpversion.toml` and
   `sdk-free`.
 - `refs/tags/v*`: block updates and deletions, with no bypass. Creation stays open, so the release job can tag.
+
+<sub>Map in the screenshot © National Land Survey of Finland (MML), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).</sub>
