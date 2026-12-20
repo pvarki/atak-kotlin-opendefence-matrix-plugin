@@ -80,6 +80,7 @@ internal object Matrix {
     private val listeners = RemoteCallbackList<IMatrixListener>()
     private lateinit var dataRoot: File
     private lateinit var cacheRoot: File
+    private lateinit var webRoots: List<File> // the call screen's page data
     private lateinit var sessionFile: SealedFile
     private lateinit var keyFile: SealedFile
 
@@ -117,6 +118,7 @@ internal object Matrix {
         // and a lower global level cannot quiet them. Never call initPlatform.
         dataRoot = File(context.noBackupFilesDir, "matrix").apply { mkdirs() }
         cacheRoot = File(context.cacheDir, "matrix").apply { mkdirs() }
+        webRoots = CallActivity.webData(context)
         sessionFile = SealedFile(File(dataRoot, "session.sealed"))
         keyFile = SealedFile(File(dataRoot, "store-key.sealed"))
         work.execute { restore() }
@@ -366,6 +368,7 @@ internal object Matrix {
     private fun wipeFiles() {
         dataRoot.listFiles()?.forEach { it.deleteRecursively() }
         cacheRoot.listFiles()?.forEach { it.deleteRecursively() }
+        webRoots.forEach { it.deleteRecursively() }
         Media.clear()
     }
 
