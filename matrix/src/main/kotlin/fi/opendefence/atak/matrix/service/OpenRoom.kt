@@ -432,7 +432,18 @@ internal object OpenRoom {
         val (text, extra) = located(caption.orEmpty().take(MAX_TEXT), from, current)
         answer(extra, replyTo, open)
         val safe = Attachments.safeName(name)
-        val notSent = { why: Int -> tell { onNotSent(safe, why) } }
+        // The refusal goes to the listener of the room this send began in, not whichever is open when the upload thread
+        // gets there, so no toast lands in a room opened later. That thread leaves the room's state alone: a listener
+        // that is gone is skipped.
+        val to = listener
+
+        fun notSent(why: Int) {
+            try {
+                to?.onNotSent(safe, why)
+            } catch (_: RemoteException) {
+                // ATAK went away
+            }
+        }
         uploads.execute {
             val into = Media.scratch()
             try {
