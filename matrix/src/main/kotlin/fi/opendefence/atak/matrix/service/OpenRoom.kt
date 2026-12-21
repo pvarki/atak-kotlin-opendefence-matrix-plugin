@@ -625,16 +625,28 @@ internal object OpenRoom {
         text: String,
     ) = background("edit") {
         val open = timeline ?: return@background
+        val current = room ?: return@background
         val markdown = checkText(text)
-        // The location line Element X users saw stays (docs/features.md, Location on messages). A message the server
-        // has not echoed yet has no event to read it from, so its edit goes without the line.
-        val original =
-            if (itemId.startsWith("$")) runCatching { sentBodyOf(open.getEventTimelineItemByEventId(itemId).content) }.getOrNull() else null
-        open.edit(
-            target(itemId),
-            EditedContent.RoomMessage(messageEventContentFromMarkdown(Position.keepLine(original.orEmpty(), markdown))),
-        )
+        // The location line Element X users saw stays (docs/features.md, Location on messages), but only where the rule
+        // allows the position now: otherwise the edit goes without it, whatever the composer still holds.
+        val edited =
+            if (recheck(current).first == PositionRule.Verdict.ALLOWED) {
+                // A message the server has not echoed yet has no event to read the line from, so its edit goes without it.
+                val original = sentBody(open, itemId)
+                Position.keepLine(original.orEmpty(), markdown)
+            } else {
+                Position.withoutLine(markdown)
+            }
+        if (edited.isBlank()) return@background
+        open.edit(target(itemId), EditedContent.RoomMessage(messageEventContentFromMarkdown(edited)))
     }
+
+    // What the server has of a sent message's text, or null.
+    private suspend fun sentBody(
+        open: Timeline,
+        itemId: String,
+    ): String? =
+        if (itemId.startsWith("$")) runCatching { sentBodyOf(open.getEventTimelineItemByEventId(itemId).content) }.getOrNull() else null
 
     /** A sent message's details, or null for one the server has not yet, or one that is gone. */
     fun info(itemId: String): MessageInfo? = answer("read a message's details") { details(checkId(itemId)) }
@@ -707,10 +719,18 @@ internal object OpenRoom {
         }
     }
 
-    /** Sends again whatever the server refused on this message: the message itself, an edit, or its deletion. */
+    /**
+     * Sends again whatever the server refused on this message: the message itself, an edit, or its deletion. A message
+     * that carries the user's position goes again only where the rule allows it now.
+     */
     fun retry(itemId: String) =
         background("retry") {
             val open = timeline ?: return@background
+            val current = room ?: return@background
+            val allowed = recheck(current).first == PositionRule.Verdict.ALLOWED
+            if (!allowed && rows.any { it != null && it.id == itemId && it.located }) {
+                return@background tell { onNotSent("", ITimelineListener.NOT_SENT_POSITION) }
+            }
             val item = target(itemId)
             listOf(SendTarget.Event, SendTarget.Edit, SendTarget.Redaction).firstOrNull { open.retrySend(item, it) }
         }
