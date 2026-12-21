@@ -267,6 +267,15 @@ internal object OpenRoom {
         return now
     }
 
+    /**
+     * The servers whose members may see the user's position (docs/features.md, Location on messages): [setting] as
+     * [PositionRule.servers] reads it. The open room is checked again at once.
+     */
+    fun positionServers(setting: String) {
+        trusted = PositionRule.servers(setting)
+        background("check the location rule") { room?.let { recheck(it) } }
+    }
+
     fun close() = background("close the room") { shut() }
 
     fun loadOlder() =

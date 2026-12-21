@@ -39,6 +39,7 @@ internal class MatrixLink(
     private val onState: (state: Int, userId: String, detail: String) -> Unit,
     private val onSecurity: (verification: Int, recovery: Int, requestWaiting: Boolean) -> Unit,
     private val onRooms: (List<RoomSummary>) -> Unit,
+    private val serversSetting: () -> String,
     private val onConnection: (online: Boolean) -> Unit,
 ) {
     private val calls = Executors.newSingleThreadExecutor()
@@ -115,6 +116,8 @@ internal class MatrixLink(
                 call {
                     if (bound.apiVersion() == API_VERSION) {
                         bound.attach(listener)
+                        // Before a room reopens: its position rule needs the setting.
+                        bound.positionServers(serversSetting())
                         service = bound
                         openedRoom?.invoke()
                     } else {
@@ -403,6 +406,15 @@ internal class MatrixLink(
         }
         openedRoom = subscribe
         subscribe()
+    }
+
+    /**
+     * The servers whose members may see the user's position, as [PositionRule.servers] reads them. Not connected: nothing
+     * to tell, the setting goes when the service connects (onServiceConnected), so a change made meanwhile raises no error.
+     */
+    fun positionServers(setting: String) {
+        val bound = service ?: return
+        call { bound.positionServers(setting) }
     }
 
     fun closeRoom() =

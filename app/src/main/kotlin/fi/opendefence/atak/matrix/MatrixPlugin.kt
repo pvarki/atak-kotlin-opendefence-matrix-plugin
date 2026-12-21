@@ -99,7 +99,7 @@ class MatrixPlugin(
 
     private val notifier: Notifier = Notifier(context) { odMain.unread(it) }
     private val link =
-        MatrixLink(context, log, ::show, ::showSecurity, ::showRooms) { online ->
+        MatrixLink(context, log, ::show, ::showSecurity, ::showRooms, { MatrixPreferences.serversOf(Prefs.get()) }) { online ->
             offline.visibility =
                 if (online) View.GONE else View.VISIBLE
         }
@@ -280,6 +280,7 @@ class MatrixPlugin(
                 key: String?,
             ) {
                 if (key == ChatSearch.KEY_ORDER) search.orderChanged()
+                if (key == MatrixPreferences.KEY_SERVERS) link.positionServers(MatrixPreferences.serversOf(prefs))
             }
         }
 

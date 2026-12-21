@@ -65,6 +65,8 @@ class MatrixService : Service() {
 
             override fun callsOffered(): Boolean = CallWidgets.elementCall() != null
 
+            override fun positionServers(servers: String?) = OpenRoom.positionServers(servers.orEmpty())
+
             override fun wipe() {
                 Matrix.wipe()
             }
