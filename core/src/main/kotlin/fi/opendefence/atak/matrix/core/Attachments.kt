@@ -12,12 +12,36 @@ object Attachments {
     const val ORIGINAL_EDGE = 4096
     const val THUMB_EDGE = 320
 
+    /** How many first bytes [photo] looks at. */
+    const val HEAD = 16
+
     // A hostile image can claim any size; this many pixels decode in about 200 MB at most, before sampling.
     private const val MAX_PIXELS = 50_000_000L
     private const val MAX_NAME = 100
     private const val MAX_EXT = 10
     private const val FALLBACK = "file"
     private const val FORBIDDEN = "/\\<>:\"|?*"
+
+    // No GIF (re-encoding flattens the animation) and no TIFF (a GeoTIFF map must go as it is).
+    private val photoTypes = setOf("image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "image/avif")
+    private val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte())
+    private val png = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+    private val riff = "RIFF".encodeToByteArray()
+    private val webp = "WEBP".encodeToByteArray()
+    private val ftyp = "ftyp".encodeToByteArray()
+    private val brands =
+        listOf(
+            "heic",
+            "heix",
+            "hevc",
+            "hevx",
+            "heim",
+            "heis",
+            "mif1",
+            "msf1",
+            "avif",
+            "avis",
+        ).map { it.encodeToByteArray() }
 
     /** Whether an image claiming [width]×[height] is refused before decoding. */
     fun refused(
@@ -65,4 +89,25 @@ object Attachments {
         val dot = name.lastIndexOf('.')
         return (if (dot > 0) name.substring(0, dot) else name.ifEmpty { "image" }) + "." + ext
     }
+
+    /** Whether a file is a photo the Matrix process re-encodes before it goes: by its MIME type, or else by its first bytes. */
+    fun photo(
+        mime: String,
+        head: ByteArray,
+    ): Boolean = mime.substringBefore(';').trim().lowercase() in photoTypes || hasPhotoMagic(head)
+
+    /** Whether a MIME type is a video the Matrix process remuxes before it goes. */
+    fun video(mime: String): Boolean = mime.trim().lowercase().startsWith("video/")
+
+    private fun hasPhotoMagic(head: ByteArray): Boolean =
+        startsAt(head, 0, jpeg) ||
+            startsAt(head, 0, png) ||
+            (startsAt(head, 0, riff) && startsAt(head, 8, webp)) ||
+            (startsAt(head, 4, ftyp) && brands.any { startsAt(head, 8, it) })
+
+    private fun startsAt(
+        bytes: ByteArray,
+        offset: Int,
+        prefix: ByteArray,
+    ): Boolean = bytes.size >= offset + prefix.size && prefix.indices.all { bytes[offset + it] == prefix[it] }
 }
