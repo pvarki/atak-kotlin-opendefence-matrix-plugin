@@ -391,9 +391,12 @@ internal object OpenRoom {
     ): Pair<String, JSONObject> {
         val now = System.currentTimeMillis()
         val extra = JSONObject()
-        // The rule is looked at again here, so each message goes by the rule as it is at that moment.
+        // The rule is looked at again here, so each message goes by the rule as it is at that moment. A message written
+        // offline goes later, maybe after the room changed: with a narrowed list it goes without the position.
         val position =
-            from?.takeIf { recheck(of).first == PositionRule.Verdict.ALLOWED }?.let { Position.of(it.lat, it.lon, it.accuracy) }
+            from
+                ?.takeIf { recheck(of).first == PositionRule.Verdict.ALLOWED && (trusted == null || Matrix.online) }
+                ?.let { Position.of(it.lat, it.lon, it.accuracy) }
                 ?: return text to extra
         extra.put(LOCATION, JSONObject().put("geo_uri", position.geoUri()).put("ts", now))
         val label =
