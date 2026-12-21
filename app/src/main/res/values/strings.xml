@@ -48,6 +48,10 @@
     <string name="share_item">map item</string>
     <string name="share_no_rooms">Join a chat first to send map items to it.</string>
     <string name="share_cannot">This map item cannot be sent.</string>
+    <string name="share_mark_open">%1$s (not encrypted)</string>
+    <string name="share_mark_other">%1$s (people from %2$s)</string>
+    <string name="share_mark_both">%1$s (not encrypted, people from %2$s)</string>
+    <string name="share_mark_unchecked">%1$s (members not checked yet)</string>
     <string name="share_sent">Sent to %1$s</string>
     <string name="cot_on_map">On map</string>
     <string name="cot_show">Show on map</string>

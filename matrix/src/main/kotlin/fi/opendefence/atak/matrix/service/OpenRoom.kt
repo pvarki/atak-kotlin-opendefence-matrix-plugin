@@ -35,7 +35,6 @@ import org.matrix.rustcomponents.sdk.EventTimelineItem
 import org.matrix.rustcomponents.sdk.InReplyToDetails
 import org.matrix.rustcomponents.sdk.LocationContent
 import org.matrix.rustcomponents.sdk.Membership
-import org.matrix.rustcomponents.sdk.MembershipState
 import org.matrix.rustcomponents.sdk.MessageType
 import org.matrix.rustcomponents.sdk.MsgLikeKind
 import org.matrix.rustcomponents.sdk.PollKind
@@ -241,13 +240,6 @@ internal object OpenRoom {
             everyone.close()
         }
     }
-
-    // Someone who left, was banned or only knocks sees nothing of the room; anyone else, an unknown state included, may.
-    private fun reads(state: MembershipState) =
-        when (state) {
-            is MembershipState.Leave, is MembershipState.Ban, is MembershipState.Knock -> false
-            else -> true
-        }
 
     // The verdict as it is now; ATAK is told when it differs from the last one it was told.
     private suspend fun recheck(of: Room): Pair<PositionRule.Verdict, String?> {
