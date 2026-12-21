@@ -157,4 +157,7 @@ interface IMatrixService {
     String beginOtherSignIn(String serverName);
     // Whether this session offers calls: false on another server (docs/decisions.md B20).
     boolean callsOffered();
+    // The servers whose members may see the user's position (docs/decisions.md B21): "*" for every server, or names
+    // separated by commas. ATAK sends it on connect and when the user changes it.
+    void positionServers(String servers);
 }

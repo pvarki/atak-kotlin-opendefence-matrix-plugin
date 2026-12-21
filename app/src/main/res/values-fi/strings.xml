@@ -286,8 +286,12 @@
 
     <!-- ATAK Settings > Tool Preferences > Specific Tool Preferences > OD Matrix Preferences (MatrixPreferences). -->
     <string name="prefs_title">OD Matrix -asetukset</string>
-    <string name="prefs_summary">Ilmoitukset, keskustelujen järjestys, tili ja käyttöohje</string>
+    <string name="prefs_summary">Ilmoitukset, keskustelujen järjestys, sijaintisi, tili ja käyttöopas</string>
     <string name="prefs_chats">Keskustelut</string>
+    <string name="prefs_servers">Palvelimet, jotka näkevät sijaintisi</string>
+    <string name="prefs_servers_every">Kaikki palvelimet</string>
+    <string name="prefs_servers_own">Vain oma palvelimesi</string>
+    <string name="prefs_servers_hint">Sijaintisi kulkee viestien mukana vain salatuissa keskusteluissa, joiden kaikki jäsenet ovat näillä palvelimilla. Kirjoita * kaikille palvelimille tai palvelinten nimet pilkuin erotettuina. Oma palvelimesi lasketaan aina mukaan.</string>
     <string name="prefs_account_section">Tili</string>
     <string name="prefs_account">Matrix-tili</string>
     <string name="prefs_signed_out">Et ole kirjautunut. Avaa keskustelu napauttamalla.</string>
@@ -296,5 +300,5 @@
     <string name="prefs_about">Tietoja</string>
     <string name="prefs_manual">Käyttöohje</string>
     <string name="prefs_manual_missing">Ei tässä versiossa: käyttöohje on julkaisuversioissa.</string>
-    <string name="settings_more">Ilmoitukset ja keskustelujen järjestys ovat ATAKin kohdassa Asetukset › Työkalujen asetukset › Työkalukohtaiset asetukset › OD Matrix -asetukset.</string>
+    <string name="settings_more">Ilmoitukset, keskustelujen järjestys ja sijaintisi näkevät palvelimet ovat ATAKin kohdassa Asetukset › Työkalujen asetukset › Työkalukohtaiset asetukset › OD Matrix -asetukset.</string>
 </resources>

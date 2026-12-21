@@ -288,8 +288,12 @@
 
     <!-- ATAK Settings > Tool Preferences > Specific Tool Preferences > OD Matrix Preferences (MatrixPreferences). -->
     <string name="prefs_title">OD Matrix Preferences</string>
-    <string name="prefs_summary">Notifications, chat order, account and user manual</string>
+    <string name="prefs_summary">Notifications, chat order, your position, account and user manual</string>
     <string name="prefs_chats">Chats</string>
+    <string name="prefs_servers">Servers that see your position</string>
+    <string name="prefs_servers_every">Every server</string>
+    <string name="prefs_servers_own">Only your own server</string>
+    <string name="prefs_servers_hint">Your position goes with messages only in encrypted chats where everyone is on these servers. Write * for every server, or server names separated by commas. Your own server always counts.</string>
     <string name="prefs_account_section">Account</string>
     <string name="prefs_account">Matrix account</string>
     <string name="prefs_signed_out">Not signed in. Tap to open the chat.</string>
@@ -298,5 +302,5 @@
     <string name="prefs_about">About</string>
     <string name="prefs_manual">User manual</string>
     <string name="prefs_manual_missing">Not in this build: release builds carry the manual.</string>
-    <string name="settings_more">Notifications and the order of chats are in ATAK\'s Settings › Tool Preferences › Specific Tool Preferences › OD Matrix Preferences.</string>
+    <string name="settings_more">Notifications, the order of chats and the servers that see your position are in ATAK\'s Settings › Tool Preferences › Specific Tool Preferences › OD Matrix Preferences.</string>
 </resources>
