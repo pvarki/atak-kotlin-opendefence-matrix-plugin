@@ -126,7 +126,13 @@
       Each message shows its sender's name, yours included, and its time in the bubble's bottom-right corner. Names
       leave out your deployment's name. Your position goes with each message, as a line in it in your ATAK coordinate format; tap
       it to see the place on the map. The pin by the field turns this on or off for each room. It is off when ATAK hides your
-      position, in rooms that are not encrypted, and in rooms with people from other servers.
+      position and in rooms that are not encrypted. When it is off, tap it to see why.
+
+      By default every server counts. To limit your position to servers you name, fill in *Servers that see your
+      position* in OD Matrix Preferences (see Settings). Your own server always counts, and the pin is off in a room
+      with people from any other server. OD Matrix checks again each time you send. A message you edit or retry never
+      takes your position into a room that no longer allows it. With a list of servers, a message you write while the
+      network is down goes without your position.
 
       Tap a message for its card: a reaction, *Reply*, *Reply in thread*, *Show on map* and *Copy text*; scroll the
       card for *Edit* and *Delete* on your own messages (a second tap confirms) and *Message info*, which says who sent
@@ -148,10 +154,13 @@
   #with-shots(
     [
       Tap *+* by the field for *Camera*, *Video*, *Gallery*, *File* or *Poll*. What you type becomes the caption.
-      - Photos are always re-encoded and sent smaller, without the location or other data stored in the file. Hold
-        the send button to send a photo at its original size (up to 4096 px), still without that data.
-      - Videos are sent without the location stored in the file. A video OD Matrix cannot clean is not sent.
-      - Files go as they are, up to 100 MB or the server's limit.
+      - Photos are always re-encoded and sent smaller, without the location or other data stored in the file, also when
+        you pick them with *File*. Hold the send button to send a photo at its original size (up to 4096 px), still
+        without that data. A photo OD Matrix cannot open is not sent.
+      - Videos are sent without the location stored in the file, also when you pick them with *File*. A video OD Matrix
+        cannot clean is not sent.
+      - Other files go as they are, up to 100 MB or the server's limit. A GIF or a TIFF picked as a file goes as it is
+        too, with whatever is stored in it, so that a GeoTIFF map keeps its coordinates.
       - Voice messages: with nothing typed, the send button is a microphone. Hold it to record, release to send, slide
         left to cancel. A press under 1.5 seconds sends nothing.
       - Polls: a question, two to twenty answers, one per line, and whether results show before the poll ends. Tap an
@@ -182,9 +191,10 @@
       + Tap the item on the map.
       + With OD Main, tap the share icon in the item's radial menu, then #box[*Chat…, ODMatrix*]. Without it, tap OD
         Matrix's button in the radial menu, a speech bubble with an arrow.
-      + Pick the chat.
-      The room gets a *Map item* card with the item's position; Element X users see a map pin. Your own marker, TAK
-      contacts and tracks are never sent: the TAK server carries positions.
+      + Pick the chat. Some chats carry a mark: *(not encrypted)*, *(people from …)* when someone is on another server
+        than yours, or *(members not checked yet)*. You can still send to them.
+      The room gets a *Map item* card with the item's position, not yours. Element X users see a map pin. Your own
+      marker, TAK contacts and tracks are never sent, because the TAK server carries positions.
 
       == Receive
 
@@ -264,6 +274,8 @@
       - *Notify me in ATAK about*: all messages; direct messages and mentions (the default); or nothing. This device
         only; Element X keeps its own. Notifications name the chat, never the message.
       - *Order*: the chat list A–Z or by recent activity.
+      - *Servers that see your position*: `*` for every server (the default), or server names separated by commas. Your
+        own server always counts. Your position goes only into encrypted chats, whatever you write here.
       - *Matrix account*: who you are signed in as; a tap opens the chat.
       - *Message security*: the recovery key and the verification of this device.
       - *Calls*: lets calls ring on this device, including on the lock screen.
@@ -299,6 +311,15 @@
     [A message cannot be read], [This device is not verified: tap the strip with the lock and use the recovery key or another device.],
     [… has no Matrix account yet], [That TAK contact has no Matrix account, or the server did not answer.],
     [A map item stays off the map], [The card says why: its kind, its sender's server, or what it would replace.],
+    [This chat is not encrypted, so it cannot carry your position.], [Your position goes only into encrypted chats.],
+    [Someone in this chat is on …],
+    [The message names the server. Your position goes only to the servers in *Servers that see your position*. Add
+      that server in OD Matrix Preferences, or leave your position off in this chat.],
+    [ODMatrix is still checking who is in this chat. Try again in a moment.], [Wait a moment and tap the pin again.],
+    [Not sent again: the message may carry your position, and this chat cannot carry it now.],
+    [Send the text as a new message. It goes without your position.],
+    [… was not sent: ODMatrix could not open the photo to remove the location stored in it.],
+    [OD Matrix does not send a photo it cannot clean. Try another photo.],
     [Calls are not available on this deployment yet], [Your deployment does not serve Element Call yet.],
     [No notifications],
     [Check *Notify me in ATAK about* in ATAK's _Settings → Tool Preferences → Specific Tool Preferences → OD Matrix

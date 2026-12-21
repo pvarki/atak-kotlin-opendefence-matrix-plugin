@@ -53,7 +53,7 @@ OpenDefence is the main target, but ODMatrix also works with any Matrix server t
 | [docs/ux.md](docs/ux.md)                     | UX principles and screen rules                                 |
 | [docs/architecture.md](docs/architecture.md) | Processes, modules, the binder, what runs where                |
 | [docs/security.md](docs/security.md)         | Assets, attack paths and guards; write-ups in `docs/security/` |
-| [docs/decisions.md](docs/decisions.md)       | Design decisions B1 to B20                                     |
+| [docs/decisions.md](docs/decisions.md)       | Design decisions B1 to B21                                     |
 | [docs/platform.md](docs/platform.md)         | Changes ODMatrix needs elsewhere in the stack, P1 to P14       |
 | [docs/licensing.md](docs/licensing.md)       | Third-party code and its notices                               |
 | [docs/development.md](docs/development.md)   | Running and testing on a device                                |
