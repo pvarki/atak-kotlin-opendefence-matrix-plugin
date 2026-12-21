@@ -95,7 +95,8 @@ interface IMatrixService {
     void typing(boolean typing);
 
     // Messages in the open room. text is Markdown. replyTo is an event id, or null. itemId is MessageItem.id.
-    // from is the user's position, or null; it goes only where onPositionRule allowed it.
+    // from is the user's position, or null; it goes only where the rule (ITimelineListener.onPositionRule) allows it at
+    // the moment of sending.
     void send(String text, String replyTo, in Origin from);
     void edit(String itemId, String text);
     void delete(String itemId);

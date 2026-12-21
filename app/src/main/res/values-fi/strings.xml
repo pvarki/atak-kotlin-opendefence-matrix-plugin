@@ -221,7 +221,9 @@
     <string name="position_now_on">Sijaintisi kulkee nyt viestiesi mukana tässä keskustelussa.</string>
     <string name="position_now_off">Sijaintisi ei enää kulje viestiesi mukana tässä keskustelussa.</string>
     <string name="position_hidden">ATAK on asetettu piilottamaan sijaintisi, joten mikään viesti ei kuljeta sitä.</string>
-    <string name="position_not_here">Tämä keskustelu ei voi kuljettaa sijaintiasi: se ei ole salattu, tai joku on toisella palvelimella.</string>
+    <string name="position_not_encrypted">Tämä keskustelu ei ole salattu, joten se ei voi kuljettaa sijaintiasi.</string>
+    <string name="position_other_server">Joku tässä keskustelussa on palvelimella %1$s. Sijaintisi menee vain ODMatrixin asetuksissa luetelluille palvelimille.</string>
+    <string name="position_unknown">ODMatrix tarkistaa vielä, keitä tässä keskustelussa on. Yritä hetken päästä uudelleen.</string>
     <string name="action_retry">Yritä uudelleen</string>
     <string name="info_from">Lähettäjä %1$s\n%2$s</string>
     <string name="info_sent">Lähetetty %1$s</string>
