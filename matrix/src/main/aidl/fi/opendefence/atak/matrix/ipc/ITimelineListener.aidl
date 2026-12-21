@@ -21,8 +21,11 @@ oneway interface ITimelineListener {
 
     // An attachment was not sent (docs/features.md, Video): it is larger than this process or the server takes, it is a
     // video that cannot be remuxed without its metadata, or the upload failed. name is the attachment's own name.
+    // NOT_SENT_POSITION: a message was not sent again (retry) because it carries the user's position and the room may
+    // not carry it now; name is empty.
     const int NOT_SENT_TOO_LARGE = 1;
     const int NOT_SENT_VIDEO = 2;
     const int NOT_SENT_FAILED = 3;
+    const int NOT_SENT_POSITION = 5;
     void onNotSent(String name, int why);
 }
