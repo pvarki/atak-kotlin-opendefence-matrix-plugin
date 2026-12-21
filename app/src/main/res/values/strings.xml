@@ -223,7 +223,9 @@
     <string name="position_now_on">Your position now goes with your messages in this chat.</string>
     <string name="position_now_off">Your position no longer goes with your messages in this chat.</string>
     <string name="position_hidden">ATAK is set to hide your position, so no message carries it.</string>
-    <string name="position_not_here">This chat cannot carry your position: it is not encrypted, or someone in it is on another server.</string>
+    <string name="position_not_encrypted">This chat is not encrypted, so it cannot carry your position.</string>
+    <string name="position_other_server">Someone in this chat is on %1$s. Your position goes only to the servers listed in ODMatrix settings.</string>
+    <string name="position_unknown">ODMatrix is still checking who is in this chat. Try again in a moment.</string>
     <string name="action_retry">Retry</string>
     <string name="info_from">From %1$s\n%2$s</string>
     <string name="info_sent">Sent %1$s</string>

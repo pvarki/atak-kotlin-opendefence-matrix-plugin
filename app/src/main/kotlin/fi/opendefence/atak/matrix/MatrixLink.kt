@@ -370,7 +370,7 @@ internal class MatrixLink(
         threadRoot: String?,
         onItems: (items: List<MessageItem>, atStart: Boolean) -> Unit,
         onTyping: (names: List<String>) -> Unit,
-        onPositionRule: (allowed: Boolean) -> Unit,
+        onPositionRule: (rule: Int, server: String) -> Unit,
         onNotSent: (name: String, why: Int) -> Unit,
     ) = call {
         val listener =
@@ -388,7 +388,10 @@ internal class MatrixLink(
                     onMain { onTyping(copy) }
                 }
 
-                override fun onPositionRule(allowed: Boolean) = onMain { onPositionRule(allowed) }
+                override fun onPositionRule(
+                    rule: Int,
+                    server: String?,
+                ) = onMain { onPositionRule(rule, server.orEmpty()) }
 
                 override fun onNotSent(
                     name: String?,
@@ -684,7 +687,7 @@ internal class MatrixLink(
         const val FAILED = 3
         const val STARTING = 4
         const val NO_MATRIX = 5
-        private const val API_VERSION = 29
+        private const val API_VERSION = 30
         private const val CONNECT_WAIT_MS = 5_000L
         private const val CONNECT_POLL_MS = 100L
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"

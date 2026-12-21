@@ -10,9 +10,14 @@ oneway interface ITimelineListener {
     // The display names of who is typing now; empty when no one is.
     void onTyping(in String[] names);
 
-    // Whether this room may carry the user's position (docs/features.md, Location on messages): it is encrypted and
-    // every member is on the user's own homeserver. IMatrixService.send drops the position where it may not.
-    void onPositionRule(boolean allowed);
+    // Whether this room may carry the user's position now (docs/features.md, Location on messages), after every change:
+    // RULE_ALLOWED, or why not. server names the other server for RULE_OTHER_SERVER and is empty otherwise.
+    // IMatrixService.send drops the position wherever the rule refuses it at the moment of sending.
+    const int RULE_ALLOWED = 0;
+    const int RULE_NOT_ENCRYPTED = 1;
+    const int RULE_OTHER_SERVER = 2;
+    const int RULE_UNKNOWN = 3;
+    void onPositionRule(int rule, String server);
 
     // An attachment was not sent (docs/features.md, Video): it is larger than this process or the server takes, it is a
     // video that cannot be remuxed without its metadata, or the upload failed. name is the attachment's own name.
