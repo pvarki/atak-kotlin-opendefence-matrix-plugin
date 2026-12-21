@@ -791,19 +791,29 @@ internal object OpenRoom {
     }
 
     /**
-     * Sends again whatever the server refused on this message: the message itself, an edit, or its deletion. A message
-     * that carries the user's position goes again only where the rule allows it now.
+     * Sends again whatever the server refused on this message: the message itself, an edit, or its deletion. A message or
+     * an edit that may carry the user's position goes again only where the rule allows it now; a deletion always goes.
      */
     fun retry(itemId: String) =
         background("retry") {
             val open = timeline ?: return@background
             val current = room ?: return@background
-            val allowed = recheck(current).first == PositionRule.Verdict.ALLOWED
-            if (!allowed && rows.any { it != null && it.id == itemId && it.located }) {
-                return@background tell { onNotSent("", ITimelineListener.NOT_SENT_POSITION) }
-            }
             val item = target(itemId)
-            listOf(SendTarget.Event, SendTarget.Edit, SendTarget.Redaction).firstOrNull { open.retrySend(item, it) }
+            val allowed = recheck(current).first == PositionRule.Verdict.ALLOWED
+            // A message the server has not echoed is a local echo, and the SDK gives no JSON for it: its row never says it
+            // carries a position, so it is taken to. One the server has says so in its row.
+            val carries = !itemId.startsWith("$") || rows.any { it != null && it.id == itemId && it.located }
+            var refused = false
+            val again =
+                listOf(SendTarget.Event, SendTarget.Edit, SendTarget.Redaction).any { what ->
+                    if (what != SendTarget.Redaction && carries && !allowed) {
+                        refused = true
+                        false
+                    } else {
+                        open.retrySend(item, what)
+                    }
+                }
+            if (refused && !again) tell { onNotSent("", ITimelineListener.NOT_SENT_POSITION) }
         }
 
     fun delete(itemId: String) = background("delete") { timeline?.redactEvent(target(itemId), null) }

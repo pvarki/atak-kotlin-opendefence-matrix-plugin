@@ -265,7 +265,7 @@
     <string name="not_sent_too_large">%1$s jäi lähettämättä: se on suurempi kuin palvelin ottaa vastaan.</string>
     <string name="not_sent_video">%1$s jäi lähettämättä: ODMatrix ei voi poistaa tämäntyyppiseen videoon tallennettua sijaintia.</string>
     <string name="not_sent_photo">%1$s jäi lähettämättä: ODMatrix ei voinut avata kuvaa poistaakseen siihen tallennetun sijainnin.</string>
-    <string name="not_sent_position">Viestiä ei lähetetty uudelleen: siinä on sijaintisi, eikä tämä keskustelu voi nyt kuljettaa sitä.</string>
+    <string name="not_sent_position">Viestiä ei lähetetty uudelleen: siinä voi olla sijaintisi, eikä tämä keskustelu voi nyt kuljettaa sitä.</string>
     <string name="not_sent_failed">%1$s jäi lähettämättä. Yritä uudelleen.</string>
     <string name="attaching_photo">Kuva: %1$s</string>
     <string name="attaching_video">Video: %1$s</string>
