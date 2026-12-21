@@ -126,11 +126,15 @@ returns. The timeline stays readable.
   activity and permissions: the system photo picker, the document picker and the camera app, with no new permission
   prompt. A camera photo goes into ATAK's file provider and is deleted once sent or dropped. A picked attachment waits
   above the composer, and the text in the composer becomes its caption.
-- **Photos are always re-encoded** in the Matrix process, so no photo carries its file's metadata (GPS included). The
-  decoder refuses more than 50 megapixels, turns the photo upright, and scales it to 1600 px on the long side; it
-  goes as JPEG (PNG when transparent) with a 320 px thumbnail. Holding Send sends up to 4096 px, still re-encoded.
-- **Files** picked as files go as they are, up to the server's upload limit and at most 100 MB. An attachment that
-  cannot be sent says why.
+- **Photos are always re-encoded** in the Matrix process, so no photo carries its file's metadata (GPS included),
+  whichever way it was picked, File included. A file counts as a photo by its type or its first bytes: JPEG, PNG, WebP,
+  HEIC/HEIF or AVIF. The decoder turns the photo upright and scales it to 1600 px on the long side. It goes as JPEG
+  (PNG when transparent) with a 320 px thumbnail. Holding Send sends up to 4096 px, still re-encoded. A photo the
+  decoder cannot open, or one over 50 megapixels, is refused and never sent as it is.
+- **Videos** picked through File are remuxed like those from Gallery (see [Video](#video)). A file counts as a video by
+  its type.
+- **Other files** go as they are, up to the server's upload limit and at most 100 MB. A GIF or a TIFF picked as a file
+  goes as it is too, so GeoTIFF maps keep their georeference. An attachment that cannot be sent says why.
 - **Received photos** show as thumbnails; a tap opens the photo at full height with sender, room, time, caption and
   Reply, with drag, double-tap and pinch zoom. ATAK receives raw pixels of at most 1280 px.
 - **Received files** open on tap in an app the user picks, through a provider that is not exported, with a grant for
@@ -151,10 +155,10 @@ returns. The timeline stays readable.
 - **Received video** shows its sender's thumbnail, never a frame decoded from the video, with its length and caption.
   A tap fetches it and plays it at full height with Reply, play and pause, and a seek bar, at media volume. The
   Matrix process decrypts it and hands ATAK a read-only descriptor; Android's media processes decode it.
-- **Sending video** (Attach › Video records with the camera app; Gallery picks): the Matrix process remuxes it into a
-  new MP4 or WebM, copying one video track and at most one audio track and dropping every piece of metadata, the
-  recording location included. Nothing is re-encoded. A video that cannot be remuxed is refused, never sent as it is.
-  The thumbnail is a frame of the remuxed video. `Videos` in `:core` picks the container.
+- **Sending video** (Attach › Video records with the camera app; Gallery and File pick): the Matrix process remuxes it
+  into a new MP4 or WebM, copying one video track and at most one audio track and dropping every piece of metadata,
+  the recording location included. Nothing is re-encoded. A video that cannot be remuxed is refused, never sent as it
+  is. The thumbnail is a frame of the remuxed video. `Videos` in `:core` picks the container.
 
 ## Threads
 
@@ -180,10 +184,21 @@ Every message ODMatrix sends can carry where the sender was, as
   map.
 - **Element X readers** see one trailing line, `📍 <position>`, only after the sender has moved more than 100 m or 10
   minutes have passed since their last such line in that room.
-- **Rules:** off whenever ATAK hides the user's location; only in encrypted rooms whose joined members are all on the
-  user's own homeserver; on by default where these rules allow it (B5), and switched per room by a pin in the
-  composer, which also shows when the rules do not allow it. Photos, files and videos carry it too; voice messages and
-  polls do not.
+- **Rules:** off whenever ATAK hides the user's location. Positions go only into encrypted rooms. The members who
+  count are those joined or invited, not those who left, were banned or only knock. By default every server counts. A
+  setting in ATAK's OD Matrix Preferences, "Servers that see your position", narrows this to a list of servers: `*` for
+  every server, or server names separated by commas. The user's own server always counts (B21). The rule is checked
+  again while the room is open and at every send. With `*`, encryption alone decides and the members are not
+  read. With a narrowed list, a message written while the network is down carries no position, since it goes
+  later, after the room may have changed.
+- **The pin:** on by default where the rules allow it (B5), and switched per room by a pin in the composer. Where they
+  do not, the pin's message says why: the room is not encrypted, someone in it is on a named server that is not on the
+  list, or ODMatrix is still checking who is in it.
+- **Which messages:** text, photos, files and videos carry it. Voice messages carry it in the message content, without
+  the Element X line. Polls do not.
+- **Edits and retries:** an edit keeps the old location line only while the rule allows it. A failed message that may
+  carry a position is not sent again where the rule now refuses it: one the server never echoed is taken to carry one,
+  since nothing says it does not. Deleting a failed message always works.
 
 `Position` in `:core` validates and formats positions.
 
@@ -194,7 +209,11 @@ Points, routes and drawings travel through rooms as CoT.
 - **Send:** a map item's radial menu offers Send to Matrix (or ODMain's Send to… when ODMain is installed, see
   [ODMain](#odmain)). The user picks a chat. ATAK makes the item's CoT, and the Matrix process sends an `m.location`
   pin at the item's position with the CoT beside it (`fi.opendefence.cot`, at most 16 KiB). A route, whose CoT has no
-  point of its own, goes at its centre. Element X shows a map pin; ODMatrix shows a "Map item" card.
+  point of its own, goes at its centre. Element X shows a map pin; ODMatrix shows a "Map item" card. The position is
+  the item's, not the user's, so the rules for location on messages do not apply.
+- **The picker** lists every chat. A mark after a chat's name says "(not encrypted)", "(people from <server>)" where
+  someone is on another server than the user's own, both as "(not encrypted, people from <server>)", or "(members not
+  checked yet)". Sending still works to every one of them.
 - **Never sent:** the user's own marker, TAK contacts, and machine-placed markers (tracks). TAK Server carries
   positions.
 - **Receive:** a card's "On map" puts the item on the map, only on the user's tap. ATAK's own CoT parser reads it.
