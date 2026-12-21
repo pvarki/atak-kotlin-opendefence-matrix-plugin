@@ -111,10 +111,12 @@ internal object OpenRoom {
     private var atStart = false
     private var me = ""
 
-    // The rule's verdict for the open room as ATAK was last told, and whether its member list is loaded: only the room's
-    // thread touches them.
+    // The rule's verdict for the open room as ATAK was last told, what the SDK has loaded of it (its encryption state, its
+    // member list) and whether a load is running: only the room's thread touches them.
     private var rule = PositionRule.Verdict.UNKNOWN to null as String?
+    private var encryptionKnown = false
     private var membersLoaded = false
+    private var loading = false
 
     // The servers whose members may see the position besides the user's own: ATAK sends the setting on connect, before
     // it reopens a room.
@@ -174,14 +176,19 @@ internal object OpenRoom {
         loadMembers(opened)
     }
 
-    // The rule's slow part, on its own thread: the room's encryption state and its whole member list, which the SDK fetches
-    // and keeps, so every later look is local. A failure leaves the verdict UNKNOWN, which carries no position.
+    // The rule's slow part, on its own thread: the room's encryption state and, while the setting names servers, its whole
+    // member list, which the SDK fetches and keeps, so every later look is local. One load runs at a time. What fails is
+    // asked again with the next change of the room (infoUpdates); until then the verdict stays UNKNOWN, which carries no
+    // position. Called on the room's thread.
     private fun loadMembers(opened: Room) {
+        if (loading) return
+        loading = true
+        val wantMembers = trusted != null
         checks.execute {
-            val loaded =
-                try {
-                    runBlocking {
-                        opened.latestEncryptionState()
+            val encryption = attempt("the encryption state") { opened.latestEncryptionState() }
+            val members =
+                wantMembers &&
+                    attempt("the members") {
                         val everyone = opened.members()
                         try {
                             var chunk = everyone.nextChunk(MEMBER_CHUNK)
@@ -190,25 +197,39 @@ internal object OpenRoom {
                             everyone.close()
                         }
                     }
-                    true
-                } catch (e: Exception) {
-                    Log.e(TAG, "could not load the members: ${e.javaClass.simpleName}")
-                    false
-                }
             background("check the location rule") {
                 if (room !== opened) return@background
-                if (loaded) membersLoaded = true
+                loading = false
+                if (encryption) encryptionKnown = true
+                if (members) membersLoaded = true
                 recheck(opened)
+                // The setting may have named servers while the load ran without the members.
+                if (!wantMembers && trusted != null) loadMembers(opened)
             }
         }
     }
+
+    // One step of a load; false when it failed, and only the exception's class is logged.
+    private fun attempt(
+        what: String,
+        step: suspend () -> Unit,
+    ): Boolean =
+        try {
+            runBlocking { step() }
+            true
+        } catch (e: Exception) {
+            Log.e(TAG, "could not load $what: ${e.javaClass.simpleName}")
+            false
+        }
 
     // Any change to the room may change who is in it or whether it is encrypted.
     private fun infoUpdates(of: Room) =
         object : RoomInfoListener {
             override fun call(roomInfo: RoomInfo) =
                 background("check the location rule") {
-                    if (room === of) recheck(of)
+                    if (room !== of) return@background
+                    if (!encryptionKnown || (trusted != null && !membersLoaded)) loadMembers(of)
+                    recheck(of)
                 }
         }
 
@@ -222,7 +243,9 @@ internal object OpenRoom {
                     EncryptionState.NOT_ENCRYPTED -> false
                     EncryptionState.UNKNOWN -> null
                 }
-            PositionRule.of(encrypted, if (membersLoaded) membersOf(of) else null, PositionRule.serverOf(me), trusted)
+            // With every server listed the members are not read: encryption alone decides.
+            val servers = trusted
+            PositionRule.of(encrypted, if (servers != null && membersLoaded) membersOf(of) else null, PositionRule.serverOf(me), servers)
         } catch (e: Exception) {
             Log.e(TAG, "could not check the location rule: ${e.javaClass.simpleName}")
             PositionRule.Verdict.UNKNOWN to null
@@ -265,7 +288,11 @@ internal object OpenRoom {
      */
     fun positionServers(setting: String) {
         trusted = PositionRule.servers(setting)
-        background("check the location rule") { room?.let { recheck(it) } }
+        background("check the location rule") {
+            val open = room ?: return@background
+            if (trusted != null && !membersLoaded) loadMembers(open)
+            recheck(open)
+        }
     }
 
     fun close() = background("close the room") { shut() }
@@ -787,7 +814,9 @@ internal object OpenRoom {
         listener = null
         atStart = false
         rule = PositionRule.Verdict.UNKNOWN to null
+        encryptionKnown = false
         membersLoaded = false
+        loading = false
         thread = null
     }
 
