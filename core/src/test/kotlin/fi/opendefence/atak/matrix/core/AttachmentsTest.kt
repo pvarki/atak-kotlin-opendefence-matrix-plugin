@@ -46,4 +46,129 @@ class AttachmentsTest {
         assertEquals("photo.png", Attachments.withExtension("photo", "png"))
         assertEquals("image.jpg", Attachments.withExtension("", "jpg"))
     }
+
+    private fun bytes(vararg values: Int) = ByteArray(values.size) { values[it].toByte() }
+
+    private fun head(
+        prefix: ByteArray,
+        at: Int = 0,
+    ) = ByteArray(Attachments.HEAD).also { prefix.copyInto(it, at) }
+
+    private val jpeg = bytes(0xFF, 0xD8, 0xFF, 0xE0)
+    private val png = bytes(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+    private val nothing = ByteArray(Attachments.HEAD)
+
+    @Test
+    fun readsSixteenBytes() = assertEquals(16, Attachments.HEAD)
+
+    @Test
+    fun knowsPhotoTypes() {
+        for (type in listOf("image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "image/avif")) {
+            assertTrue(Attachments.photo(type, nothing), type)
+        }
+    }
+
+    @Test
+    fun readsTheTypeInAnyCaseAndWithoutItsParameters() {
+        assertTrue(Attachments.photo("IMAGE/JPEG", nothing))
+        assertTrue(Attachments.photo("image/png; charset=binary", nothing))
+        assertTrue(Attachments.photo("  Image/WebP ;x=y", nothing))
+    }
+
+    @Test
+    fun refusesGifAndTiffByType() {
+        assertFalse(Attachments.photo("image/gif", nothing))
+        assertFalse(Attachments.photo("image/tiff", nothing))
+        assertFalse(Attachments.photo("image/svg+xml", nothing))
+        assertFalse(Attachments.photo("application/pdf", nothing))
+        assertFalse(Attachments.photo("", nothing))
+    }
+
+    @Test
+    fun knowsAJpegByItsFirstBytes() = assertTrue(Attachments.photo("application/octet-stream", head(jpeg)))
+
+    @Test
+    fun knowsAPngByItsFirstBytes() = assertTrue(Attachments.photo("", head(png)))
+
+    @Test
+    fun knowsAWebpByItsFirstBytes() =
+        assertTrue(
+            Attachments.photo(
+                "",
+                head("RIFF".encodeToByteArray()).also {
+                    "WEBP".encodeToByteArray().copyInto(it, 8)
+                },
+            ),
+        )
+
+    @Test
+    fun aRiffThatIsNotWebpIsNotAPhoto() =
+        assertFalse(
+            Attachments.photo(
+                "",
+                head("RIFF".encodeToByteArray()).also {
+                    "WAVE".encodeToByteArray().copyInto(it, 8)
+                },
+            ),
+        )
+
+    @Test
+    fun knowsEveryHeifBrandByItsFirstBytes() {
+        for (brand in listOf("heic", "heix", "hevc", "hevx", "heim", "heis", "mif1", "msf1", "avif", "avis")) {
+            val file = head("ftyp".encodeToByteArray(), 4).also { brand.encodeToByteArray().copyInto(it, 8) }
+            assertTrue(Attachments.photo("", file), brand)
+        }
+    }
+
+    @Test
+    fun otherBmffFilesAreNotPhotos() {
+        val mp4 = head("ftyp".encodeToByteArray(), 4).also { "isom".encodeToByteArray().copyInto(it, 8) }
+        assertFalse(Attachments.photo("", mp4))
+    }
+
+    @Test
+    fun theBytesDecideWhenTheTypeIsWrong() {
+        assertTrue(Attachments.photo("image/gif", head(jpeg)))
+        assertTrue(Attachments.photo("application/octet-stream", head(png)))
+    }
+
+    @Test
+    fun aGifOrTiffByItsFirstBytesIsNotAPhoto() {
+        assertFalse(Attachments.photo("", head("GIF89a".encodeToByteArray())))
+        assertFalse(Attachments.photo("", head(bytes(0x49, 0x49, 0x2A, 0x00))))
+        assertFalse(Attachments.photo("", head(bytes(0x4D, 0x4D, 0x00, 0x2A))))
+    }
+
+    @Test
+    fun shortInputIsNotAPhotoByItsBytes() {
+        assertFalse(Attachments.photo("", ByteArray(0)))
+        assertFalse(Attachments.photo("", bytes(0xFF, 0xD8)))
+        assertFalse(Attachments.photo("", png.copyOf(7)))
+        assertFalse(Attachments.photo("", "RIFF....WEB".encodeToByteArray()))
+        assertFalse(Attachments.photo("", "....ftypheic".encodeToByteArray().copyOf(11)))
+    }
+
+    @Test
+    fun aShortInputStillGoesByItsType() = assertTrue(Attachments.photo("image/jpeg", ByteArray(0)))
+
+    @Test
+    fun aMagicRightAtTheEndOfTheHeadCounts() {
+        assertTrue(Attachments.photo("", "RIFF....WEBP".encodeToByteArray()))
+        assertTrue(Attachments.photo("", "....ftypheic".encodeToByteArray()))
+    }
+
+    @Test
+    fun knowsVideoTypes() {
+        assertTrue(Attachments.video("video/mp4"))
+        assertTrue(Attachments.video("Video/QuickTime"))
+        assertTrue(Attachments.video(" video/webm"))
+    }
+
+    @Test
+    fun otherTypesAreNotVideo() {
+        assertFalse(Attachments.video(""))
+        assertFalse(Attachments.video("image/jpeg"))
+        assertFalse(Attachments.video("application/video"))
+        assertFalse(Attachments.video("videos/x"))
+    }
 }
