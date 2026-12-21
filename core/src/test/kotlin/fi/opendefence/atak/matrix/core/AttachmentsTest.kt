@@ -159,16 +159,73 @@ class AttachmentsTest {
 
     @Test
     fun knowsVideoTypes() {
-        assertTrue(Attachments.video("video/mp4"))
-        assertTrue(Attachments.video("Video/QuickTime"))
-        assertTrue(Attachments.video(" video/webm"))
+        assertTrue(Attachments.video("video/mp4", nothing))
+        assertTrue(Attachments.video("Video/QuickTime", nothing))
+        assertTrue(Attachments.video(" video/webm", nothing))
     }
 
     @Test
     fun otherTypesAreNotVideo() {
-        assertFalse(Attachments.video(""))
-        assertFalse(Attachments.video("image/jpeg"))
-        assertFalse(Attachments.video("application/video"))
-        assertFalse(Attachments.video("videos/x"))
+        assertFalse(Attachments.video("", nothing))
+        assertFalse(Attachments.video("image/jpeg", nothing))
+        assertFalse(Attachments.video("application/video", nothing))
+        assertFalse(Attachments.video("videos/x", nothing))
+        assertFalse(Attachments.video("", ByteArray(0)))
     }
+
+    @Test
+    fun knowsAnIsoMediaVideoByItsFirstBytes() {
+        for (brand in listOf("isom", "mp42", "qt  ", "3gp4", "M4V ", "avc1")) {
+            assertTrue(Attachments.video("application/octet-stream", head("....ftyp$brand".encodeToByteArray())), brand)
+        }
+    }
+
+    @Test
+    fun aPhotoBrandIsNotVideo() {
+        for (brand in listOf("heic", "heix", "hevc", "hevx", "heim", "heis", "mif1", "msf1", "avif", "avis")) {
+            assertFalse(Attachments.video("", head("....ftyp$brand".encodeToByteArray())), brand)
+        }
+    }
+
+    @Test
+    fun audioIsNotVideo() {
+        for (brand in listOf("M4A ", "M4B ", "M4P ")) {
+            assertFalse(Attachments.video("application/octet-stream", head("....ftyp$brand".encodeToByteArray())), brand)
+        }
+        assertFalse(Attachments.video("audio/mp4", head("....ftypisom".encodeToByteArray())))
+        assertFalse(Attachments.video("Audio/x-matroska", bytes(0x1A, 0x45, 0xDF, 0xA3)))
+    }
+
+    @Test
+    fun anIsoMediaFileWithoutABrandInTheHeadIsVideo() = assertTrue(Attachments.video("", "....ftyp".encodeToByteArray()))
+
+    @Test
+    fun anIsoMediaMarkAnywhereButAtFourIsNotVideo() {
+        assertFalse(Attachments.video("", head("...ftypmp42".encodeToByteArray())))
+        assertFalse(Attachments.video("", head(".....ftypmp42".encodeToByteArray())))
+    }
+
+    @Test
+    fun knowsMatroskaAndWebmByTheirFirstBytes() {
+        assertTrue(Attachments.video("application/octet-stream", head(bytes(0x1A, 0x45, 0xDF, 0xA3))))
+        assertTrue(Attachments.video("", bytes(0x1A, 0x45, 0xDF, 0xA3)))
+    }
+
+    @Test
+    fun aMatroskaMarkNeedsAllFourBytesAtTheStart() {
+        assertFalse(Attachments.video("", bytes(0x1A, 0x45, 0xDF)))
+        assertFalse(Attachments.video("", head(bytes(0x1A, 0x45, 0xDF, 0xA3), at = 1)))
+        assertFalse(Attachments.video("", head(bytes(0x1A, 0x45, 0xDF, 0xA2))))
+    }
+
+    @Test
+    fun photosAndOtherFilesAreNotVideoByTheirBytes() {
+        assertFalse(Attachments.video("", head(jpeg)))
+        assertFalse(Attachments.video("", head(png)))
+        assertFalse(Attachments.video("", head("RIFF....WEBP".encodeToByteArray())))
+        assertFalse(Attachments.video("", head("%PDF-1.7".encodeToByteArray())))
+    }
+
+    @Test
+    fun theVideoTypeWinsWhateverTheBytes() = assertTrue(Attachments.video("video/mp4", head(jpeg)))
 }

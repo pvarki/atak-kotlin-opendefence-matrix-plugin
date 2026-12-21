@@ -259,9 +259,10 @@
     <string name="attach_photo">Gallery</string>
     <string name="attach_video">Video</string>
     <string name="attach_file">File</string>
-    <string name="attach_hint">Photos are sent smaller, and photos and videos without the location stored in the file. Hold Send to send a photo at its original size.</string>
+    <string name="attach_hint">Photos are sent smaller. Photos and videos go without the location stored in the file, also when picked as files. Hold Send to send a photo at its original size.</string>
     <string name="not_sent_too_large">%1$s was not sent: it is larger than the server takes.</string>
     <string name="not_sent_video">%1$s was not sent: ODMatrix cannot remove the location stored in this kind of video.</string>
+    <string name="not_sent_photo">%1$s was not sent: ODMatrix could not open the photo to remove the location stored in it.</string>
     <string name="not_sent_position">Not sent again: the message carries your position, and this chat cannot carry it now.</string>
     <string name="not_sent_failed">%1$s was not sent. Try again.</string>
     <string name="attaching_photo">Photo: %1$s</string>

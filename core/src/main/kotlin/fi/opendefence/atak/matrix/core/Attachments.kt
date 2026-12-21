@@ -12,7 +12,7 @@ object Attachments {
     const val ORIGINAL_EDGE = 4096
     const val THUMB_EDGE = 320
 
-    /** How many first bytes [photo] looks at. */
+    /** How many first bytes [photo] and [video] look at. */
     const val HEAD = 16
 
     // A hostile image can claim any size; this many pixels decode in about 200 MB at most, before sampling.
@@ -29,6 +29,8 @@ object Attachments {
     private val riff = "RIFF".encodeToByteArray()
     private val webp = "WEBP".encodeToByteArray()
     private val ftyp = "ftyp".encodeToByteArray()
+    private val matroska = byteArrayOf(0x1A, 0x45, 0xDF.toByte(), 0xA3.toByte())
+    private val audioBrands = listOf("M4A ", "M4B ", "M4P ").map { it.encodeToByteArray() }
     private val brands =
         listOf(
             "heic",
@@ -96,8 +98,22 @@ object Attachments {
         head: ByteArray,
     ): Boolean = mime.substringBefore(';').trim().lowercase() in photoTypes || hasPhotoMagic(head)
 
-    /** Whether a MIME type is a video the Matrix process remuxes before it goes. */
-    fun video(mime: String): Boolean = mime.trim().lowercase().startsWith("video/")
+    /**
+     * Whether a file is a video the Matrix process remuxes before it goes: by its MIME type, or else by its first bytes,
+     * an ISO media file whose brand is not a photo's or an audio file's (MP4, QuickTime, 3GP) or a Matroska or WebM
+     * file. A file that says it is audio goes as a file: the remux takes only files with a video track.
+     */
+    fun video(
+        mime: String,
+        head: ByteArray,
+    ): Boolean {
+        val type = mime.trim().lowercase()
+        if (type.startsWith("audio/")) return false
+        return type.startsWith("video/") ||
+            startsAt(head, 0, matroska) ||
+            // A brand the head is too short to hold counts as not a photo's: the remux refuses what is not a video.
+            (startsAt(head, 4, ftyp) && (brands + audioBrands).none { startsAt(head, 8, it) })
+    }
 
     private fun hasPhotoMagic(head: ByteArray): Boolean =
         startsAt(head, 0, jpeg) ||

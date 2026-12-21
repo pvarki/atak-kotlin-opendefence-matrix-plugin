@@ -382,11 +382,30 @@ internal object OpenRoom {
             val into = Media.scratch()
             try {
                 val copied = Media.copyIn(data, into, safe)
+                // A photo or a video never leaves with its metadata, picked as media or as a file: one that cannot be
+                // cleaned is refused, not sent as it is. Any kind but image or video is a file, looked at the same way.
+                val head = Media.head(copied)
+                val way =
+                    when {
+                        kind == IMatrixService.SEND_VIDEO || kind == IMatrixService.SEND_IMAGE -> kind
+                        Attachments.video(mime, head) -> IMatrixService.SEND_VIDEO
+                        Attachments.photo(mime, head) -> IMatrixService.SEND_IMAGE
+                        else -> IMatrixService.SEND_FILE
+                    }
                 val prepared =
-                    when (kind) {
-                        IMatrixService.SEND_VIDEO -> VideoRemux.prepare(copied) ?: return@execute notSent(ITimelineListener.NOT_SENT_VIDEO)
-                        IMatrixService.SEND_IMAGE -> Media.image(copied, original) ?: Media.file(copied, mime.take(MAX_MIME))
-                        else -> Media.file(copied, mime.take(MAX_MIME))
+                    when (way) {
+                        IMatrixService.SEND_VIDEO -> {
+                            VideoRemux.prepare(copied) ?: return@execute notSent(ITimelineListener.NOT_SENT_VIDEO)
+                        }
+
+                        IMatrixService.SEND_IMAGE -> {
+                            Media.image(copied, original && kind == IMatrixService.SEND_IMAGE)
+                                ?: return@execute notSent(ITimelineListener.NOT_SENT_PHOTO)
+                        }
+
+                        else -> {
+                            Media.file(copied, mime.take(MAX_MIME))
+                        }
                     }
                 val limit = runCatching { runBlocking { Matrix.client()?.getMaxMediaUploadSize()?.toLong() } }.getOrNull()
                 if (limit != null && limit > 0 &&
