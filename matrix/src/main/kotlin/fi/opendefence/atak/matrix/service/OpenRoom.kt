@@ -35,6 +35,7 @@ import org.matrix.rustcomponents.sdk.EventTimelineItem
 import org.matrix.rustcomponents.sdk.InReplyToDetails
 import org.matrix.rustcomponents.sdk.LocationContent
 import org.matrix.rustcomponents.sdk.Membership
+import org.matrix.rustcomponents.sdk.MembershipState
 import org.matrix.rustcomponents.sdk.MessageType
 import org.matrix.rustcomponents.sdk.MsgLikeKind
 import org.matrix.rustcomponents.sdk.PollKind
@@ -118,6 +119,14 @@ internal object OpenRoom {
     private var membersLoaded = false
     private var loading = false
 
+    // How many joined and invited members the room counted when its member list was last loaded: a change of the count is
+    // the cue to load again.
+    private var membersSeen = -1L
+
+    // The id of the open room, readable from the load thread: a load queued for a room that has closed does nothing.
+    @Volatile
+    private var openId: String? = null
+
     // The servers whose members may see the position besides the user's own: ATAK sends the setting on connect, before
     // it reopens a room.
     @Volatile
@@ -166,6 +175,7 @@ internal object OpenRoom {
         timeline = opening
         listener = to
         me = opened.ownUserId()
+        openId = opened.id()
         handles += opening.addListener(updates(opening))
         handles += opened.subscribeToTypingNotifications(typing(opened))
         atStart = opening.paginateBackwards(PAGE)
@@ -184,7 +194,9 @@ internal object OpenRoom {
         if (loading) return
         loading = true
         val wantMembers = trusted != null
+        val id = opened.id()
         checks.execute {
+            if (openId != id) return@execute
             val encryption = attempt("the encryption state") { opened.latestEncryptionState() }
             val members =
                 wantMembers &&
@@ -201,7 +213,10 @@ internal object OpenRoom {
                 if (room !== opened) return@background
                 loading = false
                 if (encryption) encryptionKnown = true
-                if (members) membersLoaded = true
+                if (members) {
+                    membersLoaded = true
+                    membersSeen = runCatching { counted(opened) }.getOrDefault(-1L)
+                }
                 recheck(opened)
                 // The setting may have named servers while the load ran without the members.
                 if (!wantMembers && trusted != null) loadMembers(opened)
@@ -245,23 +260,41 @@ internal object OpenRoom {
                 }
             // With every server listed the members are not read: encryption alone decides.
             val servers = trusted
-            PositionRule.of(encrypted, if (servers != null && membersLoaded) membersOf(of) else null, PositionRule.serverOf(me), servers)
+            PositionRule.of(encrypted, if (servers != null) listed(of) else null, PositionRule.serverOf(me), servers)
         } catch (e: Exception) {
             Log.e(TAG, "could not check the location rule: ${e.javaClass.simpleName}")
             PositionRule.Verdict.UNKNOWN to null
         }
 
-    private suspend fun membersOf(of: Room): List<PositionRule.Member> {
+    // The member list the SDK holds, or null while it is not loaded, or while fewer joined and invited people are in it
+    // than the room counts: someone is missing, so the rule cannot be applied yet. That loads the list again, once for
+    // each change of the count, so a count the list never matches does not load it over and over.
+    private suspend fun listed(of: Room): List<PositionRule.Member>? {
+        if (!membersLoaded) return null
+        val found = mutableListOf<PositionRule.Member>()
+        var inside = 0L
         val everyone = of.membersNoSync()
         try {
-            val found = mutableListOf<PositionRule.Member>()
             while (true) {
-                val chunk = everyone.nextChunk(MEMBER_CHUNK) ?: return found
-                chunk.mapTo(found) { PositionRule.Member(it.userId, reads = reads(it.membership)) }
+                val chunk = everyone.nextChunk(MEMBER_CHUNK) ?: break
+                for (member in chunk) {
+                    found += PositionRule.Member(member.userId, reads = reads(member.membership))
+                    if (member.membership is MembershipState.Join || member.membership is MembershipState.Invite) inside++
+                }
             }
         } finally {
             everyone.close()
         }
+        val total = counted(of)
+        if (inside >= total) return found
+        if (total != membersSeen) loadMembers(of)
+        return null
+    }
+
+    // Joined and invited members as the room's info counts them.
+    private suspend fun counted(of: Room): Long {
+        val info = of.roomInfo()
+        return info.joinedMembersCount.toLong() + info.invitedMembersCount.toLong()
     }
 
     // The verdict as it is now; ATAK is told when it differs from the last one it was told.
@@ -817,6 +850,8 @@ internal object OpenRoom {
         encryptionKnown = false
         membersLoaded = false
         loading = false
+        membersSeen = -1L
+        openId = null
         thread = null
     }
 
