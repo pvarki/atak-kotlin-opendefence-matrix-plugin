@@ -483,6 +483,7 @@ internal class RoomScreen(
             when (why) {
                 ITimelineListener.NOT_SENT_TOO_LARGE -> R.string.not_sent_too_large
                 ITimelineListener.NOT_SENT_VIDEO -> R.string.not_sent_video
+                ITimelineListener.NOT_SENT_PHOTO -> R.string.not_sent_photo
                 ITimelineListener.NOT_SENT_POSITION -> R.string.not_sent_position
                 else -> R.string.not_sent_failed
             }

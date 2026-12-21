@@ -157,7 +157,8 @@ internal class Attach(
                 if (it.moveToFirst()) it.getString(0) else null
             }
         val mime = resolver.getType(uri).orEmpty()
-        // A photo is re-encoded and a video remuxed; a file, even an image or a video picked as one, goes as it is.
+        // The Matrix process re-encodes a photo and remuxes a video, whichever way they were picked; a file that is
+        // neither goes as it is.
         val video = image && mime.startsWith("video/")
         val photo = image && !video
         return Picked(
