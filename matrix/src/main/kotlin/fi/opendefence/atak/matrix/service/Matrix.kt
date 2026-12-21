@@ -103,7 +103,9 @@ internal object Matrix {
     private const val LOGOUT_MS = 3_000L
     private const val WIPE_S = 8L
 
-    @Volatile private var online = true
+    /** Whether the sync is up: false while it is offline or has failed (OpenRoom holds a narrowed position back then). */
+    @Volatile var online = true
+        private set
 
     @Volatile private var record: SessionRecord? = null
 
