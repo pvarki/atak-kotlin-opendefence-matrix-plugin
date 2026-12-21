@@ -47,6 +47,10 @@
     <string name="share_item">karttakohde</string>
     <string name="share_no_rooms">Liity ensin keskusteluun, niin voit lähettää sinne karttakohteita.</string>
     <string name="share_cannot">Tätä karttakohdetta ei voi lähettää.</string>
+    <string name="share_mark_open">%1$s (ei salattu)</string>
+    <string name="share_mark_other">%1$s (käyttäjiä palvelimelta %2$s)</string>
+    <string name="share_mark_both">%1$s (ei salattu, käyttäjiä palvelimelta %2$s)</string>
+    <string name="share_mark_unchecked">%1$s (jäseniä ei vielä tarkistettu)</string>
     <string name="share_sent">Lähetetty: %1$s</string>
     <string name="cot_on_map">Kartalla</string>
     <string name="cot_show">Näytä kartalla</string>

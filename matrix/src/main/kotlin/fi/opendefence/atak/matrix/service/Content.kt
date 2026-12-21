@@ -4,10 +4,21 @@ import fi.opendefence.atak.matrix.core.DisplayName
 import fi.opendefence.atak.matrix.core.Position
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import org.matrix.rustcomponents.sdk.MediaSource
+import org.matrix.rustcomponents.sdk.MembershipState
 import org.matrix.rustcomponents.sdk.MessageType
 import org.matrix.rustcomponents.sdk.MsgLikeKind
 import org.matrix.rustcomponents.sdk.ProfileDetails
 import org.matrix.rustcomponents.sdk.TimelineItemContent
+
+/**
+ * Whether a room member sees the room (the location rule, docs/features.md): someone who left, was banned or only knocks
+ * does not; anyone else, a state this build does not know included, does.
+ */
+internal fun reads(state: MembershipState) =
+    when (state) {
+        is MembershipState.Leave, is MembershipState.Ban, is MembershipState.Knock -> false
+        else -> true
+    }
 
 /** What a message is, as RoomSummary's kinds; NONE for what is not a message, such as a join. */
 internal fun kindOf(content: TimelineItemContent): Int {
