@@ -689,6 +689,8 @@ com/atakmap/android/maps/Marker.setMetaBoolean
 com/atakmap/android/maps/Marker.setMovable
 com/atakmap/android/maps/Marker.setTitle
 com/atakmap/android/maps/Marker.setType
+com/atakmap/android/maps/PointMapItem
+com/atakmap/android/maps/PointMapItem.getPoint
 com/atakmap/android/maps/RootMapGroup
 com/atakmap/android/maps/RootMapGroup.addGroup
 com/atakmap/android/maps/RootMapGroup.deepFindUID
@@ -755,6 +757,9 @@ com/atakmap/android/preference/PluginPreferenceFragment
 com/atakmap/android/preference/PluginPreferenceFragment.<init>
 com/atakmap/android/preference/PluginPreferenceFragment.onPause
 com/atakmap/android/preference/PluginPreferenceFragment.onResume
+com/atakmap/android/util/AttachmentManager
+com/atakmap/android/util/AttachmentManager.getAttachments
+com/atakmap/android/util/AttachmentManager.getFolderPath
 com/atakmap/android/util/FileProviderHelper
 com/atakmap/android/util/FileProviderHelper.fromFile
 com/atakmap/android/util/IconUtilities
@@ -915,8 +920,12 @@ java/io/File
 java/io/File.<init>
 java/io/File.createNewFile
 java/io/File.delete
+java/io/File.getCanonicalFile
 java/io/File.getName
+java/io/File.getParentFile
 java/io/File.getPath
+java/io/File.isFile
+java/io/File.lastModified
 java/io/File.length
 java/io/File.listFiles
 java/io/File.mkdirs
@@ -1231,6 +1240,7 @@ kotlin/collections/CollectionsKt.plus
 kotlin/collections/CollectionsKt.reversed
 kotlin/collections/CollectionsKt.sortedWith
 kotlin/collections/CollectionsKt.take
+kotlin/collections/CollectionsKt.throwCountOverflow
 kotlin/collections/CollectionsKt.toFloatArray
 kotlin/collections/CollectionsKt.toList
 kotlin/collections/CollectionsKt.toSet
