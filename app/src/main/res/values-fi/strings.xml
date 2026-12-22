@@ -52,6 +52,8 @@
     <string name="share_mark_both">%1$s (ei salattu, käyttäjiä palvelimelta %2$s)</string>
     <string name="share_mark_unchecked">%1$s (jäseniä ei vielä tarkistettu)</string>
     <string name="share_sent">Lähetetty: %1$s</string>
+    <string name="share_photos_question">Lähetetäänkö kohteen %1$s kuvat myös keskusteluun %2$s? Niistä poistetaan niihin tallennettu sijainti.</string>
+    <string name="share_photos_action">Lähetä kuvat</string>
     <string name="share_photos_sent">Kuvat lähetetty: %1$s</string>
     <string name="share_photos_some">Osa kuvista jäi lähettämättä.</string>
     <string name="cot_on_map">Kartalla</string>

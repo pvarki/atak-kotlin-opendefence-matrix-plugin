@@ -3,6 +3,8 @@ package fi.opendefence.atak.matrix
 import android.app.AlertDialog
 import android.content.Context
 import android.content.DialogInterface
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 import com.atakmap.android.contact.Contacts
 import com.atakmap.android.importexport.CotEventFactory
@@ -43,6 +45,7 @@ internal class MapShare(
     private val sharePhotos: (roomId: String, files: List<File>, caption: String, then: (sent: Int, failed: Int) -> Unit) -> Unit,
     private val offMain: (work: () -> Unit) -> Unit,
 ) : MapMenuHandler {
+    private val main = Handler(Looper.getMainLooper())
     private var picker: AlertDialog? = null
     private val image =
         IconUtilities.encodeBitmap(IconUtilities.getBitmap(context.getDrawable(R.drawable.ic_share)!!, RADIAL_IMAGE, RADIAL_IMAGE))
@@ -79,7 +82,10 @@ internal class MapShare(
 
     fun register() = MapMenuReceiver.getInstance()?.registerMapMenuHandler(this)
 
-    fun unregister() = MapMenuReceiver.getInstance()?.unregisterMapMenuHandler(this)
+    fun unregister() {
+        MapMenuReceiver.getInstance()?.unregisterMapMenuHandler(this)
+        main.removeCallbacksAndMessages(null) // no question shows once the plugin has stopped
+    }
 
     private fun shareable(item: MapItem): Boolean =
         item.uid != MapView.getDeviceUid() &&
@@ -179,7 +185,30 @@ internal class MapShare(
         }
         share(to.id, xml, title, point.geoUri())
         Toast.makeText(context, context.getString(R.string.share_sent, to.name), Toast.LENGTH_SHORT).show()
+        offerPhotos(item.uid, to, title)
         return true
+    }
+
+    // The item has gone, and ODMain's answer with it. If ATAK keeps photos with the item, the user decides whether they go
+    // too: Cancel sends nothing more. ATAK's storage is read off the UI thread, and the question is asked on it.
+    private fun offerPhotos(
+        uid: String,
+        to: RoomSummary,
+        title: String,
+    ) = offMain {
+        val photos = photosOf(uid)
+        if (photos.isNotEmpty()) {
+            main.post(
+                object : Runnable {
+                    override fun run() =
+                        Dialogs.confirm(
+                            context,
+                            context.getString(R.string.share_photos_question, title, to.name),
+                            context.getString(R.string.share_photos_action),
+                        ) { sharePhotos(to.id, photos, title, photosDone(to)) }
+                },
+            )
+        }
     }
 
     // An image marker goes as a pin at its own position, with no CoT (receivers refuse its type), and its photos after
