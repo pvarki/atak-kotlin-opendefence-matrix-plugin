@@ -162,6 +162,16 @@ class MatrixService : Service() {
                 geoUri: String?,
             ) = OpenRoom.shareCot(roomId.orEmpty(), cotXml.orEmpty(), name.orEmpty(), geoUri.orEmpty())
 
+            override fun sharePhoto(
+                roomId: String?,
+                data: ParcelFileDescriptor?,
+                name: String?,
+                caption: String?,
+            ): Int {
+                if (data == null) return ITimelineListener.NOT_SENT_FAILED
+                return OpenRoom.sharePhoto(roomId.orEmpty(), data, name.orEmpty(), caption.orEmpty())
+            }
+
             override fun joinableRooms(): List<RoomSummary> = Spaces.joinable()
 
             override fun joinRoom(roomId: String?): Boolean = Spaces.join(roomId.orEmpty())
@@ -289,6 +299,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 30
+        const val API_VERSION = 31
     }
 }

@@ -145,7 +145,8 @@ class MatrixPlugin(
         }
     private val fromMap = MapMessage(context, ::serverName, { signedIn }, ::messageContact)
     private val contacts = MatrixContacts(context, ::serverName, ::messageContact)
-    private val shareItem: MapShare = MapShare(context, { signedIn }, { rooms.rooms }, { odMain.answering() }, link::shareCot)
+    private val shareItem: MapShare =
+        MapShare(context, { signedIn }, { rooms.rooms }, { odMain.answering() }, link::shareCot, link::sharePhotos, link::offMain)
     private val odMain: OdMainLink =
         OdMainLink(BuildConfig.PLUGIN_VERSION, context.packageName, ::showPane) { call, reply -> shareItem.handoff(call.uid, reply) }
     private val geoChatSlot = GeoChatSlot(context.packageName)
