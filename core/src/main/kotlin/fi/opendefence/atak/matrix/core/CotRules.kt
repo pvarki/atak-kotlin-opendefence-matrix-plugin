@@ -9,6 +9,12 @@ package fi.opendefence.atak.matrix.core
 object CotRules {
     /** The largest CoT a message carries. */
     const val MAX_BYTES = 16 * 1024
+
+    /**
+     * The type of ATAK's Quick Pic marker. It is sent as a pin and its photo, never as CoT, since receivers refuse it
+     * ([kind] and [incoming] do not take it).
+     */
+    const val IMAGE = "b-i-x-i"
     private const val MAX_UID = 200
 
     // Points (2525 markers and map points), routes, drawings, and range and bearing lines. Nothing else: tasking, file
@@ -87,6 +93,13 @@ object CotRules {
             else -> null
         }
 
+    /**
+     * Whether a map item's UID may name a file or a folder, which ATAK does for an item's attachments: 1 to 200
+     * characters, no control character, no `/` or `\`, and no `..`.
+     */
+    fun safeUid(uid: String): Boolean =
+        uid.isNotEmpty() && uid.length <= MAX_UID && uid.none { it.isISOControl() || it == '/' || it == '\\' } && ".." !in uid
+
     /** Whether CoT a room member sent may go on the map; null when it may. */
     fun incoming(
         type: String,
@@ -98,7 +111,7 @@ object CotRules {
     ): Refusal? {
         kind(type, how)?.let { return it }
         return when {
-            uid.isEmpty() || uid.length > MAX_UID || uid.any { it.isISOControl() || it == '/' || it == '\\' } || ".." in uid -> Refusal.UID
+            !safeUid(uid) -> Refusal.UID
             sender.substringAfter(':', "") != ownServer || ownServer.isEmpty() -> Refusal.OTHER_SERVER
             map.ownMarker -> Refusal.OWN_MARKER
             map.contact -> Refusal.CONTACT
