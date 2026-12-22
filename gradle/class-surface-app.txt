@@ -248,6 +248,12 @@ android/os/RemoteException
 android/os/SystemClock
 android/os/SystemClock.elapsedRealtime
 android/os/SystemClock.uptimeMillis
+android/preference/EditTextPreference
+android/preference/EditTextPreference.setDialogTitle
+android/preference/EditTextPreference.setOnPreferenceChangeListener
+android/preference/EditTextPreference.setPersistent
+android/preference/EditTextPreference.setSummary
+android/preference/EditTextPreference.setText
 android/preference/ListPreference
 android/preference/ListPreference.setDialogTitle
 android/preference/ListPreference.setEntries
@@ -997,6 +1003,7 @@ java/lang/Runnable
 java/lang/RuntimeException
 java/lang/String
 java/lang/String.<init>
+java/lang/String.charAt
 java/lang/String.equals
 java/lang/String.format
 java/lang/String.getBytes
@@ -1084,6 +1091,7 @@ java/util/LinkedHashMap.<init>
 java/util/LinkedHashMap.put
 java/util/LinkedHashSet
 java/util/LinkedHashSet.<init>
+java/util/LinkedHashSet.size
 java/util/List
 java/util/List.add
 java/util/List.contains
@@ -1206,6 +1214,7 @@ kotlin/collections/CollectionsKt.collectionSizeOrDefault
 kotlin/collections/CollectionsKt.createListBuilder
 kotlin/collections/CollectionsKt.distinct
 kotlin/collections/CollectionsKt.drop
+kotlin/collections/CollectionsKt.dropLast
 kotlin/collections/CollectionsKt.emptyList
 kotlin/collections/CollectionsKt.first
 kotlin/collections/CollectionsKt.firstOrNull
@@ -1295,6 +1304,8 @@ kotlin/sequences/SequencesKt.count
 kotlin/sequences/SequencesKt.filter
 kotlin/sequences/SequencesKt.mapNotNull
 kotlin/sequences/SequencesKt.plus
+kotlin/text/CharsKt
+kotlin/text/CharsKt.isWhitespace
 kotlin/text/Charsets
 kotlin/text/Charsets.UTF_8
 kotlin/text/MatchResult
@@ -1310,12 +1321,14 @@ kotlin/text/Regex.find$default
 kotlin/text/Regex.findAll$default
 kotlin/text/Regex.matchEntire
 kotlin/text/Regex.matches
+kotlin/text/Regex.split
 kotlin/text/RegexOption
 kotlin/text/RegexOption.DOT_MATCHES_ALL
 kotlin/text/RegexOption.IGNORE_CASE
 kotlin/text/StringsKt
 kotlin/text/StringsKt.contains
 kotlin/text/StringsKt.contains$default
+kotlin/text/StringsKt.encodeToByteArray
 kotlin/text/StringsKt.first
 kotlin/text/StringsKt.indexOf$default
 kotlin/text/StringsKt.isBlank

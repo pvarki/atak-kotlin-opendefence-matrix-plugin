@@ -69,6 +69,7 @@ java/lang/Object.hashCode
 java/lang/Object.toString
 java/lang/String
 java/lang/String.<init>
+java/lang/String.charAt
 java/lang/String.equals
 java/lang/String.format
 java/lang/String.getBytes
@@ -123,6 +124,7 @@ java/util/LinkedHashMap.put
 java/util/LinkedHashMap.putIfAbsent
 java/util/LinkedHashSet
 java/util/LinkedHashSet.<init>
+java/util/LinkedHashSet.size
 java/util/List
 java/util/List.add
 java/util/List.contains
@@ -199,6 +201,7 @@ kotlin/collections/ArrayDeque.first
 kotlin/collections/ArrayDeque.removeFirst
 kotlin/collections/ArrayDeque.size
 kotlin/collections/ArraysKt
+kotlin/collections/ArraysKt.getIndices
 kotlin/collections/ArraysKt.joinToString$default
 kotlin/collections/CollectionsKt
 kotlin/collections/CollectionsKt.addAll
@@ -226,6 +229,8 @@ kotlin/collections/CollectionsKt___CollectionsKt
 kotlin/collections/Grouping
 kotlin/collections/GroupingKt
 kotlin/collections/GroupingKt.eachCount
+kotlin/collections/IntIterator
+kotlin/collections/IntIterator.nextInt
 kotlin/collections/MapsKt
 kotlin/collections/MapsKt.mapCapacity
 kotlin/collections/MapsKt.mapOf
@@ -269,6 +274,8 @@ kotlin/sequences/SequencesKt.count
 kotlin/sequences/SequencesKt.filter
 kotlin/sequences/SequencesKt.mapNotNull
 kotlin/sequences/SequencesKt.plus
+kotlin/text/CharsKt
+kotlin/text/CharsKt.isWhitespace
 kotlin/text/Charsets
 kotlin/text/Charsets.UTF_8
 kotlin/text/MatchResult
@@ -284,12 +291,14 @@ kotlin/text/Regex.find$default
 kotlin/text/Regex.findAll$default
 kotlin/text/Regex.matchEntire
 kotlin/text/Regex.matches
+kotlin/text/Regex.split
 kotlin/text/RegexOption
 kotlin/text/RegexOption.DOT_MATCHES_ALL
 kotlin/text/RegexOption.IGNORE_CASE
 kotlin/text/StringsKt
 kotlin/text/StringsKt.contains
 kotlin/text/StringsKt.contains$default
+kotlin/text/StringsKt.encodeToByteArray
 kotlin/text/StringsKt.equals
 kotlin/text/StringsKt.first
 kotlin/text/StringsKt.indexOf$default
