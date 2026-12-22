@@ -196,11 +196,14 @@
       The room gets a *Map item* card with the item's position, not yours. Element X users see a map pin. Your own
       marker, TAK contacts and tracks are never sent, because the TAK server carries positions.
 
+      An image marker (Quick Pic) goes as a pin and its photos. For any other item that has photos, ODMatrix asks after
+      sending it whether to send them too. Photos go without the location stored in them, at most 10 per item.
+
       == Receive
 
       Tap *On map* on the card. The item goes on your map only, never on to the TAK server, with "Shared by" and
       the sender at the head of its remarks. Only points, drawings and routes from people on your own server
-      come in, and nothing that would replace your own marker or a TAK contact.
+      come in, and nothing that would replace your own marker or a TAK contact. Image markers do not come in.
     ],
     width: 52%,
     row: true,
