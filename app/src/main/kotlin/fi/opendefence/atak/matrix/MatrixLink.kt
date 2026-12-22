@@ -27,6 +27,7 @@ import fi.opendefence.atak.matrix.ipc.Person
 import fi.opendefence.atak.matrix.ipc.RoomDetails
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import fi.opendefence.atak.matrix.ipc.SearchHit
+import java.io.File
 import java.util.concurrent.Executors
 
 /**
@@ -271,6 +272,54 @@ internal class MatrixLink(
         name: String,
         geoUri: String,
     ) = call { connected().shareCot(roomId, cotXml, name, geoUri) }
+
+    /**
+     * Shares a map item's photos into [roomId], one after the other, on the download pool so no message waits for them.
+     * The Matrix process re-encodes each without its metadata, or refuses it: an exception or a refusal counts as failed.
+     * [then] gets how many were queued and how many were not, on the UI thread.
+     */
+    fun sharePhotos(
+        roomId: String,
+        files: List<File>,
+        caption: String,
+        then: (sent: Int, failed: Int) -> Unit,
+    ) = media.execute(
+        object : Runnable {
+            override fun run() {
+                val sent = files.count { sharePhoto(roomId, it, caption) }
+                onMain { then(sent, files.size - sent) }
+            }
+        },
+    )
+
+    // Whether the Matrix process took one photo: it re-encodes it first, so a refusal or a failure is false.
+    private fun sharePhoto(
+        roomId: String,
+        file: File,
+        caption: String,
+    ): Boolean =
+        try {
+            ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use {
+                connected().sharePhoto(roomId, it, file.name, caption) == 0
+            }
+        } catch (_: Exception) {
+            log.info("a map item's photo was not shared") // no path, no cause: both can name the item
+            false
+        }
+
+    /** Runs [work] on the download pool, off the UI thread, for what reads ATAK's storage. */
+    fun offMain(work: () -> Unit) =
+        media.execute(
+            object : Runnable {
+                override fun run() {
+                    try {
+                        work()
+                    } catch (_: Exception) {
+                        log.info("background work failed")
+                    }
+                }
+            },
+        )
 
     /** The rooms the user's spaces offer; [then] gets them on the UI thread, empty when none or the service is away. */
     fun joinableRooms(then: (List<RoomSummary>) -> Unit) =
@@ -699,7 +748,7 @@ internal class MatrixLink(
         const val FAILED = 3
         const val STARTING = 4
         const val NO_MATRIX = 5
-        private const val API_VERSION = 30
+        private const val API_VERSION = 31
         private const val CONNECT_WAIT_MS = 5_000L
         private const val CONNECT_POLL_MS = 100L
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"
