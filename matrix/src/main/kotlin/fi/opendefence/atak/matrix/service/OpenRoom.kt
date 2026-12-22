@@ -562,10 +562,16 @@ internal object OpenRoom {
                 .take(MAX_PIN_NAME)
                 .ifEmpty { "Map item" }
         val target = Rooms.room(checkId(roomId))
-        val into = (if (target.id() == room?.id()) timeline else null) ?: target.timeline()
-        val pin = LocationContent(label, at.geoUri(), null, null, AssetType.PIN)
-        val extra = cotXml.takeIf { it.isNotEmpty() }?.let { JSONObject().put(COT, it).toString() }
-        into.sendWithExtraContent(messageEventContentNew(MessageType.Location(pin)), extra)
+        // The open room's own timeline, but not a thread's: a pin sent through that would belong to the thread.
+        val open = timeline?.takeIf { target.id() == room?.id() && thread == null }
+        val into = open ?: target.timeline()
+        try {
+            val pin = LocationContent(label, at.geoUri(), null, null, AssetType.PIN)
+            val extra = cotXml.takeIf { it.isNotEmpty() }?.let { JSONObject().put(COT, it).toString() }
+            into.sendWithExtraContent(messageEventContentNew(MessageType.Location(pin)), extra)
+        } finally {
+            if (open == null) into.close() // the one made here; the open room's stays
+        }
     }
 
     /**
