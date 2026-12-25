@@ -10,6 +10,7 @@ import fi.opendefence.atak.matrix.core.CotRules
 import fi.opendefence.atak.matrix.core.Overlays
 import fi.opendefence.atak.matrix.core.Polls
 import fi.opendefence.atak.matrix.core.Position
+import fi.opendefence.atak.matrix.core.PositionRule
 import fi.opendefence.atak.matrix.core.Readers
 import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
@@ -41,6 +42,8 @@ import org.matrix.rustcomponents.sdk.PollKind
 import org.matrix.rustcomponents.sdk.Reaction
 import org.matrix.rustcomponents.sdk.ReceiptType
 import org.matrix.rustcomponents.sdk.Room
+import org.matrix.rustcomponents.sdk.RoomInfo
+import org.matrix.rustcomponents.sdk.RoomInfoListener
 import org.matrix.rustcomponents.sdk.SendTarget
 import org.matrix.rustcomponents.sdk.ShieldState
 import org.matrix.rustcomponents.sdk.TaskHandle
@@ -58,6 +61,7 @@ import org.matrix.rustcomponents.sdk.UploadSource
 import org.matrix.rustcomponents.sdk.VirtualTimelineItem
 import org.matrix.rustcomponents.sdk.messageEventContentFromMarkdown
 import org.matrix.rustcomponents.sdk.messageEventContentNew
+import uniffi.matrix_sdk_base.EncryptionState
 import uniffi.matrix_sdk_ui.TimelineReadReceiptTracking
 import java.io.File
 import java.time.Duration
@@ -97,6 +101,9 @@ internal object OpenRoom {
 
     private val work = Executors.newSingleThreadExecutor { Thread(it, "odmatrix-room") }
     private val uploads = Executors.newSingleThreadExecutor { Thread(it, "odmatrix-upload") }
+
+    // The network waits of the location rule (the member list), so none of them holds up the room's thread.
+    private val checks = Executors.newSingleThreadExecutor { Thread(it, "odmatrix-rule") }
     private val rows = mutableListOf<MessageItem?>()
     private val handles = mutableListOf<TaskHandle>()
     private var room: Room? = null
@@ -104,7 +111,26 @@ internal object OpenRoom {
     private var listener: ITimelineListener? = null
     private var atStart = false
     private var me = ""
-    private var positionAllowed = false
+
+    // The rule's verdict for the open room as ATAK was last told, what the SDK has loaded of it (its encryption state, its
+    // member list) and whether a load is running: only the room's thread touches them.
+    private var rule = PositionRule.Verdict.UNKNOWN to null as String?
+    private var encryptionKnown = false
+    private var membersLoaded = false
+    private var loading = false
+
+    // How many joined and invited members the room counted when its member list was last loaded: a change of the count is
+    // the cue to load again.
+    private var membersSeen = -1L
+
+    // The id of the open room, readable from the load thread: a load queued for a room that has closed does nothing.
+    @Volatile
+    private var openId: String? = null
+
+    // The servers whose members may see the position besides the user's own: ATAK sends the setting on connect, before
+    // it reopens a room.
+    @Volatile
+    private var trusted: Set<String>? = emptySet()
 
     // The thread open in the pane: its root's event id, or null for the room itself.
     private var thread: String? = null
@@ -149,29 +175,156 @@ internal object OpenRoom {
         timeline = opening
         listener = to
         me = opened.ownUserId()
+        openId = opened.id()
         handles += opening.addListener(updates(opening))
         handles += opened.subscribeToTypingNotifications(typing(opened))
         atStart = opening.paginateBackwards(PAGE)
         publish()
-        positionAllowed = mayCarryPosition(opened)
-        tell { onPositionRule(positionAllowed) }
+        rule = PositionRule.Verdict.UNKNOWN to null
+        tell { onPositionRule(ITimelineListener.RULE_UNKNOWN, "") }
+        handles += opened.subscribeToRoomInfoUpdates(infoUpdates(opened))
+        loadMembers(opened)
     }
 
-    // docs/features.md, Location on messages: a position goes only into an encrypted room whose members are all on the
-    // user's own homeserver.
-    private suspend fun mayCarryPosition(of: Room): Boolean {
-        if (!of.isEncrypted()) return false
-        val ours = me.substringAfter(':')
-        val members = of.members()
-        while (true) {
-            val chunk = members.nextChunk(MEMBER_CHUNK) ?: return true
-            if (chunk.any {
-                    it.membership != MembershipState.Leave && it.membership != MembershipState.Ban &&
-                        it.userId.substringAfter(':') != ours
+    // The rule's slow part, on its own thread: the room's encryption state and, while the setting names servers, its whole
+    // member list, which the SDK fetches and keeps, so every later look is local. One load runs at a time. What fails is
+    // asked again with the next change of the room (infoUpdates); until then the verdict stays UNKNOWN, which carries no
+    // position. Called on the room's thread.
+    private fun loadMembers(opened: Room) {
+        if (loading) return
+        loading = true
+        val wantMembers = trusted != null
+        val id = opened.id()
+        checks.execute {
+            if (openId != id) return@execute
+            val encryption = attempt("the encryption state") { opened.latestEncryptionState() }
+            val members =
+                wantMembers &&
+                    attempt("the members") {
+                        val everyone = opened.members()
+                        try {
+                            var chunk = everyone.nextChunk(MEMBER_CHUNK)
+                            while (chunk != null) chunk = everyone.nextChunk(MEMBER_CHUNK)
+                        } finally {
+                            everyone.close()
+                        }
+                    }
+            background("check the location rule") {
+                if (room !== opened) return@background
+                loading = false
+                if (encryption) encryptionKnown = true
+                if (members) {
+                    membersLoaded = true
+                    membersSeen = runCatching { counted(opened) }.getOrDefault(-1L)
                 }
-            ) {
-                return false
+                recheck(opened)
+                // The setting may have named servers while the load ran without the members.
+                if (!wantMembers && trusted != null) loadMembers(opened)
             }
+        }
+    }
+
+    // One step of a load; false when it failed, and only the exception's class is logged.
+    private fun attempt(
+        what: String,
+        step: suspend () -> Unit,
+    ): Boolean =
+        try {
+            runBlocking { step() }
+            true
+        } catch (e: Exception) {
+            Log.e(TAG, "could not load $what: ${e.javaClass.simpleName}")
+            false
+        }
+
+    // Any change to the room may change who is in it or whether it is encrypted.
+    private fun infoUpdates(of: Room) =
+        object : RoomInfoListener {
+            override fun call(roomInfo: RoomInfo) =
+                background("check the location rule") {
+                    if (room !== of) return@background
+                    if (!encryptionKnown || (trusted != null && !membersLoaded)) loadMembers(of)
+                    recheck(of)
+                }
+        }
+
+    // docs/features.md, Location on messages: a position goes only into an encrypted room whose members, those who
+    // are in it or invited, are all on the user's own server or one the user listed. From the cache: no waiting.
+    private suspend fun verdict(of: Room): Pair<PositionRule.Verdict, String?> =
+        try {
+            val encrypted =
+                when (of.encryptionState()) {
+                    EncryptionState.ENCRYPTED -> true
+                    EncryptionState.NOT_ENCRYPTED -> false
+                    EncryptionState.UNKNOWN -> null
+                }
+            // With every server listed the members are not read: encryption alone decides.
+            val servers = trusted
+            PositionRule.of(encrypted, if (servers != null) listed(of) else null, PositionRule.serverOf(me), servers)
+        } catch (e: Exception) {
+            Log.e(TAG, "could not check the location rule: ${e.javaClass.simpleName}")
+            PositionRule.Verdict.UNKNOWN to null
+        }
+
+    // The member list the SDK holds, or null while it is not loaded, or while fewer joined and invited people are in it
+    // than the room counts: someone is missing, so the rule cannot be applied yet. That loads the list again, once for
+    // each change of the count, so a count the list never matches does not load it over and over.
+    private suspend fun listed(of: Room): List<PositionRule.Member>? {
+        if (!membersLoaded) return null
+        val found = mutableListOf<PositionRule.Member>()
+        var inside = 0L
+        val everyone = of.membersNoSync()
+        try {
+            while (true) {
+                val chunk = everyone.nextChunk(MEMBER_CHUNK) ?: break
+                for (member in chunk) {
+                    found += PositionRule.Member(member.userId, reads = reads(member.membership))
+                    if (member.membership is MembershipState.Join || member.membership is MembershipState.Invite) inside++
+                }
+            }
+        } finally {
+            everyone.close()
+        }
+        val total = counted(of)
+        if (inside >= total) return found
+        if (total != membersSeen) loadMembers(of)
+        return null
+    }
+
+    // Joined and invited members as the room's info counts them.
+    private suspend fun counted(of: Room): Long {
+        val info = of.roomInfo()
+        return info.joinedMembersCount.toLong() + info.invitedMembersCount.toLong()
+    }
+
+    // The verdict as it is now; ATAK is told when it differs from the last one it was told.
+    private suspend fun recheck(of: Room): Pair<PositionRule.Verdict, String?> {
+        val now = verdict(of)
+        if (now != rule) {
+            rule = now
+            // ITimelineListener.RULE_*: the verdict's ordinal is not part of the binder contract.
+            val code =
+                when (now.first) {
+                    PositionRule.Verdict.ALLOWED -> ITimelineListener.RULE_ALLOWED
+                    PositionRule.Verdict.NOT_ENCRYPTED -> ITimelineListener.RULE_NOT_ENCRYPTED
+                    PositionRule.Verdict.OTHER_SERVER -> ITimelineListener.RULE_OTHER_SERVER
+                    PositionRule.Verdict.UNKNOWN -> ITimelineListener.RULE_UNKNOWN
+                }
+            tell { onPositionRule(code, now.second.orEmpty()) }
+        }
+        return now
+    }
+
+    /**
+     * The servers whose members may see the user's position (docs/features.md, Location on messages): [setting] as
+     * [PositionRule.servers] reads it. The open room is checked again at once.
+     */
+    fun positionServers(setting: String) {
+        trusted = PositionRule.servers(setting)
+        background("check the location rule") {
+            val open = room ?: return@background
+            if (trusted != null && !membersLoaded) loadMembers(open)
+            recheck(open)
         }
     }
 
@@ -194,8 +347,8 @@ internal object OpenRoom {
         from: Origin?,
     ) = background("send") {
         val open = timeline ?: return@background
-        val roomId = room?.id() ?: return@background
-        val (markdown, extra) = located(checkText(text), from, roomId)
+        val current = room ?: return@background
+        val (markdown, extra) = located(checkText(text), from, current)
         answer(extra, replyTo, open)
         open.sendWithExtraContent(messageEventContentFromMarkdown(markdown), extra.takeIf { it.length() > 0 }?.toString())
     }
@@ -230,15 +383,21 @@ internal object OpenRoom {
     // The position a message carries (docs/features.md, Location on messages), and its text with the line Element X
     // users see, only when the sender has moved or it has been a while. A photo's caption can be that line alone; a
     // voice message has no text.
-    private fun located(
+    private suspend fun located(
         text: String,
         from: Origin?,
-        roomId: String,
+        of: Room,
         line: Boolean = true,
     ): Pair<String, JSONObject> {
         val now = System.currentTimeMillis()
         val extra = JSONObject()
-        val position = from?.takeIf { positionAllowed }?.let { Position.of(it.lat, it.lon, it.accuracy) } ?: return text to extra
+        // The rule is looked at again here, so each message goes by the rule as it is at that moment. A message written
+        // offline goes later, maybe after the room changed: with a narrowed list it goes without the position.
+        val position =
+            from
+                ?.takeIf { recheck(of).first == PositionRule.Verdict.ALLOWED && (trusted == null || Matrix.online) }
+                ?.let { Position.of(it.lat, it.lon, it.accuracy) }
+                ?: return text to extra
         extra.put(LOCATION, JSONObject().put("geo_uri", position.geoUri()).put("ts", now))
         val label =
             from.label
@@ -246,6 +405,7 @@ internal object OpenRoom {
                 .replace('\n', ' ')
                 .take(MAX_LABEL)
                 .trim()
+        val roomId = of.id()
         val last = lastLines[roomId]
         if (!line || label.isEmpty() || !Position.lineDue(last?.first, last?.second ?: 0, position, now)) return text to extra
         lastLines[roomId] = position to now
@@ -268,20 +428,50 @@ internal object OpenRoom {
         from: Origin?,
     ) = background("send an attachment") {
         val open = timeline ?: return@background data.close()
-        val roomId = room?.id() ?: return@background data.close()
-        val (text, extra) = located(caption.orEmpty().take(MAX_TEXT), from, roomId)
+        val current = room ?: return@background data.close()
+        val (text, extra) = located(caption.orEmpty().take(MAX_TEXT), from, current)
         answer(extra, replyTo, open)
         val safe = Attachments.safeName(name)
-        val notSent = { why: Int -> tell { onNotSent(safe, why) } }
+        // The refusal goes to the listener of the room this send began in, not whichever is open when the upload thread
+        // gets there, so no toast lands in a room opened later. That thread leaves the room's state alone: a listener
+        // that is gone is skipped.
+        val to = listener
+
+        fun notSent(why: Int) {
+            try {
+                to?.onNotSent(safe, why)
+            } catch (_: RemoteException) {
+                // ATAK went away
+            }
+        }
         uploads.execute {
             val into = Media.scratch()
             try {
                 val copied = Media.copyIn(data, into, safe)
+                // A photo or a video never leaves with its metadata, picked as media or as a file: one that cannot be
+                // cleaned is refused, not sent as it is. Any kind but image or video is a file, looked at the same way.
+                val head = Media.head(copied)
+                val way =
+                    when {
+                        kind == IMatrixService.SEND_VIDEO || kind == IMatrixService.SEND_IMAGE -> kind
+                        Attachments.video(mime, head) -> IMatrixService.SEND_VIDEO
+                        Attachments.photo(mime, head) -> IMatrixService.SEND_IMAGE
+                        else -> IMatrixService.SEND_FILE
+                    }
                 val prepared =
-                    when (kind) {
-                        IMatrixService.SEND_VIDEO -> VideoRemux.prepare(copied) ?: return@execute notSent(ITimelineListener.NOT_SENT_VIDEO)
-                        IMatrixService.SEND_IMAGE -> Media.image(copied, original) ?: Media.file(copied, mime.take(MAX_MIME))
-                        else -> Media.file(copied, mime.take(MAX_MIME))
+                    when (way) {
+                        IMatrixService.SEND_VIDEO -> {
+                            VideoRemux.prepare(copied) ?: return@execute notSent(ITimelineListener.NOT_SENT_VIDEO)
+                        }
+
+                        IMatrixService.SEND_IMAGE -> {
+                            Media.image(copied, original && kind == IMatrixService.SEND_IMAGE)
+                                ?: return@execute notSent(ITimelineListener.NOT_SENT_PHOTO)
+                        }
+
+                        else -> {
+                            Media.file(copied, mime.take(MAX_MIME))
+                        }
                     }
                 val limit = runCatching { runBlocking { Matrix.client()?.getMaxMediaUploadSize()?.toLong() } }.getOrNull()
                 if (limit != null && limit > 0 &&
@@ -324,9 +514,9 @@ internal object OpenRoom {
         from: Origin?,
     ) = background("send a voice message") {
         val open = timeline ?: return@background data.close()
-        val roomId = room?.id() ?: return@background data.close()
+        val current = room ?: return@background data.close()
         if (mime !in VOICE_TYPES || durationMs !in 1..MAX_VOICE_MS) return@background data.close()
-        val (_, extra) = located("", from, roomId, line = false)
+        val (_, extra) = located("", from, current, line = false)
         answer(extra, replyTo, open)
         val loudness = waveform.take(MAX_WAVEFORM).map { if (it.isFinite()) it.coerceIn(0f, 1f) else 0f }
         uploads.execute {
@@ -520,16 +710,28 @@ internal object OpenRoom {
         text: String,
     ) = background("edit") {
         val open = timeline ?: return@background
+        val current = room ?: return@background
         val markdown = checkText(text)
-        // The location line Element X users saw stays (docs/features.md, Location on messages). A message the server
-        // has not echoed yet has no event to read it from, so its edit goes without the line.
-        val original =
-            if (itemId.startsWith("$")) runCatching { sentBodyOf(open.getEventTimelineItemByEventId(itemId).content) }.getOrNull() else null
-        open.edit(
-            target(itemId),
-            EditedContent.RoomMessage(messageEventContentFromMarkdown(Position.keepLine(original.orEmpty(), markdown))),
-        )
+        // The location line Element X users saw stays (docs/features.md, Location on messages), but only where the rule
+        // allows the position now: otherwise the edit goes without it, whatever the composer still holds.
+        val edited =
+            if (recheck(current).first == PositionRule.Verdict.ALLOWED) {
+                // A message the server has not echoed yet has no event to read the line from, so its edit goes without it.
+                val original = sentBody(open, itemId)
+                Position.keepLine(original.orEmpty(), markdown)
+            } else {
+                Position.withoutLine(markdown)
+            }
+        if (edited.isBlank()) return@background
+        open.edit(target(itemId), EditedContent.RoomMessage(messageEventContentFromMarkdown(edited)))
     }
+
+    // What the server has of a sent message's text, or null.
+    private suspend fun sentBody(
+        open: Timeline,
+        itemId: String,
+    ): String? =
+        if (itemId.startsWith("$")) runCatching { sentBodyOf(open.getEventTimelineItemByEventId(itemId).content) }.getOrNull() else null
 
     /** A sent message's details, or null for one the server has not yet, or one that is gone. */
     fun info(itemId: String): MessageInfo? = answer("read a message's details") { details(checkId(itemId)) }
@@ -602,12 +804,30 @@ internal object OpenRoom {
         }
     }
 
-    /** Sends again whatever the server refused on this message: the message itself, an edit, or its deletion. */
+    /**
+     * Sends again whatever the server refused on this message: the message itself, an edit, or its deletion. A message or
+     * an edit that may carry the user's position goes again only where the rule allows it now; a deletion always goes.
+     */
     fun retry(itemId: String) =
         background("retry") {
             val open = timeline ?: return@background
+            val current = room ?: return@background
             val item = target(itemId)
-            listOf(SendTarget.Event, SendTarget.Edit, SendTarget.Redaction).firstOrNull { open.retrySend(item, it) }
+            val allowed = recheck(current).first == PositionRule.Verdict.ALLOWED
+            // A message the server has not echoed is a local echo, and the SDK gives no JSON for it: its row never says it
+            // carries a position, so it is taken to. One the server has says so in its row.
+            val carries = !itemId.startsWith("$") || rows.any { it != null && it.id == itemId && it.located }
+            var refused = false
+            val again =
+                listOf(SendTarget.Event, SendTarget.Edit, SendTarget.Redaction).any { what ->
+                    if (what != SendTarget.Redaction && carries && !allowed) {
+                        refused = true
+                        false
+                    } else {
+                        open.retrySend(item, what)
+                    }
+                }
+            if (refused && !again) tell { onNotSent("", ITimelineListener.NOT_SENT_POSITION) }
         }
 
     fun delete(itemId: String) = background("delete") { timeline?.redactEvent(target(itemId), null) }
@@ -650,7 +870,12 @@ internal object OpenRoom {
         timeline = null
         listener = null
         atStart = false
-        positionAllowed = false
+        rule = PositionRule.Verdict.UNKNOWN to null
+        encryptionKnown = false
+        membersLoaded = false
+        loading = false
+        membersSeen = -1L
+        openId = null
         thread = null
     }
 

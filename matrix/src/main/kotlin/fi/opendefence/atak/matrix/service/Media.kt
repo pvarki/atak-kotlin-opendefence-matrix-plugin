@@ -16,8 +16,8 @@ import java.util.UUID
 /**
  * Images and files (docs/features.md, Images and files; docs/architecture.md). Untrusted bytes are parsed only in this
  * process: received images go to ATAK as raw pixels, and a photo going out is decoded, scaled and re-encoded here,
- * which drops its metadata, GPS included (docs/security.md, attack 2). A position goes out only under the location
- * rules.
+ * which drops its metadata, GPS included (docs/security.md, attack 2). A photo that cannot be re-encoded is refused,
+ * never sent as it is. A position goes out only under the location rules.
  */
 internal object Media {
     // Larger downloads are not decoded for display; the file view still opens them.
@@ -104,7 +104,8 @@ internal object Media {
 
     /**
      * A photo re-encoded for sending: at most [Attachments.SENT_EDGE] on its long side, or [Attachments.ORIGINAL_EDGE]
-     * for the original, plus a thumbnail. Null when [source] is not an image; it then goes as a file.
+     * for the original, plus a thumbnail. Null when [source] cannot be decoded as one (not an image, hostile, or too
+     * many pixels): the caller refuses it, since the file as it is would carry its metadata.
      */
     fun image(
         source: File,
@@ -136,7 +137,20 @@ internal object Media {
         return Prepared(upload, AttachmentKind.Image(info, UploadSource.File(thumbFile.path)))
     }
 
-    /** A file sent as it is: ODMatrix reads nothing in it. */
+    /** The first [Attachments.HEAD] bytes of [source], or fewer for a shorter file. */
+    fun head(source: File): ByteArray =
+        source.inputStream().use { input ->
+            val head = ByteArray(Attachments.HEAD)
+            var read = 0
+            while (read < head.size) {
+                val more = input.read(head, read, head.size - read)
+                if (more < 0) break
+                read += more
+            }
+            head.copyOf(read)
+        }
+
+    /** A file sent as it is: ODMatrix reads nothing in it. A photo or a video is never one; see OpenRoom.sendMedia. */
     fun file(
         source: File,
         mime: String,

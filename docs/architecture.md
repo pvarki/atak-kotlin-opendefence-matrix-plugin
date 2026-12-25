@@ -10,8 +10,9 @@ in [decisions.md](decisions.md).
 ODMatrix is built for the OpenDefence platform, a Kubernetes distribution that runs TAK Server and a Matrix stack
 side by side for one deployment (`<domain>` below). The parts ODMatrix relies on:
 
-- **Synapse**, the Matrix homeserver, at `synapse.<domain>`. It delegates sign-in to MAS; passwords, registration
-  and federation are off.
+- **Synapse**, the Matrix homeserver, at `synapse.<domain>`. It delegates sign-in to MAS; passwords and registration
+  are off. It may federate, and its default allows every server, so ODMatrix's rules for map items and positions name
+  servers (B7, B21).
 - **MAS** (Matrix Authentication Service), which signs users in through Keycloak with their X.509 client
   certificate. A user's Matrix ID is `@<callsign, lowercased>:<domain>`, created at first sign-in.
 - **Discovery:** `https://<domain>/.well-known/matrix/client` names the homeserver and the LiveKit call backend;
@@ -84,12 +85,16 @@ pin the ATAK SDK's development key.
 
 **What crosses:**
 
-- room, timeline and member summaries, size-capped;
+- room, timeline and member summaries, size-capped (a room's summary says whether it is encrypted and which other
+  server has people in it);
 - bitmaps of at most 1280 px, as raw pixels;
 - file descriptors for voice messages, videos and files;
 - send, react, edit, delete and room-management requests;
 - CoT XML of shared map items, capped at 16 KiB;
 - the user's own position, only when the rules for location on messages allow it;
+- the servers whose members may see that position (B21), one setting from ATAK;
+- for the open room, whether it may carry the position and why not, which the Matrix process checks again at every
+  send;
 - sign-in, verification and call states;
 - with zero-touch sign-in only, a session token, one way, into the Matrix process;
 - PendingIntents that open the plugin's own screens (security, calls).

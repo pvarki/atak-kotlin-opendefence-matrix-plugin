@@ -95,7 +95,8 @@ interface IMatrixService {
     void typing(boolean typing);
 
     // Messages in the open room. text is Markdown. replyTo is an event id, or null. itemId is MessageItem.id.
-    // from is the user's position, or null; it goes only where onPositionRule allowed it.
+    // from is the user's position, or null; it goes only where the rule (ITimelineListener.onPositionRule) allows it at
+    // the moment of sending.
     void send(String text, String replyTo, in Origin from);
     void edit(String itemId, String text);
     void delete(String itemId);
@@ -114,8 +115,10 @@ interface IMatrixService {
     // gets a read grant for it alone. ATAK, in front, sends the PendingIntent. Null on failure.
     PendingIntent viewFile(String itemId);
     // Sends data to the open room: a photo, decoded and re-encoded here without its metadata (scaled down unless
-    // original); a video, remuxed here without its metadata (docs/features.md, Video); or a file. caption and replyTo
-    // may be null; replyTo and from are as in send. What is not sent says so through ITimelineListener.onNotSent.
+    // original); a video, remuxed here without its metadata (docs/features.md, Video); or a file. A file whose type or
+    // first bytes say photo or video is cleaned like one sent as such, whatever kind says. caption and replyTo may be
+    // null; replyTo and from are as in send. What is not sent, one that cannot be cleaned included, says so through
+    // ITimelineListener.onNotSent.
     const int SEND_FILE = 0;
     const int SEND_IMAGE = 1;
     const int SEND_VIDEO = 2;
@@ -156,4 +159,7 @@ interface IMatrixService {
     String beginOtherSignIn(String serverName);
     // Whether this session offers calls: false on another server (docs/decisions.md B20).
     boolean callsOffered();
+    // The servers whose members may see the user's position (docs/decisions.md B21): "*" for every server, or names
+    // separated by commas. ATAK sends it on connect and when the user changes it.
+    void positionServers(String servers);
 }

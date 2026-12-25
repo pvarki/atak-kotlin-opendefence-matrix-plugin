@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ATAK's Settings > Tool Preferences > Specific Tool Preferences > OD Matrix Preferences. The two lists keep their
-     values in ODMatrix's own file (Prefs); MatrixPreferences fills their entries and writes each summary, as a dialog
-     text set here as a resource shows as its number in ATAK's dialog. The other rows open something and save
-     nothing. -->
+<!-- ATAK's Settings > Tool Preferences > Specific Tool Preferences > OD Matrix Preferences. The two lists and the
+     servers field keep their values in ODMatrix's own file (Prefs); MatrixPreferences fills their entries and writes
+     each summary, as a dialog text set here as a resource shows as its number in ATAK's dialog. The other rows open
+     something and save nothing. -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
     <PreferenceCategory android:title="@string/prefs_chats">
         <com.atakmap.android.gui.PanListPreference
@@ -16,6 +16,14 @@
         <com.atakmap.android.gui.PanListPreference
             android:key="chat_order"
             android:title="@string/order_label"
+            android:persistent="false" />
+        <com.atakmap.android.gui.PanEditTextPreference
+            android:key="position_servers"
+            android:title="@string/prefs_servers"
+            android:persistent="false" />
+        <Preference
+            android:summary="@string/prefs_servers_hint"
+            android:selectable="false"
             android:persistent="false" />
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/prefs_account_section">

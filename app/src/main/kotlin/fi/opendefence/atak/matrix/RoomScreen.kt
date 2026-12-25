@@ -78,7 +78,8 @@ internal class RoomScreen(
     private val inThread: TextView = view.findViewById(R.id.action_thread)
     private val pin: ImageButton = view.findViewById(R.id.position)
     private val prefs by lazy { Prefs.get() }
-    private var positionAllowed = false
+    private var positionRule = ITimelineListener.RULE_UNKNOWN
+    private var positionServer = ""
     private val infoPanel: View = view.findViewById(R.id.info)
     private val infoText: TextView = view.findViewById(R.id.info_text)
 
@@ -396,7 +397,8 @@ internal class RoomScreen(
         direct = room.direct
         showCall(room)
         showWhere()
-        positionAllowed = false
+        positionRule = ITimelineListener.RULE_UNKNOWN
+        positionServer = ""
         refreshPin()
         refreshSend()
         listen(opened)
@@ -461,9 +463,10 @@ internal class RoomScreen(
             threadRoot,
             { items, start -> if (generation == token) show(items, start) },
             { names -> if (generation == token) showTyping(names) },
-            { allowed ->
+            { rule, server ->
                 if (generation == token) {
-                    positionAllowed = allowed
+                    positionRule = rule
+                    positionServer = server
                     refreshPin()
                 }
             },
@@ -480,6 +483,8 @@ internal class RoomScreen(
             when (why) {
                 ITimelineListener.NOT_SENT_TOO_LARGE -> R.string.not_sent_too_large
                 ITimelineListener.NOT_SENT_VIDEO -> R.string.not_sent_video
+                ITimelineListener.NOT_SENT_PHOTO -> R.string.not_sent_photo
+                ITimelineListener.NOT_SENT_POSITION -> R.string.not_sent_position
                 else -> R.string.not_sent_failed
             }
         Toast.makeText(context, context.getString(reason, name), Toast.LENGTH_LONG).show()
@@ -629,13 +634,13 @@ internal class RoomScreen(
     }
 
     // The user's position for a message here, or null: the pin is off, the room may not carry it, or ATAK hides it.
-    private fun origin() = if (positionAllowed && positionOn()) MapPosition.own() else null
+    private fun origin() = if (positionRule == ITimelineListener.RULE_ALLOWED && positionOn()) MapPosition.own() else null
 
     private fun positionOn() = roomId?.let { prefs.getBoolean(POSITION + it, true) } ?: false
 
     // On: accent. Off: muted. Not possible here: faint.
     private fun refreshPin() {
-        val possible = positionAllowed && !MapPosition.hidden()
+        val possible = positionRule == ITimelineListener.RULE_ALLOWED && !MapPosition.hidden()
         val on = possible && positionOn()
         pin.setColorFilter(context.getColor(if (on) R.color.accent else R.color.muted))
         pin.alpha = if (possible) 1f else FAINT
@@ -644,20 +649,29 @@ internal class RoomScreen(
 
     private fun togglePosition() {
         val id = roomId ?: return
+        // Each refusal says its own reason; a rule this build does not know is read as still checking.
         val why =
             when {
                 MapPosition.hidden() -> {
-                    R.string.position_hidden
+                    context.getString(R.string.position_hidden)
                 }
 
-                !positionAllowed -> {
-                    R.string.position_not_here
+                positionRule == ITimelineListener.RULE_NOT_ENCRYPTED -> {
+                    context.getString(R.string.position_not_encrypted)
+                }
+
+                positionRule == ITimelineListener.RULE_OTHER_SERVER -> {
+                    context.getString(R.string.position_other_server, positionServer)
+                }
+
+                positionRule != ITimelineListener.RULE_ALLOWED -> {
+                    context.getString(R.string.position_unknown)
                 }
 
                 else -> {
                     val on = !positionOn()
                     prefs.edit().putBoolean(POSITION + id, on).apply()
-                    if (on) R.string.position_now_on else R.string.position_now_off
+                    context.getString(if (on) R.string.position_now_on else R.string.position_now_off)
                 }
             }
         refreshPin()

@@ -2,7 +2,7 @@
 
 [![Release](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/push_to_main.yml/badge.svg)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/push_to_main.yml)
 [![Vulnerabilities](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/vulnerabilities.yml/badge.svg)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/actions/workflows/vulnerabilities.yml)
-[![Version 1.8.5+261220](https://img.shields.io/badge/version-1.8.5+261220-0969da?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/releases)
+[![Version 1.9.0+261222](https://img.shields.io/badge/version-1.9.0+261222-0969da?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/releases)
 [![ATAK 5.6 to 5.9](https://img.shields.io/badge/ATAK-5.6%20to%205.9-5b6b2e?labelColor=24292e)](#support)
 [![TAK.gov TPP signed releases](https://img.shields.io/badge/TAK.gov%20TPP-signed%20releases-2da44e?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin/releases/latest)
 [![Licence MPL 2.0](https://img.shields.io/badge/licence-MPL%202.0-6e7781?labelColor=24292e)](LICENSE)
@@ -53,7 +53,7 @@ OpenDefence is the main target, but ODMatrix also works with any Matrix server t
 | [docs/ux.md](docs/ux.md)                     | UX principles and screen rules                                 |
 | [docs/architecture.md](docs/architecture.md) | Processes, modules, the binder, what runs where                |
 | [docs/security.md](docs/security.md)         | Assets, attack paths and guards; write-ups in `docs/security/` |
-| [docs/decisions.md](docs/decisions.md)       | Design decisions B1 to B20                                     |
+| [docs/decisions.md](docs/decisions.md)       | Design decisions B1 to B21                                     |
 | [docs/platform.md](docs/platform.md)         | Changes ODMatrix needs elsewhere in the stack, P1 to P14       |
 | [docs/licensing.md](docs/licensing.md)       | Third-party code and its notices                               |
 | [docs/development.md](docs/development.md)   | Running and testing on a device                                |
