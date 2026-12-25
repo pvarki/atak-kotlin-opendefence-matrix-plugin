@@ -12,6 +12,9 @@ object Attachments {
     const val ORIGINAL_EDGE = 4096
     const val THUMB_EDGE = 320
 
+    /** The most photos of one map item that go in one send (docs/features.md, Map items). */
+    const val MAX_ITEM_PHOTOS = 10
+
     /** How many first bytes [photo] and [video] look at. */
     const val HEAD = 16
 
@@ -24,6 +27,7 @@ object Attachments {
 
     // No GIF (re-encoding flattens the animation) and no TIFF (a GeoTIFF map must go as it is).
     private val photoTypes = setOf("image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "image/avif")
+    private val photoExtensions = setOf("jpg", "jpeg", "png", "webp", "heic", "heif", "avif")
     private val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte())
     private val png = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
     private val riff = "RIFF".encodeToByteArray()
@@ -97,6 +101,15 @@ object Attachments {
         mime: String,
         head: ByteArray,
     ): Boolean = mime.substringBefore(';').trim().lowercase() in photoTypes || hasPhotoMagic(head)
+
+    /**
+     * Whether a file name says photo, for the files ATAK keeps with a map item: its extension, any case. The Matrix
+     * process still decides by decoding, and refuses what it cannot re-encode.
+     */
+    fun photoName(name: String): Boolean {
+        val dot = name.lastIndexOf('.')
+        return dot > 0 && name.substring(dot + 1).lowercase() in photoExtensions
+    }
 
     /**
      * Whether a file is a video the Matrix process remuxes before it goes: by its MIME type, or else by its first bytes,

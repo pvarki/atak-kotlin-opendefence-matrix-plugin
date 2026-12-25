@@ -204,13 +204,22 @@ Every message ODMatrix sends can carry where the sender was, as
 
 ## Map items
 
-Points, routes and drawings travel through rooms as CoT.
+Points, routes and drawings travel through rooms as CoT. ATAK's image markers travel as a pin and their photos.
 
 - **Send:** a map item's radial menu offers Send to Matrix (or ODMain's Send to… when ODMain is installed, see
   [ODMain](#odmain)). The user picks a chat. ATAK makes the item's CoT, and the Matrix process sends an `m.location`
   pin at the item's position with the CoT beside it (`fi.opendefence.cot`, at most 16 KiB). A route, whose CoT has no
   point of its own, goes at its centre. Element X shows a map pin; ODMatrix shows a "Map item" card. The position is
   the item's, not the user's, so the rules for location on messages do not apply.
+- **Image markers:** an image marker (ATAK's Quick Pic, type `b-i-x-i`) has a Send to Matrix button too, also while
+  ODMain is installed, since ODMain's Send to… does not list it. It goes as a pin at the marker's position with no CoT,
+  because receivers refuse that type, and its photos follow without a question.
+- **Photos of other items:** after a point, route or drawing has been sent, ODMatrix asks whether to send the item's
+  photos too. Cancel sends nothing more. ATAK keeps them as the item's attachments, and only files named like photos
+  count: other attachments are never sent.
+- **Photo cleaning:** each photo is decoded and re-encoded in the Matrix process like any photo, so the location stored
+  in it is gone. One that cannot be re-encoded is not sent, and the file is never sent as it is. At most 10 photos go
+  with one item, with the item's title as the caption. They carry no position of the user's.
 - **The picker** lists every chat. A mark after a chat's name says "(not encrypted)", "(people from <server>)" where
   someone is on another server than the user's own, both as "(not encrypted, people from <server>)", or "(members not
   checked yet)". Sending still works to every one of them.
@@ -221,7 +230,7 @@ Points, routes and drawings travel through rooms as CoT.
   user's own homeserver only (B7), a UID that never names the user's own marker, a TAK contact or an item another
   source placed, details on an allow-list, and at most 20 items a minute per sender. The item goes to ATAK's internal
   dispatcher only, never on to TAK Server, with "Shared by <name> (<Matrix ID>) over Matrix" at the head of its
-  remarks.
+  remarks. Image markers from others stay off the map.
 
 ## Messaging from the map
 

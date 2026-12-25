@@ -228,4 +228,36 @@ class AttachmentsTest {
 
     @Test
     fun theVideoTypeWinsWhateverTheBytes() = assertTrue(Attachments.video("video/mp4", head(jpeg)))
+
+    @Test
+    fun capsAnItemsPhotosAtTen() = assertEquals(10, Attachments.MAX_ITEM_PHOTOS)
+
+    @Test
+    fun readsAPhotoNameByItsExtension() {
+        for (ext in listOf("jpg", "jpeg", "png", "webp", "heic", "heif", "avif")) {
+            assertTrue(Attachments.photoName("IMG_0001.$ext"), ext)
+        }
+    }
+
+    @Test
+    fun readsTheExtensionInAnyCase() {
+        assertTrue(Attachments.photoName("IMG_0001.JPG"))
+        assertTrue(Attachments.photoName("shot.HeIc"))
+    }
+
+    @Test
+    fun readsOnlyTheLastExtension() {
+        assertTrue(Attachments.photoName("a.b.png"))
+        assertFalse(Attachments.photoName("shot.jpg.exe"))
+    }
+
+    @Test
+    fun otherFilesAreNotPhotoNames() {
+        for (name in listOf("plan.pdf", "map.tif", "map.tiff", "loop.gif", "clip.mp4", "notes.txt", "jpg", "photo", "photo.", "")) {
+            assertFalse(Attachments.photoName(name), name)
+        }
+    }
+
+    @Test
+    fun aNameThatIsOnlyAnExtensionIsNotAPhotoName() = assertFalse(Attachments.photoName(".jpg"))
 }

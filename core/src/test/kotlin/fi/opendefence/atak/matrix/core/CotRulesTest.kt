@@ -39,6 +39,13 @@ class CotRulesTest {
     }
 
     @Test
+    fun anImageMarkerIsNotCotEitherWay() {
+        assertEquals("b-i-x-i", CotRules.IMAGE)
+        assertEquals(Refusal.KIND, CotRules.kind(CotRules.IMAGE, "h-e"))
+        assertEquals(Refusal.KIND, incoming(type = CotRules.IMAGE))
+    }
+
+    @Test
     fun refusesTracks() = assertEquals(Refusal.TRACK, incoming(type = "a-f-G-U-C", how = "m-g"))
 
     @Test
@@ -52,6 +59,20 @@ class CotRulesTest {
         assertEquals(Refusal.UID, incoming(uid = "a/b"))
         assertEquals(Refusal.UID, incoming(uid = "a\\b"))
         assertNull(incoming(uid = "ANDROID-3f2a.b_c:d"))
+    }
+
+    @Test
+    fun safeUidNamesOneFolderOnly() {
+        assertTrue(CotRules.safeUid("ANDROID-3f2a.b_c:d"))
+        assertTrue(CotRules.safeUid("x".repeat(200)))
+        assertFalse(CotRules.safeUid(""))
+        assertFalse(CotRules.safeUid("x".repeat(201)))
+        assertFalse(CotRules.safeUid(".."))
+        assertFalse(CotRules.safeUid("a..b"))
+        assertFalse(CotRules.safeUid("a/b"))
+        assertFalse(CotRules.safeUid("a\\b"))
+        assertFalse(CotRules.safeUid("a\nb"))
+        assertFalse(CotRules.safeUid("a\u0000b"))
     }
 
     @Test

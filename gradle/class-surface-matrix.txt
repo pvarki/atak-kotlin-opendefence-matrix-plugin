@@ -672,6 +672,12 @@ java/util/UUID.randomUUID
 java/util/UUID.toString
 java/util/concurrent/Callable
 java/util/concurrent/CancellationException
+java/util/concurrent/CompletableFuture
+java/util/concurrent/CompletableFuture.<init>
+java/util/concurrent/CompletableFuture.complete
+java/util/concurrent/CompletableFuture.get
+java/util/concurrent/CompletableFuture.getNow
+java/util/concurrent/CompletableFuture.isDone
 java/util/concurrent/ConcurrentHashMap
 java/util/concurrent/ConcurrentHashMap$KeySetView
 java/util/concurrent/ConcurrentHashMap$KeySetView.add
@@ -1381,6 +1387,7 @@ org/matrix/rustcomponents/sdk/SearchUsersResults
 org/matrix/rustcomponents/sdk/SearchUsersResults.getResults
 org/matrix/rustcomponents/sdk/SendAttachmentJoinHandle
 org/matrix/rustcomponents/sdk/SendAttachmentJoinHandle.join
+org/matrix/rustcomponents/sdk/SendHandle
 org/matrix/rustcomponents/sdk/SendTarget
 org/matrix/rustcomponents/sdk/SendTarget$Edit
 org/matrix/rustcomponents/sdk/SendTarget$Edit.INSTANCE
@@ -1470,6 +1477,7 @@ org/matrix/rustcomponents/sdk/ThumbnailInfo
 org/matrix/rustcomponents/sdk/ThumbnailInfo.<init>
 org/matrix/rustcomponents/sdk/Timeline
 org/matrix/rustcomponents/sdk/Timeline.addListener
+org/matrix/rustcomponents/sdk/Timeline.close
 org/matrix/rustcomponents/sdk/Timeline.createPoll-oF_AHCs
 org/matrix/rustcomponents/sdk/Timeline.edit
 org/matrix/rustcomponents/sdk/Timeline.endPoll

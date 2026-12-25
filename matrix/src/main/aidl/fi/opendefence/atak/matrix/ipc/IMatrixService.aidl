@@ -56,8 +56,13 @@ interface IMatrixService {
     List<SearchHit> searchMessages(String query);
 
     // Shares a map item to a room (docs/features.md, Map items): a location Element X shows as a pin, carrying the
-    // item's CoT for ODMatrix. name labels the pin; geoUri is the item's position.
+    // item's CoT for ODMatrix. name labels the pin; geoUri is the item's position. An empty cotXml sends the pin alone
+    // (an image marker: receivers refuse its CoT).
     void shareCot(String roomId, String cotXml, String name, String geoUri);
+
+    // A photo of a map item, into roomId (docs/features.md, Map items): re-encoded as every photo is. Returns 0 once it
+    // is queued, or ITimelineListener.NOT_SENT_* when it was not sent.
+    int sharePhoto(String roomId, in ParcelFileDescriptor data, String name, String caption);
 
     // Rooms of the user's spaces that they may join and have not (RoomSummary.joinable); empty when none or offline.
     List<RoomSummary> joinableRooms();
