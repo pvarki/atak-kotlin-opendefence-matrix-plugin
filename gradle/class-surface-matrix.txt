@@ -5,6 +5,11 @@ android/app/Activity.onDestroy
 android/app/Activity.onNewIntent
 android/app/Activity.onPause
 android/app/Activity.onResume
+android/app/ActivityManager
+android/app/ActivityManager$RunningAppProcessInfo
+android/app/ActivityManager$RunningAppProcessInfo.pid
+android/app/ActivityManager$RunningAppProcessInfo.processName
+android/app/ActivityManager.getRunningAppProcesses
 android/app/Notification
 android/app/Notification$Action
 android/app/Notification$Action$Builder
@@ -73,6 +78,7 @@ android/content/Context.getCacheDir
 android/content/Context.getDataDir
 android/content/Context.getNoBackupFilesDir
 android/content/Context.getPackageManager
+android/content/Context.getPackageName
 android/content/Context.getString
 android/content/Context.getSystemService
 android/content/Intent
@@ -255,6 +261,7 @@ android/os/PersistableBundle
 android/os/PersistableBundle.<init>
 android/os/PersistableBundle.putBoolean
 android/os/Process
+android/os/Process.killProcess
 android/os/Process.myUid
 android/os/RemoteCallbackList
 android/os/RemoteCallbackList.<init>
@@ -552,6 +559,7 @@ java/lang/System
 java/lang/System.currentTimeMillis
 java/lang/Thread
 java/lang/Thread.<init>
+java/lang/Thread.sleep
 java/lang/Thread.start
 java/lang/Throwable
 java/net/HttpURLConnection

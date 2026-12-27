@@ -212,6 +212,10 @@ call.src=${JSONObject.quote(url)};
             override fun ended() {
                 main.post { finish() }
             }
+
+            override fun hangUp() {
+                main.post { this@CallActivity.hangUp() }
+            }
         }
 
     override fun onDestroy() {
