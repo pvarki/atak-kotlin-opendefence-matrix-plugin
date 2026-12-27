@@ -66,7 +66,10 @@ import uniffi.matrix_sdk_ui.TimelineReadReceiptTracking
 import java.io.File
 import java.time.Duration
 import java.util.concurrent.Callable
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 /**
  * The room open in ATAK's pane (docs/features.md, Rooms and messages): its timeline as [MessageItem] rows, who is
@@ -91,6 +94,7 @@ internal object OpenRoom {
     private const val MAX_MIME = 255
     private const val COT = "fi.opendefence.cot"
     private const val MAX_PIN_NAME = 200
+    private const val PHOTO_WAIT_S = 120L // the most a binder call waits for one map item photo to be queued
     private const val OGG = "audio/ogg"
     private val VOICE_TYPES = setOf(OGG, "audio/mp4")
     private const val MAX_VOICE_MS = 15 * 60_000L
@@ -473,12 +477,7 @@ internal object OpenRoom {
                             Media.file(copied, mime.take(MAX_MIME))
                         }
                     }
-                val limit = runCatching { runBlocking { Matrix.client()?.getMaxMediaUploadSize()?.toLong() } }.getOrNull()
-                if (limit != null && limit > 0 &&
-                    prepared.upload.length() > limit
-                ) {
-                    return@execute notSent(ITimelineListener.NOT_SENT_TOO_LARGE)
-                }
+                if (tooLarge(prepared.upload)) return@execute notSent(ITimelineListener.NOT_SENT_TOO_LARGE)
                 val params =
                     UploadParameters(
                         source = UploadSource.File(prepared.upload.path),
@@ -544,8 +543,9 @@ internal object OpenRoom {
 
     /**
      * Shares a map item ATAK made into CoT (docs/features.md, Map items) to any of the user's rooms, open or not: an
-     * `m.location` pin for Element X, with the CoT beside it for ODMatrix. Tracks never come here; ATAK's side offers
-     * only map items.
+     * `m.location` pin for Element X, with the CoT beside it for ODMatrix. An empty [cotXml] sends the pin alone: an
+     * image marker goes as a pin and its photos ([sharePhoto]), since receivers refuse its CoT. Tracks never come here;
+     * ATAK's side offers only map items.
      */
     fun shareCot(
         roomId: String,
@@ -553,7 +553,7 @@ internal object OpenRoom {
         name: String,
         geoUri: String,
     ) = background("share a map item") {
-        require(CotRules.markup(cotXml) == null) { "not shareable CoT" }
+        require(cotXml.isEmpty() || CotRules.markup(cotXml) == null) { "not shareable CoT" }
         val at = requireNotNull(Position.parse(geoUri)) { "not a position" }
         val label =
             name
@@ -562,9 +562,98 @@ internal object OpenRoom {
                 .take(MAX_PIN_NAME)
                 .ifEmpty { "Map item" }
         val target = Rooms.room(checkId(roomId))
-        val into = (if (target.id() == room?.id()) timeline else null) ?: target.timeline()
-        val pin = LocationContent(label, at.geoUri(), null, null, AssetType.PIN)
-        into.sendWithExtraContent(messageEventContentNew(MessageType.Location(pin)), JSONObject().put(COT, cotXml).toString())
+        // The open room's own timeline, but not a thread's: a pin sent through that would belong to the thread.
+        val open = timeline?.takeIf { target.id() == room?.id() && thread == null }
+        val into = open ?: target.timeline()
+        try {
+            val pin = LocationContent(label, at.geoUri(), null, null, AssetType.PIN)
+            val extra = cotXml.takeIf { it.isNotEmpty() }?.let { JSONObject().put(COT, it).toString() }
+            into.sendWithExtraContent(messageEventContentNew(MessageType.Location(pin)), extra)
+        } finally {
+            if (open == null) into.close() // the one made here; the open room's stays
+        }
+    }
+
+    /**
+     * Sends one photo of a map item into [roomId], any of the user's rooms, open or not (docs/features.md, Map items). It
+     * is re-encoded here like every photo, without its metadata, and one that cannot be is refused, never sent as it is.
+     * It carries no position of the user's: it belongs to a map item. Runs on the upload thread, not the room's, and the
+     * caller waits only for the preparation: 0 once the SDK has queued the upload, else the NOT_SENT_* code. The upload
+     * itself goes on after the answer.
+     */
+    fun sharePhoto(
+        roomId: String,
+        data: ParcelFileDescriptor,
+        name: String,
+        caption: String,
+    ): Int {
+        if (roomId.isEmpty() || roomId.length > MAX_ID) {
+            data.close()
+            return ITimelineListener.NOT_SENT_FAILED
+        }
+        val safe = Attachments.safeName(name)
+        val text =
+            caption
+                .replace('\n', ' ')
+                .trim()
+                .take(MAX_PIN_NAME)
+                .ifEmpty { null }
+        val prepared = CompletableFuture<Int>()
+
+        fun reply(code: Int) {
+            prepared.complete(code) // the first answer stands
+        }
+        uploads.execute {
+            var into: File? = null
+            try {
+                into = Media.scratch()
+                val photo = Media.image(Media.copyIn(data, into, safe), false) ?: return@execute reply(ITimelineListener.NOT_SENT_PHOTO)
+                if (tooLarge(photo.upload)) return@execute reply(ITimelineListener.NOT_SENT_TOO_LARGE)
+                // The open room's own timeline when the pane is in that room itself, as shareCot picks; in a thread, or in
+                // another room, one made for this photo and closed after.
+                val open = answer("find the open room's timeline") { timeline?.takeIf { room?.id() == roomId && thread == null } }
+                val sender = open ?: runBlocking { Rooms.room(roomId).timeline() }
+                try {
+                    if (prepared.isDone) return@execute // the caller gave up waiting: nothing is sent behind its back
+                    val params =
+                        UploadParameters(
+                            source = UploadSource.File(photo.upload.path),
+                            caption = text,
+                            formattedCaption = null,
+                            mentions = null,
+                            inReplyTo = null,
+                            extraContentJson = null,
+                        )
+                    // Returns once the SDK has queued the upload, which then goes on by itself.
+                    runBlocking { sender.sendAttachment(params, photo.kind).join() }
+                    reply(0)
+                } finally {
+                    if (open == null) sender.close()
+                }
+            } catch (_: Media.TooLarge) {
+                reply(ITimelineListener.NOT_SENT_TOO_LARGE)
+            } catch (e: Exception) {
+                Log.e(TAG, "could not share a photo", e)
+                reply(ITimelineListener.NOT_SENT_FAILED)
+            } finally {
+                data.close()
+                into?.deleteRecursively()
+                reply(ITimelineListener.NOT_SENT_FAILED) // no-op after an answer, so the caller never waits for ever
+            }
+        }
+        return try {
+            prepared.get(PHOTO_WAIT_S, TimeUnit.SECONDS)
+        } catch (e: TimeoutException) {
+            Log.e(TAG, "a map item's photo was not ready in time: ${e.javaClass.simpleName}")
+            reply(ITimelineListener.NOT_SENT_FAILED) // final unless the upload thread just answered: then that stands
+            prepared.getNow(ITimelineListener.NOT_SENT_FAILED)
+        }
+    }
+
+    // More than the server takes: the limit is unknown while it cannot be asked, and then the server decides.
+    private fun tooLarge(upload: File): Boolean {
+        val limit = runCatching { runBlocking { Matrix.client()?.getMaxMediaUploadSize()?.toLong() } }.getOrNull()
+        return limit != null && limit > 0 && upload.length() > limit
     }
 
     /**
