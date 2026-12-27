@@ -330,6 +330,7 @@ internal object Matrix {
         work.execute {
             runBlocking {
                 renewal?.cancel(false)
+                endCall()
                 runCatching { client?.logout() } // best effort: ends the session at MAS too
                 stopClient()
                 online = true
@@ -338,6 +339,7 @@ internal object Matrix {
                 // A new sign-in gets a new device: this one's keys are gone with the store.
                 File(dataRoot, CLIENT_DEVICE).delete()
                 Media.clearViewing()
+                dropWebData()
                 record = null
                 publish(SIGNED_OUT)
             }
