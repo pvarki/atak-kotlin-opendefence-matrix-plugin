@@ -29,7 +29,8 @@ the wire, so the two clients work together on one account and in one room.
   everywhere.
 - **Restore:** the session is sealed in the Matrix process's private storage, and comes back without a sign-in when
   the process restarts. MAS's short-lived access tokens are refreshed by the SDK and resealed.
-- **Sign-out** ends the session at the server and wipes the session and the stores on the device.
+- **Sign-out** ends a call in progress and the session at the server, and wipes the session, the stores and the call
+  screen's page data on the device.
 - **The device's name** at MAS comes from the User-Agent, which names the plugin and the handset model.
 
 ## Encryption and verification
