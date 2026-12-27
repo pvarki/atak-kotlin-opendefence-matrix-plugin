@@ -47,6 +47,10 @@
     <string name="share_item">karttakohde</string>
     <string name="share_no_rooms">Liity ensin keskusteluun, niin voit lähettää sinne karttakohteita.</string>
     <string name="share_cannot">Tätä karttakohdetta ei voi lähettää.</string>
+    <string name="share_mark_open">%1$s (ei salattu)</string>
+    <string name="share_mark_other">%1$s (käyttäjiä palvelimelta %2$s)</string>
+    <string name="share_mark_both">%1$s (ei salattu, käyttäjiä palvelimelta %2$s)</string>
+    <string name="share_mark_unchecked">%1$s (jäseniä ei vielä tarkistettu)</string>
     <string name="share_sent">Lähetetty: %1$s</string>
     <string name="cot_on_map">Kartalla</string>
     <string name="cot_show">Näytä kartalla</string>
@@ -221,7 +225,9 @@
     <string name="position_now_on">Sijaintisi kulkee nyt viestiesi mukana tässä keskustelussa.</string>
     <string name="position_now_off">Sijaintisi ei enää kulje viestiesi mukana tässä keskustelussa.</string>
     <string name="position_hidden">ATAK on asetettu piilottamaan sijaintisi, joten mikään viesti ei kuljeta sitä.</string>
-    <string name="position_not_here">Tämä keskustelu ei voi kuljettaa sijaintiasi: se ei ole salattu, tai joku on toisella palvelimella.</string>
+    <string name="position_not_encrypted">Tämä keskustelu ei ole salattu, joten se ei voi kuljettaa sijaintiasi.</string>
+    <string name="position_other_server">Joku tässä keskustelussa on palvelimella %1$s. Sijaintisi menee vain ODMatrixin asetuksissa luetelluille palvelimille.</string>
+    <string name="position_unknown">ODMatrix tarkistaa vielä, keitä tässä keskustelussa on. Yritä hetken päästä uudelleen.</string>
     <string name="action_retry">Yritä uudelleen</string>
     <string name="info_from">Lähettäjä %1$s\n%2$s</string>
     <string name="info_sent">Lähetetty %1$s</string>
@@ -255,9 +261,11 @@
     <string name="attach_photo">Galleria</string>
     <string name="attach_video">Video</string>
     <string name="attach_file">Tiedosto</string>
-    <string name="attach_hint">Kuvat lähetetään pienennettyinä, ja kuvista ja videoista poistetaan tiedostoon tallennettu sijainti. Pidä lähetyspainiketta painettuna lähettääksesi kuvan alkuperäisessä koossa.</string>
+    <string name="attach_hint">Kuvat lähetetään pienennettyinä. Kuvista ja videoista poistetaan tiedostoon tallennettu sijainti, myös tiedostoina valituista. Pidä lähetyspainiketta painettuna lähettääksesi kuvan alkuperäisessä koossa.</string>
     <string name="not_sent_too_large">%1$s jäi lähettämättä: se on suurempi kuin palvelin ottaa vastaan.</string>
     <string name="not_sent_video">%1$s jäi lähettämättä: ODMatrix ei voi poistaa tämäntyyppiseen videoon tallennettua sijaintia.</string>
+    <string name="not_sent_photo">%1$s jäi lähettämättä: ODMatrix ei voinut avata kuvaa poistaakseen siihen tallennetun sijainnin.</string>
+    <string name="not_sent_position">Viestiä ei lähetetty uudelleen: siinä voi olla sijaintisi, eikä tämä keskustelu voi nyt kuljettaa sitä.</string>
     <string name="not_sent_failed">%1$s jäi lähettämättä. Yritä uudelleen.</string>
     <string name="attaching_photo">Kuva: %1$s</string>
     <string name="attaching_video">Video: %1$s</string>
@@ -284,8 +292,12 @@
 
     <!-- ATAK Settings > Tool Preferences > Specific Tool Preferences > OD Matrix Preferences (MatrixPreferences). -->
     <string name="prefs_title">OD Matrix -asetukset</string>
-    <string name="prefs_summary">Ilmoitukset, keskustelujen järjestys, tili ja käyttöohje</string>
+    <string name="prefs_summary">Ilmoitukset, keskustelujen järjestys, sijaintisi, tili ja käyttöopas</string>
     <string name="prefs_chats">Keskustelut</string>
+    <string name="prefs_servers">Palvelimet, jotka näkevät sijaintisi</string>
+    <string name="prefs_servers_every">Kaikki palvelimet</string>
+    <string name="prefs_servers_own">Vain oma palvelimesi</string>
+    <string name="prefs_servers_hint">Sijaintisi kulkee viestien mukana vain salatuissa keskusteluissa, joiden kaikki jäsenet ovat näillä palvelimilla. Kirjoita * kaikille palvelimille tai palvelinten nimet pilkuin erotettuina. Oma palvelimesi lasketaan aina mukaan.</string>
     <string name="prefs_account_section">Tili</string>
     <string name="prefs_account">Matrix-tili</string>
     <string name="prefs_signed_out">Et ole kirjautunut. Avaa keskustelu napauttamalla.</string>
@@ -294,5 +306,5 @@
     <string name="prefs_about">Tietoja</string>
     <string name="prefs_manual">Käyttöohje</string>
     <string name="prefs_manual_missing">Ei tässä versiossa: käyttöohje on julkaisuversioissa.</string>
-    <string name="settings_more">Ilmoitukset ja keskustelujen järjestys ovat ATAKin kohdassa Asetukset › Työkalujen asetukset › Työkalukohtaiset asetukset › OD Matrix -asetukset.</string>
+    <string name="settings_more">Ilmoitukset, keskustelujen järjestys ja sijaintisi näkevät palvelimet ovat ATAKin kohdassa Asetukset › Työkalujen asetukset › Työkalukohtaiset asetukset › OD Matrix -asetukset.</string>
 </resources>

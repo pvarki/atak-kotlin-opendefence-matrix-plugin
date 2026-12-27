@@ -48,6 +48,10 @@
     <string name="share_item">map item</string>
     <string name="share_no_rooms">Join a chat first to send map items to it.</string>
     <string name="share_cannot">This map item cannot be sent.</string>
+    <string name="share_mark_open">%1$s (not encrypted)</string>
+    <string name="share_mark_other">%1$s (people from %2$s)</string>
+    <string name="share_mark_both">%1$s (not encrypted, people from %2$s)</string>
+    <string name="share_mark_unchecked">%1$s (members not checked yet)</string>
     <string name="share_sent">Sent to %1$s</string>
     <string name="cot_on_map">On map</string>
     <string name="cot_show">Show on map</string>
@@ -223,7 +227,9 @@
     <string name="position_now_on">Your position now goes with your messages in this chat.</string>
     <string name="position_now_off">Your position no longer goes with your messages in this chat.</string>
     <string name="position_hidden">ATAK is set to hide your position, so no message carries it.</string>
-    <string name="position_not_here">This chat cannot carry your position: it is not encrypted, or someone in it is on another server.</string>
+    <string name="position_not_encrypted">This chat is not encrypted, so it cannot carry your position.</string>
+    <string name="position_other_server">Someone in this chat is on %1$s. Your position goes only to the servers listed in ODMatrix settings.</string>
+    <string name="position_unknown">ODMatrix is still checking who is in this chat. Try again in a moment.</string>
     <string name="action_retry">Retry</string>
     <string name="info_from">From %1$s\n%2$s</string>
     <string name="info_sent">Sent %1$s</string>
@@ -257,9 +263,11 @@
     <string name="attach_photo">Gallery</string>
     <string name="attach_video">Video</string>
     <string name="attach_file">File</string>
-    <string name="attach_hint">Photos are sent smaller, and photos and videos without the location stored in the file. Hold Send to send a photo at its original size.</string>
+    <string name="attach_hint">Photos are sent smaller. Photos and videos go without the location stored in the file, also when picked as files. Hold Send to send a photo at its original size.</string>
     <string name="not_sent_too_large">%1$s was not sent: it is larger than the server takes.</string>
     <string name="not_sent_video">%1$s was not sent: ODMatrix cannot remove the location stored in this kind of video.</string>
+    <string name="not_sent_photo">%1$s was not sent: ODMatrix could not open the photo to remove the location stored in it.</string>
+    <string name="not_sent_position">Not sent again: the message may carry your position, and this chat cannot carry it now.</string>
     <string name="not_sent_failed">%1$s was not sent. Try again.</string>
     <string name="attaching_photo">Photo: %1$s</string>
     <string name="attaching_video">Video: %1$s</string>
@@ -286,8 +294,12 @@
 
     <!-- ATAK Settings > Tool Preferences > Specific Tool Preferences > OD Matrix Preferences (MatrixPreferences). -->
     <string name="prefs_title">OD Matrix Preferences</string>
-    <string name="prefs_summary">Notifications, chat order, account and user manual</string>
+    <string name="prefs_summary">Notifications, chat order, your position, account and user manual</string>
     <string name="prefs_chats">Chats</string>
+    <string name="prefs_servers">Servers that see your position</string>
+    <string name="prefs_servers_every">Every server</string>
+    <string name="prefs_servers_own">Only your own server</string>
+    <string name="prefs_servers_hint">Your position goes with messages only in encrypted chats where everyone is on these servers. Write * for every server, or server names separated by commas. Your own server always counts.</string>
     <string name="prefs_account_section">Account</string>
     <string name="prefs_account">Matrix account</string>
     <string name="prefs_signed_out">Not signed in. Tap to open the chat.</string>
@@ -296,5 +308,5 @@
     <string name="prefs_about">About</string>
     <string name="prefs_manual">User manual</string>
     <string name="prefs_manual_missing">Not in this build: release builds carry the manual.</string>
-    <string name="settings_more">Notifications and the order of chats are in ATAK\'s Settings › Tool Preferences › Specific Tool Preferences › OD Matrix Preferences.</string>
+    <string name="settings_more">Notifications, the order of chats and the servers that see your position are in ATAK\'s Settings › Tool Preferences › Specific Tool Preferences › OD Matrix Preferences.</string>
 </resources>

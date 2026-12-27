@@ -2,12 +2,14 @@ package fi.opendefence.atak.matrix.service
 
 import android.util.Log
 import fi.opendefence.atak.matrix.core.DisplayName
+import fi.opendefence.atak.matrix.core.PositionRule
 import fi.opendefence.atak.matrix.ipc.RoomSummary
 import kotlinx.coroutines.runBlocking
 import org.matrix.rustcomponents.sdk.LatestEventValue
 import org.matrix.rustcomponents.sdk.Membership
 import org.matrix.rustcomponents.sdk.ProfileDetails
 import org.matrix.rustcomponents.sdk.Room
+import org.matrix.rustcomponents.sdk.RoomInfo
 import org.matrix.rustcomponents.sdk.RoomListEntriesDynamicFilterKind
 import org.matrix.rustcomponents.sdk.RoomListEntriesListener
 import org.matrix.rustcomponents.sdk.RoomListEntriesUpdate
@@ -18,7 +20,11 @@ import org.matrix.rustcomponents.sdk.RtcCallIntentConsensus
 import org.matrix.rustcomponents.sdk.SyncService
 import org.matrix.rustcomponents.sdk.TaskHandle
 import org.matrix.rustcomponents.sdk.TimelineItemContent
+import uniffi.matrix_sdk_base.EncryptionState
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * The chat list (docs/features.md, Rooms and messages): the SDK's joined and invited rooms, most recent first, as
@@ -29,13 +35,37 @@ internal object Rooms {
     // One page: the 200 most recent rooms.
     private const val PAGE = 200u
     private const val PREVIEW = 140
+    private const val MEMBER_CHUNK = 200u
 
-    private val work = Executors.newSingleThreadExecutor { Thread(it, "odmatrix-rooms") }
+    // After a member walk the list is published once, this long after the first walk that finished, whatever the others.
+    private const val WALK_PUBLISH_MS = 1_000L
+
+    private val work = Executors.newSingleThreadScheduledExecutor { Thread(it, "odmatrix-rooms") }
+
+    // A room's member list is fetched from the server, so it is read on its own thread, once per change of the counts.
+    private val walks = Executors.newSingleThreadExecutor { Thread(it, "odmatrix-members") }
     private val rows = mutableListOf<RoomSummary>()
     private var entries: RoomListEntriesWithDynamicAdaptersResult? = null
     private var stream: TaskHandle? = null
 
     @Volatile private var service: RoomListService? = null
+
+    /**
+     * What the last member walk of a room found, for the joined and invited counts the room had before it started:
+     * [RoomSummary.otherServer]. [other] is null when the walk failed; it is not tried again until the counts change.
+     */
+    private class Mark(
+        val joined: Long,
+        val invited: Long,
+        val other: String?,
+    )
+
+    private val marks = ConcurrentHashMap<String, Mark>()
+    private val pending = ConcurrentHashMap.newKeySet<String>()
+    private val publishDue = AtomicBoolean(false)
+
+    // Counts the sign-outs: a walk that started before one must not store its answer after it.
+    @Volatile private var epoch = 0
 
     @Volatile var snapshot: List<RoomSummary> = emptyList()
         private set
@@ -66,6 +96,9 @@ internal object Rooms {
     fun stop() =
         work.execute {
             service = null
+            epoch++
+            marks.clear()
+            pending.clear()
             stream?.cancel()
             stream = null
             entries = null
@@ -155,6 +188,8 @@ internal object Rooms {
             invite = info.membership == Membership.INVITED
             unread = info.numUnreadMessages.toInt()
             mentions = info.numUnreadMentions.toInt()
+            encrypted = info.encryptionState == EncryptionState.ENCRYPTED
+            otherServer = otherServerOf(room, info)
             call = info.hasRoomCall
             inCall = info.activeRoomCallParticipants.size
             videoCall =
@@ -173,6 +208,98 @@ internal object Rooms {
             }
             if (kind == RoomSummary.TEXT) body = readable(body, room::memberDisplayName)
         }
+    }
+
+    // The first other server among a joined room's members, from the last walk when the counts still match it (null when
+    // that walk failed); else null, and the walk is queued with the counts read now. Invitations are not walked: their
+    // members are not ours to read.
+    private fun otherServerOf(
+        room: Room,
+        info: RoomInfo,
+    ): String? {
+        if (info.membership != Membership.JOINED) return null
+        val joined = info.joinedMembersCount.toLong()
+        val invited = info.invitedMembersCount.toLong()
+        marks[info.id]?.takeIf { it.joined == joined && it.invited == invited }?.let { return it.other }
+        if (pending.add(info.id)) walk(room, info.id, epoch, joined, invited)
+        return null
+    }
+
+    // [joined] and [invited] were read before the walk: a member who comes during it makes the mark stale, so the next
+    // row walks again, where counts read after it would hide that.
+    private fun walk(
+        room: Room,
+        id: String,
+        started: Int,
+        joined: Long,
+        invited: Long,
+    ) = walks.execute {
+        val other =
+            try {
+                val own = PositionRule.serverOf(room.ownUserId())
+                require(own.isNotEmpty()) { "no own server" }
+                runBlocking { firstOther(room, own) }
+            } catch (e: Exception) {
+                Log.e(TAG, "could not check a room's members: ${e.javaClass.simpleName}")
+                null
+            }
+        val current = epoch == started
+        if (current) marks[id] = Mark(joined, invited, other)
+        pending.remove(id)
+        if (current) refresh(room, id)
+    }
+
+    private suspend fun firstOther(
+        room: Room,
+        own: String,
+    ): String {
+        val everyone = room.members()
+        try {
+            while (true) {
+                val chunk = everyone.nextChunk(MEMBER_CHUNK) ?: return ""
+                val other = chunk.firstOrNull { reads(it.membership) && PositionRule.serverOf(it.userId) != own }
+                if (other != null) return PositionRule.serverOf(other.userId)
+            }
+        } finally {
+            everyone.close()
+        }
+    }
+
+    // The room's row again, now with what the walk found, if the room is still listed. The list goes out a moment later,
+    // once for every walk that finishes meanwhile: a first look at many rooms would otherwise send it once per room.
+    private fun refresh(
+        room: Room,
+        id: String,
+    ) = work.execute {
+        runBlocking {
+            try {
+                val at = rows.indexOfFirst { it.id == id }
+                if (at >= 0) {
+                    rows[at] = row(room)
+                    publishSoon()
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "could not update a room's row", e)
+            }
+        }
+    }
+
+    private fun publishSoon() {
+        if (!publishDue.compareAndSet(false, true)) return
+        work.schedule(
+            object : Runnable {
+                override fun run() {
+                    publishDue.set(false)
+                    try {
+                        publish()
+                    } catch (e: Exception) {
+                        Log.e(TAG, "could not publish the rooms", e)
+                    }
+                }
+            },
+            WALK_PUBLISH_MS,
+            TimeUnit.MILLISECONDS,
+        )
     }
 
     private fun RoomSummary.latest(

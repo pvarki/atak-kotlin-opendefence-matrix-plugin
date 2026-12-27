@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import com.atakmap.android.preference.PluginPreferenceFragment
 import com.atakmap.android.util.PdfHelper
 import com.atakmap.coremap.filesystem.FileSystemUtils
+import fi.opendefence.atak.matrix.core.PositionRule
 import java.lang.ref.WeakReference
 
 /**
@@ -39,6 +40,20 @@ class MatrixPreferences : PluginPreferenceFragment(context(), R.xml.odmatrix_pre
                 val value = newValue as? String ?: return false
                 shared?.edit()?.putString(preference.key, value)?.apply() ?: return false
                 return true
+            }
+        }
+
+    // The servers that see the position: stored as PositionRule.normal reads them, whatever was typed.
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION") // as edits
+    private val serverEdits =
+        object : android.preference.Preference.OnPreferenceChangeListener {
+            override fun onPreferenceChange(
+                preference: android.preference.Preference,
+                newValue: Any?,
+            ): Boolean {
+                val value = PositionRule.normal(newValue as? String ?: return false)
+                shared?.edit()?.putString(KEY_SERVERS, value)?.apply()
+                return false
             }
         }
 
@@ -77,6 +92,7 @@ class MatrixPreferences : PluginPreferenceFragment(context(), R.xml.odmatrix_pre
             listOf(c.getString(R.string.order_name), c.getString(R.string.order_recent)),
             if (ChatSearch.byName(prefs)) ChatSearch.NAME else ChatSearch.RECENT,
         )
+        servers(PositionRule.normal(serversOf(prefs)))
         val actions = actions.get()
         findPreference(ACCOUNT)?.summary =
             actions?.userId()?.takeIf { it.isNotEmpty() }?.let { c.getString(R.string.settings_account, it) }
@@ -99,6 +115,23 @@ class MatrixPreferences : PluginPreferenceFragment(context(), R.xml.odmatrix_pre
             entryValues = values.toTypedArray()
             value = chosen
             summary = names[values.indexOf(chosen).coerceAtLeast(0)]
+        }
+    }
+
+    @Suppress("DEPRECATION") // as edits
+    private fun servers(setting: String) {
+        val c = context()
+        (findPreference(KEY_SERVERS) as? android.preference.EditTextPreference)?.apply {
+            isPersistent = false
+            onPreferenceChangeListener = serverEdits
+            dialogTitle = c.getString(R.string.prefs_servers)
+            text = setting
+            summary =
+                when (setting) {
+                    PositionRule.EVERY -> c.getString(R.string.prefs_servers_every)
+                    "" -> c.getString(R.string.prefs_servers_own)
+                    else -> setting
+                }
         }
     }
 
@@ -166,6 +199,9 @@ class MatrixPreferences : PluginPreferenceFragment(context(), R.xml.odmatrix_pre
 
     companion object {
         const val KEY = "fi.opendefence.atak.matrix.preferences"
+
+        /** The servers whose members may see the user's position (docs/decisions.md B21), as the user typed them. */
+        const val KEY_SERVERS = "position_servers"
         private const val ACCOUNT = "odmatrix_account"
         private const val SECURITY = "odmatrix_security"
         private const val CALLS = "odmatrix_calls"
@@ -186,5 +222,8 @@ class MatrixPreferences : PluginPreferenceFragment(context(), R.xml.odmatrix_pre
         }
 
         internal fun context(): Context = checkNotNull(plugin.get()) { "ODMatrix is not loaded" }
+
+        /** The setting as stored; every server until the user changes it. */
+        fun serversOf(prefs: SharedPreferences): String = prefs.getString(KEY_SERVERS, null) ?: PositionRule.EVERY
     }
 }

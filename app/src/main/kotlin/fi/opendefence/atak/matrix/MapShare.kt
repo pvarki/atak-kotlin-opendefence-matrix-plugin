@@ -98,7 +98,7 @@ internal class MapShare(
                 .builder(atak)
                 .setTitle(context.getString(R.string.share_title, item.title ?: context.getString(R.string.share_item)))
                 .setItems(
-                    choices.map { it.name }.toTypedArray(),
+                    choices.map(::label).toTypedArray(),
                     object : DialogInterface.OnClickListener {
                         override fun onClick(
                             dialog: DialogInterface,
@@ -128,6 +128,22 @@ internal class MapShare(
             )
         }
         reply(OdMain.State.OPEN)
+    }
+
+    // The row's text: the room's name, and what the user should know before sending a map item there (docs/features.md,
+    // Map items). The Matrix process already compared the members' servers with the user's own. Text, never an id: the
+    // dialog resolves ids in ATAK. Sending works from every row.
+    private fun label(room: RoomSummary): String {
+        val name = room.name.orEmpty()
+        val other: String? = room.otherServer
+        val elsewhere = !other.isNullOrEmpty()
+        return when {
+            !room.encrypted && elsewhere -> context.getString(R.string.share_mark_both, name, other)
+            !room.encrypted -> context.getString(R.string.share_mark_open, name)
+            elsewhere -> context.getString(R.string.share_mark_other, name, other)
+            other == null -> context.getString(R.string.share_mark_unchecked, name)
+            else -> name
+        }
     }
 
     private fun send(

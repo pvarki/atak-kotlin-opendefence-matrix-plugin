@@ -40,4 +40,10 @@ parcelable RoomSummary {
     boolean call;
     int inCall;
     boolean videoCall;
+    // Who a map item sent here would reach (docs/features.md, Map items). encrypted: the room is end-to-end encrypted.
+    // otherServer: null while its members are not checked yet, or when the check failed (it is tried again once the member
+    // counts change); "" when every member who is in the room or invited is on the user's own server; else the first
+    // other server found.
+    boolean encrypted;
+    String otherServer;
 }

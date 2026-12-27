@@ -1,6 +1,6 @@
 # Decisions
 
-The design decisions that shape ODMatrix, numbered B1 to B20; code comments cite them by number. Each says what was
+The design decisions that shape ODMatrix, numbered B1 to B21; code comments cite them by number. Each says what was
 decided, why, and what was not chosen. A change to any of them is a change to this file, reviewed like code.
 
 ## B1. Matrix runs on the device, in the plugin's own process
@@ -41,7 +41,7 @@ verification: the recovery key, or an emoji comparison with another device.
 ## B5. Location on messages is on by default
 
 Location goes with every message in every room where the location rules allow it, direct messages included, and the
-user switches it per room ([features.md](features.md), Location on messages).
+user switches it per room ([features.md](features.md), Location on messages). B21 says which rooms allow it.
 
 ## B6. Dependencies
 
@@ -54,7 +54,7 @@ Jetpack Compose. Every new runtime dependency is a decision of its own.
 
 CoT and live locations are taken only from senders on the user's own homeserver, the one in their Matrix ID (the
 deployment's, or the server chosen under B20), with a type allow-list.
-Federation is off on the platform today; this rule keeps holding if it is turned on.
+The platform's Synapse may federate (its default allows every server), and this rule holds either way.
 
 ## B8. Event namespace
 
@@ -143,7 +143,7 @@ The user may sign in to another Matrix server instead of the deployment's: offer
 no Matrix (no `tak.<domain>` connection, or no Matrix discovery at `<domain>` or `synapse.<domain>`), otherwise from
 Settings after a sign-out. The server is the one typed, with no fallback; the sign-in is the same browser OAuth, with
 the same trust (B13) and never zero-touch. The rules that keep to the user's own homeserver, the one in their Matrix
-ID (B5, B7), then keep to that server: its users count as the user's own. ATAK's contacts still map to the
+ID (B7, B21), then keep to that server: its users count as the user's own. ATAK's contacts still map to the
 deployment's server name. A session on another server offers no calls. To offer another server before any tap,
 ODMatrix checks, with no tap, whether the deployment serves Matrix discovery at `<domain>` or `synapse.<domain>`
 (docs/architecture.md, Finding the homeserver). There is no deployment space there: rooms come only from invitations,
@@ -151,3 +151,21 @@ and direct chats work as everywhere.
 
 **Not chosen:** password sign-in, which would pass a password through ODMatrix; or the Android system store for other
 servers, which B13 refuses.
+
+## B21. Servers that see the user's position
+
+The user's position goes only into end-to-end encrypted rooms. A setting, "Servers that see your position", lists the
+servers whose members may see it. The default is `*`, every server, and the user's own homeserver, the one in their
+Matrix ID (B20), always counts. Members who are joined or invited count. Those who left, were banned or only knock do
+not. The rule is checked while a room is open and again at every send, and a refusal says its reason: not encrypted, a
+named server that is not on the list, or still checking.
+
+**Why every server by default:** federated rooms with allied deployments are normal use, and encryption already keeps
+the position from the servers that carry the room but have no member in it. The risk the user accepts with `*` is that
+the admin of any server with a member in the room can add a device to that member's account. That device receives the
+room keys, and so the positions. Narrowing the list in Settings keeps positions to the named servers.
+
+**Not chosen:** the user's own server only by default, which refused positions in every federated room, and no rule
+beyond encryption, which leaves no way to narrow it.
+
+Incoming map items and live locations stay own-server only (B7).
