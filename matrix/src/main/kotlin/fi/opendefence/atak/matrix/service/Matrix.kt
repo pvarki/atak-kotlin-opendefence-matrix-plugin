@@ -1,5 +1,6 @@
 package fi.opendefence.atak.matrix.service
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import android.os.RemoteCallbackList
@@ -10,6 +11,7 @@ import fi.opendefence.atak.matrix.core.OtherServer
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
 import fi.opendefence.atak.matrix.ipc.LiveShare
 import fi.opendefence.atak.matrix.ipc.RoomSummary
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import org.matrix.rustcomponents.sdk.Client
@@ -80,6 +82,12 @@ internal object Matrix {
     private val listeners = RemoteCallbackList<IMatrixListener>()
     private lateinit var dataRoot: File
     private lateinit var cacheRoot: File
+    private lateinit var webRoots: List<File> // the call screen's page data
+
+    // The application's context, which lives as long as this process: it ends the call screen's process.
+    @SuppressLint("StaticFieldLeak")
+    private lateinit var app: Context
+
     private lateinit var sessionFile: SealedFile
     private lateinit var keyFile: SealedFile
 
@@ -101,6 +109,8 @@ internal object Matrix {
     private val random = SecureRandom()
     private const val RETRY_S = 10L
     private const val LOGOUT_MS = 3_000L
+    private const val HANG_UP_MS = 2_000L // the call screen closes 1.5 s after it asks Element Call to leave
+    private const val POLL_MS = 100L
     private const val WIPE_S = 8L
 
     @Volatile private var online = true
@@ -117,6 +127,8 @@ internal object Matrix {
         // and a lower global level cannot quiet them. Never call initPlatform.
         dataRoot = File(context.noBackupFilesDir, "matrix").apply { mkdirs() }
         cacheRoot = File(context.cacheDir, "matrix").apply { mkdirs() }
+        webRoots = CallActivity.webData(context)
+        app = context.applicationContext
         sessionFile = SealedFile(File(dataRoot, "session.sealed"))
         keyFile = SealedFile(File(dataRoot, "store-key.sealed"))
         work.execute { restore() }
@@ -318,6 +330,7 @@ internal object Matrix {
         work.execute {
             runBlocking {
                 renewal?.cancel(false)
+                endCall()
                 runCatching { client?.logout() } // best effort: ends the session at MAS too
                 stopClient()
                 online = true
@@ -326,16 +339,17 @@ internal object Matrix {
                 // A new sign-in gets a new device: this one's keys are gone with the store.
                 File(dataRoot, CLIENT_DEVICE).delete()
                 Media.clearViewing()
+                dropWebData()
                 record = null
                 publish(SIGNED_OUT)
             }
         }
 
     /**
-     * ATAK's Clear Content (docs/security.md): everything sign-out removes and the rest of this process's Matrix data,
-     * before ATAK quits, so nothing restores the session at the next start. The server's logout is best effort, cut
-     * short after [LOGOUT_MS]. Waits until done, at most [WIPE_S]; a Matrix thread held up longer is not waited for,
-     * and the files go anyway.
+     * ATAK's Clear Content (docs/security.md): a call in progress ends first, then everything sign-out removes and the
+     * rest of this process's Matrix data goes, before ATAK quits, so nothing restores the session at the next start.
+     * The server's logout is best effort, cut short after [LOGOUT_MS]. Waits until done, at most [WIPE_S]; a Matrix
+     * thread held up longer is not waited for, and the files go anyway.
      */
     fun wipe() {
         val done =
@@ -345,6 +359,7 @@ internal object Matrix {
                         renewal?.cancel(false)
                         pending?.let { runCatching { it.client.close() } }
                         pending = null
+                        endCall()
                         client?.let { signedIn -> runCatching { withTimeoutOrNull(LOGOUT_MS) { signedIn.logout() } } }
                         stopClient()
                         online = true
@@ -358,14 +373,27 @@ internal object Matrix {
             done.get(WIPE_S, TimeUnit.SECONDS)
         } catch (e: Exception) {
             Log.e(TAG, "AUDIT Clear Content did not wait for Matrix's thread", e)
+            CallWidgets.endScreen(app)
             wipeFiles()
         }
     }
+
+    // A call in progress leaves first, while this client can still send its leave. Then the call screen's process ends,
+    // with the page data it holds open (docs/security/calls.md).
+    private suspend fun endCall() {
+        if (CallWidgets.hangUp()) withTimeoutOrNull(HANG_UP_MS) { while (CallWidgets.active) delay(POLL_MS) }
+        CallWidgets.close()
+        CallWidgets.endScreen(app)
+    }
+
+    // The call screen's page data, once its process has ended. A file that stays is named, never what it holds.
+    private fun dropWebData() = webRoots.filterNot { it.deleteRecursively() }.forEach { Log.e(TAG, "AUDIT could not delete ${it.name}") }
 
     // The stores, the sealed session and store key, the device and every cached file.
     private fun wipeFiles() {
         dataRoot.listFiles()?.forEach { it.deleteRecursively() }
         cacheRoot.listFiles()?.forEach { it.deleteRecursively() }
+        dropWebData()
         Media.clear()
     }
 

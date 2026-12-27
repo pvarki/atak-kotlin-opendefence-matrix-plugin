@@ -1,6 +1,9 @@
 package fi.opendefence.atak.matrix.service
 
+import android.app.ActivityManager
+import android.content.Context
 import android.net.Uri
+import android.os.Process
 import android.os.RemoteException
 import android.util.Log
 import kotlinx.coroutines.CancellationException
@@ -42,14 +45,15 @@ internal object CallWidgets {
         val widget: WidgetDriverAndHandle,
         val room: Room,
         val jobs: MutableList<Job> = mutableListOf(),
+        var screen: ICallWidget? = null,
     )
 
-    private var call: Call? = null
+    @Volatile private var call: Call? = null
 
     /**
      * The page to load for a call in [roomId], or "" when it cannot start. One call at a time: a new one ends the last.
+     * It never holds this object's lock while it waits for Matrix's thread, which takes that lock to end a call.
      */
-    @Synchronized
     fun open(
         roomId: String,
         video: Boolean,
@@ -90,7 +94,10 @@ internal object CallWidgets {
                 val granted = getElementCallRequiredPermissions(client.userId(), client.deviceId())
                 Call(widget, room).also { c -> c.jobs += scope.launch { runDriver(c, granted) } } to url
             } ?: return ""
-        call = opened.first
+        synchronized(this) {
+            close()
+            call = opened.first
+        }
         return opened.second
     }
 
@@ -98,6 +105,7 @@ internal object CallWidgets {
     @Synchronized
     fun ready(widget: ICallWidget) {
         val c = call ?: return
+        c.screen = widget
         c.jobs +=
             scope.launch {
                 while (true) {
@@ -115,6 +123,41 @@ internal object CallWidgets {
     /** A widget API message from the page; the driver checks it against what was granted. */
     fun fromWidget(message: String) {
         call?.widget?.handle?.send(message)
+    }
+
+    /** Whether a call's widget driver runs: until the call screen goes away. */
+    val active: Boolean get() = call != null
+
+    /**
+     * Asks the call screen to end the call, as its notification's Hang up does: Element Call sends its leave through the
+     * driver, then the screen closes. False when no call screen listens.
+     */
+    @Synchronized
+    fun hangUp(): Boolean {
+        val screen = call?.screen ?: return false
+        return try {
+            screen.hangUp()
+            true
+        } catch (_: RemoteException) {
+            false
+        }
+    }
+
+    /**
+     * Ends the call screen's process, `:call`, in a call or kept by Android after one: its web view holds the page's
+     * storage and cookies open, in memory and in files already deleted. Only this plugin's own process. The kill is a
+     * signal: this returns once the process has gone, or after about a second.
+     */
+    fun endScreen(context: Context) {
+        val name = context.packageName + ":call"
+        val processes = context.getSystemService(ActivityManager::class.java) ?: return
+
+        fun screens() = processes.runningAppProcesses.orEmpty().filter { it.processName == name }
+        screens().forEach { Process.killProcess(it.pid) }
+        repeat(GONE_POLLS) {
+            if (screens().isEmpty()) return
+            Thread.sleep(GONE_POLL_MS)
+        }
     }
 
     @Synchronized
@@ -179,6 +222,8 @@ internal object CallWidgets {
     }
 
     private const val PROBE_MS = 5_000
+    private const val GONE_POLLS = 10
+    private const val GONE_POLL_MS = 100L
 }
 
 /** Grants what the page asks for, as far as Element Call needs it for this user and device: never more. */

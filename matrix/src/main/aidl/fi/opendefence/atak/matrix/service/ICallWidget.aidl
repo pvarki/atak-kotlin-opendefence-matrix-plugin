@@ -6,4 +6,6 @@ oneway interface ICallWidget {
     void toWidget(String message);
     // The widget driver stopped: the call screen closes.
     void ended();
+    // The Matrix process ends the call, as the notification's Hang up does: Element Call leaves, then the screen closes.
+    void hangUp();
 }

@@ -30,6 +30,12 @@ machine ([development.md](../development.md)). This write-up awaits security rev
    Home shrink the call to picture-in-picture, and closing the small window ends the call.
 7. When someone calls in a direct message, the Matrix process rings. It shows a call notification with Answer and
    Decline, and on a locked phone the ring screen. Decline sends `m.rtc.decline`. Only Answer joins.
+8. Sign-out and ATAK's Clear Content end a call in progress first. The Matrix process asks the call screen to hang up,
+   so Element Call can send its leave while the session still works, and waits up to 2 s. A zero-touch session is
+   revoked before sign-out reaches the Matrix process, so there the leave may not go out, and the others may see the
+   user in the call for a while. The Matrix process then ends the `:call` process, in a call or kept by Android after
+   one, because its WebView holds the page's storage and cookies open, and deletes the page data: `app_webview`,
+   `no_backup/.webview`, `cache/WebView`, `app_textures` and WebView's settings file.
 
 ## Where the code is
 
