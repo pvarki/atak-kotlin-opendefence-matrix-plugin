@@ -310,12 +310,15 @@ call.src=${JSONObject.quote(url)};
         private val VOICE_PERMISSIONS = listOf(Manifest.permission.RECORD_AUDIO)
         private val VIDEO_PERMISSIONS = VOICE_PERMISSIONS + Manifest.permission.CAMERA
 
-        // The page's own data, which WebView keeps outside the Matrix folders: its storage, cookies and cache.
+        // The page's own data, which WebView keeps outside the Matrix folders: its storage, cookies, cache, textures and
+        // its settings file.
         fun webData(context: Context): List<File> =
             listOf(
                 File(context.dataDir, "app_webview"),
                 File(context.noBackupFilesDir, ".webview"),
                 File(context.cacheDir, "WebView"),
+                File(context.dataDir, "app_textures"),
+                File(context.dataDir, "shared_prefs/WebViewChromiumPrefs.xml"),
             )
 
         // Element Call's hang-up, which its host may also ask of it, and its request to be closed.
