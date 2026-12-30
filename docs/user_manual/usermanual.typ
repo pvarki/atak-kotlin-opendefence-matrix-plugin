@@ -305,6 +305,7 @@
   #table(
     columns: (auto, 1fr),
     stroke: none,
+    table.header([*Message*], [*What to do*]),
     [Connect ATAK to your OpenDefence TAK server, or sign in to another Matrix server.],
     [ATAK has no TAK server connection. Import your Deploy App package and connect, or type another server's address
       and tap *Sign in*.],
@@ -330,6 +331,7 @@
   #table(
     columns: (auto, 1fr),
     stroke: none,
+    table.header([*Message*], [*What to do*]),
     [This chat is not encrypted, so it cannot carry your position.], [Your position goes only into encrypted chats.],
     [Someone in this chat is on …],
     [The message names the server. Your position goes only to the servers in *Servers that see your position*. Add
