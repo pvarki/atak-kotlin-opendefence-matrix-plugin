@@ -41,6 +41,9 @@ file. Keep this file small.
   it in the same PR as any change a user sees. CI's `manual-preview` job builds the PDF as the release does, with
   python-tpp-preflight's `tpp-manual` action and OpenDefence's template; the release adds it to the TPP zips
   (README, Release).
+- Manual check, in every PR: a change a user sees updates the user manual's text and screenshots in the same PR, and
+  the built PDF (CI's `manual-preview`) is checked against `docs/user_manual/STYLE.md`: layout, page breaks and
+  screenshot sizes. A PR that changes nothing a user sees says "No manual change".
 - TPP zips: CI attaches `OpenDefenceMatrix-<version>-atak<line>.zip` for each line in `gradle/atak-lines.txt` to
   the `v<version>` release, under the root folder `OpenDefenceMatrix/` that names the signed APK, each with the user
   manual, plus `OpenDefenceMatrix-<version>-usermanual.pdf` (the newest line's) and
