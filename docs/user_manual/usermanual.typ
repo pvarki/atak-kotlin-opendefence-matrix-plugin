@@ -124,15 +124,7 @@
       network returns. A message the server refused shows "Not sent. Tap to retry".
 
       Each message shows its sender's name, yours included, and its time in the bubble's bottom-right corner. Names
-      leave out your deployment's name. Your position goes with each message, as a line in it in your ATAK coordinate format; tap
-      it to see the place on the map. The pin by the field turns this on or off for each room. It is off when ATAK hides your
-      position and in rooms that are not encrypted. When it is off, tap it to see why.
-
-      By default every server counts. To limit your position to servers you name, fill in *Servers that see your
-      position* in OD Matrix Preferences (see Settings). Your own server always counts, and the pin is off in a room
-      with people from any other server. OD Matrix checks again each time you send. A message you edit or retry never
-      takes your position into a room that no longer allows it. With a list of servers, a message you write while the
-      network is down goes without your position.
+      leave out your deployment's name.
 
       Tap a message for its card: a reaction, *Reply*, *Reply in thread*, *Show on map* and *Copy text*; scroll the
       card for *Edit* and *Delete* on your own messages (a second tap confirms) and *Message info*, which says who sent
@@ -146,6 +138,20 @@
     "images/s03-room.png",
     "images/s04-actions.png",
   )
+]
+
+#tak-slide[
+  == Your Position
+
+  Your position goes with each message, as a line in it in your ATAK coordinate format; tap it to see the place on the
+  map. The pin by the field turns this on or off for each room. It is off when ATAK hides your position and in rooms
+  that are not encrypted. When it is off, tap it to see why.
+
+  By default every server counts. To limit your position to servers you name, fill in *Servers that see your
+  position* in OD Matrix Preferences (see Settings). Your own server always counts, and the pin is off in a room with
+  people from any other server. OD Matrix checks again each time you send. A message you edit or retry never takes
+  your position into a room that no longer allows it. With a list of servers, a message you write while the network
+  is down goes without your position.
 ]
 
 #tak-slide[
@@ -165,12 +171,6 @@
         left to cancel. A press under 1.5 seconds sends nothing.
       - Polls: a question, two to twenty answers, one per line, and whether results show before the poll ends. Tap an
         answer to vote; tap another to change your vote. The poll's creator taps the poll, then *End poll*, and confirms.
-
-      == Map Overlays
-
-      Tap a received KML, KMZ or GPX file, check what it is, then tap *Add to map*. It becomes an overlay on your map
-      only, and ATAK fetches nothing because of it. A refused file says why. To remove the overlay, use ATAK's *Overlay
-      Manager*.
     ],
     width: 50%,
     row: true,
@@ -225,6 +225,12 @@
   A marker goes stale when the share runs out, and is removed when the person stops sharing, or when you leave the
   room or sign out. People who are already TAK contacts are not shown twice. Your own live location is not sent: the
   TAK server carries it.
+
+  == Map Overlays
+
+  Tap a received KML, KMZ or GPX file, check what it is, then tap *Add to map*. It becomes an overlay on your map
+  only, and ATAK fetches nothing because of it. A refused file says why. To remove the overlay, use ATAK's *Overlay
+  Manager*.
 ]
 
 #tak-slide[
@@ -268,9 +274,10 @@
 #tak-slide[
   = Settings
 
+  _Settings → Tool Preferences → Specific Tool Preferences → OD Matrix Preferences_:
+
   #with-shots(
     [
-      _Settings → Tool Preferences → Specific Tool Preferences → OD Matrix Preferences_:
       - *Notify me in ATAK about*: all messages; direct messages and mentions (the default); or nothing. This device
         only; Element X keeps its own. Notifications name the chat, never the message.
       - *Order*: the chat list A–Z or by recent activity.
@@ -298,6 +305,7 @@
   #table(
     columns: (auto, 1fr),
     stroke: none,
+    table.header([*Message*], [*What to do*]),
     [Connect ATAK to your OpenDefence TAK server, or sign in to another Matrix server.],
     [ATAK has no TAK server connection. Import your Deploy App package and connect, or type another server's address
       and tap *Sign in*.],
@@ -311,6 +319,19 @@
     [A message cannot be read], [This device is not verified: tap the strip with the lock and use the recovery key or another device.],
     [… has no Matrix account yet], [That TAK contact has no Matrix account, or the server did not answer.],
     [A map item stays off the map], [The card says why: its kind, its sender's server, or what it would replace.],
+    [Calls are not available on this deployment yet], [Your deployment does not serve Element Call yet.],
+    [No notifications],
+    [Check *Notify me in ATAK about* (see Settings) and Android's notification settings for ATAK.],
+  )
+]
+
+#tak-slide[
+  == Your Position and Photos
+
+  #table(
+    columns: (auto, 1fr),
+    stroke: none,
+    table.header([*Message*], [*What to do*]),
     [This chat is not encrypted, so it cannot carry your position.], [Your position goes only into encrypted chats.],
     [Someone in this chat is on …],
     [The message names the server. Your position goes only to the servers in *Servers that see your position*. Add
@@ -320,9 +341,5 @@
     [Send the text as a new message. It goes without your position.],
     [… was not sent: ODMatrix could not open the photo to remove the location stored in it.],
     [OD Matrix does not send a photo it cannot clean. Try another photo.],
-    [Calls are not available on this deployment yet], [Your deployment does not serve Element Call yet.],
-    [No notifications],
-    [Check *Notify me in ATAK about* in ATAK's _Settings → Tool Preferences → Specific Tool Preferences → OD Matrix
-      Preferences_, and Android's notification settings for ATAK.],
   )
 ]
