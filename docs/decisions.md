@@ -101,6 +101,13 @@ stricter anyway.
 The creator alone. Copying the space's admins into each new room would leave a demoted admin with power in those rooms
 that nobody could take back.
 
+The request names no user. Up to room version 11 the server's default `users` map already holds the creator at 100. In
+version 12 the creator has the top level from the creation itself, and an entry for them is refused. Version 12 creators
+are in no map, so the pane reads their level as unlimited.
+
+Known limit: in version 12 the pane's events map sets `m.room.tombstone` to 100, below Synapse's default of 150. An
+admin of a room the pane made can therefore upgrade it and become creator of the new room.
+
 ## B15. One class in ATAK's process may use ATAK's key-carrying socket factory
 
 `TakKeySockets` makes the zero-touch sign-in's HTTPS call to `matrix.<domain>` of a connected TAK server through

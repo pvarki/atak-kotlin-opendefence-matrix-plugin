@@ -66,7 +66,7 @@ internal class RoomInfoScreen(
         onClick(topicEdit) { editTopic() }
         onClick(inviteRow) { details?.let { invite(roomId, it.name) } }
         onClick(unlink) { details?.let(::confirmUnlink) }
-        onClick(head.findViewById(R.id.info_leave)) { details?.let(::confirmLeave) }
+        onClick(head.findViewById(R.id.info_leave)) { confirmLeave() }
     }
 
     /** Shows the room at once by [title], then its details as the Matrix process reports them. */
@@ -182,8 +182,9 @@ internal class RoomInfoScreen(
             link.removeFromSpace(roomId, ::done)
         }
 
-    private fun confirmLeave(room: RoomDetails) =
-        Dialogs.confirm(context, context.getString(R.string.confirm_leave, room.name), text(R.string.action_leave)) {
+    // Uses the shown name, so a room whose details never load can still be left.
+    private fun confirmLeave() =
+        Dialogs.confirm(context, context.getString(R.string.confirm_leave, name.text), text(R.string.action_leave)) {
             link.leaveRoom(roomId) { ok -> if (ok) left() else say(R.string.info_failed) }
         }
 

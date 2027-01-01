@@ -103,6 +103,11 @@ interface IMatrixService {
     // from is the user's position, or null; it goes only where the rule (ITimelineListener.onPositionRule) allows it at
     // the moment of sending.
     void send(String text, String replyTo, in Origin from);
+    // A message in the open room itself, not a thread, that links a map item (docs/features.md, Map links): sent as send
+    // sends a new message, with from as there, and the link beside the text as fi.opendefence.link. The link is a pointer
+    // and carries no position and no CoT. feed is "" for none. A link that fails MapLink.of, or a message with no open
+    // room or in a thread, is not sent, and says so through ITimelineListener.onNotSent (NOT_SENT_LINK).
+    void sendLinked(String text, in Origin from, String uid, String type, String name, String feed);
     void edit(String itemId, String text);
     void delete(String itemId);
     void retry(String itemId);

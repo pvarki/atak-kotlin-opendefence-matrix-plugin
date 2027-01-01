@@ -13,6 +13,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import fi.opendefence.atak.matrix.core.ClientSessions
+import fi.opendefence.atak.matrix.core.MapLink
 import fi.opendefence.atak.matrix.core.OtherServer
 import fi.opendefence.atak.matrix.core.PluginLog
 import fi.opendefence.atak.matrix.ipc.IMatrixListener
@@ -484,6 +485,13 @@ internal class MatrixLink(
         from: Origin?,
     ) = call { connected().send(text, replyTo, from) }
 
+    /** A message that links a map item, in the open room itself (docs/features.md, Map links). */
+    fun sendLinked(
+        text: String,
+        from: Origin?,
+        link: MapLink,
+    ) = call { connected().sendLinked(text, from, link.uid, link.type, link.name, link.feed.orEmpty()) }
+
     fun edit(
         itemId: String,
         text: String,
@@ -748,7 +756,7 @@ internal class MatrixLink(
         const val FAILED = 3
         const val STARTING = 4
         const val NO_MATRIX = 5
-        private const val API_VERSION = 31
+        private const val API_VERSION = 32
         private const val CONNECT_WAIT_MS = 5_000L
         private const val CONNECT_POLL_MS = 100L
         private const val SERVICE = "fi.opendefence.atak.matrix.service.MatrixService"

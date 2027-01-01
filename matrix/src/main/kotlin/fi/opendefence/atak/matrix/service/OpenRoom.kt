@@ -7,6 +7,7 @@ import android.os.RemoteException
 import android.util.Log
 import fi.opendefence.atak.matrix.core.Attachments
 import fi.opendefence.atak.matrix.core.CotRules
+import fi.opendefence.atak.matrix.core.MapLink
 import fi.opendefence.atak.matrix.core.Overlays
 import fi.opendefence.atak.matrix.core.Polls
 import fi.opendefence.atak.matrix.core.Position
@@ -93,6 +94,7 @@ internal object OpenRoom {
     private const val OPEN_WAIT_MS = 500L
     private const val MAX_MIME = 255
     private const val COT = "fi.opendefence.cot"
+    private const val LINK = "fi.opendefence.link"
     private const val MAX_PIN_NAME = 200
     private const val PHOTO_WAIT_S = 120L // the most a binder call waits for one map item photo to be queued
     private const val OGG = "audio/ogg"
@@ -355,6 +357,38 @@ internal object OpenRoom {
         val (markdown, extra) = located(checkText(text), from, current)
         answer(extra, replyTo, open)
         open.sendWithExtraContent(messageEventContentFromMarkdown(markdown), extra.takeIf { it.length() > 0 }?.toString())
+    }
+
+    /**
+     * A new message in the open room itself that links a map item (docs/features.md, Map links): sent exactly as [send]
+     * sends one, the position rule and [located] included and nothing more, with [uid], [type], [name] and [feed] ("" for
+     * none) beside its text as `fi.opendefence.link`. The link is a pointer: no position of the item, no CoT. A link that
+     * is not one, a pane in a thread, or no open room sends nothing and says so.
+     */
+    fun sendLinked(
+        text: String,
+        from: Origin?,
+        uid: String,
+        type: String,
+        name: String,
+        feed: String,
+    ) = background("send a map link") {
+        val open = timeline
+        val current = room
+        val link = MapLink.of(uid, type, name, feed.ifEmpty { null })
+        if (open == null || current == null || link == null || thread != null) {
+            tell { onNotSent("", ITimelineListener.NOT_SENT_LINK) }
+            return@background
+        }
+        val (markdown, extra) = located(checkText(text), from, current)
+        extra.put(LINK, linkJson(link))
+        open.sendWithExtraContent(messageEventContentFromMarkdown(markdown), extra.toString())
+    }
+
+    private fun linkJson(link: MapLink): JSONObject {
+        val json = JSONObject().put("uid", link.uid).put("type", link.type).put("name", link.name)
+        link.feed?.let { json.put("feed", it) }
+        return json
     }
 
     // What a message answers, as its extra content: the relation, and, as a reply in Element X does, a mention of the
@@ -1043,7 +1077,7 @@ internal object OpenRoom {
         var budget = BUDGET
         for (row in rows.asReversed()) {
             if (row == null) continue
-            budget -= ROW_COST + row.body.length + row.replyBody.length + row.cot.length + pollSize(row)
+            budget -= ROW_COST + row.body.length + row.replyBody.length + row.cot.length + linkSize(row) + pollSize(row)
             if (budget < 0) break
             newest.addFirst(row)
         }
@@ -1132,6 +1166,14 @@ internal object OpenRoom {
                 ?.coerceAtMost(Int.MAX_VALUE.toULong())
                 ?.toInt() ?: 0
             if (kind == RoomSummary.LOCATION) cot = cotOf(event)
+            if (kind == RoomSummary.TEXT) {
+                linkOf(event)?.let {
+                    linkUid = it.uid
+                    linkType = it.type
+                    linkName = it.name
+                    linkFeed = it.feed.orEmpty()
+                }
+            }
             (content.kind as? MsgLikeKind.Poll)?.let { poll(it) }
             if (kind == RoomSummary.LIVE) body = liveOf(event.content)
             (locationOf(event) ?: pinOf(event.content))?.let {
@@ -1207,6 +1249,29 @@ internal object OpenRoom {
                 .orEmpty()
         }.getOrDefault("")
 
+    // The map item a text message links, from any sender on any server: it only points. An edit's JSON does not repeat it
+    // (the SDK has no extra content for an edit), so an edited message is read from its original, as its position is.
+    private fun linkOf(event: EventTimelineItem): MapLink? {
+        val json = event.lazyProvider.latestJson() ?: return null
+        return parseLink(json) ?: event.lazyProvider
+            .debugInfo()
+            .originalJson
+            ?.let(::parseLink)
+    }
+
+    // Each field a string, then checked: the link is whatever the sender wrote, and malformed means no link.
+    private fun parseLink(json: String): MapLink? =
+        runCatching {
+            val link = JSONObject(json).optJSONObject("content")?.optJSONObject(LINK) ?: return null
+            val feed = link.opt("feed")
+            MapLink.of(
+                link.opt("uid") as? String ?: return null,
+                link.opt("type") as? String ?: return null,
+                link.opt("name") as? String ?: return null,
+                if (feed == null || feed == JSONObject.NULL) null else feed as? String ?: return null,
+            )
+        }.getOrNull()
+
     private fun parseLocation(json: String): Position? =
         runCatching {
             val content = JSONObject(json).optJSONObject("content") ?: return null
@@ -1218,6 +1283,8 @@ internal object OpenRoom {
         reactionCounts = all.map { it.senders.size }.toIntArray()
         reactionMine = all.map { reaction -> reaction.senders.any { it.senderId == me } }.toBooleanArray()
     }
+
+    private fun linkSize(row: MessageItem) = row.linkUid.length + row.linkType.length + row.linkName.length + row.linkFeed.length
 
     // A poll's answers and voters cross the binder with its row.
     private fun pollSize(row: MessageItem) =
@@ -1264,6 +1331,10 @@ internal object OpenRoom {
         MessageItem().apply {
             id = ""
             cot = ""
+            linkUid = ""
+            linkType = ""
+            linkName = ""
+            linkFeed = ""
             sender = ""
             senderName = ""
             body = ""

@@ -233,6 +233,45 @@ Points, routes and drawings travel through rooms as CoT. ATAK's image markers tr
   dispatcher only, never on to TAK Server, with "Shared by <name> (<Matrix ID>) over Matrix" at the head of its
   remarks. Image markers from others stay off the map.
 
+## Map links
+
+A link points at a map item in a chat message, so that people who have the item can show it on their own map. It is
+there only with ODMain: without it nothing of this shows, and the radial Send to Matrix stays as it is.
+
+- **Start:** ODMain's Send to… lists "Link in chat…" (Finnish "Linkki keskusteluun…") for the same items as Send to
+  Matrix: never the user's own marker, a TAK contact or a track. The chat opens with the composer filled as
+  `<recipient>, this is <callsign>, <item>, ` (Finnish `<recipient>, tässä <callsign>, <item>, `) and the cursor at
+  the end. Nothing is sent until the user writes the rest and taps Send: a mark alone is no report. A chip above the
+  composer, "Link: <name>", has a button that removes the link. When the composer holds only the draft, the button
+  clears it too; once the user has typed a word, all the text stays. Text the user had already typed
+  stays, after the draft; a message being edited is cancelled. A photo or file waiting to be sent is never replaced: the
+  link is refused with "Send or remove the attachment first, then link again." When ODMatrix has said why it does not
+  take a link (this, or no chat joined), it answers ODMain cancel, so ODMain adds no message; when it has said nothing,
+  it answers refused and ODMain explains. The report survives a closed pane, as
+  when a photo opens, and ends when the user leaves or changes the chat. When the Matrix process refuses the message
+  ("The message with the link was not sent."), its text comes back into the composer with the chip.
+- **The words:** `<callsign>` is the user's own ATAK callsign, read when the draft opens. `<recipient>` is "Hey"
+  ("Hei") until the user sets one in Settings, for example KIRVES1. A feed send adds "(feed <name>)" after the item's
+  name.
+- **What goes:** the text, and beside it `fi.opendefence.link` with the item's uid, CoT type and name, and after a
+  feed send the feed's name. It carries no position and no CoT. The Matrix process checks every field again before
+  it sends. The position rule for messages applies as it does to any text. An edit cannot carry the link again, so
+  an edited message is read from its original. Element X shows the text alone.
+- **Which chat:** the user's own default wins ("Always use this chat" in the picker, or Settings, Map links go to).
+  Otherwise the admin's chat, one for the whole operation, set in ODMain's setup. Otherwise the picker, the same
+  list as Chat…, with a check row at its foot, "Always use this chat", off at first. The admin's chat reaches the
+  phone as the first 16 hex characters of the SHA-256 of its room id, so ODMain's setup never holds an id; each
+  phone finds the room among its own and says "(admin)" after its name in Settings. A phone that has not joined it
+  asks.
+- **Reading:** under a message that has a link, a card. When the item is on the user's map, the card shows its title
+  as this map has it and a "Show on map" button; otherwise the name the link carries, on one line as plain text, with
+  "Not on your map" under it and, after a feed send, "Sent to feed <name>". The map is looked at again every time the
+  message is drawn and the button is tapped.
+- **Settings:** two rows, shown while ODMain answers. "Map links go to" shows the default chat, or the admin's chat
+  with "(admin)", or "Ask each time". A tap opens the picker with one more row on top, "Ask each time", which clears
+  the user's own default. "Reports open with" shows the recipient, "Hey" by default. A tap opens a one-line field
+  (hint "e.g. KIRVES1"), and an empty field restores the default.
+
 ## Messaging from the map
 
 - **A TAK contact's radial menu** has a Message button, which opens the direct chat with `@<callsign>:<domain>`. A
@@ -314,8 +353,14 @@ logged.
 - **Thumb bar:** ODMatrix offers a Chat button (Finnish "Keskustelu") on ODMain's bar at the bottom of the map, drawn
   from ODMatrix's own toolbar picture, with the unread count as a badge (at most 99). A tap opens the pane. Only a
   count leaves ODMatrix: no room, sender or text.
+- **Map links:** ODMatrix offers "Link in chat…" in the same menu, for every item that menu lists. When ODMain's reply
+  to the ping says `has` `feed`, ODMatrix also offers a feed row, "Link in chat", whose note is the default chat's
+  name, so that a feed send can start a link. When it says `has` `pick`, ODMatrix offers the setting "Chat for map
+  links" (Finnish "Linkkien keskustelu"), which the admin picks in ODMatrix's own picker; ODMain keeps only a hash of
+  the room and a caption, which is "Chat" ("Keskustelu") when the name leaves nothing. The names in these offers go
+  out again when they change, at most once in 10 s, and after "Always use this chat". See [Map links](#map-links).
 - **Trust:** any app on the device can put a message on ATAK's bus. ODMatrix takes ODMain's token only from the reply
-  to its own latest ping, which carries a fresh random token, and acts only on a hand-off or tap that carries
-  ODMatrix's own key.
+  to its own latest ping, which carries a fresh random token, and acts only on a hand-off, tap, setting or pick that
+  carries ODMatrix's own key, and on a setting or pick only while ODMain's reply says `has` `pick`.
 - **The room picker** ignores taps for its first 500 ms, so the second tap of a double tap never picks a room.
-- ODMatrix's offers are withdrawn at sign-out and when the plugin stops.
+- ODMatrix's offers, the setting included, are withdrawn at sign-out and when the plugin stops.

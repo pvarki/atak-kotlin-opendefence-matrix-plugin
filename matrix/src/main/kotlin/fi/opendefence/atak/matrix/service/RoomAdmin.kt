@@ -64,7 +64,7 @@ internal object RoomAdmin {
                                 null,
                                 null,
                                 null,
-                                Rooms.users(client.userId()),
+                                Rooms.NEW_ROOM_USERS,
                                 Rooms.EVENTS,
                             ),
                         joinRuleOverride = JoinRule.Restricted(listOf(AllowRule.RoomMembership(space.roomId))),
@@ -84,8 +84,16 @@ internal object RoomAdmin {
         Matrix.signedIn(null) { client ->
             val room = room(client, roomId)
             val levels = room.getPowerLevels()
-            val own = levels.userPowerLevels()[client.userId()] ?: levels.values().usersDefault
             val info = room.roomInfo()
+            val me = client.userId()
+            val own =
+                Rooms.levelOf(
+                    levels.userPowerLevels()[me],
+                    levels.values().usersDefault,
+                    me,
+                    info.creators.orEmpty(),
+                    info.privilegedCreatorsRole,
+                )
             val spaces = client.spaceService()
             val parents = spaces.joinedParentsOfChild(roomId)
             val editable = spaces.editableSpaces().map { it.roomId }.toSet()
@@ -211,5 +219,5 @@ internal object RoomAdmin {
     }
 
     // Room version 12 gives its creators unlimited power.
-    private fun level(power: PowerLevel): Long = if (power is PowerLevel.Value) power.value else Long.MAX_VALUE
+    private fun level(power: PowerLevel): Long = if (power is PowerLevel.Value) power.value else Rooms.UNLIMITED
 }

@@ -45,6 +45,9 @@ internal class PhoneLanguage private constructor(
         /** The language the plugin shows, for sorting and dates: Locale.getDefault() in ATAK's process is en-US. */
         fun locale(context: Context): Locale = context.resources.configuration.locales[0]
 
+        /** Whether the plugin shows Finnish. */
+        fun finnish(context: Context): Boolean = locale(context).language == "fi"
+
         private fun phoneLocales(plugin: Context): LocaleList =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 plugin.getSystemService(LocaleManager::class.java).systemLocales

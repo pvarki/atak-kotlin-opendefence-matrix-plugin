@@ -1,8 +1,6 @@
 package fi.opendefence.atak.matrix
 
-import android.app.AlertDialog
 import android.content.Context
-import android.content.DialogInterface
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
@@ -17,9 +15,7 @@ import com.atakmap.android.menu.MapMenuReceiver
 import com.atakmap.android.menu.MapMenuWidget
 import com.atakmap.android.util.AttachmentManager
 import com.atakmap.android.util.IconUtilities
-import fi.opendefence.atak.matrix.Dialogs.dress
 import fi.opendefence.atak.matrix.core.Attachments
-import fi.opendefence.atak.matrix.core.ChatOrder
 import fi.opendefence.atak.matrix.core.CotRules
 import fi.opendefence.atak.matrix.core.OdMain
 import fi.opendefence.atak.matrix.core.Position
@@ -39,14 +35,13 @@ import java.io.IOException
 internal class MapShare(
     private val context: Context,
     private val signedIn: () -> Boolean,
-    private val rooms: () -> List<RoomSummary>,
+    private val picker: RoomPicker,
     private val behindOdMain: () -> Boolean,
     private val share: (roomId: String, cotXml: String, name: String, geoUri: String) -> Unit,
     private val sharePhotos: (roomId: String, files: List<File>, caption: String, then: (sent: Int, failed: Int) -> Unit) -> Unit,
     private val offMain: (work: () -> Unit) -> Unit,
 ) : MapMenuHandler {
     private val main = Handler(Looper.getMainLooper())
-    private var picker: AlertDialog? = null
     private val image =
         IconUtilities.encodeBitmap(IconUtilities.getBitmap(context.getDrawable(R.drawable.ic_share)!!, RADIAL_IMAGE, RADIAL_IMAGE))
 
@@ -87,77 +82,19 @@ internal class MapShare(
         main.removeCallbacksAndMessages(null) // no question shows once the plugin has stopped
     }
 
-    private fun shareable(item: MapItem): Boolean =
-        item.uid != MapView.getDeviceUid() &&
-            Contacts.getInstance().getContactByUuid(item.uid) == null &&
-            (item.type == CotRules.IMAGE || CotRules.kind(item.type.orEmpty(), item.getMetaString("how", "h-e")) == null)
-
     // ODMain hears open, then sent, refused or cancel; the picker closing after a send says nothing more.
     private fun pickRoom(
         item: MapItem,
         reply: (OdMain.State) -> Unit = {},
     ) {
-        val atak = MapView.getMapView()?.context ?: return reply(OdMain.State.REFUSED)
-        // By name, as the chat list sorts them by default: the server's order moves with every new message, so the same
-        // room would not stay in the same row between two opens.
-        val choices =
-            ChatOrder.byName(rooms().filter { !it.joinable && !it.invite }, PhoneLanguage.locale(context)) { it.name.orEmpty() }
-        if (choices.isEmpty()) {
-            Toast.makeText(context, R.string.share_no_rooms, Toast.LENGTH_LONG).show()
-            return reply(OdMain.State.REFUSED)
-        }
-        picker?.dismiss() // one picker: a second hand-off closes the first
-        picker =
-            Dialogs
-                .builder(atak)
-                .setTitle(context.getString(R.string.share_title, item.title ?: context.getString(R.string.share_item)))
-                .setItems(
-                    choices.map(::label).toTypedArray(),
-                    object : DialogInterface.OnClickListener {
-                        override fun onClick(
-                            dialog: DialogInterface,
-                            which: Int,
-                        ) = reply(if (send(item, choices[which])) OdMain.State.SENT else OdMain.State.REFUSED)
-                    },
-                ).setNegativeButton(context.getString(R.string.action_cancel), null) // text, not an id: the dialog resolves ids in ATAK
-                .setOnDismissListener(
-                    object : DialogInterface.OnDismissListener {
-                        override fun onDismiss(dialog: DialogInterface) {
-                            if (picker === dialog) picker = null
-                            reply(OdMain.State.CANCEL)
-                        }
-                    },
-                ).show()
-                .dress(context)
-        // A double tap on the button or row that opened it never picks a room: the list takes taps after 500 ms.
-        picker?.listView?.let { list ->
-            list.isEnabled = false
-            list.postDelayed(
-                object : Runnable {
-                    override fun run() {
-                        list.isEnabled = true
-                    }
-                },
-                TAP_GUARD_MS,
+        val title = context.getString(R.string.share_title, item.title ?: context.getString(R.string.share_item))
+        val shown =
+            picker.show(
+                title,
+                picked = { room, _ -> room?.let { reply(if (send(item, it)) OdMain.State.SENT else OdMain.State.REFUSED) } },
+                dismissed = { reply(OdMain.State.CANCEL) },
             )
-        }
-        reply(OdMain.State.OPEN)
-    }
-
-    // The row's text: the room's name, and what the user should know before sending a map item there (docs/features.md,
-    // Map items). The Matrix process already compared the members' servers with the user's own. Text, never an id: the
-    // dialog resolves ids in ATAK. Sending works from every row.
-    private fun label(room: RoomSummary): String {
-        val name = room.name.orEmpty()
-        val other: String? = room.otherServer
-        val elsewhere = !other.isNullOrEmpty()
-        return when {
-            !room.encrypted && elsewhere -> context.getString(R.string.share_mark_both, name, other)
-            !room.encrypted -> context.getString(R.string.share_mark_open, name)
-            elsewhere -> context.getString(R.string.share_mark_other, name, other)
-            other == null -> context.getString(R.string.share_mark_unchecked, name)
-            else -> name
-        }
+        reply(if (shown) OdMain.State.OPEN else OdMain.State.REFUSED)
     }
 
     private fun send(
@@ -259,8 +196,13 @@ internal class MapShare(
             val some = context.getString(R.string.share_photos_some)
             Toast.makeText(context, if (failed == 0) sent else some, Toast.LENGTH_LONG).show()
         }
-
-    private companion object {
-        const val TAP_GUARD_MS = 500L // ODMain's contract, for a where=send picker
-    }
 }
+
+/**
+ * Whether a map item may go to a chat, as a copy or a link: never the user's own marker, a TAK contact, or a track; only
+ * what [CotRules.kind] allows, and ATAK's image markers.
+ */
+internal fun shareable(item: MapItem): Boolean =
+    item.uid != MapView.getDeviceUid() &&
+        Contacts.getInstance().getContactByUuid(item.uid) == null &&
+        (item.type == CotRules.IMAGE || CotRules.kind(item.type.orEmpty(), item.getMetaString("how", "h-e")) == null)

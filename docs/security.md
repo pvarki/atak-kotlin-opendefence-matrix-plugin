@@ -46,6 +46,8 @@ Compared with ATAK without the plugin:
 - Never log keys, credentials, tokens, positions or message content. Security events go to the AUDIT log level.
 - Bodies are plain text; HTML is never rendered.
 - Every message from another plugin over ATAK's bus is checked before use; any app on the device can send one.
+- A map link is a pointer: a uid, a type, a name and a feed, checked at both ends, with no position and no CoT
+  ([security/map-links.md](security/map-links.md)).
 - Debug builds carry the ATAK SDK's public development key and belong on test handsets only.
 
 ## Reporting

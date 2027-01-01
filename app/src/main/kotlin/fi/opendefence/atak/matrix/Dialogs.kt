@@ -113,13 +113,14 @@ internal object Dialogs {
             .dress(context)
     }
 
-    /** Asks for text up to [max] characters, starting from [value]; one line unless [multiline]. */
+    /** Asks for text up to [max] characters, starting from [value], with [hint] in an empty field; one line unless [multiline]. */
     fun ask(
         context: Context,
         title: String,
         value: String,
         max: Int,
         multiline: Boolean,
+        hint: String? = null,
         then: (String) -> Unit,
     ) {
         val atak = MapView.getMapView()?.context ?: return
@@ -131,6 +132,7 @@ internal object Dialogs {
                 imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI
                 setText(value)
                 setSelection(text.length)
+                this.hint = hint
             }
         builder(atak)
             .setTitle(title)

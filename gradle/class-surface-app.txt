@@ -76,6 +76,7 @@ android/content/SharedPreferences$Editor.commit
 android/content/SharedPreferences$Editor.putBoolean
 android/content/SharedPreferences$Editor.putString
 android/content/SharedPreferences$Editor.putStringSet
+android/content/SharedPreferences$Editor.remove
 android/content/SharedPreferences$OnSharedPreferenceChangeListener
 android/content/SharedPreferences.edit
 android/content/SharedPreferences.getBoolean
@@ -671,6 +672,7 @@ com/atakmap/android/maps/MapTouchController
 com/atakmap/android/maps/MapTouchController.goTo
 com/atakmap/android/maps/MapView
 com/atakmap/android/maps/MapView.getContext
+com/atakmap/android/maps/MapView.getDeviceCallsign
 com/atakmap/android/maps/MapView.getDeviceUid
 com/atakmap/android/maps/MapView.getHeight
 com/atakmap/android/maps/MapView.getMapView
@@ -954,10 +956,13 @@ java/lang/CharSequence
 java/lang/CharSequence.charAt
 java/lang/CharSequence.length
 java/lang/Character
+java/lang/Character.charCount
 java/lang/Character.getType
+java/lang/Character.isHighSurrogate
 java/lang/Character.isISOControl
 java/lang/Character.isLetter
 java/lang/Character.isLetterOrDigit
+java/lang/Character.isLowSurrogate
 java/lang/Comparable
 java/lang/Double
 java/lang/Double.compare
@@ -985,6 +990,7 @@ java/lang/Iterable
 java/lang/Iterable.iterator
 java/lang/Long
 java/lang/Long.hashCode
+java/lang/Long.longValue
 java/lang/Long.valueOf
 java/lang/Math
 java/lang/Math.abs
@@ -1013,6 +1019,7 @@ java/lang/RuntimeException
 java/lang/String
 java/lang/String.<init>
 java/lang/String.charAt
+java/lang/String.codePointAt
 java/lang/String.equals
 java/lang/String.format
 java/lang/String.getBytes
@@ -1025,6 +1032,8 @@ java/lang/String.valueOf
 java/lang/StringBuilder
 java/lang/StringBuilder.<init>
 java/lang/StringBuilder.append
+java/lang/StringBuilder.appendCodePoint
+java/lang/StringBuilder.length
 java/lang/StringBuilder.toString
 java/lang/System
 java/lang/System.currentTimeMillis
@@ -1118,6 +1127,7 @@ java/util/ListIterator.previous
 java/util/Locale
 java/util/Locale.ROOT
 java/util/Locale.getDefault
+java/util/Locale.getLanguage
 java/util/Map
 java/util/Map$Entry
 java/util/Map$Entry.getKey
@@ -1187,6 +1197,7 @@ kotlin/LazyKt.lazy
 kotlin/NoWhenBranchMatchedException
 kotlin/NoWhenBranchMatchedException.<init>
 kotlin/Pair
+kotlin/Pair.<init>
 kotlin/Pair.component1
 kotlin/Pair.component2
 kotlin/Pair.getFirst
@@ -1213,6 +1224,7 @@ kotlin/collections/ArraysKt.contains
 kotlin/collections/ArraysKt.getIndices
 kotlin/collections/ArraysKt.getOrNull
 kotlin/collections/ArraysKt.joinToString$default
+kotlin/collections/ArraysKt.take
 kotlin/collections/ArraysKt.toList
 kotlin/collections/ArraysKt.toSet
 kotlin/collections/CollectionsKt
@@ -1251,6 +1263,7 @@ kotlin/collections/GroupingKt.eachCount
 kotlin/collections/IntIterator
 kotlin/collections/IntIterator.nextInt
 kotlin/collections/MapsKt
+kotlin/collections/MapsKt.emptyMap
 kotlin/collections/MapsKt.getValue
 kotlin/collections/MapsKt.mapCapacity
 kotlin/collections/MapsKt.mapOf
@@ -1260,6 +1273,7 @@ kotlin/collections/SetsKt.emptySet
 kotlin/collections/SetsKt.minus
 kotlin/collections/SetsKt.plus
 kotlin/collections/SetsKt.setOf
+kotlin/collections/SetsKt.setOfNotNull
 kotlin/comparisons/ComparisonsKt
 kotlin/comparisons/ComparisonsKt.compareValues
 kotlin/comparisons/ComparisonsKt__ComparisonsKt
@@ -1295,6 +1309,9 @@ kotlin/jvm/internal/Intrinsics.checkNotNullParameter
 kotlin/jvm/internal/Lambda
 kotlin/jvm/internal/Lambda.<init>
 kotlin/jvm/internal/Ref
+kotlin/jvm/internal/Ref$BooleanRef
+kotlin/jvm/internal/Ref$BooleanRef.<init>
+kotlin/jvm/internal/Ref$BooleanRef.element
 kotlin/jvm/internal/Ref$IntRef
 kotlin/jvm/internal/Ref$LongRef
 kotlin/math/MathKt
@@ -1342,6 +1359,7 @@ kotlin/text/StringsKt.encodeToByteArray
 kotlin/text/StringsKt.first
 kotlin/text/StringsKt.indexOf$default
 kotlin/text/StringsKt.isBlank
+kotlin/text/StringsKt.last
 kotlin/text/StringsKt.lastIndexOf$default
 kotlin/text/StringsKt.lines
 kotlin/text/StringsKt.padStart

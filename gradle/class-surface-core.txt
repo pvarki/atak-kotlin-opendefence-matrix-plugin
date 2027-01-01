@@ -19,9 +19,12 @@ java/lang/CharSequence
 java/lang/CharSequence.charAt
 java/lang/CharSequence.length
 java/lang/Character
+java/lang/Character.charCount
 java/lang/Character.getType
+java/lang/Character.isHighSurrogate
 java/lang/Character.isISOControl
 java/lang/Character.isLetter
+java/lang/Character.isLowSurrogate
 java/lang/Comparable
 java/lang/Double
 java/lang/Double.compare
@@ -44,6 +47,7 @@ java/lang/Iterable
 java/lang/Iterable.iterator
 java/lang/Long
 java/lang/Long.hashCode
+java/lang/Long.longValue
 java/lang/Long.valueOf
 java/lang/Math
 java/lang/Math.abs
@@ -70,6 +74,7 @@ java/lang/Object.toString
 java/lang/String
 java/lang/String.<init>
 java/lang/String.charAt
+java/lang/String.codePointAt
 java/lang/String.equals
 java/lang/String.format
 java/lang/String.getBytes
@@ -81,6 +86,8 @@ java/lang/String.valueOf
 java/lang/StringBuilder
 java/lang/StringBuilder.<init>
 java/lang/StringBuilder.append
+java/lang/StringBuilder.appendCodePoint
+java/lang/StringBuilder.length
 java/lang/StringBuilder.toString
 java/lang/Throwable
 java/nio/ByteBuffer
@@ -203,6 +210,7 @@ kotlin/collections/ArrayDeque.size
 kotlin/collections/ArraysKt
 kotlin/collections/ArraysKt.getIndices
 kotlin/collections/ArraysKt.joinToString$default
+kotlin/collections/ArraysKt.take
 kotlin/collections/CollectionsKt
 kotlin/collections/CollectionsKt.addAll
 kotlin/collections/CollectionsKt.asSequence
@@ -232,11 +240,13 @@ kotlin/collections/GroupingKt.eachCount
 kotlin/collections/IntIterator
 kotlin/collections/IntIterator.nextInt
 kotlin/collections/MapsKt
+kotlin/collections/MapsKt.emptyMap
 kotlin/collections/MapsKt.mapCapacity
 kotlin/collections/MapsKt.mapOf
 kotlin/collections/MapsKt.plus
 kotlin/collections/MapsKt.toList
 kotlin/collections/SetsKt
+kotlin/collections/SetsKt.emptySet
 kotlin/collections/SetsKt.setOf
 kotlin/comparisons/ComparisonsKt
 kotlin/comparisons/ComparisonsKt.compareValues
@@ -303,6 +313,7 @@ kotlin/text/StringsKt.equals
 kotlin/text/StringsKt.first
 kotlin/text/StringsKt.indexOf$default
 kotlin/text/StringsKt.isBlank
+kotlin/text/StringsKt.last
 kotlin/text/StringsKt.lastIndexOf$default
 kotlin/text/StringsKt.padStart
 kotlin/text/StringsKt.removePrefix

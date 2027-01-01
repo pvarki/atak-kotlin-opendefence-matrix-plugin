@@ -399,6 +399,14 @@ fi/opendefence/atak/matrix/core/DisplayName
 fi/opendefence/atak/matrix/core/DisplayName.INSTANCE
 fi/opendefence/atak/matrix/core/DisplayName.shown
 fi/opendefence/atak/matrix/core/DisplayName.withoutDeployment
+fi/opendefence/atak/matrix/core/MapLink
+fi/opendefence/atak/matrix/core/MapLink$Companion
+fi/opendefence/atak/matrix/core/MapLink$Companion.of
+fi/opendefence/atak/matrix/core/MapLink.Companion
+fi/opendefence/atak/matrix/core/MapLink.getFeed
+fi/opendefence/atak/matrix/core/MapLink.getName
+fi/opendefence/atak/matrix/core/MapLink.getType
+fi/opendefence/atak/matrix/core/MapLink.getUid
 fi/opendefence/atak/matrix/core/OtherServer
 fi/opendefence/atak/matrix/core/OtherServer.INSTANCE
 fi/opendefence/atak/matrix/core/OtherServer.parse
@@ -463,9 +471,10 @@ fi/opendefence/atak/matrix/core/Rooms
 fi/opendefence/atak/matrix/core/Rooms.INSTANCE
 fi/opendefence/atak/matrix/core/Rooms.deploymentSpace
 fi/opendefence/atak/matrix/core/Rooms.getEVENTS
+fi/opendefence/atak/matrix/core/Rooms.getNEW_ROOM_USERS
+fi/opendefence/atak/matrix/core/Rooms.levelOf
 fi/opendefence/atak/matrix/core/Rooms.name
 fi/opendefence/atak/matrix/core/Rooms.topic
-fi/opendefence/atak/matrix/core/Rooms.users
 fi/opendefence/atak/matrix/core/Videos
 fi/opendefence/atak/matrix/core/Videos$Container
 fi/opendefence/atak/matrix/core/Videos$Container.MP4
@@ -928,8 +937,10 @@ org/json/JSONArray.<init>
 org/json/JSONArray.put
 org/json/JSONObject
 org/json/JSONObject.<init>
+org/json/JSONObject.NULL
 org/json/JSONObject.has
 org/json/JSONObject.length
+org/json/JSONObject.opt
 org/json/JSONObject.optJSONObject
 org/json/JSONObject.optString
 org/json/JSONObject.put
@@ -1286,6 +1297,7 @@ org/matrix/rustcomponents/sdk/RoomInfo.getJoinedMembersCount-s-VKNKU
 org/matrix/rustcomponents/sdk/RoomInfo.getMembership
 org/matrix/rustcomponents/sdk/RoomInfo.getNumUnreadMentions-s-VKNKU
 org/matrix/rustcomponents/sdk/RoomInfo.getNumUnreadMessages-s-VKNKU
+org/matrix/rustcomponents/sdk/RoomInfo.getPrivilegedCreatorsRole
 org/matrix/rustcomponents/sdk/RoomInfo.getRawName
 org/matrix/rustcomponents/sdk/RoomInfo.getTopic
 org/matrix/rustcomponents/sdk/RoomInfo.isDirect
