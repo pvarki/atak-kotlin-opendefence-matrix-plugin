@@ -23,8 +23,12 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import com.atak.plugins.impl.PluginLayoutInflater
+import com.atakmap.android.maps.MapView
 import fi.opendefence.atak.matrix.core.Attachments
+import fi.opendefence.atak.matrix.core.MapLink
+import fi.opendefence.atak.matrix.core.OdMain
 import fi.opendefence.atak.matrix.core.Polls
+import fi.opendefence.atak.matrix.core.ReportDraft
 import fi.opendefence.atak.matrix.core.Voice
 import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.ITimelineListener
@@ -47,6 +51,7 @@ internal class RoomScreen(
     onFile: (MessageItem) -> Unit,
     onCot: (MessageItem) -> Unit,
     me: () -> String,
+    private val recipient: () -> String?,
     back: () -> Unit,
 ) {
     // A swipe from the left edge does what the back button does (EdgeBack).
@@ -64,6 +69,8 @@ internal class RoomScreen(
     private val typing: TextView = view.findViewById(R.id.typing)
     private val contextBar: View = view.findViewById(R.id.context)
     private val contextText: TextView = view.findViewById(R.id.context_text)
+    private val linkChip: View = view.findViewById(R.id.link_chip)
+    private val linkChipText: TextView = view.findViewById(R.id.link_chip_text)
     private val actions: View = view.findViewById(R.id.actions)
     private val reactions: LinearLayout = view.findViewById(R.id.reactions)
     private val preview: TextView = view.findViewById(R.id.actions_preview)
@@ -152,6 +159,25 @@ internal class RoomScreen(
     private var selected: MessageItem? = null
     private var confirmDelete = false
 
+    // A map item linked in the report being written, the draft its text started with, and where to tell ODMain how it
+    // ended.
+    private class Report(
+        val link: MapLink,
+        val draft: String,
+        val then: (OdMain.State) -> Unit,
+    )
+
+    private var report: Report? = null
+
+    // The last message sent with a link, until the Matrix process refuses it (NOT_SENT_LINK) and it goes back.
+    private class SentLink(
+        val roomId: String,
+        val text: String,
+        val report: Report,
+    )
+
+    private var sentLink: SentLink? = null
+
     init {
         list.adapter = adapter
         val gap = (LIST_GAP_DP * context.resources.displayMetrics.density).toInt()
@@ -200,6 +226,7 @@ internal class RoomScreen(
         onClick(view.findViewById(R.id.attach_video)) { attachWith { attach.video() } }
         onClick(view.findViewById(R.id.attach_file)) { attachWith { attach.file() } }
         onClick(view.findViewById(R.id.context_cancel)) { clearContext() }
+        onClick(view.findViewById(R.id.link_chip_remove)) { removeLink() }
         onClick(view.findViewById(R.id.info_close)) { hideInfo() }
         onClick(info) { act { showInfo(it) } }
         onClick(retry) { act { link.retry(it.id) } }
@@ -439,6 +466,7 @@ internal class RoomScreen(
 
     // Between the room and a thread: nothing half done carries over.
     private fun reset() {
+        endReport(OdMain.State.CANCEL)
         cancelVoice()
         player.stop()
         link.typing(false)
@@ -479,6 +507,7 @@ internal class RoomScreen(
         name: String,
         why: Int,
     ) {
+        if (why == ITimelineListener.NOT_SENT_LINK) restoreLinked()
         val reason =
             when (why) {
                 ITimelineListener.NOT_SENT_TOO_LARGE -> R.string.not_sent_too_large
@@ -491,8 +520,23 @@ internal class RoomScreen(
         Toast.makeText(context, context.getString(reason, name), Toast.LENGTH_LONG).show()
     }
 
+    // A message with a link that was not sent: its text goes back in the composer with the chip, as it was, unless the
+    // user has gone elsewhere or started something else. ODMain already heard sent: the chip ends without telling it again.
+    private fun restoreLinked() {
+        val back = sentLink ?: return
+        sentLink = null
+        val free = report == null && editing == null && replyTo == null && pending == null && threadRoot == null
+        if (roomId != back.roomId || !free || text.text.isNotBlank()) return
+        report = Report(back.report.link, back.report.draft) {}
+        text.setText(back.text)
+        text.setSelection(text.length())
+        showReport()
+    }
+
     fun close() {
         roomId ?: return
+        sentLink = null
+        endReport(OdMain.State.CANCEL)
         roomId = null
         threadRoot = null
         adapter.inThread = false
@@ -516,6 +560,67 @@ internal class RoomScreen(
         hideInfo()
         showAttach(false)
         showTyping(emptyList())
+    }
+
+    /**
+     * A map item linked in this chat from ODMain (docs/features.md, Map links): the composer opens with the start of a
+     * report and the cursor after it, and [link] goes with the user's own Send, once. [then] hears open, and then sent, or
+     * cancel when the user drops the link, leaves or changes the chat, or another report replaces this one. A closed pane
+     * does not end it: ATAK's close says nothing of whether the user or another pane did it.
+     */
+    fun startReport(
+        link: MapLink,
+        then: (OdMain.State) -> Unit,
+    ) {
+        if (roomId == null) return then(OdMain.State.REFUSED)
+        if (attachmentBlocksReport()) return then(OdMain.State.CANCEL)
+        // What the user typed stays, after the draft. An edit's text is the old message, so it goes; so does the draft of
+        // a report this one replaces.
+        val typed = if (editing != null) "" else ReportDraft.written(text.text.toString(), report?.draft)
+        endReport(OdMain.State.CANCEL)
+        if (threadRoot != null) leaveThread() // a link goes in the chat's own timeline
+        clearContext()
+        val finnish = PhoneLanguage.finnish(context)
+        val callsign = MapView.getMapView()?.deviceCallsign.orEmpty()
+        val draft = ReportDraft.text(recipient().orEmpty(), callsign, link.text(finnish), finnish)
+        report = Report(link, draft, then)
+        text.setText(ReportDraft.opening(draft, typed))
+        text.setSelection(text.length())
+        showReport()
+        text.requestFocus()
+        context.getSystemService(InputMethodManager::class.java).showSoftInput(text, 0)
+        then(OdMain.State.OPEN)
+    }
+
+    /**
+     * Whether a photo or file waits above the composer, which a report does not start over: the user's attachment is
+     * never dropped for it. Says so when it does, and the caller answers cancel, so ODMain adds no message of its own.
+     */
+    fun attachmentBlocksReport(): Boolean {
+        if (pending == null) return false
+        Toast.makeText(context, R.string.link_attachment_first, Toast.LENGTH_LONG).show()
+        return true
+    }
+
+    // The chip's X: the link goes, and with it a composer that holds nothing but the report's start.
+    private fun removeLink() {
+        val draft = report?.draft
+        endReport(OdMain.State.CANCEL)
+        if (ReportDraft.written(text.text.toString(), draft).isEmpty()) text.setText("")
+    }
+
+    // The report ends once: ODMain hears [state] and nothing after it.
+    private fun endReport(state: OdMain.State) {
+        val ended = report ?: return
+        report = null
+        showReport()
+        ended.then(state)
+    }
+
+    private fun showReport() {
+        val shown = report
+        linkChip.visibility = if (shown == null) View.GONE else View.VISIBLE
+        if (shown != null) linkChipText.text = context.getString(R.string.link_chip, shown.link.name)
     }
 
     /** What the user picked to send here; it waits above the composer for Send. */
@@ -602,12 +707,27 @@ internal class RoomScreen(
         pending?.let { return sendPicked(it, message, original) }
         if (message.isEmpty()) return
         val changing = editing
-        if (changing != null) link.edit(changing.id, message) else link.send(message, replyTo?.id, origin())
+        val linked = report
+        when {
+            changing != null -> link.edit(changing.id, message)
+            linked != null -> sendWithLink(message, linked)
+            else -> link.send(message, replyTo?.id, origin())
+        }
         editing = null
         replyTo = null
         text.setText("")
         link.typing(false)
         showContext()
+        endReport(OdMain.State.SENT)
+    }
+
+    // The text stays on record until the Matrix process has taken the message: it may refuse it (restoreLinked).
+    private fun sendWithLink(
+        message: String,
+        linked: Report,
+    ) {
+        sentLink = roomId?.let { SentLink(it, text.text.toString(), linked) }
+        link.sendLinked(message, origin(), linked.link)
     }
 
     private fun sendPicked(
@@ -805,6 +925,8 @@ internal class RoomScreen(
     }
 
     private fun showContext() {
+        // A reply, an edit or an attachment is the user's own message now: the link no longer goes with it.
+        if (report != null && (replyTo != null || editing != null || pending != null)) endReport(OdMain.State.CANCEL)
         refreshSend()
         val quoted = replyTo
         val staged = pending

@@ -242,6 +242,37 @@
             android:src="@drawable/ic_close" />
     </LinearLayout>
 
+    <!-- A map item linked in the report being written: what, and a way to leave it out. -->
+    <LinearLayout
+        android:id="@+id/link_chip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/field"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="0dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/link_chip_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/quote"
+            android:textSize="13sp" />
+
+        <ImageButton
+            android:id="@+id/link_chip_remove"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/link_remove"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
+
     <!-- A message's details: who sent it and when, its encryption, who read it. -->
     <LinearLayout
         android:id="@+id/info"
@@ -443,6 +474,7 @@
             android:paddingTop="10dp"
             android:paddingEnd="14dp"
             android:paddingBottom="10dp"
+            android:saveEnabled="false"
             android:textColor="@color/text"
             android:textColorHint="@color/muted"
             android:textSize="15sp" />

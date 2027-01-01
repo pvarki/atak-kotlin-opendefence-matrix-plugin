@@ -128,6 +128,7 @@ class MatrixPlugin(
             { Files.open(context, link, it) },
             { CotImport.place(context, it, userId) },
             { userId },
+            linkDefaults::recipient,
         ) { closeRoom() }
     private val photo =
         ImageScreen(context, link, ::closeImage) { item ->
@@ -218,7 +219,13 @@ class MatrixPlugin(
 
             override fun onPaneClose() {
                 pane = null
-                if (reopening) reopen(REOPEN_TRIES) else refocus = null
+                if (reopening) {
+                    reopen(REOPEN_TRIES)
+                } else {
+                    refocus = null
+                    // A map link's report stays: a close does not say whether the user, a photo or video, or another ATAK
+                    // pane caused it. Leaving or changing the chat ends the report (RoomScreen.startReport).
+                }
             }
         }
 
@@ -829,9 +836,11 @@ class MatrixPlugin(
         link: MapLink,
         reply: (OdMain.State) -> Unit,
     ) {
+        // Before the room changes: leaving a room drops what waits in its composer.
+        if (room.attachmentBlocksReport()) return reply(OdMain.State.CANCEL)
         openRoom(chat)
         showPane()
-        reply(OdMain.State.OPEN)
+        room.startReport(link, reply)
     }
 
     private fun closeRoom() {

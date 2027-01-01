@@ -66,6 +66,11 @@
     <string name="link_title">Linkitä %1$s:</string>
     <string name="link_always">Käytä aina tätä keskustelua</string>
     <string name="link_pick_title">Linkkien keskustelu</string>
+    <string name="link_chip">Linkki: %1$s</string>
+    <string name="link_remove">Poista linkki</string>
+    <string name="link_attachment_first">Lähetä tai poista liite ensin ja linkitä sitten uudelleen.</string>
+    <string name="link_gone">Ei kartallasi</string>
+    <string name="link_feed">Lähetetty syötteeseen %1$s</string>
     <string name="cot_on_map">Kartalla</string>
     <string name="cot_show">Näytä kartalla</string>
     <string name="cot_label">Karttakohde</string>

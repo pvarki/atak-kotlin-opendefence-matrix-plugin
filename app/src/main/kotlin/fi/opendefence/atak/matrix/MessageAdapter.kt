@@ -24,6 +24,9 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import com.atak.plugins.impl.PluginLayoutInflater
+import com.atakmap.android.maps.MapTouchController
+import com.atakmap.android.maps.MapView
+import fi.opendefence.atak.matrix.core.MapLink
 import fi.opendefence.atak.matrix.core.Voice
 import fi.opendefence.atak.matrix.ipc.MessageItem
 import fi.opendefence.atak.matrix.ipc.RoomSummary
@@ -244,6 +247,7 @@ internal class MessageAdapter(
             setText(if (item.own) R.string.cot_show else R.string.cot_on_map)
             onTap(this, if (cot) ({ onCot(item) }) else null)
         }
+        link(row, item)
         row.findViewById<TextView>(R.id.thread).apply {
             val replies = if (inThread) 0 else item.threadReplies
             visibility = if (replies > 0) View.VISIBLE else View.GONE
@@ -266,6 +270,41 @@ internal class MessageAdapter(
             (layoutParams as FrameLayout.LayoutParams).gravity = Gravity.BOTTOM or Gravity.END
         }
         return row
+    }
+
+    // A map link's card (docs/features.md, Map links): the item as this map has it, found again at every bind and tap, as
+    // the map changes under the chat. Without the item, the name the link carries, that it is not here, and the feed it
+    // went to.
+    private fun link(
+        row: View,
+        item: MessageItem,
+    ) {
+        val uid = item.linkUid.orEmpty()
+        row.findViewById<View>(R.id.link_card).visibility = if (uid.isEmpty()) View.GONE else View.VISIBLE
+        if (uid.isEmpty()) return
+        val found = MapView.getMapView()?.rootGroup?.deepFindUID(uid)
+        row.findViewById<TextView>(R.id.link_name).apply {
+            visibility = if (found == null) View.GONE else View.VISIBLE
+            // Never the link's name here: the sender's words show only for an item this map does not have.
+            text = found?.let { MapLink.nameOf(it.title).ifEmpty { context.getString(R.string.share_item) } }
+        }
+        row.findViewById<View>(R.id.link_missing).visibility = if (found == null) View.VISIBLE else View.GONE
+        row.findViewById<TextView>(R.id.link_sent_name).text = item.linkName
+        row.findViewById<TextView>(R.id.link_feed).apply {
+            val feed = item.linkFeed.orEmpty()
+            visibility = if (found == null && feed.isNotEmpty()) View.VISIBLE else View.GONE
+            text = context.getString(R.string.link_feed, feed)
+        }
+        row.findViewById<TextView>(R.id.link_show).apply {
+            visibility = if (found == null) View.GONE else View.VISIBLE
+            onTap(this) {
+                MapView
+                    .getMapView()
+                    ?.rootGroup
+                    ?.deepFindUID(uid)
+                    ?.let { MapTouchController.goTo(it, true) } ?: notifyDataSetChanged()
+            }
+        }
     }
 
     // Play or pause, how far it has played, and its length, or where it is while it plays. One still sending cannot

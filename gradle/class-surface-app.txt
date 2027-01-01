@@ -672,6 +672,7 @@ com/atakmap/android/maps/MapTouchController
 com/atakmap/android/maps/MapTouchController.goTo
 com/atakmap/android/maps/MapView
 com/atakmap/android/maps/MapView.getContext
+com/atakmap/android/maps/MapView.getDeviceCallsign
 com/atakmap/android/maps/MapView.getDeviceUid
 com/atakmap/android/maps/MapView.getHeight
 com/atakmap/android/maps/MapView.getMapView

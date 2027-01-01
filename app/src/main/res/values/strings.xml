@@ -67,6 +67,11 @@
     <string name="link_title">Link %1$s in</string>
     <string name="link_always">Always use this chat</string>
     <string name="link_pick_title">Chat for map links</string>
+    <string name="link_chip">Link: %1$s</string>
+    <string name="link_remove">Remove the link</string>
+    <string name="link_attachment_first">Send or remove the attachment first, then link again.</string>
+    <string name="link_gone">Not on your map</string>
+    <string name="link_feed">Sent to feed %1$s</string>
     <string name="cot_on_map">On map</string>
     <string name="cot_show">Show on map</string>
     <string name="cot_label">Map item</string>
