@@ -53,6 +53,10 @@
     <string name="share_mark_both">%1$s (not encrypted, people from %2$s)</string>
     <string name="share_mark_unchecked">%1$s (members not checked yet)</string>
     <string name="share_sent">Sent to %1$s</string>
+    <string name="share_photos_question">Send the photos of %1$s to %2$s too? They go without the location stored in them.</string>
+    <string name="share_photos_action">Send photos</string>
+    <string name="share_photos_sent">Photos sent to %1$s</string>
+    <string name="share_photos_some">Some photos were not sent.</string>
     <string name="cot_on_map">On map</string>
     <string name="cot_show">Show on map</string>
     <string name="cot_label">Map item</string>
