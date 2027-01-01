@@ -61,6 +61,23 @@ object Rooms {
      */
     val NEW_ROOM_USERS: Map<String, Int> = emptyMap()
 
+    /** The level the pane gives a user whose power has no limit: a creator of a room whose version says so. */
+    const val UNLIMITED = Long.MAX_VALUE
+
+    /**
+     * The level [user] holds in a room. Where the room's version gives its creators unlimited power (version 12,
+     * [privilegedCreators]), they are not in the power levels' `users` map, so [listed] is null for them: reading that
+     * as the default would show a creator as an ordinary member. Otherwise [listed], or [default] for a user the map
+     * does not name.
+     */
+    fun levelOf(
+        listed: Long?,
+        default: Long,
+        user: String,
+        creators: List<String>,
+        privilegedCreators: Boolean,
+    ): Long = if (privilegedCreators && user in creators) UNLIMITED else listed ?: default
+
     /** The role a level shows as: admin, moderator or member. */
     fun role(level: Long): Int =
         when {

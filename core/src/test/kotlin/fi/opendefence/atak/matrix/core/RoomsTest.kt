@@ -30,6 +30,48 @@ class RoomsTest {
     @Test
     fun namesNoUserInANewRoom() = assertEquals(emptyMap(), Rooms.NEW_ROOM_USERS)
 
+    private val me = "@me:$server"
+
+    private val other = "@other:$server"
+
+    private fun level(
+        listed: Long?,
+        default: Long = 0,
+        creator: String = other,
+        privileged: Boolean = true,
+    ) = Rooms.levelOf(listed, default, me, listOf(creator), privileged)
+
+    @Test
+    fun readsALevelFromTheMapOrTheDefault() {
+        assertEquals(50L, level(50))
+        assertEquals(0L, level(null))
+        assertEquals(10L, level(null, default = 10))
+    }
+
+    // Up to version 11 a creator's power is what the map says, and can be lowered.
+    @Test
+    fun readsAnOrdinaryCreatorsLevelFromTheMap() {
+        assertEquals(100L, level(100, creator = me, privileged = false))
+        assertEquals(0L, level(null, creator = me, privileged = false))
+    }
+
+    // Version 12's creators are in no map, and are not members at the default level.
+    @Test
+    fun givesACreatorWhoseRoomVersionSaysSoUnlimitedPower() {
+        assertEquals(Rooms.UNLIMITED, level(null, creator = me))
+        assertEquals(Rooms.UNLIMITED, level(100, creator = me))
+        assertEquals(Rooms.ADMIN, Rooms.role(Rooms.UNLIMITED))
+    }
+
+    @Test
+    fun letsAnUnlimitedCreatorChangeEveryoneElseAndNobodyChangeThem() {
+        assertTrue(Rooms.outranks(Rooms.UNLIMITED, Rooms.ADMIN.toLong()))
+        assertEquals(listOf(Rooms.MODERATOR, Rooms.ADMIN), Rooms.rolesFor(Rooms.UNLIMITED, 0))
+        assertEquals(listOf(Rooms.MEMBER, Rooms.MODERATOR), Rooms.rolesFor(Rooms.UNLIMITED, 100))
+        assertFalse(Rooms.outranks(Rooms.ADMIN.toLong(), Rooms.UNLIMITED))
+        assertEquals(emptyList(), Rooms.rolesFor(Rooms.ADMIN.toLong(), Rooms.UNLIMITED))
+    }
+
     @Test
     fun letsMembersCallAndOnlyAdminsChangeLevels() {
         assertEquals(Rooms.MEMBER, Rooms.EVENTS["org.matrix.msc3401.call.member"])
