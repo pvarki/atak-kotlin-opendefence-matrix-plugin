@@ -92,6 +92,8 @@ pin the ATAK SDK's development key.
 - send, react, edit, delete and room-management requests;
 - CoT XML of shared map items, capped at 16 KiB;
 - a map item's photos, one `sharePhoto` call each, as file descriptors that the Matrix process re-encodes;
+- a map link, with `sendLinked`: its uid, type, name and feed, which the Matrix process checks again (see
+  [security/map-links.md](security/map-links.md));
 - the user's own position, only when the rules for location on messages allow it;
 - the servers whose members may see that position (B21), one setting from ATAK;
 - for the open room, whether it may carry the position and why not, which the Matrix process checks again at every

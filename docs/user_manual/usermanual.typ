@@ -214,6 +214,23 @@
 ]
 
 #tak-slide[
+  = Link a Map Item
+
+  With OD Main, you can name a map item in a chat message, so that people who have it can show it on their map. The
+  link carries no position.
+  + Tap the item on the map, then tap the share icon in its radial menu, then #box[*Link in chat…, ODMatrix*].
+  + Pick the chat, unless your own or your administrator's default chat is set. Tick *Always use this chat* to keep
+    your choice.
+  + The chat opens with the start of a report, for example "Hey, this is ALPHA1, Bridge, ", and the cursor at the end.
+    Write the rest and tap send. The link goes with your message, and nothing goes before you tap. Text you had already
+    typed stays after the start.
+  The X on the chip *Link: …* above the message field removes the link. It also clears the start of the report if you
+  typed nothing after it. Under a message with a link, a card shows the item and *Show on map* when it is on your map;
+  otherwise it shows the item's name, *Not on your map*, and after a send to a feed, the feed. Element X users see the
+  text only.
+]
+
+#tak-slide[
   = Map and Contacts
 
   == Messaging from the Map
@@ -286,7 +303,8 @@
       - *Open-source licences*.
 
       The gear in the chat list opens the chat's own *Settings*: the account, message security, calls, the licences,
-      *Sign in to another server* and *Sign out of Matrix*.
+      *Sign in to another server* and *Sign out of Matrix*. With OD Main it also has *Map links go to*, the chat a link
+      opens or *Ask each time*, and *Reports open with*, who a report is for, "Hey" by default.
     ],
     width: 44%,
     row: true,
