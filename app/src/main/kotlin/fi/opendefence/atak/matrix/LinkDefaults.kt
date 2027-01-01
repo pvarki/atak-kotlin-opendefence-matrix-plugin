@@ -47,6 +47,12 @@ internal class LinkDefaults(
         return joined.firstOrNull { it.id == id }
     }
 
+    /** The admin's chat, when this phone has joined it. */
+    fun adminRoom(): RoomSummary? {
+        val hash = admin ?: return null
+        return picker.chats().firstOrNull { LinkRooms.hash(it.id) == hash }
+    }
+
     /** What Settings says links open: the chat's name, with "(admin)" for the admin's, or that it asks. */
     fun summary(): String {
         val chat = room() ?: return context.getString(R.string.link_ask)

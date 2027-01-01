@@ -82,11 +82,6 @@ internal class MapShare(
         main.removeCallbacksAndMessages(null) // no question shows once the plugin has stopped
     }
 
-    private fun shareable(item: MapItem): Boolean =
-        item.uid != MapView.getDeviceUid() &&
-            Contacts.getInstance().getContactByUuid(item.uid) == null &&
-            (item.type == CotRules.IMAGE || CotRules.kind(item.type.orEmpty(), item.getMetaString("how", "h-e")) == null)
-
     // ODMain hears open, then sent, refused or cancel; the picker closing after a send says nothing more.
     private fun pickRoom(
         item: MapItem,
@@ -202,3 +197,12 @@ internal class MapShare(
             Toast.makeText(context, if (failed == 0) sent else some, Toast.LENGTH_LONG).show()
         }
 }
+
+/**
+ * Whether a map item may go to a chat, as a copy or a link: never the user's own marker, a TAK contact, or a track; only
+ * what [CotRules.kind] allows, and ATAK's image markers.
+ */
+internal fun shareable(item: MapItem): Boolean =
+    item.uid != MapView.getDeviceUid() &&
+        Contacts.getInstance().getContactByUuid(item.uid) == null &&
+        (item.type == CotRules.IMAGE || CotRules.kind(item.type.orEmpty(), item.getMetaString("how", "h-e")) == null)

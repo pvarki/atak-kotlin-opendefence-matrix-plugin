@@ -63,6 +63,9 @@
     <string name="link_recipient_default">Hei</string>
     <string name="link_recipient_hint">esim. KIRVES1</string>
     <string name="link_recipient_bad">Käytä enintään 24 merkkiä yhdellä rivillä.</string>
+    <string name="link_title">Linkitä %1$s:</string>
+    <string name="link_always">Käytä aina tätä keskustelua</string>
+    <string name="link_pick_title">Linkkien keskustelu</string>
     <string name="cot_on_map">Kartalla</string>
     <string name="cot_show">Näytä kartalla</string>
     <string name="cot_label">Karttakohde</string>

@@ -33,6 +33,8 @@ import com.atakmap.android.ipc.AtakBroadcast
 import com.atakmap.android.maps.MapView
 import com.atakmap.app.preferences.ToolsPreferenceFragment
 import com.atakmap.comms.TAKServerListener
+import fi.opendefence.atak.matrix.core.MapLink
+import fi.opendefence.atak.matrix.core.OdMain
 import fi.opendefence.atak.matrix.core.OtherServer
 import fi.opendefence.atak.matrix.core.PaneFit
 import fi.opendefence.atak.matrix.core.PluginLog
@@ -154,8 +156,11 @@ class MatrixPlugin(
     private val contacts = MatrixContacts(context, ::serverName, ::messageContact)
     private val shareItem: MapShare =
         MapShare(context, { signedIn }, roomPicker, { odMain.answering() }, link::shareCot, link::sharePhotos, link::offMain)
+    private val mapLinks = MapLinks(context, { signedIn }, roomPicker, linkDefaults, { odMain.notes() }, ::openLinked)
     private val odMain: OdMainLink =
-        OdMainLink(BuildConfig.PLUGIN_VERSION, context.packageName, ::showPane) { call, reply -> shareItem.handoff(call.uid, reply) }
+        OdMainLink(context, BuildConfig.PLUGIN_VERSION, ::showPane, linkDefaults, roomPicker) { call, reply ->
+            if (call.topic == OdMain.ELEMENT) shareItem.handoff(call.uid, reply) else mapLinks.handoff(call, reply)
+        }
     private val geoChatSlot = GeoChatSlot(context.packageName)
     private var signedIn = false
 
@@ -691,6 +696,7 @@ class MatrixPlugin(
             picked = { chat, _ ->
                 linkDefaults.chooseOwn(chat?.id)
                 showLinkSettings()
+                odMain.notes()
             },
             dismissed = {},
         )
@@ -736,6 +742,7 @@ class MatrixPlugin(
 
     private fun showRooms(list: List<RoomSummary>) {
         rooms.rooms = list
+        odMain.notes()
         if (search.active) {
             search.roomsChanged()
         } else {
@@ -814,6 +821,17 @@ class MatrixPlugin(
         search.stop() // back from the room is the chat list, as before searching
         room.open(summary)
         showScreen(room.view)
+    }
+
+    // A map item linked from ODMain: the chat's own timeline, in the pane.
+    private fun openLinked(
+        chat: RoomSummary,
+        link: MapLink,
+        reply: (OdMain.State) -> Unit,
+    ) {
+        openRoom(chat)
+        showPane()
+        reply(OdMain.State.OPEN)
     }
 
     private fun closeRoom() {

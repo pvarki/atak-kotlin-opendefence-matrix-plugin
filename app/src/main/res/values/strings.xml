@@ -64,6 +64,9 @@
     <string name="link_recipient_default">Hey</string>
     <string name="link_recipient_hint" tools:ignore="Typos">e.g. KIRVES1</string>
     <string name="link_recipient_bad">Use up to 24 characters on one line.</string>
+    <string name="link_title">Link %1$s in</string>
+    <string name="link_always">Always use this chat</string>
+    <string name="link_pick_title">Chat for map links</string>
     <string name="cot_on_map">On map</string>
     <string name="cot_show">Show on map</string>
     <string name="cot_label">Map item</string>
