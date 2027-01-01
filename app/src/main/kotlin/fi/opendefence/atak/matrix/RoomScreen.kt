@@ -135,7 +135,8 @@ internal class RoomScreen(
     /** Opens the info of the room open here. */
     var onInfo: (roomId: String) -> Unit = {}
     private var atStart = false
-    private var roomName = ""
+    var roomName = ""
+        private set
     private var direct = false
     private var videoCall = true
 

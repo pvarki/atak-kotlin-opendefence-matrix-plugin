@@ -308,7 +308,7 @@ class MatrixPlugin(
         link.onLiveLocations = live::update
         roomList.adapter = rooms
         room.onInfo = { id ->
-            roomInfo.show(id, room.name)
+            roomInfo.show(id, room.roomName)
             showScreen(roomInfo.view)
         }
         onClick(action) { act() }
