@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">OpenDefence Matrix</string>
     <!-- ATAK requires a single line. -->
     <string name="app_desc">Matrix chat beside the map, on your OpenDefence account.</string>
@@ -57,6 +57,13 @@
     <string name="share_photos_action">Send photos</string>
     <string name="share_photos_sent">Photos sent to %1$s</string>
     <string name="share_photos_some">Some photos were not sent.</string>
+    <string name="link_ask">Ask each time</string>
+    <string name="link_admin_chat">%1$s (admin)</string>
+    <string name="link_chat_title">Map links go to</string>
+    <string name="link_recipient_title">Reports open with</string>
+    <string name="link_recipient_default">Hey</string>
+    <string name="link_recipient_hint" tools:ignore="Typos">e.g. KIRVES1</string>
+    <string name="link_recipient_bad">Use up to 24 characters on one line.</string>
     <string name="cot_on_map">On map</string>
     <string name="cot_show">Show on map</string>
     <string name="cot_label">Map item</string>

@@ -56,6 +56,13 @@
     <string name="share_photos_action">Lähetä kuvat</string>
     <string name="share_photos_sent">Kuvat lähetetty: %1$s</string>
     <string name="share_photos_some">Osa kuvista jäi lähettämättä.</string>
+    <string name="link_ask">Kysy joka kerta</string>
+    <string name="link_admin_chat">%1$s (ylläpitäjä)</string>
+    <string name="link_chat_title">Karttalinkit menevät</string>
+    <string name="link_recipient_title">Raportin alku</string>
+    <string name="link_recipient_default">Hei</string>
+    <string name="link_recipient_hint">esim. KIRVES1</string>
+    <string name="link_recipient_bad">Käytä enintään 24 merkkiä yhdellä rivillä.</string>
     <string name="cot_on_map">Kartalla</string>
     <string name="cot_show">Näytä kartalla</string>
     <string name="cot_label">Karttakohde</string>

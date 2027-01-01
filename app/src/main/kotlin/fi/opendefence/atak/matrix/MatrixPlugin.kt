@@ -36,6 +36,7 @@ import com.atakmap.comms.TAKServerListener
 import fi.opendefence.atak.matrix.core.OtherServer
 import fi.opendefence.atak.matrix.core.PaneFit
 import fi.opendefence.atak.matrix.core.PluginLog
+import fi.opendefence.atak.matrix.core.ReportDraft
 import fi.opendefence.atak.matrix.core.ServerName
 import fi.opendefence.atak.matrix.ipc.IMatrixService
 import fi.opendefence.atak.matrix.ipc.MessageItem
@@ -90,6 +91,10 @@ class MatrixPlugin(
     private val securitySummary: TextView = settings.findViewById(R.id.security_summary)
     private val callsSummary: TextView = settings.findViewById(R.id.calls_summary)
     private val callsAllow: View = settings.findViewById(R.id.calls_allow)
+    private val linkChatRow: View = settings.findViewById(R.id.link_chat_row)
+    private val linkChatSummary: TextView = settings.findViewById(R.id.link_chat_summary)
+    private val linkRecipientRow: View = settings.findViewById(R.id.link_recipient_row)
+    private val linkRecipientSummary: TextView = settings.findViewById(R.id.link_recipient_summary)
     private var securityNeed: Pair<Int, Int>? = null
     private var callAlerts = 0
     private var callAlertsCheckedAt = 0L
@@ -108,6 +113,8 @@ class MatrixPlugin(
     // TAK contacts are the deployment's users: its server name from ATAK, or from the session when ATAK's TAK link is
     // down; none on another server.
     private val live = LiveMarkers(context) { serverName() ?: userId.substringAfter(':', "").takeIf { onDeployment && it.isNotEmpty() } }
+    private val roomPicker = RoomPicker(context) { rooms.rooms }
+    private val linkDefaults = LinkDefaults(context, roomPicker)
     private val room: RoomScreen =
         RoomScreen(
             context,
@@ -146,7 +153,7 @@ class MatrixPlugin(
     private val fromMap = MapMessage(context, ::serverName, { signedIn }, ::messageContact)
     private val contacts = MatrixContacts(context, ::serverName, ::messageContact)
     private val shareItem: MapShare =
-        MapShare(context, { signedIn }, { rooms.rooms }, { odMain.answering() }, link::shareCot, link::sharePhotos, link::offMain)
+        MapShare(context, { signedIn }, roomPicker, { odMain.answering() }, link::shareCot, link::sharePhotos, link::offMain)
     private val odMain: OdMainLink =
         OdMainLink(BuildConfig.PLUGIN_VERSION, context.packageName, ::showPane) { call, reply -> shareItem.handoff(call.uid, reply) }
     private val geoChatSlot = GeoChatSlot(context.packageName)
@@ -323,6 +330,7 @@ class MatrixPlugin(
         onClick(chats.findViewById(R.id.settings)) {
             showScreen(settings)
             link.callAlerts(::showCallAlerts)
+            showLinkSettings()
         }
         onClick(chats.findViewById(R.id.new_chat)) {
             people.reset()
@@ -336,6 +344,8 @@ class MatrixPlugin(
         onClick(settings.findViewById(R.id.back)) { showScreen(chats) }
         onClick(settings.findViewById(R.id.security_open)) { link.openSecurity() }
         onClick(callsAllow) { allowCalls() }
+        onClick(linkChatRow) { chooseLinkChat() }
+        onClick(linkRecipientRow) { askRecipient() }
         onClick(settings.findViewById(R.id.sign_out)) { signOut() }
         onClick(settings.findViewById(R.id.other_server_open)) { chooseOther() }
         link.onRenew = { server, device, session -> zeroTouch.renew(server, device, session) }
@@ -390,6 +400,7 @@ class MatrixPlugin(
         Prefs.get().unregisterOnSharedPreferenceChangeListener(prefsChanged)
         trigger.stop()
         fromMap.unregister()
+        roomPicker.close()
         shareItem.unregister()
         odMain.stop()
         attach.stop()
@@ -534,6 +545,7 @@ class MatrixPlugin(
         if (state == MatrixLink.FAILED || state == MatrixLink.NO_MATRIX) autoInFlight = false
         if (wasSignedIn) {
             room.close()
+            roomPicker.close()
             notifier.clear()
         }
         if (state == MatrixLink.NO_MATRIX) noMatrixAt = userId.ifEmpty { signingInAt }
@@ -662,6 +674,40 @@ class MatrixPlugin(
         callsAllow.visibility = if (missing == 0) View.GONE else View.VISIBLE
         showAttention()
     }
+
+    // Map links (docs/features.md, Map links) come with ODMain, so their two settings show only while it answers.
+    private fun showLinkSettings() {
+        val on = odMain.answering()
+        linkChatRow.visibility = if (on) View.VISIBLE else View.GONE
+        linkRecipientRow.visibility = if (on) View.VISIBLE else View.GONE
+        linkChatSummary.text = linkDefaults.summary()
+        linkRecipientSummary.text = linkDefaults.recipient() ?: context.getString(R.string.link_recipient_default)
+    }
+
+    private fun chooseLinkChat() {
+        roomPicker.show(
+            context.getString(R.string.link_chat_title),
+            askEach = context.getString(R.string.link_ask),
+            picked = { chat, _ ->
+                linkDefaults.chooseOwn(chat?.id)
+                showLinkSettings()
+            },
+            dismissed = {},
+        )
+    }
+
+    private fun askRecipient() =
+        Dialogs.ask(
+            context,
+            context.getString(R.string.link_recipient_title),
+            linkDefaults.recipient().orEmpty(),
+            ReportDraft.MAX_RECIPIENT,
+            false,
+            context.getString(R.string.link_recipient_hint),
+        ) { typed ->
+            if (!linkDefaults.setRecipient(typed)) Toast.makeText(context, R.string.link_recipient_bad, Toast.LENGTH_LONG).show()
+            showLinkSettings()
+        }
 
     private fun allowCalls() {
         Prefs
