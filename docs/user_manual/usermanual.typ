@@ -216,18 +216,32 @@
 #tak-slide[
   = Link a Map Item
 
-  With OD Main, you can name a map item in a chat message, so that people who have it can show it on their map. The
-  link carries no position.
-  + Tap the item on the map, then tap the share icon in its radial menu, then #box[*Link in chat…, ODMatrix*].
-  + Pick the chat, unless your own or your administrator's default chat is set. Tick *Always use this chat* to keep
-    your choice.
-  + The chat opens with the start of a report, for example "Hey, this is ALPHA1, Bridge, ", and the cursor at the end.
-    Write the rest and tap send. The link goes with your message, and nothing goes before you tap. Text you had already
-    typed stays after the start.
-  The X on the chip *Link: …* above the message field removes the link. It also clears the start of the report if you
-  typed nothing after it. Under a message with a link, a card shows the item and *Show on map* when it is on your map;
-  otherwise it shows the item's name, *Not on your map*, and after a send to a feed, the feed. Element X users see the
-  text only.
+  #with-shots(
+    with-shots(
+      [
+        With OD Main, you can name a map item in a chat message, so that people who have it can show it on their map.
+        The link carries no position.
+        + Tap the item on the map, then tap the share icon in its radial menu, then #box[*Link in chat…, ODMatrix*].
+        + Pick the chat, unless your own or your administrator's default chat is set. Tick *Always use this chat* to
+          keep your choice.
+        + The chat opens with the start of a report, for example "Hey, this is ALPHA1, Bridge, ”, and the cursor at the
+          end. Write the rest and tap send. The link goes with your message, and nothing goes before you tap. Text you
+          had already typed stays after the start.
+        To link an item you send to a feed, first tick *Link in chat, ODMatrix* in the share sheet. After the send, the
+        report names the feed: Bridge (feed FIRES).
+
+        The X on the chip *Link: …* above the message field removes the link. It also clears the start of the report if
+        you typed nothing after it. Under a message with a link, a card shows the item and *Show on map* when it is on
+        your map. Otherwise it shows the item's name, *Not on your map*, and after a send to a feed, the feed. Element X
+        users see the text only.
+      ],
+      width: 34%,
+      "images/s14-link-sendto.png",
+    ),
+    width: 30%,
+    "images/s15-link-draft.png",
+    "images/s16-link-cards.png",
+  )
 ]
 
 #tak-slide[
