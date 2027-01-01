@@ -990,6 +990,7 @@ java/lang/Iterable
 java/lang/Iterable.iterator
 java/lang/Long
 java/lang/Long.hashCode
+java/lang/Long.longValue
 java/lang/Long.valueOf
 java/lang/Math
 java/lang/Math.abs
@@ -1262,6 +1263,7 @@ kotlin/collections/GroupingKt.eachCount
 kotlin/collections/IntIterator
 kotlin/collections/IntIterator.nextInt
 kotlin/collections/MapsKt
+kotlin/collections/MapsKt.emptyMap
 kotlin/collections/MapsKt.getValue
 kotlin/collections/MapsKt.mapCapacity
 kotlin/collections/MapsKt.mapOf

@@ -471,9 +471,10 @@ fi/opendefence/atak/matrix/core/Rooms
 fi/opendefence/atak/matrix/core/Rooms.INSTANCE
 fi/opendefence/atak/matrix/core/Rooms.deploymentSpace
 fi/opendefence/atak/matrix/core/Rooms.getEVENTS
+fi/opendefence/atak/matrix/core/Rooms.getNEW_ROOM_USERS
+fi/opendefence/atak/matrix/core/Rooms.levelOf
 fi/opendefence/atak/matrix/core/Rooms.name
 fi/opendefence/atak/matrix/core/Rooms.topic
-fi/opendefence/atak/matrix/core/Rooms.users
 fi/opendefence/atak/matrix/core/Videos
 fi/opendefence/atak/matrix/core/Videos$Container
 fi/opendefence/atak/matrix/core/Videos$Container.MP4
@@ -1296,6 +1297,7 @@ org/matrix/rustcomponents/sdk/RoomInfo.getJoinedMembersCount-s-VKNKU
 org/matrix/rustcomponents/sdk/RoomInfo.getMembership
 org/matrix/rustcomponents/sdk/RoomInfo.getNumUnreadMentions-s-VKNKU
 org/matrix/rustcomponents/sdk/RoomInfo.getNumUnreadMessages-s-VKNKU
+org/matrix/rustcomponents/sdk/RoomInfo.getPrivilegedCreatorsRole
 org/matrix/rustcomponents/sdk/RoomInfo.getRawName
 org/matrix/rustcomponents/sdk/RoomInfo.getTopic
 org/matrix/rustcomponents/sdk/RoomInfo.isDirect
