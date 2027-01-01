@@ -25,8 +25,10 @@ class RoomsTest {
         assertNull(Rooms.deploymentSpace(mapOf("!other:x" to listOf("@matrixrmapi-bot:elsewhere")), server))
     }
 
+    // A `users` entry for the creator is refused by a room version 12 server, and a `users` key of any kind replaces
+    // the default map, which holds the creator at 100 up to version 11: the request names nobody.
     @Test
-    fun makesOnlyTheCreatorAdmin() = assertEquals(mapOf("@me:s" to Rooms.ADMIN), Rooms.users("@me:s"))
+    fun namesNoUserInANewRoom() = assertEquals(emptyMap(), Rooms.NEW_ROOM_USERS)
 
     @Test
     fun letsMembersCallAndOnlyAdminsChangeLevels() {

@@ -53,10 +53,13 @@ object Rooms {
     ): String? = creators.entries.firstOrNull { (_, made) -> "@$BOT:$server" in made }?.key
 
     /**
-     * A new room's users and their levels: its creator, as admin, and nobody else (docs/decisions.md B14). Copying the
-     * space's admins would leave a demoted admin with power nobody could take back.
+     * The users a new room's request names: nobody (docs/decisions.md B14). The server gives the creator the room's top
+     * level itself: in its `users` map up to room version 11, and by the creation alone in version 12, where a `users`
+     * entry for the creator is refused. An override replaces that map whole, so the request leaves it out, which the
+     * SDK does for an empty map. Copying the space's admins would leave a demoted admin with power nobody could take
+     * back.
      */
-    fun users(creator: String): Map<String, Int> = mapOf(creator to ADMIN)
+    val NEW_ROOM_USERS: Map<String, Int> = emptyMap()
 
     /** The role a level shows as: admin, moderator or member. */
     fun role(level: Long): Int =

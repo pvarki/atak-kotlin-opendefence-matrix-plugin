@@ -64,7 +64,7 @@ internal object RoomAdmin {
                                 null,
                                 null,
                                 null,
-                                Rooms.users(client.userId()),
+                                Rooms.NEW_ROOM_USERS,
                                 Rooms.EVENTS,
                             ),
                         joinRuleOverride = JoinRule.Restricted(listOf(AllowRule.RoomMembership(space.roomId))),
