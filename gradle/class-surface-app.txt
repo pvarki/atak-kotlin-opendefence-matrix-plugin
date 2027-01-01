@@ -954,10 +954,13 @@ java/lang/CharSequence
 java/lang/CharSequence.charAt
 java/lang/CharSequence.length
 java/lang/Character
+java/lang/Character.charCount
 java/lang/Character.getType
+java/lang/Character.isHighSurrogate
 java/lang/Character.isISOControl
 java/lang/Character.isLetter
 java/lang/Character.isLetterOrDigit
+java/lang/Character.isLowSurrogate
 java/lang/Comparable
 java/lang/Double
 java/lang/Double.compare
@@ -1013,6 +1016,7 @@ java/lang/RuntimeException
 java/lang/String
 java/lang/String.<init>
 java/lang/String.charAt
+java/lang/String.codePointAt
 java/lang/String.equals
 java/lang/String.format
 java/lang/String.getBytes
@@ -1025,6 +1029,8 @@ java/lang/String.valueOf
 java/lang/StringBuilder
 java/lang/StringBuilder.<init>
 java/lang/StringBuilder.append
+java/lang/StringBuilder.appendCodePoint
+java/lang/StringBuilder.length
 java/lang/StringBuilder.toString
 java/lang/System
 java/lang/System.currentTimeMillis
@@ -1213,6 +1219,7 @@ kotlin/collections/ArraysKt.contains
 kotlin/collections/ArraysKt.getIndices
 kotlin/collections/ArraysKt.getOrNull
 kotlin/collections/ArraysKt.joinToString$default
+kotlin/collections/ArraysKt.take
 kotlin/collections/ArraysKt.toList
 kotlin/collections/ArraysKt.toSet
 kotlin/collections/CollectionsKt
@@ -1342,6 +1349,7 @@ kotlin/text/StringsKt.encodeToByteArray
 kotlin/text/StringsKt.first
 kotlin/text/StringsKt.indexOf$default
 kotlin/text/StringsKt.isBlank
+kotlin/text/StringsKt.last
 kotlin/text/StringsKt.lastIndexOf$default
 kotlin/text/StringsKt.lines
 kotlin/text/StringsKt.padStart
