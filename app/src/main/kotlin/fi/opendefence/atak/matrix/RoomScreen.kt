@@ -485,6 +485,7 @@ internal class RoomScreen(
                 ITimelineListener.NOT_SENT_VIDEO -> R.string.not_sent_video
                 ITimelineListener.NOT_SENT_PHOTO -> R.string.not_sent_photo
                 ITimelineListener.NOT_SENT_POSITION -> R.string.not_sent_position
+                ITimelineListener.NOT_SENT_LINK -> R.string.not_sent_link
                 else -> R.string.not_sent_failed
             }
         Toast.makeText(context, context.getString(reason, name), Toast.LENGTH_LONG).show()

@@ -24,10 +24,13 @@ oneway interface ITimelineListener {
     // or the upload failed. name is the attachment's own name.
     // NOT_SENT_POSITION: a message was not sent again (retry) because it may carry the user's position (one the server
     // has not echoed is taken to) and the room may not carry it now; name is empty.
+    // NOT_SENT_LINK: a message that links a map item was not sent (IMatrixService.sendLinked): the link is not one, the
+    // pane is in a thread, or no room is open; name is empty.
     const int NOT_SENT_TOO_LARGE = 1;
     const int NOT_SENT_VIDEO = 2;
     const int NOT_SENT_FAILED = 3;
     const int NOT_SENT_PHOTO = 4;
     const int NOT_SENT_POSITION = 5;
+    const int NOT_SENT_LINK = 6;
     void onNotSent(String name, int why);
 }

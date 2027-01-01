@@ -399,6 +399,14 @@ fi/opendefence/atak/matrix/core/DisplayName
 fi/opendefence/atak/matrix/core/DisplayName.INSTANCE
 fi/opendefence/atak/matrix/core/DisplayName.shown
 fi/opendefence/atak/matrix/core/DisplayName.withoutDeployment
+fi/opendefence/atak/matrix/core/MapLink
+fi/opendefence/atak/matrix/core/MapLink$Companion
+fi/opendefence/atak/matrix/core/MapLink$Companion.of
+fi/opendefence/atak/matrix/core/MapLink.Companion
+fi/opendefence/atak/matrix/core/MapLink.getFeed
+fi/opendefence/atak/matrix/core/MapLink.getName
+fi/opendefence/atak/matrix/core/MapLink.getType
+fi/opendefence/atak/matrix/core/MapLink.getUid
 fi/opendefence/atak/matrix/core/OtherServer
 fi/opendefence/atak/matrix/core/OtherServer.INSTANCE
 fi/opendefence/atak/matrix/core/OtherServer.parse
@@ -928,8 +936,10 @@ org/json/JSONArray.<init>
 org/json/JSONArray.put
 org/json/JSONObject
 org/json/JSONObject.<init>
+org/json/JSONObject.NULL
 org/json/JSONObject.has
 org/json/JSONObject.length
+org/json/JSONObject.opt
 org/json/JSONObject.optJSONObject
 org/json/JSONObject.optString
 org/json/JSONObject.put

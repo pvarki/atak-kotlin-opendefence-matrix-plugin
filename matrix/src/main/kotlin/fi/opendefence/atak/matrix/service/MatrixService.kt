@@ -245,6 +245,15 @@ class MatrixService : Service() {
                 from: Origin?,
             ) = OpenRoom.send(text.orEmpty(), replyTo, from)
 
+            override fun sendLinked(
+                text: String?,
+                from: Origin?,
+                uid: String?,
+                type: String?,
+                name: String?,
+                feed: String?,
+            ) = OpenRoom.sendLinked(text.orEmpty(), from, uid.orEmpty(), type.orEmpty(), name.orEmpty(), feed.orEmpty())
+
             override fun edit(
                 itemId: String?,
                 text: String?,
@@ -299,6 +308,6 @@ class MatrixService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     companion object {
-        const val API_VERSION = 31
+        const val API_VERSION = 32
     }
 }

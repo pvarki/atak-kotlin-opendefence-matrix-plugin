@@ -54,6 +54,13 @@ parcelable MessageItem {
     // A shared map item's CoT (docs/features.md, Map items), as the sender's message carries it, at most 16 KiB; "" for
     // none. Untrusted: ATAK's side parses it with ATAK's own CoT parser and checks it before anything goes on the map.
     String cot;
+    // A map item the message links (docs/features.md, Map links), a text message only: its uid, CoT type and name, and the
+    // feed it went to; "" for what the message does not say, and all four when it has no valid link. Untrusted from any
+    // sender, and checked in :core before it crosses: it only points.
+    String linkUid;
+    String linkType;
+    String linkName;
+    String linkFeed;
     // A poll (kind RoomSummary.POLL, docs/features.md, Polls): body is its question. Its answers' ids and texts, in
     // order; for each person who voted, their id in pollVoters and their choices in pollChoices, as answer ids joined
     // by ' '; how many choices each may make; whether results show before it ends; whether it has ended. Untrusted,
